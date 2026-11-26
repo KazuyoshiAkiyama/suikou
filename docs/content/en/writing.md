@@ -257,8 +257,14 @@ Documentation in this repository follows these writing conventions.
 - Do not repeat rare native Japanese words avoided in professional technical writing.
 - Limit each paragraph to a single claim, and split any paragraph exceeding six sentences.
 - Write each section to answer the question implied by its heading.
+- Call one thing by the same name throughout; a reader cannot tell from the words alone that two of them denote the same thing.
+- Do not restate the previous paragraph's subject as a noun when a paragraph opens; point back to it with `この`, `その`, or `これら`.
 - Escape Hugo shortcodes when quoting them, because Hugo evaluates shortcodes even inside code spans.
 
 Run `suikou check` on each page prior to committing it. A page passes when it has no errors or warnings; info-level diagnostics serve as advice.
+
+The last two rules are behaviours chosen for the metrics they move: `ja.mattr100` and `ja.demonstrative_per_1k`. `suikou brief` emits both at the `balanced` and `detailed` levels. For example, a page that calls one value a threshold in one section and a cutoff in the next asks the reader to decide whether two things or one are under discussion.
+
+Metric names stay out of `brief`'s output, and that has not changed. D-10 settled that vocabulary and sentence-structure metrics themselves do not belong in a pre-generation instruction. The same record ends by noting that asking for list lead-ins raised the prose ratio and the list ratio into the human range. Instructing a concrete behaviour that moves a metric is consistent with that decision.
 
 Reducing every metric to zero is not an objective. The kango ratio is reported at info level; an earlier attempt to reduce it to zero turned 検証 into 確かめ and degraded the register across all Japanese pages (recorded in D-27). To reduce the kango ratio, substitute an established loanword rather than a native verb.
