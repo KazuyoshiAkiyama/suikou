@@ -205,7 +205,10 @@ fn render_ja(detail: Detail) -> String {
                  - 名詞と動詞の組を確かめる。規範を置く→規範とする。\n  \
                  組だけを取り出して読み、不自然なら直す。\n\
                  - 身体の動作の像に寄った和語を使わず、抽象の漢語を選ぶ。\n  \
-                 外す→除外する、落とす→除去する、拾う→検出する、寄せる→統一する。\n",
+                 外す→除外する、落とす→除去する、拾う→検出する、寄せる→統一する。\n\
+                 - 同じ対象は同じ語で呼ぶ。言い換えない。\n  \
+                 読者は2つの語が同じものを指すと判断できない。\n\
+                 - 段落の冒頭で直前の段落の主題を名詞で繰り返さない。この、その、これら で指す。\n",
             );
         }
         Detail::Detailed => {
@@ -256,7 +259,18 @@ fn render_ja(detail: Detail) -> String {
                  外す→除外する、落とす→除去する、拾う→検出する、\
                  寄せる→統一する、突き合わせる→照合する。\n\n\
                  一覧に無い語も同じ理由で避ける。\
-                 迷ったときは、その語が手や体の動きを思わせるかを問う。\n",
+                 迷ったときは、その語が手や体の動きを思わせるかを問う。\n\n\
+                 ## 同じ対象は同じ語で呼ぶ\n\n\
+                 一度決めた呼び方を文書の中で変えない。言い換えない。\
+                 記号と対象の結び付きは慣習であって自然ではないため、\
+                 読者は2つの語が同じものを指すと記号から判断できない。\n\n\
+                 設定とコンフィグ、利用者とユーザー、閾値としきい値を混ぜない。\
+                 語彙を豊かにしようとして言い換えると、読者は別の対象だと受け取る。\n\n\
+                 ## 直前の段落の主題を名詞で繰り返さない\n\n\
+                 段落の冒頭で前の段落の主題をもう一度名詞で書かない。\
+                 この、その、これら で指す。読者は直前を保持したまま読み進める。\n\n\
+                 指すものが一つに決まる位置でのみ使う。\
+                 先行詞が解決できない指示詞は、名詞の再掲より悪い。\n",
             );
         }
     }
@@ -302,7 +316,11 @@ fn render_en(detail: Detail) -> String {
                 "- Write the condition rather than the moment: not \"currently A\" but \"A \
                  when B\".\n\
                  - Where a moment has to be named, anchor it with a year or a version in the \
-                 same sentence.\n",
+                 same sentence.\n\
+                 - Call one thing by the same name throughout; a reader cannot tell from the \
+                 words alone that two of them denote the same thing.\n\
+                 - Do not restate the previous paragraph's subject as a noun when a paragraph \
+                 opens; point back to it instead.\n",
             );
         }
         Detail::Detailed => {
@@ -358,7 +376,20 @@ fn render_en(detail: Detail) -> String {
                  anchor it with a year or a version in the same sentence. \"Verified against \
                  lindera 6.0.0\" states a past fact and never goes stale.\n\n\
                  Where it cannot be anchored, write the condition rather than the moment: \
-                 not \"currently A\" but \"A when B\".\n",
+                 not \"currently A\" but \"A when B\".\n\n\
+                 ## One thing, the same name\n\n\
+                 Once a name is chosen, keep it for the whole document. The link between a \
+                 word and the thing it denotes is conventional, not natural, so a reader \
+                 cannot tell from the words alone that two of them mean the same thing.\n\n\
+                 Reaching for variety breaks the convention the reader is building. A \
+                 document that calls the same value a threshold, a cutoff, and a limit asks \
+                 the reader to decide whether three things or one are under discussion.\n\n\
+                 ## Point back instead of restating\n\n\
+                 When a paragraph opens, do not restate the previous paragraph's subject as a \
+                 noun. Point back to it. The reader carries the previous paragraph forward, \
+                 and a pointer is what tells them to.\n\n\
+                 Use one only where it resolves to a single antecedent. A pointer with no \
+                 resolvable referent is worse than the restatement it replaced.\n",
             );
         }
     }
@@ -401,6 +432,41 @@ mod tests {
 
     // 語彙・文構造系の指標は指示で変わらないと実測で分かっている。
     // brief が誤ってこれらを混入させていないことを確かめる。
+    // 読者が同一性を判断する手掛かりを保つ指示。ja.mattr100 を動かすことを狙う。
+    // 指標の名前は書かない。D-10 の区分は指標を書かないことであって、
+    // その指標を動かす行動を書かないことではない。
+    #[test]
+    fn balanced_and_detailed_ask_for_one_name_per_thing() {
+        for d in [Detail::Balanced, Detail::Detailed] {
+            assert!(render_ja(d).contains("同じ対象は同じ語で呼ぶ"), "{d:?}");
+            assert!(render_en(d).contains("same name"), "{d:?}");
+        }
+        assert!(!render_ja(Detail::Concise).contains("同じ対象は同じ語で呼ぶ"));
+        assert!(!render_en(Detail::Concise).contains("same name"));
+    }
+
+    // 直前の段落の主題を名詞で繰り返さず指示詞で指す指示。
+    // ja.demonstrative_per_1k を動かすことを狙う。
+    #[test]
+    fn balanced_and_detailed_ask_for_pointing_back() {
+        for d in [Detail::Balanced, Detail::Detailed] {
+            assert!(render_ja(d).contains("この"), "{d:?}");
+            assert!(render_ja(d).contains("名詞で繰り返さない"), "{d:?}");
+            assert!(render_en(d).to_lowercase().contains("point back"), "{d:?}");
+        }
+        assert!(!render_ja(Detail::Concise).contains("名詞で繰り返さない"));
+    }
+
+    // 英語の出力に日本語が混ざらない。render_ja と render_en は独立している。
+    #[test]
+    fn the_english_brief_holds_no_japanese_instruction() {
+        for d in [Detail::Concise, Detail::Balanced, Detail::Detailed] {
+            let en = render_en(d);
+            assert!(!en.contains("同じ対象は同じ語で呼ぶ"), "{d:?}");
+            assert!(!en.contains("名詞で繰り返さない"), "{d:?}");
+        }
+    }
+
     #[test]
     fn does_not_mention_vocabulary_or_structure_metrics() {
         let forbidden_ja = ["連用中止", "漢語率", "MATTR", "変動係数", "テ形接続"];
