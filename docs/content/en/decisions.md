@@ -1667,3 +1667,77 @@ The golden test calls `rules::check_all` directly and reconciles its M3 count ag
 Adding the convention to `suikou brief` was deferred. `brief.rs` leaves out M2, M3, and M4 deliberately, and a test pins that. The cost is that generated documents keep tripping a warning the generator was never told about. `TASKS.md` records it.
 
 `.suikou/defined.toml` was not created. Registering the project's own names, and exempting defined names from the vocabulary-selection procedure, remain untouched. That heading lines count toward the `ja.list_ratio` denominator is also undocumented. `TASKS.md` records both.
+## D-53 Pre-generation instructions control the amount, and the check has no lower bound to catch overshoot
+
+### Context
+
+The generation-time intervention design diagnosed the pre-generation layer as empty. Three experiments tested that diagnosis.
+
+The setup fixed 20 specifications — a title and the facts to include — and varied only the style instruction. Sonnet wrote the drafts. Each condition produced 15 documents as matched pairs, measured with `examples/draft_findings.rs` against the built-in `oss` thresholds.
+
+The first experiment added two behavioural instructions to `brief`, aimed at `ja.mattr100` and `ja.demonstrative_per_1k`. It found no effect: of 15 matched pairs, 5 moved the intended way for each metric.
+
+Saturation explains it. The `brief` of the day already carried both metrics to human levels.
+
+| Metric | AI, no instruction | brief only | Human |
+|---|---|---|---|
+| `ja.mattr100` | 0.622 | 0.5633 | 0.569–0.581 |
+| `ja.demonstrative_per_1k` | 1.977 | 4.2337 | 5.685–6.469 |
+| `ja.prose_ratio` | 0.392 | 0.9334 | 0.816–0.847 |
+| `ja.list_ratio` | 0.350 | 0.1364 | 0.159–0.172 |
+
+`ja.mattr100` already sat inside the human range, leaving nothing to improve. `ja.prose_ratio` exceeded the human ceiling and `ja.list_ratio` fell below the human floor. Without ever printing a metric name, `brief` had moved all four metrics to the human side. The side effect D-10 recorded once holds far more broadly than that record suggests.
+
+The second experiment added an instruction against the 中止法 — continuing a sentence by putting its predicate in the conjunctive form. The wording was "do not continue a sentence by putting the predicate in the conjunctive form; end it with a full stop". The effect was large: `ja.renyo_per_1k` fell in 14 of 15 matched pairs.
+
+It also overshot. Nine of the 15 landed below the human floor of 2.289 and three reached 0.000. A technical document that never uses the conjunctive form is not how a human writes. For instance, 08.md and 13.md reached 0.000 from baselines of 3.745 and 7.339.
+
+The third experiment weakened the same instruction to "do not overuse" and "once in a sentence is fine". The source recommendation says "avoid writing that overuses it", so the second experiment had overstated it.
+
+The three conditions line up:
+
+| Metric | Baseline | "do not continue" | "do not overuse" | Human |
+|---|---|---|---|---|
+| `ja.renyo_per_1k` | 5.1282 | 1.3405 | 3.0303 | 2.289–2.711 |
+| `ja.renyo_te_ratio` | 3.0000 | 2.0000 | 2.5000 | 1.79–2.00 |
+| `ja.te_per_1k` | 0.8881 | 1.1806 | 1.0277 | 0.917 |
+| `ja.mattr100` | 0.5708 | 0.5444 | 0.5611 | 0.569–0.581 |
+| `ja.kango_ratio` | 0.5486 | 0.5500 | 0.5273 | 0.326–0.397 |
+
+Every metric ordered itself by the strength of the instruction.
+
+### Decision
+
+Pre-generation instructions control the amount. Changing the strength of the wording moves the target metric and its side effects proportionally.
+
+Numeric targets do not go into instructions; behaviours do. "Keep it under 2.7 per thousand characters" is not obeyed. "Where `〜し、` stacks, end the sentence" is.
+
+The `check` gains lower bounds. Judging only the upper bound leaves overshoot undetected.
+
+No mechanism measures during generation and feeds the result back into the instruction. Choosing the wording is enough.
+
+### Rationale
+
+The claim that the amount is controllable rests on the ordering in the third experiment. `ja.renyo_per_1k` runs 5.1282, 3.0303, 1.3405; `ja.te_per_1k` runs 0.8881, 1.0277, 1.1806; and the side effect `ja.mattr100` runs 0.5708, 0.5611, 0.5444. Instruction strength is the only variable.
+
+Substitution is observable too. Where the conjunctive form was forbidden, `ja.te_per_1k` rose: the model reached for the te-form instead of the connective it had lost, analogous to a river finding another channel. `ja.renyo_te_ratio` consequently landed on 2.00, the ceiling of the human native range.
+
+Keeping numbers out of instructions follows the literature. A neuro-symbolic verification study reports that GPT-4.1 estimates the word count rather than counting it, with one 540-word requirement answered in 239 words, and total word count among the most violated constraints. LIFEBench measures 26 models and puts the best average Length Score at 75.4.
+
+Strength, however, does carry. That is the finding of the third experiment: the model cannot count, yet the force of the wording maps continuously onto the quantity it produces.
+
+The normative basis for instructing against the 中止法 is 公用文作成の考え方, the 2026-01-07 recommendation of the Council for Cultural Affairs. It says to avoid writing that overuses the connective particle が or the 中止法, and gives the reason that sentences become shorter and clearer. `CLAUDE.md` accepts either a measurement or a documented style-guide rule as grounds, and this repository already cites that recommendation in `structure.rs` and `metrics.md`.
+
+The same recommendation points the other way on Sino-Japanese versus native vocabulary. For public-facing writing it calls Sino-Japanese stiff and slow to grasp and prefers native verbs. For administrative and specialist documents it says Sino-Japanese is the more precise and formal choice. `register/rare-wago`, which pushes away from native vocabulary, matches the second case — and that is the grounds for confining the tool to technical documents in order to gain precision.
+
+Lower bounds follow from the second experiment. The `check` of v0.2.0 passes both the 1.3405 median and the three documents at 0.000. `corpus/baselines.toml` records `human_native = [2.289, 2.711]` but the thresholds never use the floor. `ja.mattr100` behaves the same way: 0.5444 breaches the 0.569 floor and still passes. The tool is structurally defenceless against the failure D-27 recorded, where rewriting to lower a metric degraded the register.
+
+### Consequences
+
+Nothing is built to measure during generation and feed instructions. What remains for hooks is table-driven mechanical replacement and the paragraph-level steering the `check` does not do.
+
+`ja.kango_ratio` held near 0.53 under all three conditions, far above the human ceiling of 0.397. The 中止法 instruction does not touch it. It is the one metric no pre-generation instruction has moved. For example, the weakened condition reached 0.5273 against a human ceiling of 0.397. Because D-27 records the danger of lowering it directly, the lower bounds come first.
+
+Three limits are on the record. Sonnet wrote the drafts; Opus is unverified. One agent wrote five documents in sequence, so learning carries between documents. Fifteen pairs can only settle effects large enough to separate the medians.
+
+In the first experiment the writer revised its own output under one condition while the same operation was denied under the other. Those five pairs were excluded, leaving 15. The experiment measures first drafts, and revision by the writer changes what is being measured.
