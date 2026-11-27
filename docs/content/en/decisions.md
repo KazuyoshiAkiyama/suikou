@@ -1667,7 +1667,8 @@ The golden test calls `rules::check_all` directly and reconciles its M3 count ag
 Adding the convention to `suikou brief` was deferred. `brief.rs` leaves out M2, M3, and M4 deliberately, and a test pins that. The cost is that generated documents keep tripping a warning the generator was never told about. `TASKS.md` records it.
 
 `.suikou/defined.toml` was not created. Registering the project's own names, and exempting defined names from the vocabulary-selection procedure, remain untouched. That heading lines count toward the `ja.list_ratio` denominator is also undocumented. `TASKS.md` records both.
-## D-53 Pre-generation instructions control the amount, and the check has no lower bound to catch overshoot
+
+## D-53 Pre-generation instructions control the amount, and overshoot cannot be judged on a single document
 
 ### Context
 
@@ -1690,7 +1691,9 @@ Saturation explains it. The `brief` of the day already carried both metrics to h
 
 The second experiment added an instruction against the 中止法 — continuing a sentence by putting its predicate in the conjunctive form. The wording was "do not continue a sentence by putting the predicate in the conjunctive form; end it with a full stop". The effect was large: `ja.renyo_per_1k` fell in 14 of 15 matched pairs.
 
-It also overshot. Nine of the 15 landed below the human floor of 2.289 and three reached 0.000. A technical document that never uses the conjunctive form is not how a human writes. For instance, 08.md and 13.md reached 0.000 from baselines of 3.745 and 7.339.
+It also overshot. The condition median of 1.3405 sits below the 2.289 floor of `human_native`.
+
+Individual documents breaching that floor are not evidence of the overshoot. Nine of the 15 landed below 2.289 and three reached 0.000, but 338 of 693 professional Japanese documents (48.8%) also sit below 2.289 and 121 (17.5%) sit at exactly 0.000. Humans do write technical documents that never use the conjunctive form. For instance, the 5th percentile of the metric across those 693 documents is itself 0.000. Only the condition median supports the claim of overshoot.
 
 The third experiment weakened the same instruction to "do not overuse" and "once in a sentence is fine". The source recommendation says "avoid writing that overuses it", so the second experiment had overstated it.
 
@@ -1712,7 +1715,7 @@ Pre-generation instructions control the amount. Changing the strength of the wor
 
 Numeric targets do not go into instructions; behaviours do. "Keep it under 2.7 per thousand characters" is not obeyed. "Where `〜し、` stacks, end the sentence" is.
 
-The `check` gains lower bounds. Judging only the upper bound leaves overshoot undetected.
+Overshoot is judged on the condition median. No lower bound goes on a single document: `check` looks at one document and cannot see the distribution of a set.
 
 No mechanism measures during generation and feeds the result back into the instruction. Choosing the wording is enough.
 
@@ -1726,17 +1729,40 @@ Keeping numbers out of instructions follows the literature. A neuro-symbolic ver
 
 Strength, however, does carry. That is the finding of the third experiment: the model cannot count, yet the force of the wording maps continuously onto the quantity it produces.
 
-The normative basis for instructing against the 中止法 is 公用文作成の考え方, the 2026-01-07 recommendation of the Council for Cultural Affairs. It says to avoid writing that overuses the connective particle が or the 中止法, and gives the reason that sentences become shorter and clearer. `CLAUDE.md` accepts either a measurement or a documented style-guide rule as grounds, and this repository already cites that recommendation in `structure.rs` and `metrics.md`.
+The normative basis for instructing against the 中止法 is 公用文作成の考え方, the 2022-01-07 recommendation of the Council for Cultural Affairs. It says to avoid writing that overuses the connective particle が or the 中止法, and gives the reason that sentences become shorter and clearer. `CLAUDE.md` accepts either a measurement or a documented style-guide rule as grounds, and this repository already cites that recommendation in `structure.rs` and `metrics.md`.
 
 The same recommendation points the other way on Sino-Japanese versus native vocabulary. For public-facing writing it calls Sino-Japanese stiff and slow to grasp and prefers native verbs. For administrative and specialist documents it says Sino-Japanese is the more precise and formal choice. `register/rare-wago`, which pushes away from native vocabulary, matches the second case — and that is the grounds for confining the tool to technical documents in order to gain precision.
 
-Lower bounds follow from the second experiment. The `check` of v0.2.0 passes both the 1.3405 median and the three documents at 0.000. `corpus/baselines.toml` records `human_native = [2.289, 2.711]` but the thresholds never use the floor. `ja.mattr100` behaves the same way: 0.5444 breaches the 0.569 floor and still passes. The tool is structurally defenceless against the failure D-27 recorded, where rewriting to lower a metric degraded the register.
+Leaving single documents without a lower bound follows from the distribution across 693 professional Japanese documents. Using the `human_native` range of `corpus/baselines.toml` as a per-document bound fires on 32.5% to 70.6% of human writing.
+
+| Metric | `human_native` | Below | Above | Inside | 5th pct., per document | Median, per document |
+|---|---|---|---|---|---|---|
+| `ja.renyo_per_1k` | 2.289–2.711 | 48.8% | 41.1% | 10.1% | 0.000 | 2.336 |
+| `ja.renyo_te_ratio` | 1.79–2.00 | 47.7% | 38.5% | 13.9% | 0.000 | 2.000 |
+| `ja.mattr100` | 0.569–0.581 | 49.1% | 35.2% | 15.7% | 0.501 | 0.570 |
+| `ja.kango_ratio` | 0.326–0.397 | 32.5% | 24.0% | 43.6% | 0.258 | 0.349 |
+| `ja.prose_ratio` | 0.816–0.847 | 40.5% | 53.2% | 6.2% | 0.392 | 0.863 |
+| `ja.list_ratio` | 0.159–0.172 | 43.3% | 55.3% | 1.4% | 0.000 | 0.200 |
+| `ja.demonstrative_per_1k` | 5.685–6.469 | 59.9% | 29.9% | 10.2% | 0.000 | 5.035 |
+| `ja.keishiki_meishi_per_1k` | 11.095–11.163 | 70.6% | 28.7% | 0.7% | 0.000 | 8.849 |
+
+This is not a property of translated writing. Across 200 Japanese how-to documents written natively, the same floors fire on 24.5% to 92.0%, and the below-floor share for `ja.renyo_per_1k` is 47.5% against 48.8% in the translated corpus.
+
+`human_native` is the span that holds the median of each of three repositories, not the span that holds the value of one document. Five of the 693 human documents fall inside the 11.095–11.163 of `ja.keishiki_meishi_per_1k`. For one metric the range holds 1.4% of the documents.
+
+Rebuilding the bound from per-document quantiles does not catch the overshoot of the second experiment either. The 5th percentile of `ja.renyo_per_1k` is 0.000, and no lower bound fires on a document at 0.000. `ja.list_ratio`, `ja.demonstrative_per_1k` and `ja.keishiki_meishi_per_1k` behave the same way. Single-document values from humans and from overshooting generation scatter across the same range.
+
+The `check` remains defenceless against the failure D-27 recorded, where rewriting to lower a metric degraded the register. The remedy, however, is not a per-document floor. Comparing a condition's median against the human range is the only place that deviation is visible.
 
 ### Consequences
 
 Nothing is built to measure during generation and feed instructions. What remains for hooks is table-driven mechanical replacement and the paragraph-level steering the `check` does not do.
 
-`ja.kango_ratio` held near 0.53 under all three conditions, far above the human ceiling of 0.397. The 中止法 instruction does not touch it. It is the one metric no pre-generation instruction has moved. For example, the weakened condition reached 0.5273 against a human ceiling of 0.397. Because D-27 records the danger of lowering it directly, the lower bounds come first.
+The `overshoot` and `overshoot_guidance` fields added to `Threshold` were removed. No grounds exist for any value in them: `suikou baseline` calibrates one side only because it uses a Tukey outlier fence (D-51), and `human_native` does not transfer to single documents, as above. Keeping the fields would invite the very error measured here, placing a corpus-level aggregate on a single document.
+
+Overshoot detection went into `examples/draft_findings.rs`, which prints the human range from `corpus/baselines.toml` beside each median and names the side that falls outside it.
+
+`ja.kango_ratio` held near 0.53 under all three conditions, far above the human ceiling of 0.397. The 中止法 instruction does not touch it. It is the one metric no pre-generation instruction has moved. For example, the weakened condition reached 0.5273 against a human ceiling of 0.397. Because D-27 records the danger of lowering it directly, the first step is to find whether it translates into a behavioural instruction at all.
 
 Three limits are on the record. Sonnet wrote the drafts; Opus is unverified. One agent wrote five documents in sequence, so learning carries between documents. Fifteen pairs can only settle effects large enough to separate the medians.
 
