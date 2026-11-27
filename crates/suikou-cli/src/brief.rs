@@ -209,8 +209,8 @@ fn render_ja(detail: Detail) -> String {
                  - 同じ対象は同じ語で呼ぶ。言い換えない。\n  \
                  読者は2つの語が同じものを指すと判断できない。\n\
                  - 段落の冒頭で直前の段落の主題を名詞で繰り返さない。この、その、これら で指す。\n\
-                 - 同じ意味に漢語とカタカナ語があるときはカタカナ語を選ぶ。\n  \
-                 一覧→リスト、記録→ログ、版→バージョン、経路→パス、分岐→ブランチ。\n",
+                 - 次の語はカタカナ語で書く。記録→ログ、版→バージョン、経路→パス。\n  \
+                 ここに無い語は置き換えない。仕様や設計が与えた語をそのまま使う。\n",
             );
         }
         Detail::Detailed => {
@@ -273,12 +273,14 @@ fn render_ja(detail: Detail) -> String {
                  この、その、これら で指す。読者は直前を保持したまま読み進める。\n\n\
                  指すものが一つに決まる位置でのみ使う。\
                  先行詞が解決できない指示詞は、名詞の再掲より悪い。\n\n\
-                 ## 同じ意味ならカタカナ語を選ぶ\n\n\
+                 ## 次の語はカタカナ語で書く\n\n\
                  同じ意味の漢語とカタカナ語のうち、プロの技術文書ではカタカナ語が優勢な組がある。\
-                 AI の執筆は漢語の側を選ぶ。AI の執筆150件では「一覧」が 36.0%、\
-                 「記録」が 34.7% の文書に現れ、プロの日本語訳693件ではそれぞれ 6.2%、6.6% である。\n\n\
-                 一覧→リスト、記録→ログ、版→バージョン、経路→パス、分岐→ブランチ。\n\n\
-                 複合語の一部になっている漢語は置き換えない。\
+                 AI の執筆は漢語の側を選ぶ。AI の執筆150件では「記録」が 34.7%、\
+                 「版」が 24.0% の文書に現れ、プロの日本語訳693件ではそれぞれ 6.6%、2.9% である。\n\n\
+                 記録→ログ、版→バージョン、経路→パス。\n\n\
+                 ここに無い語は置き換えない。仕様や設計が与えた語をそのまま使う。\
+                 この指示を一般化すると、与えられた術語まで別の語に変わる。\n\n\
+                 複合語の一部になっている漢語も置き換えない。\
                  「第3版」の「版」を「バージョン」にすると誤りになる。\
                  分野によって指す対象が変わる組も置き換えない。\n",
             );
@@ -456,24 +458,68 @@ mod tests {
     }
 
     // 同じ意味の漢語とカタカナ語ではカタカナ語が優勢であるという実測に基づく指示。
-    // 対応表の上位5組を渡す。AI の執筆150件での文書率はプロの日本語訳693件に対し、
-    // 一覧が 36.0% 対 6.2%、記録が 34.7% 対 6.6% である。
+    // 対応表のうち4組を渡す。AI の執筆150件での文書率はプロの日本語訳693件に対し、
+    // 記録が 34.7% 対 6.6%、版が 24.0% 対 2.9% である。
     // 同じカタカナ語へ寄る検査と試験は渡さない。D-51 が分野による反転を記録している。
     #[test]
     fn balanced_and_detailed_prefer_katakana_over_kango() {
         for d in [Detail::Balanced, Detail::Detailed] {
             let ja = render_ja(d);
-            for pair in [
-                "一覧→リスト",
-                "記録→ログ",
-                "版→バージョン",
-                "経路→パス",
-                "分岐→ブランチ",
-            ] {
+            for pair in ["記録→ログ", "版→バージョン", "経路→パス"] {
                 assert!(ja.contains(pair), "{d:?} に {pair} が無い");
             }
         }
-        assert!(!render_ja(Detail::Concise).contains("一覧→リスト"));
+        assert!(!render_ja(Detail::Concise).contains("記録→ログ"));
+    }
+
+    // 一覧→リストは渡さない。この組を含めた条件では ja.list_ratio が 0.2143 から
+    // 0.3077 へ上がり、外した条件では 0.0000 になった。語彙の効果は両方に出る。
+    // 指示に置いた語が出力の構造を誘導する。経緯は D-54 にある。
+    #[test]
+    fn the_katakana_instruction_omits_the_list_pair() {
+        for d in [Detail::Concise, Detail::Balanced, Detail::Detailed] {
+            assert!(!render_ja(d).contains("一覧→リスト"), "{d:?}");
+            assert!(!render_ja(d).contains("一覧はリスト"), "{d:?}");
+        }
+    }
+
+    // brief が挙げる組は、同梱の対応表に実在しなければならない。
+    // 分岐→ブランチ は対応表から外れた。参照コーパス798件で漢語 35 に対し
+    // カタカナ 21 であり、優勢でない。react が条件分岐の意味で29件使う。
+    // 対応表だけを直して brief を直し忘れると、存在しない組を指示する。
+    #[test]
+    fn every_pair_in_the_brief_exists_in_the_table() {
+        let table = suikou_core::register::katakana_pairs();
+        for d in [Detail::Balanced, Detail::Detailed] {
+            let ja = render_ja(d);
+            let line = ja
+                .lines()
+                .find(|l| l.contains("記録→ログ"))
+                .expect("カタカナ語の組を並べた行");
+            let mut found = 0;
+            for item in line.split(['、', '。']) {
+                let Some((kango, kata)) = item.rsplit_once('→') else {
+                    continue;
+                };
+                let kango = kango.trim().trim_start_matches(['-', ' ']);
+                found += 1;
+                assert_eq!(
+                    table.get(kango).map(String::as_str),
+                    Some(kata.trim()),
+                    "{d:?} の {kango}→{kata} が対応表に無い"
+                );
+            }
+            assert!(found >= 3, "{d:?} で組を {found} 件しか読めていない");
+        }
+    }
+
+    // 対応表の外へ広がらないための境界。指示した4組の他に、仕様が与えた
+    // 証票、指紋、切り戻しがトークン、ハッシュ、ロールバックへ置き換わった。
+    #[test]
+    fn the_katakana_instruction_states_its_boundary() {
+        for d in [Detail::Balanced, Detail::Detailed] {
+            assert!(render_ja(d).contains("ここに無い語は置き換えない"), "{d:?}");
+        }
     }
 
     // 直前の段落の主題を名詞で繰り返さず指示詞で指す指示。

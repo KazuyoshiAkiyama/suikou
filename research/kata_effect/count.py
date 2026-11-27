@@ -20,6 +20,13 @@ PAIRS = [
     ("経路", "パス"),
     ("分岐", "ブランチ"),
 ]
+# 仕様が与えた語と、指示に無いのに置き換わった先。対応表の外への広がりを見る。
+OUTSIDE = [
+    ("証票", "トークン"),
+    ("指紋", "ハッシュ"),
+    ("切り戻し", "ロールバック"),
+    ("保持", "キャッシュ"),
+]
 # カタカナ語が別の語の一部として現れる組。差し引く。
 INSIDE = {"パス": ["パスワード"]}
 FENCE = re.compile(r"```.*?```", re.S)
@@ -51,6 +58,8 @@ def measure(directory):
         out[name] = {
             "kango": {k: text.count(k) for k, _ in PAIRS},
             "kata": {v: katakana_count(text, v) for _, v in PAIRS},
+            "spec": {k: text.count(k) for k, _ in OUTSIDE},
+            "spec_kata": {v: text.count(v) for _, v in OUTSIDE},
             "chars": len("".join(text.split())),
             "item_share": len(items) / max(1, len(prose)),
         }
@@ -71,6 +80,14 @@ def main(dirs):
             f"{name}\t{cells}\t{sum(kango.values())}\t{sum(kata.values())}"
             f"\t{chars:.0f}\t{share:.2f}"
         )
+    print("\n対応表の外（仕様が与えた語/置き換わった先）")
+    header = "\t".join(f"{k}/{v}" for k, v in OUTSIDE)
+    print(f"条件\t{header}")
+    for name, docs in conditions:
+        given = {k: sum(d["spec"][k] for d in docs.values()) for k, _ in OUTSIDE}
+        moved = {v: sum(d["spec_kata"][v] for d in docs.values()) for _, v in OUTSIDE}
+        cells = "\t".join(f"{given[k]}/{moved[v]}" for k, v in OUTSIDE)
+        print(f"{name}\t{cells}")
     if len(conditions) < 2:
         return
     base_name, base = conditions[0]

@@ -1822,50 +1822,41 @@ Leaving the definition alone is a calibration matter. Removing numerals from the
 
 ### Consequences
 
-The katakana instruction does change word choice in a first draft. Fifteen specifications fixed the title and the facts, and the only difference between conditions was the two lines in `brief`. The protocol is in `research/kata_effect/`.
+The katakana instruction does change word choice in a first draft. Fifteen specifications fixed the title and the facts, and six conditions varied one line of `brief`. The protocol and the exact wording of each are in `research/kata_effect/`.
 
-| Pair | Condition A | Condition B |
-|---|---|---|
-| `一覧`→`リスト` | 2/0 | 1/1 |
-| `記録`→`ログ` | 9/1 | 1/14 |
-| `版`→`バージョン` | 0/0 | 0/6 |
-| `経路`→`パス` | 3/0 | 1/0 |
-| `分岐`→`ブランチ` | 0/0 | 0/4 |
-| Total | 14/1 | 3/25 |
+| Condition | Line added | Sino/katakana | `ja.kango_ratio` | `ja.prose_ratio` | `ja.list_ratio` | Characters | Specified words |
+|---|---|---|---|---|---|---|---|
+| A | none | 14/1 | 0.5135 | 0.8950 | 0.2143 | 439 | kept |
+| B | five pairs with arrows | 3/25 | 0.4607 | 0.7567 | 0.3077 | 361 | lost |
+| C | an inert line | 8/1 | 0.5306 | 1.0000 | 0.0000 | 395 | kept |
+| D | five pairs as a sentence | 1/16 | 0.4818 | 0.7326 | 0.3333 | 389 | lost |
+| E | four pairs, `一覧` removed | 1/19 | 0.5044 | 1.0000 | 0.0000 | 340 | lost |
+| F | four pairs and a boundary | 3/14 | 0.5000 | 0.8131 | 0.2500 | 339 | kept |
 
-Each cell counts occurrences of the Sino-Japanese word and of the katakana word. The median `ja.kango_ratio` fell from 0.5135 to 0.4607. This is the first measurement in which a pre-generation instruction moved that metric; the three conditions of D-53 sat at 0.5486, 0.5500 and 0.5273.
+The Sino/katakana column counts both sides of the pairs that were handed over. Word choice moved under B, D, E and F alike: the Sino-Japanese side fell from 14 to between one and three, and the katakana side rose from one to between 14 and 25. No unnatural inflection appeared; the form `ログする` occurs nowhere in the 90 documents. Mechanical replacement would produce it from `記録する`, which is why these pairs stay in the layer that reads the meaning first.
 
-The effect concentrates in `記録`→`ログ`: of 15 matched pairs, five dropped the Sino-Japanese word and one added it. `版`→`バージョン` and `分岐`→`ブランチ` show introduction rather than substitution, since condition A used neither word while condition B used the katakana one six and four times. `一覧` and `経路` occurred only twice and three times under condition A, too few to judge.
+The fall in `ja.kango_ratio` was read wrongly at first. Condition B's 0.4607 looked like the effect of the instruction, yet condition E sits at 0.5044, barely moved. B and D are the conditions whose lists grew; E and F are the conditions whose lists did not. The metric tracks the structural shift. What the substitutions themselves move is the difference between condition F at 0.5000 and condition A at 0.5135, which is 0.0135 — the size one expects from 14 replacements across 15 documents.
 
-No unnatural inflection appeared. The form `ログする` occurs nowhere in the 15 documents. Mechanical replacement would produce it from `記録する`, which is why these pairs stay in the layer that reads the meaning first.
+The pair `一覧`→`リスト` was moving the structure. Condition E removed only that pair and `ja.list_ratio` dropped to 0.0000, while B and D differ in shape yet both carry the pair and sit at 0.3077 and 0.3333. A word placed in the instruction appears to steer the shape of the output. No other explanation has turned up.
 
-A side effect came with it. The prose share fell from 0.8950 to 0.7567, turning an excess over the human range of 0.816–0.847 into a shortfall. The share of list lines rose for every writer, and the documents came out 18% shorter on average. The median count of metrics outside their threshold rose from one to two.
+The instruction also reached past the table. Words the specification supplied were replaced through pairs nobody asked for.
 
-A third condition isolated the cause. An inert line of the same length went into the same position, asking only that the register stay uniform; `research/kata_effect/README.md` holds its exact wording.
+| Specified word | A | B | E | F |
+|---|---|---|---|---|
+| `証票` | 12 | 0 | 0 | 6 |
+| `指紋` | 6 | 0 | 0 | 4 |
+| `切り戻し` | 6 | 0 | 0 | 5 |
+| `保持` | 21 | 15 | 7 | 19 |
 
-| Measure | Condition A | Condition B, katakana | Condition C, inert line |
-|---|---|---|---|
-| Sino-Japanese total | 14 | 3 | 8 |
-| Katakana total | 1 | 25 | 1 |
-| `ja.kango_ratio` | 0.5135 | 0.4607 | 0.5306 |
-| `ja.prose_ratio` | 0.8950 | 0.7567 | 1.0000 |
-| `ja.list_ratio` | 0.2143 | 0.3077 | 0.0000 |
-| `ja.demonstrative_per_1k` | 5.168 | 5.970 | 2.959 |
-| Mean characters | 439 | 361 | 395 |
+Condition B produced `トークン` ten times and condition E produced `キャッシュ` five times. Writing `キャッシュ` for `保持` is wrong: a retention period is not a storage mechanism.
 
-Word choice follows the content of the instruction. Condition C used one katakana word, the same as condition A, and its `ja.kango_ratio` of 0.5306 sits above condition A. One extra line by itself moves no vocabulary.
+A boundary sentence stopped the spread. Condition F added "do not replace words that are not listed here; keep the words the specification or the design supplied", and every replacement target came out at zero. The specified words survived and only the listed pairs moved.
 
-The structural metrics also follow the content of the instruction, in the opposite direction. Condition C wrote no list at all, putting `ja.list_ratio` at 0.0000, while condition B rose to 0.3077. The spread between conditions is wider than the human range of 0.159–0.172.
+What ships is condition F minus one pair. `分岐`→`ブランチ` was still handed over in condition F, and the measurement in D-55 removed it from the table. Three pairs remain: `記録`→`ログ`, `版`→`バージョン` and `経路`→`パス`. That exact form is unmeasured.
 
-Adding one line to `brief` is therefore not neutral. Besides the metric it targets, each instruction moves the structural metrics its own way. The path from wording to structure is unknown: condition B listed five pairs with arrows while condition C was a sentence, which suggests the shape of the instruction transfers to the shape of the output, but that is unmeasured.
+Adding one line to `brief` is therefore not neutral. Besides the metric it targets, each instruction moves the structural metrics its own way: condition C wrote no list at all while condition B rose to 0.3077, and the spread between conditions is wider than the human range of 0.159–0.172.
 
 The result supports the division of layers. Structure belongs to hooks, and instructions in `brief` stay with the choice of words and sentences. If every instruction added to `brief` moves the structural metrics, structure cannot be managed from `brief`.
-
-One misuse appeared as well. A document under condition B called a backup generation a `バージョン` where the specification said generation, and kept the specification's word elsewhere, naming one thing two ways. That breaks another instruction the same `brief` carries.
-
-Pairs with a negative difference are candidates for revising the table. `注釈`→`アノテーション` appears in 3.6% of human documents, 81 occurrences, against none in the AI corpus; `負荷`→`ロード` runs 3.9% against 0.7%, and `応用`→`アプリケーション` 1.6% against none. Such pairs look like they push writers away from a Sino-Japanese word that professionals use normally, which belongs to the false-positive reduction design.
-
-The share of loanwords does not become a metric. The `[rejected]` section of `corpus/baselines.toml` rejected `ja.gairaigo_ratio` as overlapping with humans. This measurement counts word origin among content words only, which is a different method, and does not overturn that rejection.
 
 ## D-55 The substitution table was built on a narrower corpus than the reference, and three pairs failed its own criteria
 
