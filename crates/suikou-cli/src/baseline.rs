@@ -83,6 +83,11 @@ fn build_profile(name: String, spec: &Profile, samples: &Samples) -> Profile {
                 direction: t.direction,
                 severity: t.severity,
                 guidance: t.guidance.clone(),
+                // 行き過ぎの境界は較正しない。Tukey の上側フェンスは片側の
+                // 外れ値を求める道具であり、反対側の境界を導けない。
+                // この較正を文体の基準に使ってはならないことは D-51 にある。
+                overshoot: None,
+                overshoot_guidance: String::new(),
             },
         );
     }
