@@ -79,25 +79,6 @@ pub fn evaluate_with_glossary(
         let Some(&value) = values.get(name) else {
             continue;
         };
-        // 行き過ぎの側を先に見る。両側に出すことはない。
-        // 片方を外れていれば反対側は外れていないため、排他で足りる。
-        if let Some(bound) = t.overshoot {
-            let back = match t.direction {
-                Direction::Above => Direction::Below,
-                Direction::Below => Direction::Above,
-            };
-            if out_of_range(value, bound, back) {
-                document.push(DocumentMetric {
-                    metric: name.clone(),
-                    value,
-                    threshold: bound,
-                    direction: back,
-                    severity: t.severity,
-                    guidance: t.overshoot_guidance.clone(),
-                });
-                continue;
-            }
-        }
         if !out_of_range(value, t.value, t.direction) {
             continue;
         }
@@ -148,44 +129,6 @@ mod tests {
              し|動詞|非自立可能|連用形-一般|和 て|助詞|接続助詞||和 \
              こと|名詞|普通名詞||和 これ|代名詞|||和 する|動詞|非自立可能|終止形-一般|和",
         )
-    }
-
-    // 行き過ぎの検出。指標を下げる目的の書き換えで人間の範囲を割る失敗が
-    // D-27 に記録されている。上限だけを判定すると、この失敗を見逃す。
-    // 実測では、中止法を避ける指示で ja.renyo_per_1k が 5.13 から 1.34 へ落ち、
-    // 15文書のうち3件が 0.000 になった。経緯は D-53 にある。
-    #[test]
-    fn a_metric_below_its_overshoot_bound_is_reported() {
-        let mut p = Profile::builtin("oss").unwrap();
-        let t = p.thresholds.get_mut("ja.renyo_te_ratio").unwrap();
-        t.overshoot = Some(1.79);
-        t.overshoot_guidance = "連用中止を使わなすぎる。人間の範囲へ戻す".to_string();
-        // 連用中止が1件、テ形が2件。比は 0.5 で、行き過ぎの境界 1.79 を下回る。
-        let src = "設定を変更し、確認する。設定を変更して、確認する。設定を変更して、確認する。\n";
-        let d = Document::parse(src);
-        let r = evaluate(&d, Lang::Ja, &morph(), &p);
-        let m = r
-            .document
-            .iter()
-            .find(|m| m.metric == "ja.renyo_te_ratio")
-            .expect("行き過ぎが報告されていない");
-        assert_eq!(m.direction, Direction::Below);
-        assert_eq!(m.threshold, 1.79);
-        assert!(m.guidance.contains("使わなすぎる"), "{:?}", m.guidance);
-    }
-
-    // 行き過ぎの境界を持たない指標は、これまでどおり片側だけを判定する。
-    #[test]
-    fn a_threshold_without_an_overshoot_bound_judges_one_side_only() {
-        let p = Profile::builtin("oss").unwrap();
-        assert!(
-            p.thresholds.values().all(|t| t.overshoot.is_none()),
-            "組み込みの oss はまだ行き過ぎの境界を持たない"
-        );
-        // 連用中止が0件でも、上限しか見ないため報告されない。
-        let d = Document::parse("設定を変更する。設定を変更する。設定を変更する。\n");
-        let r = evaluate(&d, Lang::Ja, &morph(), &p);
-        assert!(!r.document.iter().any(|m| m.metric == "ja.renyo_per_1k"));
     }
 
     #[test]

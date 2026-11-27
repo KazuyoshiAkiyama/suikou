@@ -13,21 +13,6 @@ pub struct Threshold {
     pub direction: Direction,
     pub severity: Severity,
     pub guidance: String,
-    /// 行き過ぎの境界。`direction` の反対側にある。
-    ///
-    /// `value` と `direction` は AI 側の逸脱を捕らえる。この欄は、
-    /// 指標を動かそうとして人間の範囲を割った状態を捕らえる。
-    /// D-27 は漢語率を下げる目的の書き換えで文体が劣化した経緯を記録しており、
-    /// D-53 は中止法を避ける指示で `ja.renyo_per_1k` が 5.13 から 1.34 へ落ち、
-    /// 15文書のうち3件が 0.000 になった実測を記録している。
-    /// 片側だけを判定する実装では、この失敗を検出できない。
-    ///
-    /// 省略できる。省略した指標は従来どおり片側だけを判定する。
-    #[serde(default)]
-    pub overshoot: Option<f64>,
-    /// 行き過ぎたときに出す指示文。`overshoot` を置く場合は併せて書く。
-    #[serde(default)]
-    pub overshoot_guidance: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -103,8 +88,6 @@ pub struct ThresholdPatch {
     pub direction: Option<Direction>,
     pub severity: Option<Severity>,
     pub guidance: Option<String>,
-    pub overshoot: Option<f64>,
-    pub overshoot_guidance: Option<String>,
 }
 
 impl Profile {
@@ -130,12 +113,6 @@ impl Profile {
                     if let Some(g) = &patch.guidance {
                         t.guidance = g.clone();
                     }
-                    if let Some(o) = patch.overshoot {
-                        t.overshoot = Some(o);
-                    }
-                    if let Some(g) = &patch.overshoot_guidance {
-                        t.overshoot_guidance = g.clone();
-                    }
                 }
                 None => {
                     let (Some(value), Some(direction)) = (patch.value, patch.direction) else {
@@ -150,11 +127,6 @@ impl Profile {
                             direction,
                             severity: patch.severity.unwrap_or(Severity::Info),
                             guidance: patch.guidance.clone().unwrap_or_default(),
-                            overshoot: patch.overshoot,
-                            overshoot_guidance: patch
-                                .overshoot_guidance
-                                .clone()
-                                .unwrap_or_default(),
                         },
                     );
                 }
@@ -205,12 +177,6 @@ impl Profile {
                 }
                 if let Some(g) = &patch.guidance {
                     t.guidance = g.clone();
-                }
-                if let Some(o) = patch.overshoot {
-                    t.overshoot = Some(o);
-                }
-                if let Some(g) = &patch.overshoot_guidance {
-                    t.overshoot_guidance = g.clone();
                 }
             }
             // 組み込みに無い指標は型の調整では足さない。
