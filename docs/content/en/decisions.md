@@ -1764,6 +1764,6 @@ Overshoot detection went into `examples/draft_findings.rs`, which prints the hum
 
 `ja.kango_ratio` held near 0.53 under all three conditions, far above the human ceiling of 0.397. The 中止法 instruction does not touch it. It is the one metric no pre-generation instruction has moved. For example, the weakened condition reached 0.5273 against a human ceiling of 0.397. Because D-27 records the danger of lowering it directly, the first step is to find whether it translates into a behavioural instruction at all.
 
-Three limits are on the record. Sonnet wrote the drafts; Opus is unverified. One agent wrote five documents in sequence, so learning carries between documents. Fifteen pairs can only settle effects large enough to separate the medians.
+Four limits are on the record. The no-instruction column measures the 150 documents of `ai_docs_ja`, not a matched pair generated from the same specifications: model and subject both differ, so the saturation account does not rest on a controlled comparison. Sonnet wrote the drafts; Opus is unverified. One agent wrote five documents in sequence, so learning carries between documents. Fifteen pairs can only settle effects large enough to separate the medians.
 
 In the first experiment the writer revised its own output under one condition while the same operation was denied under the other. Those five pairs were excluded, leaving 15. The experiment measures first drafts, and revision by the writer changes what is being measured.
