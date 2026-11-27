@@ -11,11 +11,15 @@ from chunks import aligned, kind
 
 MIN_TOTAL = 20     # 対の合計の出現数の下限。少ない語で決めない
 MIN_SHARE = 2.0    # カタカナ側が漢語側の何倍以上であれば優勢とみなすか
-MAX_KANGO = 60     # 漢語側の出現数の上限。約29万語に対する数である
+MAX_KANGO_PER_100K = 17.9   # 漢語側の出現数の上限。自立語10万語あたりで置く
 #
 # 上限を置く理由は多義語にある。「対象」「対応」「記録」はプロもよく使うが、
 # それはカタカナ語と同じ意味で使っているとは限らない。
 # プロがその漢語をほとんど使っていない場合に限れば、置き換えの対応として信頼できる。
+#
+# 件数ではなく割合で置く。以前は60件という件数であり、自立語33万6千語の
+# コーパスに対する数であった。コーパスを増やすと同じ件数が厳しくなる。
+# 798件のコーパスでは自立語が50万8千語あり、換算すると91件にあたる。
 TAGGER = fugashi.Tagger()
 INLINE = re.compile(r"`[^`]*`|\{\{[^}]*\}\}|\[([^\]]*)\]\([^)]*\)|<[^>]+>")
 
@@ -78,20 +82,22 @@ def main():
     d, out = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
     groups = collections.defaultdict(list)
     for p in sorted(d.glob("*.md")):
-        g = p.name.split("__")[0]
-        if g in ("k8s", "mdn", "vue"):
-            groups[g].append(p)
+        # 接頭辞で分野に分ける。分野を絞らない。以前は k8s、mdn、vue だけを
+        # 数えており、rustbook と react の146件が母数から落ちていた。
+        # 「注釈」は rustbook で141件使われるが、旧の集計では14件に見えていた。
+        groups[p.name.split("__")[0]].append(p)
     per = {g: counts(ps) for g, ps in groups.items()}
     total = collections.Counter()
     for c in per.values():
         total.update(c)
 
+    max_kango = MAX_KANGO_PER_100K * sum(total.values()) / 100_000
     kept, dropped = [], []
     for kan, kata in CANDIDATES:
         a, b = total[kan], total[kata]
         detail = " ".join(f"{g}={per[g][kan]}/{per[g][kata]}" for g in sorted(per))
         share = b / a if a else float("inf")
-        if a + b < MIN_TOTAL or a > MAX_KANGO or share < MIN_SHARE:
+        if a + b < MIN_TOTAL or a > max_kango or share < MIN_SHARE:
             dropped.append((kan, kata, a, b, detail))
             continue
         kept.append((kan, kata, a, b, detail))
@@ -105,8 +111,9 @@ def main():
         f'measured = "{datetime.date.today()}"',
         f"min_total = {MIN_TOTAL}",
         f"min_share = {MIN_SHARE}",
-        f"max_kango = {MAX_KANGO}",
-        'sources = ["kubernetes/website(ja)", "mdn/translated-content(ja)", "vuejs-translations/docs-ja"]',
+        f"max_kango = {max_kango:.1f}",
+        f"max_kango_per_100k = {MAX_KANGO_PER_100K}",
+        f'sources = {sorted(groups)}'.replace("'", '"'),
         "",
         "[pairs]",
     ]

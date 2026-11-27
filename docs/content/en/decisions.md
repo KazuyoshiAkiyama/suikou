@@ -1866,3 +1866,56 @@ One misuse appeared as well. A document under condition B called a backup genera
 Pairs with a negative difference are candidates for revising the table. `注釈`→`アノテーション` appears in 3.6% of human documents, 81 occurrences, against none in the AI corpus; `負荷`→`ロード` runs 3.9% against 0.7%, and `応用`→`アプリケーション` 1.6% against none. Such pairs look like they push writers away from a Sino-Japanese word that professionals use normally, which belongs to the false-positive reduction design.
 
 The share of loanwords does not become a metric. The `[rejected]` section of `corpus/baselines.toml` rejected `ja.gairaigo_ratio` as overlapping with humans. This measurement counts word origin among content words only, which is a different method, and does not overturn that rejection.
+
+## D-55 The substitution table was built on a narrower corpus than the reference, and three pairs failed its own criteria
+
+### Context
+
+`research/lexshift/kata_pairs.py` builds the table behind `register/prefer-katakana`. A pair is kept when the two sides together occur at least 20 times, the katakana side outnumbers the Sino-Japanese side at least twofold, and the Sino-Japanese side stays under a ceiling.
+
+Applying those criteria across all 798 documents of the reference corpus puts eight of the 53 shipped pairs outside them. The denominator is the cause: `kata_pairs.py` counted only the 652 files prefixed k8s, mdn and vue, leaving out 94 rustbook files and 52 react files.
+
+`注釈` occurs 141 times in rustbook, meaning a type annotation. The old tally saw 14 occurrences, below the ceiling of 60. Across the full corpus it occurs 155 times against 103 for `アノテーション`.
+
+This repository's `.suikou/register-allow.toml` had already cancelled `分岐` and `走査`, with the reasons "conditional branching, not a git branch" and "scanning a string, not a scan". A user-side setting was covering for pairs that fail the criteria.
+
+### Decision
+
+The denominator is no longer restricted by field. Files are still grouped by prefix, but every group counts.
+
+The ceiling on the Sino-Japanese side becomes a rate rather than a count: 17.9 occurrences per 100,000 content words.
+
+`注釈`→`アノテーション`, `走査`→`スキャン` and `分岐`→`ブランチ` leave the table.
+
+`段階`→`ステップ` enters the table, and this repository cancels it in the allow list.
+
+`分岐` and `走査` leave the allow list, which no longer needs them.
+
+### Rationale
+
+| Pair | Old Sino | New Sino | New katakana | Criterion failed | Source of the increase |
+|---|---|---|---|---|---|
+| `注釈`→`アノテーション` | 14 | 155 | 103 | ceiling and dominance | rustbook 141 |
+| `分岐`→`ブランチ` | 2 | 35 | 21 | dominance | react 29 |
+| `走査`→`スキャン` | 8 | 33 | 22 | dominance | rustbook 25 |
+| `版`→`バージョン` | 51 | 76 | 477 | old ceiling only | react 7, rustbook 18 |
+| `一覧`→`リスト` | 48 | 69 | 1695 | old ceiling only | react 10, rustbook 11 |
+| `記録`→`ログ` | 59 | 76 | 285 | old ceiling only | react 13, rustbook 4 |
+| `役割`→`ロール` | 54 | 61 | 1545 | old ceiling only | react 3, rustbook 4 |
+| `鍵`→`キー` | 60 | 66 | 630 | old ceiling only | react 2, rustbook 4 |
+
+The ceiling exists to exclude polysemous words, so expressing it as a count ties it to corpus size and tightens as the corpus grows. The old 60 was set against 335,958 content words; across 508,182 it corresponds to 91. As a rate, the five pairs from `版` to `鍵` fall inside the criteria, each with katakana outnumbering Sino-Japanese between 3.7 and 25 times.
+
+Per-field reversal does not become a criterion. `役割`→`ロール` has more Sino-Japanese occurrences in three of five fields yet a 25-fold lead overall, and a reversal count would discard it.
+
+`段階`→`ステップ` sits on the boundary, with katakana at 2.01 times the Sino-Japanese side against a floor of 2.0, and with Sino-Japanese ahead in mdn and rustbook.
+
+Boundary pairs are cancelled on the user's side. `段階`→`ステップ` met the criteria and entered the table, yet it fires five times in this repository, always on `段階5` and similar, the unit of a numbered procedure. D-51 records the same treatment for `検査`→`テスト`.
+
+Firing rates moved from 28.7% to 28.1% on human documents and from 76.7% to 75.3% on AI ones, so discrimination falls from 48.0 to 47.2. That is the price of removing three pairs.
+
+### Consequences
+
+Of the three pairs the false-positive reduction design called suspect, only `注釈` left the table. `負荷`→`ロード` stands at 52 against 465 and `応用`→`アプリケーション` at 11 against 920, both well inside the criteria. The suspicion recorded in D-54 rested on how rarely the AI corpus used them, and rarity in one corpus does not make a pair wrong.
+
+The path by which an allow list hides a defective pair is still open. Collecting the words users cancel would surface pairs that fail the criteria, so a word that keeps reappearing in `.suikou/register-allow.toml` is a reason to suspect the table. The procedure goes on `TASKS.md`.
