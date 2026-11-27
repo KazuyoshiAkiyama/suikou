@@ -18,10 +18,15 @@
 //! 同ファイルは `ja.mattr100` を 0.60 から 0.64 へ緩めるため、
 //! 作業ディレクトリから CLI を実行した場合とは発火率が異なる。
 //!
-//! プロジェクトの設定を一切読まない。`.suikou/register-allow.toml` の許可語も、
+//! プロジェクトの設定をほぼ読まない。`.suikou/register-allow.toml` の許可語も、
 //! `[doctype.<型>]` による規則の除外も適用しない。条件を揃えた物差しにするためである。
 //! この出力を `suikou check` の結果と同じものとして読んではならない。
 //! 設定を適用したこのリポジトリの文書では指摘が出ない場合でも、ここでは出る。
+//!
+//! 例外が1つある。`glossary::entries()` が作業ディレクトリの `.suikou/glossary.toml` を
+//! 読み、同梱の用語集へ重ねる。作業ディレクトリによって `glossary/variant` の件数が変わる。
+//! 条件を比べるときは同じ作業ディレクトリから実行する。
+//! 拾った場合は出力の冒頭にその旨を表示する。
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -60,9 +65,24 @@ fn main() -> anyhow::Result<()> {
 
     let mut local_counts: Vec<f64> = Vec::new();
     let mut metric_counts: Vec<f64> = Vec::new();
-    let mut values: BTreeMap<String, Vec<f64>> = BTreeMap::new();
+    // 値が1件も出なかった指標を出力から落とさないため、鍵を先に埋める。
+    // 条件を比べるとき、行が無いのと 0 件と書いてあるのは別である。
+    // 鍵の集合はプロファイルの閾値から取る。言語の接頭辞で絞る。
+    let prefix = match lang {
+        Lang::Ja => "ja.",
+        Lang::En => "en.",
+    };
+    let mut values: BTreeMap<String, Vec<f64>> = profile
+        .thresholds
+        .keys()
+        .filter(|k| k.starts_with(prefix))
+        .map(|k| (k.clone(), Vec::new()))
+        .collect();
     let mut skipped = 0usize;
 
+    if std::path::Path::new(".suikou/glossary.toml").exists() {
+        println!("注意: 作業ディレクトリの .suikou/glossary.toml を用語集へ重ねている");
+    }
     println!("ファイル\t局所の指摘\t閾値を外れた指標\t地の文あり");
     for path in &files {
         let Ok(src) = std::fs::read_to_string(path) else {
