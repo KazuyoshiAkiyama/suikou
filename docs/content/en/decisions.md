@@ -1767,3 +1767,63 @@ Overshoot detection went into `examples/draft_findings.rs`, which prints the hum
 Four limits are on the record. The no-instruction column measures the 150 documents of `ai_docs_ja`, not a matched pair generated from the same specifications: model and subject both differ, so the saturation account does not rest on a controlled comparison. Sonnet wrote the drafts; Opus is unverified. One agent wrote five documents in sequence, so learning carries between documents. Fifteen pairs can only settle effects large enough to separate the medians.
 
 In the first experiment the writer revised its own output under one condition while the same operation was denied under the other. Those five pairs were excluded, leaving 15. The experiment measures first drafts, and revision by the writer changes what is being measured.
+
+## D-54 The Sino-Japanese gap is a shortfall of katakana, not a run of Sino-Japanese nouns
+
+### Context
+
+`ja.kango_ratio` is the one metric no pre-generation instruction has moved. It held near 0.53 under all three conditions of D-53, far above the human native range of 0.326–0.397. D-27 records that rewriting toward native verbs in order to lower it degraded the register, so no instruction may target the number directly.
+
+The composition of the gap was therefore measured across 693 professional Japanese documents and 150 AI-written ones, over content words whose word origin the dictionary reports.
+
+| Word origin and part of speech | Human | AI | Difference |
+|---|---|---|---|
+| Sino-Japanese nouns | 0.3197 | 0.4550 | +0.1353 |
+| Loanwords, any part of speech | 0.2347 | 0.1572 | −0.0775 |
+| Native verbs | 0.2730 | 0.2307 | −0.0423 |
+| Sino-Japanese adjectival nouns | 0.0276 | 0.0067 | −0.0209 |
+| Native nouns | 0.1047 | 0.1209 | +0.0162 |
+
+Sino-Japanese nouns rise and katakana loanwords fall. That is the gap.
+
+Numerals sit in the denominator as well. They account for 10.73% of AI content words against 3.51% for humans. Excluding them narrows the median gap from 0.3491 against 0.4578 to 0.3387 against 0.4315, so roughly 15% of the gap comes from numerals in tables and numbered steps rather than from register.
+
+### Decision
+
+No instruction asks for a lower Sino-Japanese ratio. The instruction asks for katakana instead.
+
+The top five pairs of the substitution table go into `brief` at Balanced and Detailed: `一覧`→`リスト`, `記録`→`ログ`, `版`→`バージョン`, `経路`→`パス`, `分岐`→`ブランチ`.
+
+No rule inspects runs of Sino-Japanese nouns.
+
+The definition of `ja.kango_ratio` stays as it is; numerals remain in the denominator.
+
+### Rationale
+
+The grounds for the katakana instruction are per-pair document rates, reproducible with `examples/kata_rank.rs`.
+
+| Pair | Human | AI | Difference |
+|---|---|---|---|
+| `一覧`→`リスト` | 6.2% | 36.0% | +29.8 |
+| `記録`→`ログ` | 6.6% | 34.7% | +28.0 |
+| `版`→`バージョン` | 2.9% | 24.0% | +21.1 |
+| `経路`→`パス` | 0.3% | 13.3% | +13.0 |
+| `分岐`→`ブランチ` | 0.7% | 10.0% | +9.3 |
+
+`検査`→`テスト` (+8.9) and `試験`→`テスト` (+9.0) stay out. Both collapse onto the same katakana word, and D-51 records that the mapping inverts by field: in this repository `検査` names the lint inspection and `テスト` names `cargo test`. A pre-generation instruction would apply mechanically a pair that needs the meaning read first.
+
+The table holds 53 pairs. Writing all of them into the instruction would inflate the output, so the rest stay with the `check`, which reports them with a position. `register/prefer-katakana` carries a position, which is what lets it sit in both layers.
+
+Leaving runs of Sino-Japanese nouns alone follows from an error in the first measurement. Runs of two or more came out at 5.064 against 14.625 per thousand characters, a factor of 2.9. Those were numerals: `256` splits into the three tokens 2, 5 and 6, each a noun of Sino-Japanese origin, so every three-digit number counted as a run of three. With numerals excluded, runs of two or more are 3.576 against 8.477 and runs of three or more are 0.177 against 0.371.
+
+The words behind the remaining runs are not defects either. On the human side they are `構造体定義`, `浮動小数点数` and `支援技術製品`; on the AI side `最終更新時刻`, `加工予定表` and `対応機種一覧`. Both sides are domain terminology, and splitting them produces an error. For instance, breaking `浮動小数点数` into separate nouns leaves a phrase that names nothing. The guidance in `CLAUDE.md` to avoid runs of Sino-Japanese nouns is not supported by measurement.
+
+Leaving the definition alone is a calibration matter. Removing numerals from the denominator would mean recalibrating the values in `corpus/baselines.toml` and the 0.64 threshold of `oss`. `ja.kango_ratio` is an info-level reference value, and the precision gained does not pay for the recalibration.
+
+### Consequences
+
+Whether the katakana instruction changes word choice in a first draft is unmeasured. It needs matched pairs generated from the same specifications. As in the first experiment of D-53, the existing `brief` may already have saturated the effect.
+
+Pairs with a negative difference are candidates for revising the table. `注釈`→`アノテーション` appears in 3.6% of human documents, 81 occurrences, against none in the AI corpus; `負荷`→`ロード` runs 3.9% against 0.7%, and `応用`→`アプリケーション` 1.6% against none. Such pairs look like they push writers away from a Sino-Japanese word that professionals use normally, which belongs to the false-positive reduction design.
+
+The share of loanwords does not become a metric. The `[rejected]` section of `corpus/baselines.toml` rejected `ja.gairaigo_ratio` as overlapping with humans. This measurement counts word origin among content words only, which is a different method, and does not overturn that rejection.
