@@ -1822,7 +1822,28 @@ Leaving the definition alone is a calibration matter. Removing numerals from the
 
 ### Consequences
 
-Whether the katakana instruction changes word choice in a first draft is unmeasured. It needs matched pairs generated from the same specifications. As in the first experiment of D-53, the existing `brief` may already have saturated the effect.
+The katakana instruction does change word choice in a first draft. Fifteen specifications fixed the title and the facts, and the only difference between conditions was the two lines in `brief`. The protocol is in `research/kata_effect/`.
+
+| Pair | Condition A | Condition B |
+|---|---|---|
+| `一覧`→`リスト` | 2/0 | 1/1 |
+| `記録`→`ログ` | 9/1 | 1/14 |
+| `版`→`バージョン` | 0/0 | 0/6 |
+| `経路`→`パス` | 3/0 | 1/0 |
+| `分岐`→`ブランチ` | 0/0 | 0/4 |
+| Total | 14/1 | 3/25 |
+
+Each cell counts occurrences of the Sino-Japanese word and of the katakana word. The median `ja.kango_ratio` fell from 0.5135 to 0.4607. This is the first measurement in which a pre-generation instruction moved that metric; the three conditions of D-53 sat at 0.5486, 0.5500 and 0.5273.
+
+The effect concentrates in `記録`→`ログ`: of 15 matched pairs, five dropped the Sino-Japanese word and one added it. `版`→`バージョン` and `分岐`→`ブランチ` show introduction rather than substitution, since condition A used neither word while condition B used the katakana one six and four times. `一覧` and `経路` occurred only twice and three times under condition A, too few to judge.
+
+No unnatural inflection appeared. The form `ログする` occurs nowhere in the 15 documents. Mechanical replacement would produce it from `記録する`, which is why these pairs stay in the layer that reads the meaning first.
+
+A side effect came with it. The prose share fell from 0.8950 to 0.7567, turning an excess over the human range of 0.816–0.847 into a shortfall. The share of list lines rose for every writer, and the documents came out 18% shorter on average. The median count of metrics outside their threshold rose from one to two.
+
+The cause of that side effect is not isolated. Nothing separates the content of the instruction from the mere addition of a line to `brief`. A third condition adds an inert line of the same length, and its result becomes the price of adding any instruction to `brief`.
+
+One misuse appeared as well. A document under condition B called a backup generation a `バージョン` where the specification said generation, and kept the specification's word elsewhere, naming one thing two ways. That breaks another instruction the same `brief` carries.
 
 Pairs with a negative difference are candidates for revising the table. `注釈`→`アノテーション` appears in 3.6% of human documents, 81 occurrences, against none in the AI corpus; `負荷`→`ロード` runs 3.9% against 0.7%, and `応用`→`アプリケーション` 1.6% against none. Such pairs look like they push writers away from a Sino-Japanese word that professionals use normally, which belongs to the false-positive reduction design.
 
