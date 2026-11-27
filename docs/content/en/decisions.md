@@ -1852,7 +1852,22 @@ Condition B produced `トークン` ten times and condition E produced `キャ�
 
 A boundary sentence stopped the spread. Condition F added "do not replace words that are not listed here; keep the words the specification or the design supplied", and every replacement target came out at zero. The specified words survived and only the listed pairs moved.
 
-What ships is condition F minus one pair. `分岐`→`ブランチ` was still handed over in condition F, and the measurement in D-55 removed it from the table. Three pairs remain: `記録`→`ログ`, `版`→`バージョン` and `経路`→`パス`. That exact form is unmeasured.
+What ships is condition F minus one pair. `分岐`→`ブランチ` was still handed over in condition F, and the measurement in D-55 removed it from the table. Three pairs remain: `記録`→`ログ`, `版`→`バージョン` and `経路`→`パス`.
+
+That form was measured too, as condition G.
+
+| Measure | Condition A | Condition G |
+|---|---|---|
+| Sino/katakana | 14/1 | 1/12 |
+| `ja.kango_ratio` | 0.5135 | 0.5310 |
+| `ja.prose_ratio` | 0.8950 | 0.8647 |
+| `ja.list_ratio` | 0.2143 | 0.2308 |
+| Median local findings | 5 | 4 |
+| Characters | 439 | 428 |
+
+The three pairs moved and the specified words stayed: `証票` 13 times, `指紋` five, `切り戻し` four, `保持` 21, with every replacement target at zero. The structural metrics barely moved.
+
+`ja.kango_ratio` came out at 0.5310, above condition A's 0.5135. No pre-generation instruction has moved that metric, and the statement in D-53 stands. What the katakana instruction achieves is the register of particular words, not a lower Sino-Japanese ratio.
 
 Adding one line to `brief` is therefore not neutral. Besides the metric it targets, each instruction moves the structural metrics its own way: condition C wrote no list at all while condition B rose to 0.3077, and the spread between conditions is wider than the human range of 0.159–0.172.
 
@@ -1909,4 +1924,6 @@ Firing rates moved from 28.7% to 28.1% on human documents and from 76.7% to 75.3
 
 Of the three pairs the false-positive reduction design called suspect, only `注釈` left the table. `負荷`→`ロード` stands at 52 against 465 and `応用`→`アプリケーション` at 11 against 920, both well inside the criteria. The suspicion recorded in D-54 rested on how rarely the AI corpus used them, and rarity in one corpus does not make a pair wrong.
 
-The path by which an allow list hides a defective pair is still open. Collecting the words users cancel would surface pairs that fail the criteria, so a word that keeps reappearing in `.suikou/register-allow.toml` is a reason to suspect the table. The procedure goes on `TASKS.md`.
+`research/lexshift/audit_pairs.py` closes the path by which an allow list hides a defective pair. Given the table, an allow list and a corpus, it lists the pairs that fail the criteria and the pairs an allow list is covering for. It imports the criteria from `kata_pairs.py` rather than restating them.
+
+Across the corrected table of 51 pairs, no pair fails the criteria. All nine pairs this repository cancels — `段階`, `記録`, `一覧`, `検査`, `比率`, `層`, `経路`, `事例`, `実体` — meet them, each cancelled because the field gives the word a different sense. None of them is a defect in the table.
