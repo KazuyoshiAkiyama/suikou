@@ -72,6 +72,8 @@ struct Tally {
     /// そのうち文頭が接続表現であるもの。
     first_head: usize,
     later_head: usize,
+    /// 文ごとの字数。空白を除いて数える。
+    lengths: Vec<usize>,
 }
 
 fn scan(dir: &str) -> std::io::Result<Tally> {
@@ -90,6 +92,7 @@ fn scan(dir: &str) -> std::io::Result<Tally> {
         later: 0,
         first_head: 0,
         later_head: 0,
+        lengths: Vec::new(),
     };
     let mut files: Vec<_> = std::fs::read_dir(Path::new(dir))?
         .filter_map(|e| e.ok().map(|e| e.path()))
@@ -109,6 +112,8 @@ fn scan(dir: &str) -> std::io::Result<Tally> {
         for line in doc.prose().lines() {
             for (idx, s) in split_sentences_ja(line).iter().enumerate() {
                 t.sentences += 1;
+                t.lengths
+                    .push(s.chars().filter(|c| !c.is_whitespace()).count());
                 let head = s.trim();
                 let mut hit = false;
                 for (i, h) in HEADS.iter().enumerate() {
@@ -178,6 +183,24 @@ fn main() -> std::io::Result<()> {
     print!("\n段落の2文目以降で接続表現");
     for t in &tallies {
         print!("\t{:.1}%", per100(t.later_head, t.later));
+    }
+    print!("\n一文の字数の中央値");
+    for t in &tallies {
+        let mut v = t.lengths.clone();
+        v.sort_unstable();
+        let m = if v.is_empty() { 0 } else { v[v.len() / 2] };
+        print!("\t{m}");
+    }
+    print!("\n一文の字数の90%分位");
+    for t in &tallies {
+        let mut v = t.lengths.clone();
+        v.sort_unstable();
+        let m = if v.is_empty() {
+            0
+        } else {
+            v[(v.len() * 9 / 10).min(v.len() - 1)]
+        };
+        print!("\t{m}");
     }
     print!("\n段落あたりの文数");
     for t in &tallies {

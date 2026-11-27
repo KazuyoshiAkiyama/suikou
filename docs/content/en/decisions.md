@@ -1927,3 +1927,52 @@ Of the three pairs the false-positive reduction design called suspect, only `注
 `research/lexshift/audit_pairs.py` closes the path by which an allow list hides a defective pair. Given the table, an allow list and a corpus, it lists the pairs that fail the criteria and the pairs an allow list is covering for. It imports the criteria from `kata_pairs.py` rather than restating them.
 
 Across the corrected table of 51 pairs, no pair fails the criteria. All nine pairs this repository cancels — `段階`, `記録`, `一覧`, `検査`, `比率`, `層`, `経路`, `事例`, `実体` — meet them, each cancelled because the field gives the word a different sense. None of them is a defect in the table.
+
+## D-56 SKILL.md moves the marking of sentence relations, and the wording sets the amount
+
+### Context
+
+The density of markers that signal a sentence's intent differs sharply between human and AI writing. Among sentences after the first in a paragraph, 16.1% carry a marker across 35,626 sentences of professional Japanese translation, against 1.3% across 4,867 sentences of AI writing. T31 holds the measurement.
+
+The layers differ in effect. A first draft written with `brief` sits at 0.9% and does not move. A first draft written with `skills/ja-style/SKILL.md` reaches 8.5%. Against the question D-53 left open — whether the same content works in the optional layer or only in the recommended one — the SKILL.md side moves it.
+
+The current SKILL.md names only two markers, in one line: state a reason with `〜ためである` and introduce an example with `具体的には`, `たとえば` or `具体例として`. Those two are the only ones at human level. Across the nine Japanese documents of this repository, `ためである` appears 3.87 times per 100 sentences against 0.00 in the professional corpus, and `具体的には` 0.14 against 0.03. The markers it does not name sit at zero: `例えば` 0.00 against 1.75, `つまり` 0.00 against 0.47.
+
+`superpowers:writing-skills` asks that the form of the guidance match the form of the failure. Prohibitions plus a rationalization table work when a rule gets broken under pressure; when the output has the wrong shape, stating what the output IS works, and a prohibition backfires. This case is the second kind.
+
+### Decision
+
+A table of relations and markers goes into `skills/ja-style/SKILL.md`, covering condition, purpose, means, reason, consequence, contrast, comparison, example and restatement.
+
+The table is the list of words to choose from. It says so, and says it is not a reason to mark more places.
+
+A condition limits where markers go: reread the sentence without one, and mark only where the relation to the previous sentence is not determined.
+
+A step asks the user when a paragraph's intent is undecided. The granularity is the paragraph; no step asks about intent sentence by sentence.
+
+The median sentence length target of 45 characters goes away.
+
+### Rationale
+
+Three wordings were compared across the same 15 specifications.
+
+| Wording | Marked, after the first sentence | Sentence-initial connective |
+|---|---|---|
+| Current: names a reason and an example marker | 8.5% | 6.4% |
+| Table, asking that relations be marked after the first sentence | 36.8% | 23.3% |
+| Table, asking for a marker only where the relation is undetermined | 10.5% | 7.8% |
+| Professional Japanese translation | 16.1% | 9.9% |
+
+The wording sets the amount, exactly as D-53 found for the 中止法. The strong wording overshoots to 2.3 times the human rate.
+
+Dropping the length target follows from its being ignored under all three wordings: median sentence length came out at 27, 25 and 25 characters against the stated 45, while humans write 41 in translation and 35 natively. D-53 records that numeric targets are not obeyed.
+
+Asking for subordinate clauses in a single sentence had no effect. With that instruction the 90th percentile of sentence length was 38 characters; without it, 36. Humans sit at 75 and 65. The instruction came out again.
+
+### Consequences
+
+The human rate of 16.1% is not reached. A wording between 10.5% and 36.8% remains to be found, and that is the next measurement.
+
+Per-marker differences are unmeasured. Which of the nine relations get used, and which stay unused, is unknown.
+
+Sentence length moved under none of the three wordings. The inability to build a long sentence is a separate problem from marker density: without subordinate clauses, the markers for condition, purpose and means can only sit across a sentence boundary.
