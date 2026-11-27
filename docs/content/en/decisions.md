@@ -1841,7 +1841,25 @@ No unnatural inflection appeared. The form `ログする` occurs nowhere in the 
 
 A side effect came with it. The prose share fell from 0.8950 to 0.7567, turning an excess over the human range of 0.816–0.847 into a shortfall. The share of list lines rose for every writer, and the documents came out 18% shorter on average. The median count of metrics outside their threshold rose from one to two.
 
-The cause of that side effect is not isolated. Nothing separates the content of the instruction from the mere addition of a line to `brief`. A third condition adds an inert line of the same length, and its result becomes the price of adding any instruction to `brief`.
+A third condition isolated the cause. An inert line of the same length went into the same position, asking only that the register stay uniform; `research/kata_effect/README.md` holds its exact wording.
+
+| Measure | Condition A | Condition B, katakana | Condition C, inert line |
+|---|---|---|---|
+| Sino-Japanese total | 14 | 3 | 8 |
+| Katakana total | 1 | 25 | 1 |
+| `ja.kango_ratio` | 0.5135 | 0.4607 | 0.5306 |
+| `ja.prose_ratio` | 0.8950 | 0.7567 | 1.0000 |
+| `ja.list_ratio` | 0.2143 | 0.3077 | 0.0000 |
+| `ja.demonstrative_per_1k` | 5.168 | 5.970 | 2.959 |
+| Mean characters | 439 | 361 | 395 |
+
+Word choice follows the content of the instruction. Condition C used one katakana word, the same as condition A, and its `ja.kango_ratio` of 0.5306 sits above condition A. One extra line by itself moves no vocabulary.
+
+The structural metrics also follow the content of the instruction, in the opposite direction. Condition C wrote no list at all, putting `ja.list_ratio` at 0.0000, while condition B rose to 0.3077. The spread between conditions is wider than the human range of 0.159–0.172.
+
+Adding one line to `brief` is therefore not neutral. Besides the metric it targets, each instruction moves the structural metrics its own way. The path from wording to structure is unknown: condition B listed five pairs with arrows while condition C was a sentence, which suggests the shape of the instruction transfers to the shape of the output, but that is unmeasured.
+
+The result supports the division of layers. Structure belongs to hooks, and instructions in `brief` stay with the choice of words and sentences. If every instruction added to `brief` moves the structural metrics, structure cannot be managed from `brief`.
 
 One misuse appeared as well. A document under condition B called a backup generation a `バージョン` where the specification said generation, and kept the specification's word elsewhere, naming one thing two ways. That breaks another instruction the same `brief` carries.
 
