@@ -2033,3 +2033,70 @@ The licence terms of the three language resources stay unchecked: the Kyoto Univ
 The measurement has a limit. Triples are taken from a three-token window, so a pair with a word between its parts is missed and the reference holds fewer distinct pairs than it should. Taking them correctly requires dependency parsing.
 
 `examples/colloc_floor.rs` stays, so the same judgement can be repeated against another corpus.
+
+## D-58 Figures come from a generator, and their density sits above the measurement
+
+### Context
+
+The design primer was written as HTML, yet its figures did not reach the reader. Two causes stood behind that.
+
+The first generation emitted broken SVG. Escaping was insufficient where the mxfile goes into the `content` attribute, leaving raw quotes inside an attribute value. Regenerating fixed the files, but a figure loaded through `<img>` lets the browser keep the broken version in its cache.
+
+The figures themselves were weak. Boxes carried names and the arrows carried no words. The `diagrams` guidance of Claude's artifacts server rejects that shape by name, calling it a restated option list.
+
+### Decision
+
+Figures live as `.drawio.svg`, emitted by a generator that writes the SVG and the mxfile together. `research/figures/make_primer_figures.py` is that generator.
+
+Figures go into HTML inline. An SVG loaded through `<img>` does not inherit `currentColor` and cannot follow a light or dark theme, and inlining also removes the relative-path and cache failure modes.
+
+The generator numbers the figures in order of appearance; a human numbering them breaks when sections move.
+
+Arrows carry words. Diagrams depict the mechanism rather than the name. A figure holds three to six boxes.
+
+Density sits above the measurement: for design, overview and explanatory doctypes, one figure per major section, around 1.5 per thousand characters.
+
+Hugo or Zensical is the default for documents.
+
+`skills/figures/SKILL.md` holds the rules together with the sources.
+
+References go at the end of the document or of the chapter.
+
+### Rationale
+
+The share of human technical documents carrying a figure was measured, excluding code blocks.
+
+| Corpus | Documents | With a figure | Median per 1000 characters |
+|---|---|---|---|
+| Japanese how-to documents | 200 | 26% | 0.75 |
+| Vue, Japanese translation | 52 | 25% | 0.20 |
+| React, Japanese translation | 52 | 23% | 0.34 |
+| Kubernetes, Japanese translation | 284 | 9% | 0.18 |
+| Rust Book, Japanese translation | 94 | 9% | 0.26 |
+| MDN, Japanese translation | 300 | 4% | 0.35 |
+
+None of the nine Japanese documents in this repository carries a figure.
+
+That measurement does not set the ceiling. The decision is the owner's, for two reasons.
+
+The sample is skewed. It holds API documentation and introductory books, with no design documents and no decision records, so the doctype where figures help most is absent.
+
+The absence reflects the cost of drawing. Long-standing documentation was written before a text format such as SVG was common, when drawing a figure by hand was expensive, so leaving figures out was a consequence of cost rather than evidence that readers did not want them.
+
+Holding a figure to three to six boxes follows IDEF0, which sets that range per diagram and whose implementations warn outside it. A strip of elements of one kind counts as one.
+
+The 4.5:1 contrast ratio between lines, text and background follows the AWS networking guidance.
+
+Limiting the diagram types to four follows the finding that the UML types used in practice are few.
+
+A figure goes immediately after the text first refers to it, numbered in order of appearance, with the explanation in the caption. Engineering writing guides agree on that shape.
+
+Source types stay distinguished. The artifacts guidance is first-hand. IDEF0, AWS and the university guides are second-hand summaries from search, and their full text is unverified.
+
+### Consequences
+
+The primer now carries ten figures, 1.51 per thousand characters across 6,604 characters of prose.
+
+Two false positives turned up and were cancelled in the allow list. `語種` draws `register/rare-wago` because the dictionary returns `語り草` as its lexeme. `矢印`, `箱` and `言葉` draw the same rule because the reference corpus is API documentation, where the vocabulary of diagrams is thin.
+
+Explanatory sentences no longer sit inside the drawing. The earlier figures carried notes inside the SVG; those moved to the caption.

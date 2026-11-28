@@ -259,6 +259,8 @@ Documentation in this repository follows these writing conventions.
 - Write each section to answer the question implied by its heading.
 - Call one thing by the same name throughout; a reader cannot tell from the words alone that two of them denote the same thing.
 - Do not restate the previous paragraph's subject as a noun when a paragraph opens; point back to it with `この`, `その`, or `これら`.
+- Place references and citations at the end of the document or of the chapter, never as a list in the middle of the prose.
+- Follow `skills/figures/SKILL.md` for deciding on and drawing figures: a generator emits the `.drawio.svg`, and every arrow carries a word.
 - Escape Hugo shortcodes when quoting them, because Hugo evaluates shortcodes even inside code spans.
 
 The same-name rule and the point-back rule are behaviours chosen for the metrics they move: `ja.mattr100` and `ja.demonstrative_per_1k`. `suikou brief` emits both at the `balanced` and `detailed` levels. For example, a page that calls one value a threshold in one section and a cutoff in the next asks the reader to decide whether those are the same quantity.
