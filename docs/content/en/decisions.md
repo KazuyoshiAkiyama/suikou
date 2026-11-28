@@ -2106,3 +2106,31 @@ The site stylesheet holds the figure styling, so no chapter carries a look of it
 Two false positives turned up and were cancelled in the allow list. `語種` draws `register/rare-wago` because the dictionary returns `語り草` as its lexeme. `矢印`, `箱` and `言葉` draw the same rule because the reference corpus is API documentation, where the vocabulary of diagrams is thin.
 
 Explanatory sentences no longer sit inside the drawing. The earlier figures carried notes inside the SVG; those moved to the caption.
+
+## D-59 The review harness targets Zensical first
+
+### Context
+
+The review harness lets a reader open a built document in a browser and attach comments to it. Its input is a directory of built output, so no generator is assumed.
+
+D-49 keeps this documentation site on Hugo, because the site ships two languages from one build and Zensical cannot do that. Read on its own, that decision would also fix the verification target as Hugo.
+
+### Decision
+
+The review harness targets Zensical first. Its test material is output from Zensical 0.1.4. Hugo is covered by this repository's own documentation.
+
+The site itself stays on Hugo. D-49 stands.
+
+### Rationale
+
+D-49 chose a generator for one site. The range a tool can handle is a separate question, and one repository's constraint is no reason to narrow it.
+
+Zensical's output was measured before the design settled. `docs/design.md` lands at `site/design/index.html`. Pages link to each other relatively, so the links resolve wherever the tree is served from. `sitemap.xml` carries absolute URLs derived from `site_url`, which gives the path prefix. The body sits inside `article.md-content__inner`.
+
+Hugo's output differs. It writes the `baseURL` path into every link, so serving the tree anywhere else yields 404 for links and stylesheets. Handling both shapes is what makes the generator-agnostic claim stand.
+
+### Consequences
+
+Prefix detection reads `sitemap.xml` first, since both generators emit it, and falls back to `<link rel="canonical">`.
+
+The script looks for the body container starting from `article.md-content__inner`.
