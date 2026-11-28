@@ -45,6 +45,8 @@ fn render_ja(dt: &DocType, dt_id: &str, target: &str) -> String {
     );
     out.push_str(
         "各節に、その節で述べる主張を一行で書く。書けない節は、まだ考えが足りていない。\n\
+         各節の段落と、段落ごとの意図も書く。意図は 条件、目的、手段、理由、帰結、逆接、対比、\
+         例示、換言 から選ぶ。決められない段落は利用者へ問う。\n\
          承認を得てから本文を書く。本文を書いたあとに構成を変えた場合は、この文書も直す。\n\n",
     );
     for s in &dt.sections {
@@ -61,7 +63,8 @@ fn render_ja(dt: &DocType, dt_id: &str, target: &str) -> String {
         if !s.scale(lang).is_empty() {
             out.push_str(&format!("どれだけ: {}\n", s.scale(lang)));
         }
-        out.push_str("主張: \n\n");
+        out.push_str("主張: \n");
+        out.push_str("段落と意図: \n\n");
     }
     out.push_str("## 書き方\n\n");
     out.push_str(&writing_rules(lang));
@@ -76,8 +79,11 @@ fn render_en(dt: &DocType, dt_id: &str, target: &str) -> String {
     );
     out.push_str(
         "Write the claim each section makes, in one line. A section you cannot fill in is a \
-         section you have not thought through yet.\nGet the plot approved before writing the \
-         body. If the structure changes while writing, change this document too.\n\n",
+         section you have not thought through yet.\nList the paragraphs of each section with \
+         the intent of each: condition, purpose, means, reason, consequence, contrast, \
+         comparison, example or restatement. Ask the user about a paragraph whose intent you \
+         cannot settle.\nGet the plot approved before writing the body. If the structure \
+         changes while writing, change this document too.\n\n",
     );
     for s in &dt.sections {
         let name = s
@@ -93,7 +99,8 @@ fn render_en(dt: &DocType, dt_id: &str, target: &str) -> String {
         if !s.scale(lang).is_empty() {
             out.push_str(&format!("How much: {}\n", s.scale(lang)));
         }
-        out.push_str("Claim: \n\n");
+        out.push_str("Claim: \n");
+        out.push_str("Paragraphs and intent: \n\n");
     }
     out.push_str("## How to write it\n\n");
     out.push_str(&writing_rules(lang));
@@ -195,6 +202,42 @@ mod tests {
     fn the_claim_line_is_left_blank() {
         assert!(render(dt("decision"), "decision", Lang::Ja, "x.md").contains("主張: \n"));
         assert!(render(dt("decision"), "decision", Lang::En, "x.md").contains("Claim: \n"));
+    }
+
+    // 段落ごとの意図を書く枠。文の関係を標識するには、段落の意図が先に要る。
+    // 一文ごとの意図は粒度が細かすぎるため、段落で止める。経緯は D-56 にある。
+    #[test]
+    fn each_section_asks_for_the_intent_of_its_paragraphs() {
+        for (lang, field) in [
+            (Lang::Ja, "段落と意図: \n"),
+            (Lang::En, "Paragraphs and intent: \n"),
+        ] {
+            let out = render(dt("design"), "design", lang, "x.md");
+            let sections = dt("design").sections.len();
+            assert_eq!(
+                out.matches(field).count(),
+                sections,
+                "{lang:?} の意図の欄が節の数と合わない"
+            );
+        }
+    }
+
+    // 意図が決まらない段落は利用者へ問う。書き手が勝手に決めると、
+    // 標識が文の関係と合わない。
+    #[test]
+    fn the_plot_names_the_relations_and_asks_when_undecided() {
+        let ja = render(dt("howto"), "howto", Lang::Ja, "x.md");
+        for relation in [
+            "条件", "目的", "手段", "理由", "帰結", "逆接", "対比", "例示", "換言",
+        ] {
+            assert!(ja.contains(relation), "{relation} が無い");
+        }
+        assert!(ja.contains("利用者"));
+        let en = render(dt("howto"), "howto", Lang::En, "x.md");
+        for relation in ["condition", "purpose", "means", "reason"] {
+            assert!(en.contains(relation), "{relation} missing");
+        }
+        assert!(en.to_lowercase().contains("ask"));
     }
 
     #[test]

@@ -1975,4 +1975,6 @@ The human rate of 16.1% is not reached. A wording between 10.5% and 36.8% remain
 
 Per-marker differences are unmeasured. Which of the nine relations get used, and which stay unused, is unknown.
 
+The output of `suikou plot` gained a `Paragraphs and intent` field: each section lists its paragraphs with an intent, and a paragraph whose intent cannot be settled goes to the user as a question. `writing_rules` is shared with `brief` and stays untouched, because anything added to `brief` moves the structural metrics (D-54).
+
 Sentence length moved under none of the three wordings. The inability to build a long sentence is a separate problem from marker density: without subordinate clauses, the markers for condition, purpose and means can only sit across a sentence boundary.

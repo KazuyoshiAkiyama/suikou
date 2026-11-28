@@ -229,7 +229,7 @@ Authoring begins with an outline rather than full prose.
 suikou plot docs/content/en/example.md --doctype design
 ```
 
-This command creates a plan file under `.suikou/plans/` listing each section heading alongside the question that section must answer. Enter each section's claim in one line and obtain approval before writing the prose; any claim that cannot be stated in one line indicates an under-developed section.
+This command creates a plan file under `.suikou/plans/` listing each section heading alongside the question that section must answer. Enter each section's claim in one line and obtain approval before writing the prose; any claim that cannot be stated in one line indicates an under-developed section. The `Paragraphs and intent` field takes the paragraphs of that section with the intent of each; ask the user about a paragraph whose intent cannot be settled.
 
 Plan files remain excluded from version control because they capture intermediate planning rather than final deliverables. When the document structure changes during drafting, update the plan file accordingly, since `structure/plot-mismatch` flags discrepancies between the document and its plan.
 
