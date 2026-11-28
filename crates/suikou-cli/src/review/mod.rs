@@ -187,7 +187,10 @@ fn serve_file(path: &str, state: &Arc<Mutex<State>>, base: &str) -> Vec<u8> {
 }
 
 /// 本文へ入れるのは読み込みの指示だけとする。script の本体は別に配信する。
-const SCRIPT_TAG: &str = "document.currentScript.insertAdjacentHTML('afterend', '<scr'+'ipt src=\"/__review/review.js\" defer></scr'+'ipt>');";
+///
+/// `insertAdjacentHTML` で作った script は実行されない。要素を組み立てて
+/// 繋ぐ形にする。
+const SCRIPT_TAG: &str = "var s=document.createElement('script');s.src='/__review/review.js';s.defer=true;document.head.appendChild(s);";
 
 fn content_type(path: &Path) -> &'static str {
     match path.extension().and_then(|e| e.to_str()).unwrap_or("") {
