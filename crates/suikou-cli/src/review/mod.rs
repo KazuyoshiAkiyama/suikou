@@ -131,11 +131,30 @@ fn route(req: &Request, state: &Arc<Mutex<State>>, base: &str) -> Vec<u8> {
                     "外部からの要求".as_bytes(),
                 );
             }
-            match add_comment(req, state) {
+            match add_comment(req, state, base) {
                 Ok(c) => http::response(
                     200,
                     "application/json; charset=utf-8",
                     as_json(&c).to_string().as_bytes(),
+                ),
+                Err(e) => {
+                    http::response(400, "text/plain; charset=utf-8", e.to_string().as_bytes())
+                }
+            }
+        }
+        ("POST", "/__review/delete") => {
+            if !http::origin_ok(req) {
+                return http::response(
+                    403,
+                    "text/plain; charset=utf-8",
+                    "外部からの要求".as_bytes(),
+                );
+            }
+            match delete_comment(req, state) {
+                Ok(n) => http::response(
+                    200,
+                    "application/json; charset=utf-8",
+                    json!({ "count": n }).to_string().as_bytes(),
                 ),
                 Err(e) => {
                     http::response(400, "text/plain; charset=utf-8", e.to_string().as_bytes())
@@ -224,7 +243,7 @@ fn as_json(c: &Comment) -> Value {
     })
 }
 
-fn add_comment(req: &Request, state: &Arc<Mutex<State>>) -> Result<Comment> {
+fn add_comment(req: &Request, state: &Arc<Mutex<State>>, base: &str) -> Result<Comment> {
     let v: Value = serde_json::from_slice(&req.body).context("JSON を解釈できない")?;
     let get = |k: &str| v.get(k).and_then(|x| x.as_str()).unwrap_or("").to_string();
     let page = get("page");
@@ -238,7 +257,7 @@ fn add_comment(req: &Request, state: &Arc<Mutex<State>>) -> Result<Comment> {
     let id = s.next_id;
     s.next_id += 1;
 
-    let rel = page_rel(&page, &s.built);
+    let rel = page_rel(&page, base);
     let file = resolve::source_file(&s.content, &rel)
         .or_else(|| resolve::find_by_text(&s.content, &block));
     let mut comment = Comment {
@@ -285,12 +304,38 @@ fn add_comment(req: &Request, state: &Arc<Mutex<State>>) -> Result<Comment> {
 
 /// 画面の経路から、原文を探すための相対の経路を作る。
 ///
-/// 接頭辞はコメントの `page` に含まれる。成果物の中の経路と同じ形にするため、
-/// 先頭の区切りと末尾の `index.html` を除く。
-fn page_rel(page: &str, _built: &Path) -> String {
+/// 接頭辞はコメントの `page` に含まれる。外さないと、接頭辞を持つサイトでは
+/// 経路からの特定が必ず外れる。末尾の `index.html` も除く。
+fn page_rel(page: &str, base: &str) -> String {
     let p = page.split(['?', '#']).next().unwrap_or("");
     let p = p.trim_end_matches("index.html");
-    p.trim_matches('/').to_string()
+    let p = p.trim_matches('/');
+    let base = base.trim_matches('/');
+    let rel = if base.is_empty() {
+        p
+    } else {
+        p.strip_prefix(base).unwrap_or(p).trim_matches('/')
+    };
+    // 原文のディレクトリの外は探さない。
+    if rel
+        .split('/')
+        .any(|seg| seg == ".." || seg.contains([':', '\\']))
+    {
+        return String::new();
+    }
+    rel.to_string()
+}
+
+/// 置いたコメントを1件取り消す。
+fn delete_comment(req: &Request, state: &Arc<Mutex<State>>) -> Result<usize> {
+    let v: Value = serde_json::from_slice(&req.body).context("JSON を解釈できない")?;
+    let id = v.get("id").and_then(|x| x.as_u64()).unwrap_or(0) as u32;
+    let mut s = state.lock().expect("状態を取れる");
+    s.review.comment.retain(|c| c.id != id);
+    if let Some(path) = s.file.clone() {
+        store::save(&path, &s.review)?;
+    }
+    Ok(s.review.comment.len())
 }
 
 fn finish(state: &Arc<Mutex<State>>) -> Result<usize> {

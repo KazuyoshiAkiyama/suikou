@@ -60,9 +60,14 @@
     if (!block || !root.contains(block)) return;
 
     const text = block.textContent;
-    const at = text.indexOf(quote);
-    const before = at > 0 ? text.slice(Math.max(0, at - 40), at) : '';
-    const after = at >= 0 ? text.slice(at + quote.length, at + quote.length + 40) : '';
+    // ブロックの先頭から選択の開始までの距離を測る。indexOf では同じ語が
+    // 複数あるときに1つ目を指してしまう。
+    const head = document.createRange();
+    head.selectNodeContents(block);
+    head.setEnd(range.startContainer, range.startOffset);
+    const at = head.toString().length;
+    const before = text.slice(Math.max(0, at - 40), at);
+    const after = text.slice(at + quote.length, at + quote.length + 40);
 
     bubble = el('div', 'suikou-bubble');
     const kinds = el('div', 'suikou-kinds');
@@ -118,12 +123,18 @@
   });
 
   finish.addEventListener('click', async () => {
-    await fetch('/__review/finish', {
+    const res = await fetch('/__review/finish', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: '{}',
     });
+    if (!res.ok) {
+      count.textContent = 'まだコメントが無い';
+      return;
+    }
     count.textContent = `完了。${state.comments.length}件を記録した`;
+    // 以後のコメントは別の記録へ入る。画面の状態も分ける。
+    state.comments = [];
   });
 
   // 置いたコメントの箇所へ下線を引く。
@@ -138,6 +149,18 @@
       range.setEnd(node, at + c.quote.length);
       const span = el('span', 'suikou-mark');
       span.title = c.body;
+      span.addEventListener('click', async () => {
+        if (!window.confirm(`このコメントを取り消す\n\n${c.body}`)) return;
+        const res = await fetch('/__review/delete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: c.id }),
+        });
+        if (!res.ok) return;
+        state.comments = state.comments.filter((x) => x.id !== c.id);
+        span.replaceWith(document.createTextNode(span.textContent));
+        refresh();
+      });
       try {
         range.surroundContents(span);
       } catch (_) {

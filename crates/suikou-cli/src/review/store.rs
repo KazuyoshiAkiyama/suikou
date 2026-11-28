@@ -60,9 +60,23 @@ pub fn save(path: &Path, review: &Review) -> Result<()> {
         .with_context(|| format!("レビューの記録を書けない: {}", path.display()))
 }
 
-/// `dir/<年月日-時分>.toml` を返す。
+/// まだ使われていない `dir/<年月日-時分>.toml` を返す。
+///
+/// 同じ分に2回目のレビューを始めると名前が重なる。重なったまま書くと、
+/// 先のレビューの記録が丸ごと消える。番号を送って別の名前にする。
 pub fn open_file(dir: &Path, epoch_secs: u64) -> PathBuf {
-    dir.join(format!("{}.toml", stamp(epoch_secs)))
+    let base = stamp(epoch_secs);
+    let first = dir.join(format!("{base}.toml"));
+    if !first.exists() {
+        return first;
+    }
+    for n in 2..1000 {
+        let p = dir.join(format!("{base}-{n}.toml"));
+        if !p.exists() {
+            return p;
+        }
+    }
+    first
 }
 
 /// 紀元からの秒を `2026-11-29-0120` の形へ換算する。
@@ -108,6 +122,21 @@ mod tests {
         assert_eq!(stamp(1_795_915_200), "2026-11-29-0120");
         // 閏日を含む年。2024-02-29T23:59:00Z
         assert_eq!(stamp(1_709_251_140), "2024-02-29-2359");
+    }
+
+    #[test]
+    fn 同じ分に2回目を開くと別の名前になる() {
+        let dir = std::env::temp_dir().join("suikou-review-store-collision");
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let first = open_file(&dir, 0);
+        assert_eq!(first.file_name().unwrap(), "1970-01-01-0000.toml");
+        std::fs::write(&first, "status = \"ready\"\n").unwrap();
+        let second = open_file(&dir, 0);
+        assert_eq!(second.file_name().unwrap(), "1970-01-01-0000-2.toml");
+        // 先の記録は残る。
+        assert!(std::fs::read_to_string(&first).unwrap().contains("ready"));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

@@ -107,7 +107,9 @@ pub fn safe_path(root: &Path, url_path: &str) -> Option<PathBuf> {
             "" | "." => continue,
             ".." => return None,
             s => {
-                if s.contains('\0') {
+                // Windows では `\` と `:` も区切りとして働く。`/` だけで
+                // 数えると、`\..\..` が1つの区切りとして素通りする。
+                if s.contains(['\0', '\\', ':']) {
                     return None;
                 }
                 out.push(s);
@@ -289,6 +291,15 @@ mod tests {
             safe_path(root, "/assets/x.css?v=1"),
             Some(root.join("assets/x.css"))
         );
+    }
+
+    #[test]
+    fn 別の区切りを使う経路も拒む() {
+        let root = Path::new("/tmp/suikou-built");
+        // Windows では \\ が区切りになる。区切りを / だけで数えると素通りする。
+        assert_eq!(safe_path(root, "/%5C..%5C..%5Cwindows%5Cwin.ini"), None);
+        assert_eq!(safe_path(root, "/C:/windows/win.ini"), None);
+        assert_eq!(safe_path(root, "/a%00b.css"), None);
     }
 
     #[test]

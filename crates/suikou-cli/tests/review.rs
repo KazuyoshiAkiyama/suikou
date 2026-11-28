@@ -231,3 +231,51 @@ fn 原文がずれても_quote_から再度解決する() {
     assert!(text.contains("結論を先に置く"), "{text}");
     let _ = std::fs::remove_dir_all(&work);
 }
+
+#[test]
+fn 完了の後に置いたコメントは先の記録を消さない() {
+    let s = start("after-finish");
+    let body = r#"{"page":"/suikou/ja/design/","scope":"word","quote":"body()","block":"語彙の指標が箇条書きを含める理由は、body() を読むためである。","before":"","after":"","body":"1件目"}"#;
+    assert_eq!(post(s.port, "/__review/comment", body).status, 200);
+    assert_eq!(post(s.port, "/__review/finish", "{}").status, 200);
+    let after = r#"{"page":"/suikou/ja/design/","scope":"word","quote":"項目","block":"項目のひとつ 項目のふたつ","before":"","after":"","body":"2件目"}"#;
+    assert_eq!(post(s.port, "/__review/comment", after).status, 200);
+
+    let files: Vec<PathBuf> = std::fs::read_dir(review_dir(&s))
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .filter(|p| p.extension().is_some_and(|e| e == "toml"))
+        .collect();
+    assert_eq!(files.len(), 2, "完了した記録とは別のファイルへ入る");
+    // 名前の並び順には依存しない。中身で見分ける。
+    let bodies: Vec<String> = files
+        .iter()
+        .map(|p| std::fs::read_to_string(p).unwrap())
+        .collect();
+    let done = bodies
+        .iter()
+        .find(|b| b.contains("1件目"))
+        .expect("先の記録が消えている");
+    assert!(done.contains("status = \"ready\""), "{done}");
+    let next = bodies
+        .iter()
+        .find(|b| b.contains("2件目"))
+        .expect("後の記録が無い");
+    assert!(next.contains("status = \"open\""), "{next}");
+}
+
+#[test]
+fn 置いたコメントを消せる() {
+    let s = start("delete");
+    let body = r#"{"page":"/suikou/ja/design/","scope":"word","quote":"body()","block":"語彙の指標が箇条書きを含める理由は、body() を読むためである。","before":"","after":"","body":"消す対象"}"#;
+    assert_eq!(post(s.port, "/__review/comment", body).status, 200);
+    assert_eq!(post(s.port, "/__review/delete", r#"{"id":1}"#).status, 200);
+    let r = get(s.port, "/__review/comments");
+    assert!(!r.body.contains("消す対象"), "{}", r.body);
+    let files: Vec<PathBuf> = std::fs::read_dir(review_dir(&s))
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .collect();
+    let toml = std::fs::read_to_string(&files[0]).unwrap();
+    assert!(!toml.contains("消す対象"), "{toml}");
+}

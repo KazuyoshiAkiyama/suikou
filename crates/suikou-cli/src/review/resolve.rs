@@ -129,7 +129,52 @@ fn groups(source: &str) -> Vec<Group> {
     for g in &mut out {
         g.joined = normalize(&g.joined);
     }
+    out.extend(code_groups(source, &doc.code_lines));
     out
+}
+
+/// 符号の領域を1つの範囲として作る。
+///
+/// 前処理が符号の領域を改行へ置き換えるため、ブロックの配列には現れない。
+/// 画面には出ているため、ここで素の行から組み立てる。
+fn code_groups(source: &str, code_lines: &[usize]) -> Vec<Group> {
+    let raw: Vec<&str> = source.lines().collect();
+    let mut out = Vec::new();
+    let mut run: Vec<usize> = Vec::new();
+    let mut flush = |run: &mut Vec<usize>| {
+        if run.is_empty() {
+            return;
+        }
+        let lines: Vec<(usize, String)> = run
+            .iter()
+            .filter(|n| !is_fence(raw.get(**n - 1).unwrap_or(&"")))
+            .map(|n| (*n, raw[*n - 1].to_string()))
+            .collect();
+        if !lines.is_empty() {
+            let joined = normalize(
+                &lines
+                    .iter()
+                    .map(|(_, l)| l.as_str())
+                    .collect::<Vec<_>>()
+                    .join(" "),
+            );
+            out.push(Group { joined, lines });
+        }
+        run.clear();
+    };
+    for n in code_lines {
+        if run.last().is_some_and(|p| *n != p + 1) {
+            flush(&mut run);
+        }
+        run.push(*n);
+    }
+    flush(&mut run);
+    out
+}
+
+fn is_fence(line: &str) -> bool {
+    let t = line.trim();
+    t.starts_with("```") || t.starts_with("~~~")
 }
 
 /// 選択された文字列の位置を原文の中から探す。
@@ -139,22 +184,31 @@ pub fn locate(source: &str, quote: &str, block: &str, before: &str, after: &str)
     }
     let want = normalize(block);
     let all = groups(source);
-    let scope: Vec<&Group> = match all.iter().filter(|g| g.joined == want).count() {
-        1 => all.iter().filter(|g| g.joined == want).collect(),
-        // 段落が一意に決まらない場合は、文書の全体から探す。
-        _ => all.iter().collect(),
+    let matched: Vec<&Group> = all.iter().filter(|g| g.joined == want).collect();
+    // 段落が1つも一致しない場合に限り、文書の全体から探す。表のセルのように
+    // 画面の区切りと原文の区切りが違う選択は、この経路でしか解決できない。
+    let scope: Vec<&Group> = if matched.is_empty() {
+        all.iter().collect()
+    } else {
+        matched
     };
 
     let mut hits: Vec<(usize, usize, bool)> = Vec::new();
     for g in scope {
         for (line, raw) in &g.lines {
+            // 探索は記法を除いた側で行う。文脈は画面の文字列から来るため、
+            // 記法が隣にある行では生の行と合わない。
+            let shown = plain(raw);
             let mut from = 0;
-            while let Some(at) = raw[from..].find(quote) {
+            let mut nth = 0usize;
+            while let Some(at) = shown[from..].find(quote) {
                 let start = from + at;
-                let column = raw[..start].chars().count() + 1;
-                let fits = context_fits(raw, start, quote.len(), before, after);
+                let fits = context_fits(&shown, start, quote.len(), before, after);
+                let column = column_in_raw(raw, quote, nth)
+                    .unwrap_or_else(|| shown[..start].chars().count() + 1);
                 hits.push((*line, column, fits));
                 from = start + quote.len();
+                nth += 1;
             }
         }
     }
@@ -177,6 +231,20 @@ pub fn locate(source: &str, quote: &str, block: &str, before: &str, after: &str)
     let mut candidates: Vec<usize> = hits.iter().map(|h| h.0).collect();
     candidates.dedup();
     Located::Ambiguous { candidates }
+}
+
+/// 生の行の中で、`nth` 番目の `quote` が始まる列を返す。
+///
+/// 記法を除くと文字が減るだけであり、出現の順序は変わらない。そのため
+/// 除いた側で数えた順序を、生の行へそのまま当てられる。
+fn column_in_raw(raw: &str, quote: &str, nth: usize) -> Option<usize> {
+    let mut from = 0;
+    for _ in 0..nth {
+        let at = raw[from..].find(quote)?;
+        from += at + quote.len();
+    }
+    let at = raw[from..].find(quote)?;
+    Some(raw[..from + at].chars().count() + 1)
 }
 
 /// 前後の文脈が原文の該当箇所と合うかどうか。
@@ -229,9 +297,34 @@ pub fn plain(raw: &str) -> String {
     s = s.replace('|', " ");
     // 強調と符号の印。中身は残す。
     s = s.replace("**", "").replace('`', "");
-    // 連結の印。
-    s = s.replace("](", " ").replace(['[', ']'], "");
+    // 連結。行き先は画面に出ないため、印ごと落とす。
+    s = strip_links(&s);
     normalize(&s)
+}
+
+/// `[文字列](行き先)` を文字列だけにする。行き先は画面に出ない。
+fn strip_links(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    let mut rest = s;
+    while let Some(open) = rest.find('[') {
+        out.push_str(&rest[..open]);
+        let after = &rest[open + 1..];
+        let Some(close) = after.find(']') else {
+            out.push_str(&rest[open..]);
+            return out;
+        };
+        out.push_str(&after[..close]);
+        let tail = &after[close + 1..];
+        rest = match tail.strip_prefix('(') {
+            Some(target) => match target.find(')') {
+                Some(end) => &target[end + 1..],
+                None => tail,
+            },
+            None => tail,
+        };
+    }
+    out.push_str(rest);
+    out
 }
 
 /// 空白を畳み、両端の空白を除く。
@@ -266,9 +359,40 @@ mod tests {
     #[test]
     fn 前後の文脈で候補が1つに絞れる() {
         let block = "項目のひとつ\n項目のふたつ";
-        match locate(SRC, "項目", block, "- ", "のひとつ") {
+        match locate(SRC, "項目", block, "", "のひとつ") {
             Located::Exact { line, .. } => assert_eq!(line, 9),
             other => panic!("絞れない: {other:?}"),
+        }
+    }
+
+    const LINKED: &str =
+        "# 設計\n\n語彙の指標は[検査](../check/)を通る。\n\n語彙の指標は検査を通る。\n";
+
+    #[test]
+    fn リンクを含む段落でも元の行を指す() {
+        let block = "語彙の指標は検査を通る。";
+        match locate(LINKED, "検査", block, "語彙の指標は", "を通る。") {
+            // 3行目と5行目の本文は画面では同じに見える。選択はリンクを持つ
+            // 3行目から来たため、そちらを指す必要がある。
+            Located::Ambiguous { candidates } => assert_eq!(candidates, vec![3, 5]),
+            Located::Exact { line, .. } => assert_eq!(line, 3, "別の段落を指している"),
+            other => panic!("見つからない: {other:?}"),
+        }
+    }
+
+    const FENCED: &str = "# 手順\n\n次を動かす。\n\n```sh\nsuikou check docs/design.md\n```\n";
+
+    #[test]
+    fn コードブロックの中も位置が決まる() {
+        match locate(
+            FENCED,
+            "docs/design.md",
+            "suikou check docs/design.md",
+            "check ",
+            "",
+        ) {
+            Located::Exact { line, .. } => assert_eq!(line, 6),
+            other => panic!("符号の領域を解決できない: {other:?}"),
         }
     }
 
