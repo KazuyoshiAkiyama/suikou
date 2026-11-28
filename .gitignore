@@ -11,8 +11,7 @@ __pycache__/
 !/.suikou/defined.toml
 /.claude/
 /.superpowers/
-/docs/public/
-/docs/.hugo_build.lock
+/docs/site/
 
 # Cargo.lock は**コミットする**。バイナリを配布するワークスペースであり、
 # 再現可能なビルドのために必要。無視しないこと。

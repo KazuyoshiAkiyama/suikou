@@ -19,4 +19,4 @@ suikou brief --doctype design                # paste into the prompt before gene
 suikou check docs/design.md                  # check what was written
 ```
 
-See [Writing](writing/) for authoring standards and procedures using suikou, and [Tuning](tuning/) for adapting it to your own documents. Complete installation instructions and descriptions of each command appear in [Design](design/), which opens with the Japanese-language background and the figures it rests on, assuming no linguistics. Exact metric definitions are documented in [Metrics](metrics/), and [Decisions](decisions/) records what was decided and why.
+See [Writing](writing.md) for authoring standards and procedures using suikou, and [Tuning](tuning.md) for adapting it to your own documents. Complete installation instructions and descriptions of each command appear in [Design](design.md), which opens with the Japanese-language background and the figures it rests on, assuming no linguistics. Exact metric definitions are documented in [Metrics](metrics.md), and [Decisions](decisions.md) records what was decided and why.

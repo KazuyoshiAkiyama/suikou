@@ -87,10 +87,10 @@ See the [documentation](docs/) for complete installation and usage instructions.
 
 ## Documentation
 
-Project documentation is stored in `docs/`, built with Hugo, and provided in both English and Japanese with English as the default language.
+Project documentation is stored in `docs/`, built with Zensical, and ships both English and Japanese from a single build. The cover page is the entry point to each language.
 
 ```sh
-cd docs && hugo server
+cd docs && zensical serve
 ```
 
 | Page | Overview |

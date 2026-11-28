@@ -1,6 +1,5 @@
 ---
 title: "調整"
-weight: 5
 doctype: "howto"
 ---
 

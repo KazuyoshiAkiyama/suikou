@@ -1,6 +1,5 @@
 ---
 title: "Design"
-weight: 10
 doctype: "design"
 ---
 
@@ -441,7 +440,7 @@ suikou/
 ├─ crates/suikou-cli       The CLI and the MCP server
 ├─ packages/               npm, holding the positional textlint rules
 ├─ skills/suikou/          SKILL.md
-├─ docs/                   The Hugo documentation site
+├─ docs/                   The Zensical documentation site
 ├─ research/               The exploratory tier in Python
 └─ corpus/                 The measurements and the fetch script
 ```

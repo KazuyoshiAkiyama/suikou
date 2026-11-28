@@ -1,6 +1,5 @@
 ---
 title: "Decisions"
-weight: 30
 doctype: "log"
 ---
 
@@ -1422,6 +1421,9 @@ Duplicating tables across multiple files is avoided: between `CLAUDE.md` and the
 
 ## D-49 Keep Hugo for the documentation site because Zensical lacks native multilingual builds
 
+> D-60 supersedes this decision: arranged differently, the documents ship both languages from one Zensical build.
+
+
 ### Context
 
 A proposal evaluated migrating the documentation site to Zensical, a Rust-and-Python static site generator built by the creators of Material for MkDocs.
@@ -2134,3 +2136,33 @@ Hugo's output differs. It writes the `baseURL` path into every link, so serving 
 Prefix detection reads `sitemap.xml` first, since both generators emit it, and falls back to `<link rel="canonical">`.
 
 The script looks for the body container starting from `article.md-content__inner`.
+
+## D-60 The site moves to Zensical, with the cover page as the entry to each language
+
+### Context
+
+D-49 kept the site on Hugo because Zensical cannot ship two languages from one build. That decision read the generator's feature list and never asked whether the documents could be arranged differently.
+
+### Decision
+
+The site moves to Zensical. This supersedes D-49.
+
+Each language gets a directory, `content/ja/` and `content/en/`, and the cover page `content/index.md` is the entry to both. The cover carries nothing but the two links. The table of contents splits by language, with Japanese first.
+
+### Rationale
+
+What Zensical lacks is a canonical language that varies per page. Shipping several directories from one build is something it already does. Once the language choice lives on the cover page, the only missing piece is a per-page language switcher.
+
+The arrangement was measured. `content/ja/design.md` lands at `site/ja/design/index.html`, and `content/en/design.md` at `site/en/design/index.html`. The table of contents splits into a section per language. Search puts both languages in one index.
+
+Figure inclusion works too. The `--8<--` syntax of `pymdownx.snippets` expands an SVG from `docs/figures/` into the body, and a CSS `counter` numbers the figures in order of appearance. That reproduces what the Hugo shortcode did, without tying the documents to one generator.
+
+### Consequences
+
+English pages also carry `lang="ja"`. The canonical language is a project-wide setting. Screen readers and hyphenation treat English pages as Japanese. Japanese is the primary language here, so the cost is accepted.
+
+English URLs change. Hugo made English the default language and served it at `/design/`. Zensical serves it at `/en/design/`.
+
+CSS emits the figure caption prefix, so English pages mark their figures with `<figure class="en">`. CSS cannot read the language of the page.
+
+D-18 kept external themes out. That rule does not apply under Zensical, whose theme ships with the generator and cannot be separated from it.

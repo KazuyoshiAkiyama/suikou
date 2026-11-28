@@ -1,6 +1,5 @@
 ---
 title: "指標の定義"
-weight: 20
 doctype: "reference"
 ---
 

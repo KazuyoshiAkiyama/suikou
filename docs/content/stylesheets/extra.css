@@ -1,0 +1,38 @@
+/* 図の様式。番号は出現順に数え上げる。手で振ると節の入れ替えで崩れる。 */
+
+.md-typeset figure {
+  counter-increment: fig;
+  margin: 2rem 0;
+}
+
+.md-typeset article { counter-reset: fig; }
+
+.md-typeset figure > svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 6px;
+  padding: .8rem 1rem;
+  box-sizing: border-box;
+}
+
+.md-typeset figcaption {
+  font-style: normal;
+  margin: .6rem auto 0;
+  max-width: 100%;
+  text-align: left;
+  font-size: .8rem;
+  line-height: 1.7;
+  color: var(--md-default-fg-color--light);
+}
+
+.md-typeset figcaption::before {
+  content: "図" counter(fig) ". ";
+  font-weight: 700;
+  color: var(--md-default-fg-color);
+}
+
+/* 英語のページでは figure に en を付ける。言語はサイト全体で1つしか
+   持てないため、CSS からページの言語を判定できない。 */
+.md-typeset figure.en figcaption::before { content: "Figure " counter(fig) ". "; }

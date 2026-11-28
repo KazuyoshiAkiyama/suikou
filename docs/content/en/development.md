@@ -1,6 +1,5 @@
 ---
 title: "Development"
-weight: 40
 doctype: "reference"
 ---
 

@@ -1,0 +1,44 @@
+# suikou の文書サイト。日本語と英語を1つのビルドで出す。
+#
+# Zensical は正規の言語をプロジェクト全体で1つしか持てない。そのため
+# 表紙を言語の入り口とし、言語ごとのディレクトリを nav で分ける構成を採る。
+# 経緯は docs/content/ja/decisions.md の D-60 にある。
+
+[project]
+site_name = "suikou"
+site_url = "https://kazuyoshiakiyama.github.io/suikou/"
+docs_dir = "content"
+site_dir = "site"
+extra_css = ["stylesheets/extra.css"]
+
+nav = [
+  { "suikou" = "index.md" },
+  { "日本語" = [
+      { "概要" = "ja/index.md" },
+      { "設計" = "ja/design.md" },
+      { "指標" = "ja/metrics.md" },
+      { "書き方" = "ja/writing.md" },
+      { "調整" = "ja/tuning.md" },
+      { "開発" = "ja/development.md" },
+      { "決定の記録" = "ja/decisions.md" },
+  ] },
+  { "English" = [
+      { "Overview" = "en/index.md" },
+      { "Design" = "en/design.md" },
+      { "Metrics" = "en/metrics.md" },
+      { "Writing" = "en/writing.md" },
+      { "Tuning" = "en/tuning.md" },
+      { "Development" = "en/development.md" },
+      { "Decisions" = "en/decisions.md" },
+  ] },
+]
+
+[project.theme]
+language = "ja"
+
+[project.markdown_extensions]
+"pymdownx.snippets" = { base_path = ["figures"] }
+
+[project.markdown_extensions.toc]
+permalink = true
+toc_depth = 3

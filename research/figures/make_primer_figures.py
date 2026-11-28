@@ -148,8 +148,10 @@ class Figure:
         return bad
 
     def svg(self):
+        # XML 宣言を書かない。図は HTML の本文へ直に展開するため、宣言が
+        # 本文の途中へ現れる。SVG の仕様では宣言は必須ではなく、draw.io も
+        # 宣言の無いファイルを開ける。
         out = [
-            '<?xml version="1.0" encoding="UTF-8"?>',
             f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.width}" '
             f'height="{self.height}" viewBox="0 0 {self.width} {self.height}" '
             f'role="img" aria-label="{html.escape(self.title)}" '

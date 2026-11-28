@@ -1,6 +1,5 @@
 ---
 title: "Tuning"
-weight: 5
 doctype: "howto"
 ---
 

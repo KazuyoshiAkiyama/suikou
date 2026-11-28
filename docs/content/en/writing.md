@@ -1,6 +1,5 @@
 ---
 title: "Writing"
-weight: 7
 doctype: "reference"
 ---
 
@@ -261,7 +260,7 @@ Documentation in this repository follows these writing conventions.
 - Do not restate the previous paragraph's subject as a noun when a paragraph opens; point back to it with `この`, `その`, or `これら`.
 - Place references and citations at the end of the document or of the chapter, never as a list in the middle of the prose. Give a link for every source that has one: a list the reader cannot follow to the original does not establish anything. Where no URL exists, as for a book or a paid standard, identify the source by edition and year.
 - Follow `skills/figures/SKILL.md` for deciding on and drawing figures: a generator emits the `.drawio.svg`, and every arrow carries a word.
-- Escape Hugo shortcodes when quoting them, because Hugo evaluates shortcodes even inside code spans.
+- To place a figure, pull the SVG in from `docs/figures/` with `--8<--` inside a `<figure>` element. CSS numbers the figures in order of appearance, so never write the number in the prose.
 
 The same-name rule and the point-back rule are behaviours chosen for the metrics they move: `ja.mattr100` and `ja.demonstrative_per_1k`. `suikou brief` emits both at the `balanced` and `detailed` levels. For example, a page that calls one value a threshold in one section and a cutoff in the next asks the reader to decide whether those are the same quantity.
 

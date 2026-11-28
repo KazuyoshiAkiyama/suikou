@@ -1,6 +1,5 @@
 ---
 title: "Metric definitions"
-weight: 20
 doctype: "reference"
 ---
 
