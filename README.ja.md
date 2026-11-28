@@ -75,6 +75,13 @@ suikou brief --doctype howto --lang ja
 suikou check docs/guide.md
 ```
 
+ビルド済みの文書に対してレビューを受けるには `review` を使う。ブラウザーで読みながら語・行・ブロックへコメントを置くと、原文の位置へ解決して `.suikou/review/` へ記録する。原文は書き換えない。
+
+```sh
+suikou review docs/site --content docs/content
+suikou review --list --content docs/content
+```
+
 `suikou mcp` は、標準入出力を通じて JSON-RPC 2.0 で通信する MCP サーバーとして動作する。`initialize`、`tools/list`、`tools/call` の各メソッドに対応し、`check` と `brief` をツールとして提供する。MCP 対応エージェントは端末向けの出力文字列を解析する必要がなく、CLI と同一の判定処理を直接呼び出せる。
 
 ```sh

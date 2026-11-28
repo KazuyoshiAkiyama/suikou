@@ -386,6 +386,18 @@ Claude Code の hooks から Write や Edit のたびに実行される利用形
 | `suikou selftest` | インストールされたバイナリが期待どおり動作するか検証する |
 | `suikou mcp` | MCP サーバーとして起動する |
 | `suikou plot <path> --doctype T` | 執筆前の構成案を `.suikou/plans/` へ出力する |
+| `suikou review <built> --content <dir>` | ビルド済みの文書を配信し、置かれたコメントを原文の位置へ解決して記録する |
+
+`review` サブコマンドは、ビルド済みの文書をブラウザーで読みながらコメントを置くための配信を行う。原文は書き換えない。コメントは `.suikou/review/<年月日-時分>.toml` へ残り、修正は生成AIと人間が行う。
+
+```sh
+suikou review docs/site --content docs/content   # 配信する
+suikou review --list --content docs/content      # 記録を位置つきで出す
+```
+
+位置の解決は3段階で行う。URL から原文のファイルを特定し、空行で区切られない行の連なりを照合してブロックを決め、その中で選択された文字列を探して列へ変換する。位置が一意に決まらない場合は候補の行番号を残し、コメント自体は失わない。
+
+`--list` は保存した行ではなく `quote` から位置を解決し直す。1件を修正すると後続の行がずれるためである。反映した記録は `.suikou/review/done/` へ移す。
 
 `check` サブコマンドは、出力形式やプロファイルを制御する主なオプションを備える。
 

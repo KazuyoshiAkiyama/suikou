@@ -75,6 +75,13 @@ Run checks against the drafted document.
 suikou check docs/guide.md
 ```
 
+To review a built site, use `review`. Reading the page in a browser, you attach comments to a word, a line, or a block, and each one is resolved to a position in the source and recorded under `.suikou/review/`. The source is never rewritten.
+
+```sh
+suikou review docs/site --content docs/content
+suikou review --list --content docs/content
+```
+
 `suikou mcp` launches an MCP server communicating via JSON-RPC 2.0 over stdio and supporting `initialize`, `tools/list`, and `tools/call`. By exposing `check` and `brief` as tools, it enables MCP-compatible agents to invoke the same evaluation logic as the CLI without parsing terminal output.
 
 ```sh

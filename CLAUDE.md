@@ -141,3 +141,16 @@ suikou check <path> --format text | grep -c ':[0-9]*:[0-9]*:'
 設計や実装において判断が分かれた事項は、`docs/content/*/decisions.md` に追記する。これは、他の読者が同じ議論を再検討せずに済むようにするためである。
 
 作業の過程で根拠に確信が持てない細かい値や見送った案が生じた場合は、成果物のコードやコメント内には記述せず、決定記録または `TASKS.md` へ記録する。
+
+### レビューを受ける
+
+ビルド済みの文書に対してレビューを受けるときは `suikou review` を使う。利用者がブラウザーで読みながら語・行・ブロックへコメントを置き、`.suikou/review/<年月日-時分>.toml` に記録が残る。
+
+```sh
+suikou review docs/site --content docs/content   # 配信する
+suikou review --list --content docs/content      # 記録を位置つきで出す
+```
+
+`status = "ready"` の記録を読み、`file` と `quote` と `body` を見て原文を修正する。信頼する手掛かりは `quote` であり、`line` は探索の起点として扱う。1件を修正すると後続の行がずれるためである。反映した記録は `.suikou/review/done/` へ移す。
+
+`resolved = false` の記録は位置が一意に決まっていない。`candidates` の行番号を見て、どれを指すかを利用者へ問う。

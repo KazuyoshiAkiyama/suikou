@@ -258,6 +258,18 @@ In a release build, loading the embedded dictionary takes 0.7 milliseconds. That
 | `suikou selftest` | Verify the identity and integrity of the installed binary |
 | `suikou mcp` | Run as an MCP server |
 | `suikou plot <path> --doctype T` | Write document structure into `.suikou/plans/` before drafting |
+| `suikou review <built> --content <dir>` | Serve a built site, resolve the comments placed on it to positions in the source, and record them |
+
+The `review` command serves a built site so that a reader can place comments on it in a browser. It never writes to the source. Comments land in `.suikou/review/<date-time>.toml`, and the edits are made by a generative model and a person.
+
+```sh
+suikou review docs/site --content docs/content   # serve
+suikou review --list --content docs/content      # print the records with positions
+```
+
+Resolution runs in three stages: the URL identifies the source file, a run of lines unbroken by a blank line is matched to find the block, and the selected string is located within it to give the column. Where the position is not unique, the candidate line numbers are kept and the comment itself survives.
+
+`--list` resolves each position again from `quote` rather than trusting the stored line, because applying one comment shifts the lines after it. Records that have been applied move to `.suikou/review/done/`.
 
 The `check` command accepts the main options listed below.
 
