@@ -1980,7 +1980,9 @@ Vocabulary was settled by measurement too. `標識`, the word first used for the
 
 The 16.1% of professional translation is not reached, though the 8.5% of native how-to writing is exceeded. Which one is the target is a per-doctype decision, and per-doctype targets belong to the false-positive reduction design.
 
-Per-marker differences are unmeasured. Which of the nine relations get used, and which stay unused, is unknown.
+Per-relation differences were measured. Under the adopted wording, `場合` for a condition reaches 9.58 per 100 sentences, above the 8.00 of native how-to writing, where AI writing sat at 3.90. `そのため` reaches 2.99 against the human 0.41 and `一方` 1.80 against 0.15. The purpose marker `ために` stays at 0.60 against the human 4.14 and 2.41. With 167 sentences per condition, 0.60 is a single occurrence, so differences among the small values are noise. T31 holds the table.
+
+The purpose marker falls short for the same reason sentence length does not move: without subordinate clauses there is nowhere to put `ために` or `によって`, and no wording changed that.
 
 The output of `suikou plot` gained a `Paragraphs and intent` field: each section lists its paragraphs with an intent, and a paragraph whose intent cannot be settled goes to the user as a question. `writing_rules` is shared with `brief` and stays untouched, because anything added to `brief` moves the structural metrics (D-54).
 
