@@ -26,6 +26,27 @@ LINE = 18  # 行送り
 FILL_OPACITY = "0.06"
 
 
+def text_width(text, size):
+    """文字列の描画幅の見積り。全角は字送り1.0、半角は0.56で数える。
+
+    重なりの検査に使う。実測ではなく見積りであるため、余白を広く取る。
+    """
+    wide = sum(1 for c in text if ord(c) > 0x2E80)
+    narrow = len(text) - wide
+    return size * (wide + narrow * 0.56)
+
+
+def overlaps(a, b, margin=0):
+    ax, ay, aw, ah = a
+    bx, by, bw, bh = b
+    return (
+        ax < bx + bw + margin
+        and bx < ax + aw + margin
+        and ay < by + bh + margin
+        and by < ay + ah + margin
+    )
+
+
 class Figure:
     """箱と矢印と小さな注記からなる1枚の図。"""
 
@@ -70,6 +91,63 @@ class Figure:
     def _stroke(self, tone):
         return {"plain": "currentColor", "accent": ACCENT, "stop": STOP}[tone]
 
+    def _label_at(self, x1, y1, x2, y2):
+        """矢印の文字の位置。線の上には置かない。
+
+        線と文字が重なると、どちらも読めなくなる。横向きの矢印では線の上側へ、
+        縦向きの矢印では線の右側へ逃がす。
+        """
+        mx, my = (x1 + x2) / 2, (y1 + y2) / 2
+        if abs(x2 - x1) >= abs(y2 - y1):
+            return mx, my - 7, "middle"
+        return mx + 9, my + 4, "start"
+
+    def _label_box(self, x1, y1, x2, y2, label):
+        lx, ly, anchor = self._label_at(x1, y1, x2, y2)
+        w = text_width(label, 11.5)
+        x = lx - w / 2 if anchor == "middle" else lx
+        return (x, ly - 12, w, 16)
+
+    def validate(self):
+        """重なりと溢れを検査する。見ずに作るため、幾何を機械で確かめる。"""
+        bad = []
+        for nid, x, y, w, h, lines, _ in self.nodes:
+            for i, line in enumerate(lines):
+                need = text_width(line, 13 if i == 0 else 11.5) + 16
+                if need > w:
+                    bad.append(f"{self.name}: 箱 {nid} から文字が溢れる（{line}）")
+            if (len(lines) - 1) * LINE + 22 > h:
+                bad.append(f"{self.name}: 箱 {nid} の高さが行数に足りない")
+        rects = [(n[1], n[2], n[3], n[4]) for n in self.nodes]
+        for i, a in enumerate(rects):
+            for b in rects[i + 1 :]:
+                if overlaps(a, b):
+                    bad.append(f"{self.name}: 箱が重なる {a} {b}")
+        labels = []
+        for src, dst, label, _d, _t, side in self.edges:
+            if not label:
+                continue
+            (x1, y1), (x2, y2) = self._ends(src, dst, side)
+            labels.append((label, self._label_box(x1, y1, x2, y2, label)))
+        for label, box in labels:
+            for nid, bx, by, bw, bh, *_ in self.nodes:
+                if overlaps(box, (bx, by, bw, bh)):
+                    bad.append(f"{self.name}: 矢印の文字 {label} が箱 {nid} に重なる")
+        for i, (la, ba) in enumerate(labels):
+            for lb, bb in labels[i + 1 :]:
+                if overlaps(ba, bb):
+                    bad.append(f"{self.name}: 矢印の文字が重なる {la} {lb}")
+        for x, y, text, anchor, size in self.notes:
+            w = text_width(text, size)
+            nx = x - w / 2 if anchor == "middle" else x
+            box = (nx, y - size, w, size + 4)
+            if nx + w > self.width or y > self.height:
+                bad.append(f"{self.name}: 注記が枠の外へ出る（{text}）")
+            for nid, bx, by, bw, bh, *_ in self.nodes:
+                if overlaps(box, (bx, by, bw, bh)):
+                    bad.append(f"{self.name}: 注記 {text} が箱 {nid} に重なる")
+        return bad
+
     def svg(self):
         out = [
             '<?xml version="1.0" encoding="UTF-8"?>',
@@ -98,12 +176,9 @@ class Figure:
                 f'marker-end="url(#{marker[tone]})"{dash}/>'
             )
             if label:
-                mx, my = (x1 + x2) / 2, (y1 + y2) / 2
-                w = len(label) * 12 + 10
+                lx, ly, anchor = self._label_at(x1, y1, x2, y2)
                 out.append(
-                    f'<rect x="{mx - w / 2:.0f}" y="{my - 10:.0f}" width="{w:.0f}" '
-                    f'height="17" rx="3" fill="currentColor" fill-opacity="0.001"/>'
-                    f'<text x="{mx:.0f}" y="{my + 4:.0f}" text-anchor="middle" '
+                    f'<text x="{lx:.0f}" y="{ly:.0f}" text-anchor="{anchor}" '
                     f'font-size="11.5" fill="{self._stroke(tone)}">{html.escape(label)}</text>'
                 )
         for nid, x, y, w, h, lines, tone in self.nodes:
@@ -172,162 +247,163 @@ class Figure:
 
 def fig_io():
     """入力と2種類の出力。位置を持つ指摘と、文書全体の指示文。"""
-    f = Figure("io", 760, 250, "入力と2種類の出力")
-    f.box("md", 30, 95, 130, 58, ["Markdown", "1ファイル"])
-    f.box("parse", 200, 95, 130, 58, ["suikou check", "1回だけ実行"])
-    f.box("local", 410, 30, 320, 58, ["修正する箇所", "docs/a.md:12:8 この語を置き換える"])
-    f.box("doc", 410, 160, 320, 58, ["書き直しの方針", "箇条書きを地の文に戻す"])
+    f = Figure("io", 780, 250, "入力と2種類の出力")
+    f.box("md", 20, 95, 130, 58, ["Markdown", "1ファイル"])
+    f.box("parse", 200, 95, 140, 58, ["suikou check", "1回だけ実行"])
+    f.box("local", 430, 25, 330, 58, ["修正する箇所", "docs/a.md:12:8 この語を置き換える"])
+    f.box("doc", 430, 165, 330, 58, ["書き直しの方針", "箇条書きを地の文に戻す"])
     f.edge("md", "parse", "読む")
     f.edge("parse", "local", "行と列を持つ", side="h")
-    f.edge("parse", "doc", "文書全体に対する", side="h")
-    f.note(410, 110, "位置を持つ指摘は最大20件に切る")
-    f.note(410, 128, "指標は数値ではなく指示文へ変換する")
+    f.edge("parse", "doc", "文書全体", side="h")
+    f.note(20, 190, "位置を持つ指摘は最大20件に切る")
+    f.note(20, 210, "指標は数値ではなく指示文へ変換する")
     return f
 
 
 def fig_tokenize():
     """分かち書きが無い文を形態素へ割り、語種を添える。"""
-    f = Figure("tokenize", 760, 230, "形態素への分割と語種")
-    f.box("src", 30, 30, 700, 46, ["設定を読み、検査する", "入力。語の間に空白が無い"])
+    f = Figure("tokenize", 780, 250, "形態素への分割と語種")
+    f.box("src", 20, 25, 740, 46, ["設定を読み、検査する", "入力。語の間に空白が無い"])
     cells = [("設定", "漢"), ("を", "—"), ("読み", "和"), ("検査", "漢"), ("する", "和")]
-    x = 30
+    x = 20
     for i, (surface, goshu) in enumerate(cells):
-        w = 72 if len(surface) > 1 else 52
+        w = 90 if len(surface) > 1 else 60
         tone = "accent" if goshu == "漢" else "plain"
         f.box(f"t{i}", x, 120, w, 46, [surface, goshu], tone)
-        x += w + 12
+        x += w + 14
     f.edge("src", "t0", "形態素解析", side="v")
-    f.note(380, 136, "読点は語として数えない")
-    f.note(380, 154, "助詞の `を` も母数に入らない")
-    f.note(30, 200, "漢語の割合（漢語率）は、色を付けた自立語の数から求める")
+    f.note(20, 200, "漢語の割合（漢語率）は、色を付けた自立語の数から求める")
+    f.note(20, 220, "読点と助詞は自立語ではないため、母数に入らない")
     return f
 
 
 def fig_renyo():
     """連用中止を切る前と後。"""
-    f = Figure("renyo", 760, 200, "連用中止を切る")
-    f.box("before", 30, 30, 330, 58, ["設定を読み、検査を実行する", "連用形で2つの節をつなぐ"])
-    f.box("after", 430, 30, 300, 58, ["設定を読む。検査を実行する", "句点で切る"])
-    f.box("mark", 430, 120, 300, 52, ["設定を読んだ場合は実行する", "関係を示す語を置く"], "accent")
+    f = Figure("renyo", 780, 230, "連用中止を切る")
+    f.box("before", 20, 25, 320, 58, ["設定を読み、検査する", "連用形で2つの節をつなぐ"])
+    f.box("after", 450, 25, 310, 58, ["設定を読む。検査する", "句点で切る"])
+    f.box("mark", 450, 140, 310, 58, ["設定を読んだ後に検査する", "関係を示す語を置く"], "accent")
     f.edge("before", "after", "句点で切る", side="h")
     f.edge("after", "mark", "関係が消える", side="v", tone="accent")
-    f.note(30, 130, "切ると2文の関係が本文から消える。")
-    f.note(30, 148, "条件なら「場合は」、目的なら「ために」を")
-    f.note(30, 166, "置き直す。これが関係を示す語である。")
+    f.note(20, 150, "切ると2文の関係が本文から消える。条件なら")
+    f.note(20, 170, "「場合は」、目的なら「ために」を置き直す。")
+    f.note(20, 190, "この種類の語を関係を示す語と呼ぶ。")
     return f
 
 
 def fig_rule_gate():
     """規則の採否。人間のコーパスでの発火率が門になる。"""
-    f = Figure("rule-gate", 760, 280, "規則の採否の判定")
-    f.box("idea", 30, 110, 140, 56, ["規則の候補", "直感または文献"])
-    f.box("measure", 240, 110, 160, 56, ["人間のコーパス", "693文書に当てる"])
-    f.box("reject", 480, 30, 250, 56, ["[rejected] へ記録", "再導入を禁じる"], "stop")
-    f.box("ship", 480, 190, 250, 56, ["閾値を較正して採用", "型ごとに調整する"], "accent")
+    f = Figure("rule-gate", 780, 280, "規則の採否の判定")
+    f.box("idea", 20, 110, 150, 58, ["規則の候補", "直感または文献"])
+    f.box("measure", 260, 110, 170, 58, ["人間のコーパス", "693文書に当てる"])
+    f.box("reject", 520, 25, 240, 58, ["[rejected] へ記録", "再導入を禁じる"], "stop")
+    f.box("ship", 520, 195, 240, 58, ["閾値を較正して採用", "型ごとに調整する"], "accent")
     f.edge("idea", "measure", "測る", side="h")
     f.edge("measure", "reject", "発火率 85%", side="h", tone="stop")
     f.edge("measure", "ship", "発火率 17%", side="h", tone="accent")
-    f.note(480, 110, "人間の文書で発火する規則は、")
-    f.note(480, 128, "書き手を妨げる規則である")
+    f.note(20, 210, "人間の文書で発火する規則は、")
+    f.note(20, 230, "AI を見分ける規則ではなく、")
+    f.note(20, 250, "書き手を妨げる規則である。")
     return f
 
 
 def fig_threshold():
     """人間の範囲と AI の範囲の間に閾値を置く。"""
-    f = Figure("threshold", 760, 210, "閾値の位置")
-    f.box("hum", 60, 60, 230, 54, ["人間の文書", "0.569 – 0.581"])
-    f.box("th", 330, 60, 110, 54, ["閾値 0.60", "この間に置く"], "accent")
-    f.box("ai", 480, 60, 230, 54, ["AI の文書", "0.629 – 0.665"], "stop")
+    f = Figure("threshold", 780, 210, "閾値の位置")
+    f.box("hum", 20, 55, 230, 58, ["人間の文書", "0.569 – 0.581"])
+    f.box("th", 330, 55, 120, 58, ["閾値 0.60", "この間に置く"], "accent")
+    f.box("ai", 530, 55, 230, 58, ["AI の文書", "0.629 – 0.665"], "stop")
     f.edge("hum", "th", "上端", side="h")
     f.edge("ai", "th", "下端", side="h", tone="stop")
-    f.note(60, 150, "例は語彙の多様度（MATTR）である。2つの範囲が重なる指標は、")
-    f.note(60, 168, "閾値をどこに置いても人間の文書を不合格にする。だから採らない。")
+    f.note(20, 160, "例は語彙の多様度（MATTR）である。2つの範囲が重なる指標は、")
+    f.note(20, 180, "閾値をどこに置いても人間の文書を不合格にする。だから採らない。")
     return f
 
 
 def fig_targets():
     """判定ごとに読む範囲を変える。"""
-    f = Figure("targets", 760, 290, "計測の対象の分離")
-    f.box("head", 30, 30, 150, 46, ["見出しのブロック"])
-    f.box("prose", 30, 115, 150, 46, ["地の文のブロック"])
-    f.box("item", 30, 200, 150, 46, ["箇条書きのブロック"])
-    f.box("hrule", 420, 30, 310, 46, ["見出しの規則。体言止めを見る"])
-    f.box("vocab", 420, 115, 310, 46, ["語彙の指標。漢語率を測る"])
-    f.box("struct", 420, 200, 310, 46, ["文構造の指標。連用中止を測る"])
-    f.edge("head", "hrule", "見出しだけ", side="h")
-    f.edge("prose", "vocab", "地の文と", side="h")
-    f.edge("item", "vocab", "箇条書きの両方", side="h")
-    f.edge("prose", "struct", "地の文だけ", side="h", tone="accent")
-    f.note(30, 275, "箇条書きを除外すると、箇条書きが主体の文書では本文の8割以上が母数から消える")
+    f = Figure("targets", 780, 300, "計測の対象の分離")
+    f.box("head", 20, 25, 160, 46, ["見出しのブロック"])
+    f.box("prose", 20, 115, 160, 46, ["地の文のブロック"])
+    f.box("item", 20, 205, 160, 46, ["箇条書きのブロック"])
+    f.box("hrule", 440, 25, 320, 46, ["見出しの規則。体言止め"])
+    f.box("vocab", 440, 115, 320, 46, ["語彙の指標。漢語率"])
+    f.box("struct", 440, 205, 320, 46, ["文構造の指標。連用中止"])
+    f.edge("head", "hrule", "見出し", side="h")
+    f.edge("prose", "vocab", "地の文", side="h")
+    f.edge("item", "vocab", "箇条書き", side="h")
+    f.edge("prose", "struct", "", side="h", tone="accent")
+    f.note(20, 275, "文構造の指標は地の文だけを読む。箇条書きを除外すると、")
+    f.note(440, 275, "箇条書きが主体の文書では本文の8割以上が母数から消える。")
     return f
 
 
 def fig_layers():
     """1つの段落が3層をどこで直されるか。"""
-    f = Figure("layers", 760, 300, "三層を通る段落")
-    f.box("skill", 30, 40, 150, 62, ["SKILL.md", "任意。読ませる"])
-    f.box("draft", 230, 40, 130, 62, ["初稿", "書き手が書く"])
-    f.box("hook", 410, 40, 140, 62, ["hooks", "推奨。問う"])
-    f.box("check", 600, 40, 130, 62, ["check", "必須。判定"])
-    f.box("word", 230, 190, 150, 62, ["語と文の選択", "指示で動く"], "accent")
-    f.box("struct", 440, 190, 290, 62, ["地の文と箇条書きの比率", "指示ごとに別の方向へ動く"], "stop")
+    f = Figure("layers", 900, 310, "三層を通る段落")
+    f.box("skill", 20, 30, 150, 62, ["SKILL.md", "任意。読ませる"])
+    f.box("draft", 250, 30, 130, 62, ["初稿", "書き手が書く"])
+    f.box("hook", 480, 30, 140, 62, ["hooks", "推奨。問う"])
+    f.box("check", 720, 30, 160, 62, ["check", "必須。判定する"])
+    f.box("word", 250, 185, 160, 62, ["語と文の選択", "指示で動く"], "accent")
+    f.box("struct", 500, 185, 380, 62, ["地の文と箇条書きの比率", "指示ごとに別の方向へ動く"], "stop")
     f.edge("skill", "draft", "指針を渡す", side="h")
     f.edge("draft", "hook", "書いた直後", side="h")
     f.edge("hook", "check", "意図を確認", side="h")
-    f.edge("skill", "word", "動かせる", side="v", tone="accent")
-    f.edge("skill", "struct", "動かせない", side="v", tone="stop", dashed=True)
-    f.note(30, 270, "構造の指標は指示では管理できない。だから hooks と check が要る")
+    f.edge("skill", "word", "動かせる", side="h", tone="accent")
+    f.edge("skill", "struct", "動かせない", side="h", tone="stop", dashed=True)
+    f.note(20, 285, "構造の指標は指示では管理できない。だから hooks と check が要る。")
     return f
 
 
 def fig_flow():
     """構成を固めてから書き、検査は1回で終える。"""
-    f = Figure("flow", 760, 250, "文書の作成の流れ")
-    f.box("plot", 30, 40, 140, 58, ["plot", "節と問いと意図"])
-    f.box("ok", 220, 40, 110, 58, ["人の承認", "構成を固める"], "accent")
-    f.box("brief", 380, 40, 130, 58, ["brief", "守る制約"])
-    f.box("write", 560, 40, 170, 58, ["執筆と hook", "書いた直後に問う"])
-    f.box("check", 380, 160, 130, 58, ["check", "1回だけ"])
-    f.box("fix", 560, 160, 170, 58, ["修正", "1回でまとめる"])
+    f = Figure("flow", 900, 290, "文書の作成の流れ")
+    f.box("plot", 20, 30, 140, 58, ["plot", "節と問いと意図"])
+    f.box("ok", 230, 30, 120, 58, ["人の承認", "構成を固める"], "accent")
+    f.box("brief", 430, 30, 130, 58, ["brief", "守る制約"])
+    f.box("write", 640, 30, 180, 58, ["執筆と hook", "書いた直後に問う"])
+    f.box("check", 430, 165, 130, 58, ["check", "1回だけ"])
+    f.box("fix", 640, 165, 180, 58, ["修正", "1回でまとめる"])
     f.edge("plot", "ok", "出す", side="h")
     f.edge("ok", "brief", "承認の後", side="h")
     f.edge("brief", "write", "渡す", side="h")
     f.edge("write", "check", "書き終えたら", side="v")
     f.edge("check", "fix", "一覧で返る", side="h")
-    f.note(30, 190, "check と修正を繰り返さない。")
-    f.note(30, 208, "2回目は確認のためだけに使う。")
+    f.note(20, 190, "check と修正を繰り返さない。")
+    f.note(20, 210, "2回目は確認のためだけに使う。")
     return f
 
 
 def fig_moved():
     """指示で動いた指標と動かない指標。"""
-    f = Figure("moved", 760, 270, "指示で動くものと動かないもの")
-    f.box("inst", 30, 100, 150, 62, ["執筆前の指示", "3組の語を渡す"])
-    f.box("word", 280, 30, 200, 56, ["記録 → ログ", "14件から1件へ"], "accent")
-    f.box("rel", 280, 110, 200, 56, ["関係を示す語", "8.5% から 10.5% へ"], "accent")
-    f.box("kango", 280, 190, 200, 56, ["漢語率", "0.5135 から 0.5000"], "stop")
-    f.box("sent", 550, 190, 180, 56, ["一文の字数", "27字のまま"], "stop")
+    f = Figure("moved", 880, 280, "指示で動くものと動かないもの")
+    f.box("inst", 20, 100, 160, 62, ["執筆前の指示", "3組の語を渡す"])
+    f.box("word", 300, 25, 220, 58, ["記録 → ログ", "14件から1件へ"], "accent")
+    f.box("rel", 300, 110, 220, 58, ["関係を示す語", "8.5% から 10.5% へ"], "accent")
+    f.box("kango", 300, 195, 220, 58, ["漢語率", "0.5135 から 0.5000"], "stop")
+    f.box("sent", 620, 195, 240, 58, ["一文の字数", "27字のまま"], "stop")
     f.edge("inst", "word", "動く", side="h", tone="accent")
     f.edge("inst", "rel", "動く", side="h", tone="accent")
     f.edge("inst", "kango", "動かない", side="h", tone="stop", dashed=True)
     f.edge("kango", "sent", "同じ原因", side="h", tone="stop", dashed=True)
-    f.note(550, 110, "動かない2つは、複文を")
-    f.note(550, 128, "作れないことに由来する")
+    f.note(620, 120, "動かない2つは、従属節を含む")
+    f.note(620, 140, "複文を作れないことに由来する。")
     return f
 
 
 def fig_boundary():
     """辞書への依存を1モジュールへ閉じる。"""
-    f = Figure("boundary", 760, 230, "辞書への依存の境界")
-    f.box("rules", 30, 40, 180, 58, ["規則と指標", "20以上のモジュール"])
-    f.box("trait", 280, 40, 200, 58, ["Morphology トレイト", "境界はここ"], "accent")
-    f.box("lindera", 550, 40, 180, 58, ["lindera", "辞書を同梱"])
-    f.box("test", 280, 150, 200, 52, ["辞書なしのビルド", "本体を検証できる"], "accent")
-    f.edge("rules", "trait", "この型だけを見る", side="h")
-    f.edge("trait", "lindera", "差し替えられる", side="h")
-    f.edge("trait", "test", "既定の feature", side="v", tone="accent")
-    f.note(550, 160, "素性の順序が変わると")
-    f.note(550, 178, "語種の判定が静かに壊れる")
+    f = Figure("boundary", 880, 240, "辞書への依存の境界")
+    f.box("rules", 20, 30, 190, 58, ["規則と指標", "20以上のモジュール"])
+    f.box("trait", 290, 30, 220, 58, ["Morphology トレイト", "境界はここ"], "accent")
+    f.box("lindera", 600, 30, 190, 58, ["lindera", "辞書を同梱"])
+    f.box("trial", 290, 150, 220, 58, ["辞書なしのビルド", "本体を検証できる"], "accent")
+    f.edge("rules", "trait", "この型だけ", side="h")
+    f.edge("trait", "lindera", "差し替え可", side="h")
+    f.edge("trait", "trial", "既定の形", side="v", tone="accent")
+    f.note(600, 160, "素性の順序が変わると、")
+    f.note(600, 180, "語種の判定が静かに壊れる。")
     return f
 
 
@@ -390,6 +466,11 @@ def main():
         fig_boundary,
     )
     figures = [build() for build in builders]
+    bad = [msg for fig in figures for msg in fig.validate()]
+    if bad:
+        for msg in bad:
+            print(msg)
+        raise SystemExit(f"幾何の検査で {len(bad)} 件の問題がある")
     for fig in figures:
         print(write(fig, out))
     template = pathlib.Path(__file__).with_name("primer.template.html")
