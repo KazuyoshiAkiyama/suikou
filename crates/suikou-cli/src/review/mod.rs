@@ -11,5 +11,6 @@
 // `run` が各部品を使う時点でこの許可を外す。
 #![allow(dead_code)]
 
+pub mod http;
 pub mod resolve;
 pub mod store;
