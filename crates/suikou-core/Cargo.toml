@@ -22,6 +22,10 @@ required-features = ["lindera-unidic"]
 name = "kata_rank"
 required-features = ["lindera-unidic"]
 
+[[example]]
+name = "colloc_floor"
+required-features = ["lindera-unidic"]
+
 [dependencies]
 anyhow.workspace = true
 serde.workspace = true

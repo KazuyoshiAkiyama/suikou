@@ -1991,3 +1991,45 @@ The output of `suikou plot` gained a `Paragraphs and intent` field: each section
 `suikou hook post-tool-use` arrived with it. Registered on `PostToolUse`, it returns the positions of multi-sentence paragraphs right after a Markdown write. It passes no judgement: a shortfall of relation words cannot trigger a rule, so the hook states no verdict and only prompts the check on intent. It narrows to what was written, locating the `new_string` of an `Edit` or the `content` of a `Write` inside the file and naming only those lines; when it cannot locate them it prints nothing. `suikou hook config` prints the settings JSON.
 
 Sentence length moved under none of the three wordings. The inability to build a long sentence is a separate problem from marker density: without subordinate clauses, the markers for condition, purpose and means can only sit across a sentence boundary.
+
+## D-57 Failed co-occurrence cannot be detected from a frequency floor
+
+### Context
+
+Choosing words one at a time still leaves pairs of noun and verb that do not hold. In `規範を置く` neither `規範` nor `置く` is wrong on its own, yet the pair does not work, and a word-level substitution table cannot see it. T19 holds the background and the review of prior work.
+
+T19 left open the possibility of extracting unnatural candidates from a floor on co-occurrence frequency, with the decision deferred to measurement.
+
+### Decision
+
+Nothing is built to detect failed co-occurrence.
+
+Nor is a replacement verb drawn from the reference corpus.
+
+Manual registration in the glossary stays, with `を作る→を作成する` as the one entry of that shape.
+
+### Rationale
+
+With the 693 documents of `corpus/cache/pro_ja` as the reference, the ⟨noun, を, verb⟩ triples give 4,584 distinct pairs across 10,484 occurrences.
+
+| Target | Documents | Pairs | Absent from the reference | Documents firing at a floor of one |
+|---|---|---|---|---|
+| Japanese how-to documents | 200 | 2290 | 63.9% | 85.5% |
+| AI writing | 150 | 4258 | 83.6% | 96.7% |
+| This repository | 9 | 743 | 80.3% | 88.9% |
+
+Absence from the reference, used as a trigger, fires on 85.5% of human how-to documents. That is not a rule. The human-to-AI gap is 20 points at the pair level and 11 points at the document level.
+
+Sparsity is the cause. With only 4,584 distinct pairs across 693 documents, most pairs appearing in another document are absent from the reference. A larger corpus does not settle it, because the distribution of pairs has a long tail and the floor has no position to sit at.
+
+Suggesting the replacement fails as well. Restricted to light verbs, pairs absent from the reference number 125 in the how-to corpus and 268 in the AI corpus, of which only five and eight have the same noun paired with a Sino-Japanese verb somewhere in the reference — 4% and 3%. The reference cannot supply the replacement.
+
+This lands on the same side as Nakano and Tomiura, who report that narrowing 32,822 verbs to roughly 600 is the limit and conclude that such a list is not usable as a suggestion for a writer. The measurement here hits the same wall with a smaller corpus.
+
+### Consequences
+
+The licence terms of the three language resources stay unchecked: the Kyoto University case frames, the NTT Japanese Lexicon, and BCCWJ. Case analysis requires dependency parsing, which exceeds what the `Morphology` trait is responsible for, so the terms would not change the design decision.
+
+The measurement has a limit. Triples are taken from a three-token window, so a pair with a word between its parts is missed and the reference holds fewer distinct pairs than it should. Taking them correctly requires dependency parsing.
+
+`examples/colloc_floor.rs` stays, so the same judgement can be repeated against another corpus.
