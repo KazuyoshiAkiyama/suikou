@@ -404,12 +404,38 @@ pub fn defined() -> &'static Vec<Defined> {
 ///
 /// 本文と見出しの双方から呼ぶ。固有名の統一は文体ではなく識別子の問題であり、
 /// 見出しで別の呼び方をすれば読み手は同じものだと分からない。
+/// 漢字かどうか。長い語の一部に当たった一致を見送るために使う。
+fn is_kanji(c: char) -> bool {
+    ('\u{4e00}'..='\u{9fff}').contains(&c)
+}
+
+/// 一致が長い語の一部であるかどうか。
+///
+/// 直前が漢字で、一致も漢字で始まる場合は、漢字の連なりが境界をまたいでいる。
+/// `誤検出率` の中の `検出率` がこれに当たる。`誤検出率` は別の語であり、
+/// `発火率` の言い換えではない。error の重大度で出すため、この見送りが要る。
+///
+/// 直前が仮名の場合は見送らない。`承認済み構成ファイル` の `構成ファイル` は
+/// 長い語の一部ではなく、定義した名前の言い換えである。
+fn inside_longer_word(text: &str, at: usize, other: &str) -> bool {
+    let Some(first) = other.chars().next() else {
+        return false;
+    };
+    if !is_kanji(first) {
+        return false;
+    }
+    text[..at].chars().next_back().is_some_and(is_kanji)
+}
+
 pub(crate) fn defined_hits(blocks: &[&crate::markdown::Block], list: &[Defined]) -> Vec<Position> {
     let mut positions = Vec::new();
     for b in blocks {
         for d in list {
             for other in &d.instead_of {
                 for (at, _) in b.text.match_indices(other.as_str()) {
+                    if inside_longer_word(&b.text, at, other) {
+                        continue;
+                    }
                     let column = b.text[..at].chars().count() + 1;
                     let note = if d.note.is_empty() {
                         String::new()
@@ -461,6 +487,23 @@ mod target_tests {
 
     // 本文と見出しの双方に当たっても指摘は1件に束ねる。
     // 2件返すと `report.rs` の `to_markdown` が説明文を二度出す。
+    // 長い語の一部に当たった一致は見送る。`誤検出率` は `検出率` を含むが
+    // 別の語である。error の重大度で出すため、見送らないと正しい本文に出る。
+    #[test]
+    fn a_match_inside_a_longer_word_is_skipped() {
+        let list = vec![Defined {
+            name: "発火率".to_string(),
+            instead_of: vec!["検出率".to_string()],
+            note: String::new(),
+        }];
+        let doc = crate::markdown::Document::parse("# 題\n\n誤検出率を測る。\n");
+        let body: Vec<&crate::markdown::Block> = doc.blocks.iter().collect();
+        assert!(defined_hits(&body, &list).is_empty());
+        let doc = crate::markdown::Document::parse("# 題\n\nその検出率を測る。\n");
+        let body: Vec<&crate::markdown::Block> = doc.blocks.iter().collect();
+        assert_eq!(defined_hits(&body, &list).len(), 1);
+    }
+
     #[test]
     fn defined_name_findings_from_prose_and_headings_are_one() {
         let list = vec![Defined {

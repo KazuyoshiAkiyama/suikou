@@ -1758,6 +1758,8 @@ The `check` remains defenceless against the failure D-27 recorded, where rewriti
 
 Nothing is built to measure during generation and feed instructions. What remains for hooks is table-driven mechanical replacement and the paragraph-level steering the `check` does not do.
 
+The 中止法 instruction goes into no layer. Placed in `skills/ja-style/SKILL.md` as "do not overuse continuing a sentence with a conjunctive predicate; once in a sentence is fine", it drove `ja.renyo_per_1k` from 4.0000 up to 5.9524 — the opposite of its aim — and the share of sentences carrying a relation word fell from 10.5% to 8.0%. Continuing with `〜し、` is itself one way to mark a relation, so the two instructions appear to compete. SKILL.md is the layer with the larger effect (D-56), and the instruction reversed there, so it does not go into `brief` either.
+
 The `overshoot` and `overshoot_guidance` fields added to `Threshold` were removed. No grounds exist for any value in them: `suikou baseline` calibrates one side only because it uses a Tukey outlier fence (D-51), and `human_native` does not transfer to single documents, as above. Keeping the fields would invite the very error measured here, placing a corpus-level aggregate on a single document.
 
 Overshoot detection went into `examples/draft_findings.rs`, which prints the human range from `corpus/baselines.toml` beside each median and names the side that falls outside it.

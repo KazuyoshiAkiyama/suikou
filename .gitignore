@@ -8,6 +8,7 @@ __pycache__/
 !/.suikou/register-allow.toml
 !/.suikou/structure.toml
 !/.suikou/profile.toml
+!/.suikou/defined.toml
 /.claude/
 /.superpowers/
 /docs/public/
