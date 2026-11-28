@@ -1984,4 +1984,6 @@ Per-marker differences are unmeasured. Which of the nine relations get used, and
 
 The output of `suikou plot` gained a `Paragraphs and intent` field: each section lists its paragraphs with an intent, and a paragraph whose intent cannot be settled goes to the user as a question. `writing_rules` is shared with `brief` and stays untouched, because anything added to `brief` moves the structural metrics (D-54).
 
+`suikou hook post-tool-use` arrived with it. Registered on `PostToolUse`, it returns the positions of multi-sentence paragraphs right after a Markdown write. It passes no judgement: a shortfall of relation words cannot trigger a rule, so the hook states no verdict and only prompts the check on intent. It narrows to what was written, locating the `new_string` of an `Edit` or the `content` of a `Write` inside the file and naming only those lines; when it cannot locate them it prints nothing. `suikou hook config` prints the settings JSON.
+
 Sentence length moved under none of the three wordings. The inability to build a long sentence is a separate problem from marker density: without subordinate clauses, the markers for condition, purpose and means can only sit across a sentence boundary.

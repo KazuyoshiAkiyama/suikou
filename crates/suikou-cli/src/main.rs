@@ -8,6 +8,7 @@ mod baseline;
 mod brief;
 mod check;
 mod doctype;
+mod hook;
 mod mcp;
 mod morphology;
 mod plot;
@@ -94,6 +95,12 @@ enum Command {
     },
     /// MCP サーバとして起動する
     Mcp,
+    /// hook として応答する。post-tool-use は標準入力から hook の JSON を読む。
+    /// config は `.claude/settings.json` へ追記する JSON を出す
+    Hook {
+        /// post-tool-use または config
+        event: String,
+    },
     /// 常駐モードについて、置かないと決めた理由を出す
     Daemon,
     /// 文書の型を選ぶための問いと、型の一覧を出す
@@ -216,6 +223,7 @@ fn main() -> Result<()> {
             min_count,
         }),
         Command::Mcp => mcp::run(),
+        Command::Hook { event } => hook::run(&event),
         Command::Daemon => {
             // T9 で、辞書の読み込み（0.7 ミリ秒）に続いてプロセス起動そのものの
             // 費用を測った。release ビルドで `check` が数ミリ秒、`--version` が
