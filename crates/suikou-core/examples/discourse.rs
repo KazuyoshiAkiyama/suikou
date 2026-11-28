@@ -1,4 +1,4 @@
-//! 文頭の接続表現と、文中の節の標識を数える。
+//! 文頭の接続表現と、文中の関係を示す語を数える。
 //!
 //! ```sh
 //! cargo run --release --example discourse -- corpus/cache/pro_ja corpus/cache/ai_docs_ja
@@ -44,7 +44,7 @@ const HEADS: [&str; 26] = [
     "ここで",
 ];
 
-/// 文中に現れる節の標識。意図の型ごとに並べる。
+/// 文中に現れる関係を示す語。意図の型ごとに並べる。
 const MARKERS: [(&str, &str); 10] = [
     ("条件", "場合"),
     ("条件", "ときは"),
@@ -74,6 +74,9 @@ struct Tally {
     later_head: usize,
     /// 文ごとの字数。空白を除いて数える。
     lengths: Vec<usize>,
+    /// 文書ごとの、段落の2文目以降で関係を示す語を持つ文の割合。
+    /// 2文目以降が1文も無い文書は数えない。
+    doc_rates: Vec<f64>,
 }
 
 fn scan(dir: &str) -> std::io::Result<Tally> {
@@ -93,6 +96,7 @@ fn scan(dir: &str) -> std::io::Result<Tally> {
         first_head: 0,
         later_head: 0,
         lengths: Vec::new(),
+        doc_rates: Vec::new(),
     };
     let mut files: Vec<_> = std::fs::read_dir(Path::new(dir))?
         .filter_map(|e| e.ok().map(|e| e.path()))
@@ -108,6 +112,7 @@ fn scan(dir: &str) -> std::io::Result<Tally> {
             continue;
         }
         t.docs += 1;
+        let (before_later, before_head) = (t.later, t.later_head);
         // 段落は地の文の1行に対応する。行ごとに文へ割って位置を見る。
         for line in doc.prose().lines() {
             for (idx, s) in split_sentences_ja(line).iter().enumerate() {
@@ -141,6 +146,11 @@ fn scan(dir: &str) -> std::io::Result<Tally> {
                     t.markers[i] += head.matches(m).count();
                 }
             }
+        }
+        let later = t.later - before_later;
+        if later > 0 {
+            t.doc_rates
+                .push((t.later_head - before_head) as f64 * 100.0 / later as f64);
         }
     }
     Ok(t)
@@ -184,6 +194,30 @@ fn main() -> std::io::Result<()> {
     for t in &tallies {
         print!("\t{:.1}%", per100(t.later_head, t.later));
     }
+    print!("\n文書単位の割合の5%分位");
+    for t in &tallies {
+        let mut v = t.doc_rates.clone();
+        v.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        let q = if v.is_empty() { 0.0 } else { v[v.len() / 20] };
+        print!("\t{q:.1}%");
+    }
+    print!("\n文書単位の割合の中央");
+    for t in &tallies {
+        let mut v = t.doc_rates.clone();
+        v.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        let q = if v.is_empty() { 0.0 } else { v[v.len() / 2] };
+        print!("\t{q:.1}%");
+    }
+    for bound in [1.0, 3.0, 5.0, 8.0, 10.0] {
+        print!("\n{bound:.0}% 未満の文書");
+        for t in &tallies {
+            let n = t.doc_rates.iter().filter(|x| **x < bound).count();
+            print!(
+                "\t{:.1}%",
+                n as f64 * 100.0 / t.doc_rates.len().max(1) as f64
+            );
+        }
+    }
     print!("\n一文の字数の中央値");
     for t in &tallies {
         let mut v = t.lengths.clone();
@@ -214,7 +248,7 @@ fn main() -> std::io::Result<()> {
         }
         println!();
     }
-    println!("\n--- 節の標識（100文あたり）");
+    println!("\n--- 関係を示す語（100文あたり）");
     for (i, (kind, m)) in MARKERS.iter().enumerate() {
         print!("{kind}: {m}");
         for t in &tallies {

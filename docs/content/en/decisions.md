@@ -1928,7 +1928,7 @@ Of the three pairs the false-positive reduction design called suspect, only `注
 
 Across the corrected table of 51 pairs, no pair fails the criteria. All nine pairs this repository cancels — `段階`, `記録`, `一覧`, `検査`, `比率`, `層`, `経路`, `事例`, `実体` — meet them, each cancelled because the field gives the word a different sense. None of them is a defect in the table.
 
-## D-56 SKILL.md moves the marking of sentence relations, and the wording sets the amount
+## D-56 SKILL.md moves the marking of sentence relations, and the human level differs by genre
 
 ### Context
 
@@ -1956,14 +1956,19 @@ The median sentence length target of 45 characters goes away.
 
 Three wordings were compared across the same 15 specifications.
 
-| Wording | Marked, after the first sentence | Sentence-initial connective |
-|---|---|---|
-| Current: names a reason and an example marker | 8.5% | 6.4% |
-| Table, asking that relations be marked after the first sentence | 36.8% | 23.3% |
-| Table, asking for a marker only where the relation is undetermined | 10.5% | 7.8% |
-| Professional Japanese translation | 16.1% | 9.9% |
+| Wording | Sentences holding it back | Marked, after the first | Per-document median |
+|---|---|---|---|
+| Current: names a reason and an example marker | — | 8.5% | 10.0% |
+| Table, asking for a marker only where the relation is undetermined | 4 | 10.5% | 0.0% |
+| The same wording with the frequency note restored | 3 | 19.5% | 14.3% |
+| Table, asking to skip markers where the relation already reads | 2 | 24.8% | 22.2% |
+| Table, asking that relations be marked after the first sentence | 1 | 36.8% | — |
+| Professional Japanese translation | — | 16.1% | 11.1% |
+| Japanese how-to documents written natively | — | 8.5% | 0.0% |
 
-The wording sets the amount, exactly as D-53 found for the 中止法. The strong wording overshoots to 2.3 times the human rate.
+The wording sets the amount, exactly as D-53 found for the 中止法, and the count of sentences holding the rule back maps monotonically onto the output.
+
+The four-sentence wording ships, because the human level depends on the genre. Professional translation marks 16.1% of later sentences and native Japanese how-to documents mark 8.5%, with per-document medians of 11.1% and 0.0%. All 15 specifications used for the measurement are how-to or reference documents, which puts them near the native side. The 10.5% of the four-sentence wording sits between the two genres, while 19.5% and 24.8% exceed both.
 
 Dropping the length target follows from its being ignored under all three wordings: median sentence length came out at 27, 25 and 25 characters against the stated 45, while humans write 41 in translation and 35 natively. D-53 records that numeric targets are not obeyed.
 
@@ -1971,7 +1976,9 @@ Asking for subordinate clauses in a single sentence had no effect. With that ins
 
 ### Consequences
 
-The human rate of 16.1% is not reached. A wording between 10.5% and 36.8% remains to be found, and that is the next measurement.
+Vocabulary was settled by measurement too. `標識`, the word first used for these markers, occurs zero times across the 798 reference documents, while `関係を示す` occurs four times. A word absent from the corpus is a word the field does not write, so the Japanese text now says `関係を示す語`. The procedure is in `docs/content/ja/writing.md`.
+
+The 16.1% of professional translation is not reached, though the 8.5% of native how-to writing is exceeded. Which one is the target is a per-doctype decision, and per-doctype targets belong to the false-positive reduction design.
 
 Per-marker differences are unmeasured. Which of the nine relations get used, and which stay unused, is unknown.
 

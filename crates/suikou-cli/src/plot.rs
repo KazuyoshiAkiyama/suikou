@@ -204,7 +204,7 @@ mod tests {
         assert!(render(dt("decision"), "decision", Lang::En, "x.md").contains("Claim: \n"));
     }
 
-    // 段落ごとの意図を書く枠。文の関係を標識するには、段落の意図が先に要る。
+    // 段落ごとの意図を書く枠。文の関係を関係を示す語するには、段落の意図が先に要る。
     // 一文ごとの意図は粒度が細かすぎるため、段落で止める。経緯は D-56 にある。
     #[test]
     fn each_section_asks_for_the_intent_of_its_paragraphs() {
@@ -223,7 +223,7 @@ mod tests {
     }
 
     // 意図が決まらない段落は利用者へ問う。書き手が勝手に決めると、
-    // 標識が文の関係と合わない。
+    // 関係を示す語が文の関係と合わない。
     #[test]
     fn the_plot_names_the_relations_and_asks_when_undecided() {
         let ja = render(dt("howto"), "howto", Lang::Ja, "x.md");
