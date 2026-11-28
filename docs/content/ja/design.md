@@ -633,13 +633,13 @@ brief の詳細度には慎重な判断が要る。短い指示には出力を�
 
 AI 生成文の特徴を定量的に分析した主要な研究を参照している。
 
-- Kobak et al., *Science Advances* 2025。
-- Reinhart et al., *PNAS* 122(8) 2025。
-- Markey et al., *Written Communication* 41(4) 2024。
-- Geng and Trotta, *Findings of ACL* 2025。
-- Zhang et al., *ACL* 2025。
-- Freeburg, arXiv:2603.27006 2026。
-- 逆瀬川, 2026。
+- Kobak et al., "Delving into LLM-assisted writing in biomedical publications through excess vocabulary", *Science Advances* 11(27) 2025。<https://doi.org/10.1126/sciadv.adt3813> 。プレプリントは <https://arxiv.org/abs/2406.07016> にある。
+- Reinhart et al., "Do LLMs write like humans? Variation in grammatical and rhetorical styles", *PNAS* 122(8) e2422455122, 2025。<https://doi.org/10.1073/pnas.2422455122> 。プレプリントは <https://arxiv.org/abs/2410.16107> にある。
+- Markey, Brown et al., "Dense and Disconnected: Analyzing the Sedimented Style of ChatGPT-Generated Text at Scale", *Written Communication* 41(4) 2024, pp. 571-600。<https://doi.org/10.1177/07410883241263528>
+- Geng and Trotta, "Human-LLM Coevolution: Evidence from Academic Writing", *Findings of ACL* 2025, pp. 12689-12696。<https://aclanthology.org/2025.findings-acl.657>
+- Zhang et al., "From Lists to Emojis: How Format Bias Affects Model Alignment", *ACL* 2025, pp. 26940-26961。<https://aclanthology.org/2025.acl-long.1308/>
+- Freeburg, "The Last Fingerprint: How Markdown Training Shapes LLM Prose", arXiv:2603.27006, 2026。<https://arxiv.org/abs/2603.27006>
+- 逆瀬川「生成AI以前と以後でエンジニアの文章はどう変わったのか: Qiita の7万記事を数えてみた話」2026年。URL は未確認である。指標の再現は `research/jametrics.py` にある。
 
 Kobak らは PubMed の要旨1510万件を分析した。2024年の超過語は動詞が66%、形容詞が14%を占めており、COVID 期の超過語が名詞79%だった傾向と逆転している。Reinhart らは Biber の66素性を用いた比較から、乖離の原因が instruction tuning にあり、base モデルは人間に近いことを示した。Markey らは ChatGPT の文体を dense and disconnected と評している。
 
@@ -649,10 +649,10 @@ Geng と Trotta は、指摘された語が指摘直後から減少すること�
 
 ルール設計の根拠として、主要な技術文書スタイルガイドを参照している。
 
-- Google developer documentation style guide。
-- Microsoft Writing Style Guide。
-- TYPO3 Community Language & Writing Guide。
-- テクニカルコミュニケーター協会『日本語スタイルガイド』第3版。
+- Google developer documentation style guide。<https://developers.google.com/style>
+- Microsoft Writing Style Guide。<https://learn.microsoft.com/en-us/style-guide/welcome/>
+- TYPO3 Community Language & Writing Guide。<https://docs.typo3.org/m/typo3/writing-guide/main/en-us/>
+- テクニカルコミュニケーター協会『日本語スタイルガイド』第3版、2016年。書誌は <https://ndlsearch.ndl.go.jp/books/R100000002-I023676704> にある。本文は有償であり、オンラインで公開されていない。
 
 Google のガイドからは Lists、Headings、Timeless documentation、Inclusive documentation の各節を採用している。Microsoft のガイドからは Global communications の節を参照している。TYPO3 のガイドは、比喩を条件付きで許容する規定の根拠となっている。
 
@@ -660,10 +660,13 @@ Google のガイドからは Lists、Headings、Timeless documentation、Inclusi
 
 日本語の構文・語彙・翻訳調の分析にあたり、言語学および文章論の文献を参照している。
 
-- 南不二男による従属節の階層。
+- 南不二男による従属節の階層。『現代日本語の構造』大修館書店、1974年。
 - 野村雅昭による漢語語基の4分類。
-- 石黒圭『文章は接続詞で決まる』。
-- 本多勝一『日本語の作文技術』。
-- Meldrum 2009。
+- 石黒圭『文章は接続詞で決まる』光文社新書、2008年。
+- 本多勝一『日本語の作文技術』朝日新聞社、1976年。
+- Meldrum, *Contemporary Translationese in Japanese Popular Literature*, University of Alberta, 2009。<https://era.library.ualberta.ca/items/cfca826d-ce2b-4d8d-9ac3-7470fd301de0>
+- 文化審議会「公用文作成の考え方（建議）」2022年1月7日。<https://www.bunka.go.jp/seisaku/bunkashingikai/kokugo/hokoku/pdf/93731901_01.pdf>
+
+書籍については、オンラインで公開された本文が存在しないため、出版社と刊行年で特定する。文化審議会の建議は、接続助詞と中止法の多用を避けるという規範の出典である。
 
 南の従属節の階層は、田窪と吉本によって4階層へと精緻化されている。野村の分類では、C類が「〜をする／行う」という構文を成り立たせる。石黒は接続詞の四種十類を示している。本多は修飾の語順に関する原則と読点の原則を提示している。Meldrum が翻訳調の特徴として挙げた項目のうち、確認できたのは代名詞のみである。

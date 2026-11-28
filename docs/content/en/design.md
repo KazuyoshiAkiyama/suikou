@@ -527,13 +527,13 @@ Unlike structural rules, vocabulary rules require detailed instructions. The fro
 
 The design draws on the following quantitative studies of AI-generated text.
 
-- Kobak et al., *Science Advances* 2025.
-- Reinhart et al., *PNAS* 122(8) 2025.
-- Markey et al., *Written Communication* 41(4) 2024.
-- Geng and Trotta, *Findings of ACL* 2025.
-- Zhang et al., *ACL* 2025.
-- Freeburg, arXiv:2603.27006 2026.
-- Sakasegawa, 2026.
+- Kobak et al., "Delving into LLM-assisted writing in biomedical publications through excess vocabulary", *Science Advances* 11(27) 2025. <https://doi.org/10.1126/sciadv.adt3813>. The preprint is at <https://arxiv.org/abs/2406.07016>.
+- Reinhart et al., "Do LLMs write like humans? Variation in grammatical and rhetorical styles", *PNAS* 122(8) e2422455122, 2025. <https://doi.org/10.1073/pnas.2422455122>. The preprint is at <https://arxiv.org/abs/2410.16107>.
+- Markey, Brown et al., "Dense and Disconnected: Analyzing the Sedimented Style of ChatGPT-Generated Text at Scale", *Written Communication* 41(4) 2024, pp. 571-600. <https://doi.org/10.1177/07410883241263528>
+- Geng and Trotta, "Human-LLM Coevolution: Evidence from Academic Writing", *Findings of ACL* 2025, pp. 12689-12696. <https://aclanthology.org/2025.findings-acl.657>
+- Zhang et al., "From Lists to Emojis: How Format Bias Affects Model Alignment", *ACL* 2025, pp. 26940-26961. <https://aclanthology.org/2025.acl-long.1308/>
+- Freeburg, "The Last Fingerprint: How Markdown Training Shapes LLM Prose", arXiv:2603.27006, 2026. <https://arxiv.org/abs/2603.27006>
+- Sakasegawa, "How engineering prose changed before and after generative AI: counting 70,000 Qiita articles", 2026. The URL is unconfirmed. `research/jametrics.py` reproduces its metrics.
 
 Kobak et al. analyzed 15.1 million PubMed abstracts and found that 66 percent of excess words in 2024 were verbs and 14 percent were adjectives, reversing the COVID-period pattern in which 79 percent were nouns. Reinhart et al. compared texts across Biber's 66 features and demonstrated that instruction tuning drives the stylistic divergence, leaving base models closer to human writing. Markey et al. characterized the ChatGPT register as dense and disconnected.
 
@@ -543,10 +543,10 @@ Geng and Trotta showed that a word's usage frequency drops immediately after it 
 
 The maintainability rules draw on the following published style guides.
 
-- The Google developer documentation style guide.
-- The Microsoft Writing Style Guide.
-- The TYPO3 Community Language and Writing Guide.
-- The JTCA Japanese Style Guide, third edition.
+- The Google developer documentation style guide. <https://developers.google.com/style>
+- The Microsoft Writing Style Guide. <https://learn.microsoft.com/en-us/style-guide/welcome/>
+- The TYPO3 Community Language and Writing Guide. <https://docs.typo3.org/m/typo3/writing-guide/main/en-us/>
+- The JTCA Japanese Style Guide, third edition, 2016. The catalogue record is at <https://ndlsearch.ndl.go.jp/books/R100000002-I023676704>. The text is sold in print and is not published online.
 
 The Google guide informs the rules on lists, headings, timeless documentation, and inclusive documentation. The Microsoft guide informs the guidance on global communications. The TYPO3 guide provides the conditional rule permitting figures of speech.
 
@@ -554,10 +554,13 @@ The Google guide informs the rules on lists, headings, timeless documentation, a
 
 The Japanese linguistic analysis builds on the following works.
 
-- Minami's hierarchy of subordinate clauses.
+- Minami's hierarchy of subordinate clauses. *Gendai Nihongo no Kozo*, Taishukan, 1974.
 - Nomura's four-way classification of kango bases.
-- Ishiguro, *Bunsho wa Setsuzokushi de Kimaru*.
-- Honda, *Nihongo no Sakubun Gijutsu*.
-- Meldrum 2009.
+- Ishiguro, *Bunsho wa Setsuzokushi de Kimaru*, Kobunsha, 2008.
+- Honda, *Nihongo no Sakubun Gijutsu*, Asahi Shimbun, 1976.
+- Meldrum, *Contemporary Translationese in Japanese Popular Literature*, University of Alberta, 2009. <https://era.library.ualberta.ca/items/cfca826d-ce2b-4d8d-9ac3-7470fd301de0>
+- The Council for Cultural Affairs, "Koyobun Sakusei no Kangaekata", 7 January 2022. <https://www.bunka.go.jp/seisaku/bunkashingikai/kokugo/hokoku/pdf/93731901_01.pdf>
 
-Takubo and Yoshimoto refined Minami's hierarchy into four levels. In Nomura's classification, class C enables the `を` and `する` construction. Ishiguro categorizes conjunctions into four kinds and ten classes. Honda defines principles for modifier ordering and comma placement. In Meldrum's study, pronouns were the only one of the four purported marks of translationese that held up.
+Takubo and Yoshimoto refined Minami's hierarchy into four levels. In Nomura's classification, class C enables the `を` and `する` construction. Ishiguro categorizes conjunctions into four kinds and ten classes. Honda defines principles for modifier ordering and comma placement. In Meldrum's study, pronouns were the only one of the four purported marks of translationese that held up. The Council's recommendation is the source of the rule against heavy use of conjunctive particles and the conjunctive form.
+
+Books are identified by publisher and year, as no published text of them exists online.

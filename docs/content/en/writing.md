@@ -259,7 +259,7 @@ Documentation in this repository follows these writing conventions.
 - Write each section to answer the question implied by its heading.
 - Call one thing by the same name throughout; a reader cannot tell from the words alone that two of them denote the same thing.
 - Do not restate the previous paragraph's subject as a noun when a paragraph opens; point back to it with `この`, `その`, or `これら`.
-- Place references and citations at the end of the document or of the chapter, never as a list in the middle of the prose.
+- Place references and citations at the end of the document or of the chapter, never as a list in the middle of the prose. Give a link for every source that has one: a list the reader cannot follow to the original does not establish anything. Where no URL exists, as for a book or a paid standard, identify the source by edition and year.
 - Follow `skills/figures/SKILL.md` for deciding on and drawing figures: a generator emits the `.drawio.svg`, and every arrow carries a word.
 - Escape Hugo shortcodes when quoting them, because Hugo evaluates shortcodes even inside code spans.
 
