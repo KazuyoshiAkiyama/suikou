@@ -5,7 +5,7 @@
 //! 扱わない。ブラウザーが送る要求はいずれも長さを持つ。
 
 use anyhow::{Context, Result};
-use std::io::{BufRead, Read};
+use std::io::BufRead;
 use std::path::{Path, PathBuf};
 
 /// 受け取った要求。
