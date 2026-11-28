@@ -12,6 +12,7 @@ mod hook;
 mod mcp;
 mod morphology;
 mod plot;
+mod review;
 mod terms;
 
 use anyhow::Result;
