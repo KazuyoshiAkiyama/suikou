@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>suikou の設計 — 言語学の予備知識なしで読む</title>
+<style>
+  :root {
+    --ink: #0f172a;
+    --sub: #475569;
+    --line: #e2e8f0;
+    --accent: #4f46e5;
+    --bg-note: #eef2ff;
+    --bg-warn: #fef2f2;
+    --bg-ok: #f0fdf4;
+    --bg-code: #f8fafc;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+    color: var(--ink);
+    line-height: 1.85;
+    background: #fff;
+  }
+  .wrap { max-width: 940px; margin: 0 auto; padding: 0 24px 96px; }
+  header.top {
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 40px;
+    padding: 56px 0 32px;
+  }
+  h1 { font-size: 30px; line-height: 1.45; margin: 0 0 16px; }
+  .lead { font-size: 16px; color: var(--sub); margin: 0; }
+  h2 {
+    font-size: 22px;
+    margin: 56px 0 8px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+  h3 { font-size: 17px; margin: 32px 0 4px; }
+  p, li { font-size: 15px; }
+  p { margin: 14px 0; }
+  ul, ol { padding-left: 1.4em; }
+  li { margin: 6px 0; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.92em;
+    background: var(--bg-code);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 1px 5px;
+  }
+  pre {
+    background: var(--bg-code);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-size: 13.5px;
+    line-height: 1.7;
+  }
+  pre code { background: none; border: 0; padding: 0; }
+  figure { margin: 28px 0; }
+  figure img {
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+  }
+  figcaption { font-size: 13.5px; color: var(--sub); margin-top: 10px; }
+  figcaption b { color: var(--ink); }
+  table { border-collapse: collapse; width: 100%; margin: 20px 0; font-size: 14px; }
+  th, td { border: 1px solid var(--line); padding: 8px 11px; text-align: left; vertical-align: top; }
+  th { background: var(--bg-code); font-weight: 600; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .note, .warn, .ok {
+    border-left: 4px solid var(--accent);
+    background: var(--bg-note);
+    padding: 14px 18px;
+    border-radius: 0 7px 7px 0;
+    margin: 22px 0;
+  }
+  .warn { border-left-color: #b91c1c; background: var(--bg-warn); }
+  .ok { border-left-color: #15803d; background: var(--bg-ok); }
+  .note p:first-child, .warn p:first-child, .ok p:first-child { margin-top: 0; }
+  .note p:last-child, .warn p:last-child, .ok p:last-child { margin-bottom: 0; }
+  .tag {
+    display: inline-block;
+    font-size: 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 1px 10px;
+    color: var(--sub);
+    background: var(--bg-code);
+  }
+  footer { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--sub); font-size: 13.5px; }
+  @media (max-width: 640px) {
+    h1 { font-size: 25px; }
+    .wrap { padding: 0 16px 64px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <h1>suikou の設計<br>言語学の予備知識なしで読む</h1>
+  <p class="lead">
+    suikou は、日本語と英語の技術文書を対象とする lint ツール兼執筆ハーネスである。
+    この文書は、日本語の文法や言語学の用語を知らないソフトウェアエンジニアが設計の全体を把握するために書いた。
+    扱うのは設計の考え方と層の分担であり、各指標の厳密な定義と全ての実測値は扱わない。
+  </p>
+</header>
+
+<h2>作っているもの</h2>
+
+<p>
+  suikou が検出する対象は2種類ある。AI が書いた技術文書に特有の癖と、文書のメンテナンスを妨げる書き方である。
+</p>
+
+<table>
+  <tr><th>検出する対象</th><th>具体例</th><th>なぜ問題か</th></tr>
+  <tr>
+    <td>AI 執筆特有の癖</td>
+    <td>同じものを言い換えて呼ぶ。箇条書きだけで構成する。前の文を指さず名詞を再掲する</td>
+    <td>読み手が2つの語を同じものだと判断できない。項目の関係が本文に書かれない</td>
+  </tr>
+  <tr>
+    <td>メンテナンスを妨げる書き方</td>
+    <td><code>現在</code> や <code>最新の</code> のような時点に依存する語。見出しの連番。地の文に項目の個数を書く</td>
+    <td>文書が時間とともに実情と食い違う。項目を増減すると本文が合わなくなる</td>
+  </tr>
+</table>
+
+<p>
+  入力は Markdown である。出力は、行と列を持つ個別の指摘と、文書全体の傾向を示す指示文の2種類に分かれる。
+  実装は Rust で、形態素解析の辞書を同梱した単一のバイナリとして配布する。
+</p>
+
+<div class="note">
+  <p>
+    <b>この文書で使う言葉</b>。<em>指摘</em>は lint が返す1件の報告である。
+    <em>規則</em>は位置を持つ指摘を返す判定であり、<em>指標</em>は文書全体で1つの数値を返す判定である。
+    <em>発火率</em>は、あるコーパスのうち何%の文書でその判定が指摘を返したかを指す。
+  </p>
+</div>
+
+<h2>日本語の前提知識</h2>
+
+<p>
+  日本語の処理で前提になる事実は、単語の間に空白が無いことである。
+  英語なら <code>text.split(' ')</code> で語に割れるが、日本語では割れない。
+  そのため形態素解析器を使う。字句解析器に近いツールであり、文字列を語に割り、語ごとに品詞と原形を返す。
+  suikou は lindera を使い、依存を <code>tokenizer.rs</code> の1モジュールに閉じている。
+</p>
+
+<p>
+  設計の判断に関わる日本語の性質を、ソフトウェアの語に対応させて挙げる。
+</p>
+
+<table>
+  <tr><th>日本語の用語</th><th>近いもの</th><th>具体例</th><th>設計での扱い</th></tr>
+  <tr>
+    <td>語種</td>
+    <td>英語の語彙層。Germanic 系の <code>get</code> と Latinate 系の <code>obtain</code> の違いに当たる</td>
+    <td>和語で <code>落とす</code>、漢語で <code>除去する</code>、外来語で <code>ドロップ</code></td>
+    <td>漢語の割合（漢語率）を参考値として計測する。語種は辞書が素性として返す</td>
+  </tr>
+  <tr>
+    <td>連用中止</td>
+    <td>節の連結。英語の分詞構文や <code>and</code> での接続に近い</td>
+    <td>「設定を読み、検査を実行する」の「読み、」</td>
+    <td>密度を計測する。多すぎる文は切る対象になる</td>
+  </tr>
+  <tr>
+    <td>体言止め</td>
+    <td>見出しを名詞句で終える形。<code>Installation</code> と <code>Install it</code> の違いに当たる</td>
+    <td>「実測値に基づく規則設計」は体言止め、「規則を設計する」は違う</td>
+    <td>章の題の形式として規則化する。手順書と作業記録では例外とする</td>
+  </tr>
+  <tr>
+    <td>指示詞</td>
+    <td>前方照応。英語の <code>this</code> と <code>that</code> に当たる</td>
+    <td>「この設定」「その結果」「これらの指標」</td>
+    <td>密度を計測する。少ない文書は名詞を繰り返している</td>
+  </tr>
+  <tr>
+    <td>地の文</td>
+    <td>箇条書きでも表でも見出しでもない、通常の段落</td>
+    <td>この段落が地の文である</td>
+    <td>文構造の指標はここだけを数える</td>
+  </tr>
+</table>
+
+<p>
+  言語学では、この種の現象を共起制限や選択制限として扱う。suikou はその枠組みを実装していない。
+  後述するとおり、共起の判定は実測で成立しなかった。
+</p>
+
+<h2>設計の芯。実測による規則の採否</h2>
+
+<p>
+  このプロジェクトで最も強い制約は、直感で規則を足さないことである。
+  文体の特徴について直感から立てた仮説は、検証すると大半が成立しない。
+  設計の過程でも、仮説の多くが実測によって棄却されている。
+</p>
+
+<figure>
+  <img src="rule-gate.drawio.svg" alt="規則の候補を人間のコーパスで測り、発火率が高ければ棄却し、低ければ閾値を較正して採用する流れ">
+  <figcaption>
+    <b>図1. 規則を採るかどうかの判定。</b>
+    候補を思いついた段階では採らない。人間が書いたコーパスに当てて発火率を計測し、人間の文書で発火する候補を除外する。
+    棄却した指標は <code>corpus/baselines.toml</code> の <code>[rejected]</code> に理由つきで記録し、再導入を禁じる。
+  </figcaption>
+</figure>
+
+<p>
+  棄却の判断を記録に残す理由は、同じ候補が繰り返し提案されるためである。
+  文の長さのばらつきを数える指標は、人間の翻訳と区別できないという理由で棄却した。
+  外来語の割合も、人間と範囲が重なるため棄却した。
+</p>
+
+<p>
+  採る指標は、人間の範囲と AI の範囲が離れているものに限る。
+</p>
+
+<figure>
+  <img src="threshold.drawio.svg" alt="人間の範囲と AI の範囲が離れており、閾値をその間に置くことを示す図">
+  <figcaption>
+    <b>図2. 閾値の位置。</b>
+    例は語彙の多様度である。人間の文書は 0.569 から 0.581、AI の文書は 0.629 から 0.665 に入る。
+    閾値はその間の 0.60 に置く。範囲が重なる指標は、閾値をどこに置いても人間の文書を不合格にする。
+  </figcaption>
+</figure>
+
+<div class="warn">
+  <p>
+    <b>発火率を測らずに境界を置くと失敗する。</b>
+    コーパス全体の集計値をそのまま文書1件の下限に使う実装を試したことがある。
+    計測すると、その下限はプロが書いた日本語文書の32.5%から70.6%で発火した。
+    集計値はリポジトリごとの中央値が収まる幅であり、文書1件の値が収まる幅ではない。
+    この機構は実装を取り消した。
+  </p>
+</div>
+
+<h3>人間と AI の分かれ方</h3>
+
+<p>
+  判別力の高い順に並べると、上位の指標には共通の性質がある。発火率はプロが書いた日本語訳693件と AI が書いた150件の比較である。
+</p>
+
+<table>
+  <tr><th>判定</th><th>対象</th><th>人間</th><th>AI</th><th>差</th></tr>
+  <tr><td><code>ja.prose_ratio</code></td><td>地の文の割合</td><td class="num">29.0%</td><td class="num">84.7%</td><td class="num">+55.7</td></tr>
+  <tr><td><code>ja.mattr100</code></td><td>語彙の多様度</td><td class="num">17.0%</td><td class="num">69.3%</td><td class="num">+52.3</td></tr>
+  <tr><td><code>register/prefer-katakana</code></td><td>漢語とカタカナ語の選択</td><td class="num">28.1%</td><td class="num">75.3%</td><td class="num">+47.2</td></tr>
+  <tr><td><code>ja.demonstrative_per_1k</code></td><td>指示詞の密度</td><td class="num">41.8%</td><td class="num">86.0%</td><td class="num">+44.2</td></tr>
+  <tr><td><code>maint/time-dependent</code></td><td>時点に依存する語</td><td class="num">67.2%</td><td class="num">74.7%</td><td class="num">+7.4</td></tr>
+</table>
+
+<p>
+  上位の4件はいずれも、読者を想定して書かれているかを計測している。
+  思考は項目を並べれば足りるが、文章は項目をつなぐ必要がある。
+  思考は同じ対象を違う語で呼んでも支障がないが、読者はその同一性を判断できない。
+  思考は毎回名前を出せるが、文章は前を指して読者に文脈を運ばせる。
+</p>
+
+<p>
+  最下行の <code>maint/time-dependent</code> は性質が違う。人間の67.2%で発火するため、AI を見分ける判定ではない。
+  メンテナンスできるかどうかという別の観点の判定であり、同じ閾値の立て方が通用しない。
+</p>
+
+<h2>計測の対象の分離</h2>
+
+<p>
+  同じ文書でも、判定の種類によって数える範囲を変える。
+</p>
+
+<figure>
+  <img src="targets.drawio.svg" alt="Markdown をブロックに割り、語彙の指標は地の文と箇条書き、文構造の指標は地の文、見出しの規則は見出しを読む構成">
+  <figcaption>
+    <b>図3. 計測の対象の分離。</b>
+    <code>Document::parse</code> が Markdown をブロックに割り、判定ごとに読む範囲を変える。
+    語彙の指標は地の文と箇条書きの両方を、文構造の指標は地の文だけを、見出しの規則は見出しだけを読む。
+  </figcaption>
+</figure>
+
+<p>
+  語彙の指標が箇条書きを含める理由は、出力の大半を箇条書きで書く書き手がいることである。
+  地の文だけに限定すると、そういう文書では本文の8割以上を捨てることになる。
+</p>
+
+<p>
+  見出しを語彙と文構造のどちらからも除外する理由は、章の題が文ではないことである。
+  文の規則を見出しに当てると、名詞句に対して文の形式を要求することになる。
+  見出しには見出しのための規則を別に置く。
+</p>
+
+<h2>三層の構え</h2>
+
+<p>
+  判定だけでは文書は良くならない。検査でようやくまともになる状態ではなく、初稿がすでに良く、検査が微修正だけを担う状態が望ましい。
+  そのために機構を3つの層に分け、要求の強さをその要求の性質に合わせる。
+</p>
+
+<figure>
+  <img src="layers.drawio.svg" alt="SKILL.md、hooks、check の三層と、それぞれが扱う要求の種類">
+  <figcaption>
+    <b>図4. 三層の構え。</b>
+    <code>SKILL.md</code> は指針を読ませるだけで強制しない。hooks は執筆の前後に決定的に介入する。
+    <code>check</code> は合格と不合格を判定する。判断を要する要求を <code>check</code> の error に置くと、人間が書いた文書が不合格になる。
+  </figcaption>
+</figure>
+
+<table>
+  <tr><th>層</th><th>要求の強さ</th><th>扱う要求</th><th>実測で分かったこと</th></tr>
+  <tr>
+    <td><code>SKILL.md</code></td>
+    <td><span class="tag">任意</span></td>
+    <td>語の選び方、段落の意図、文の関係</td>
+    <td>文の関係を示す語の密度を 8.5% から 10.5% へ動かした。文面の強さで量が加減できる</td>
+  </tr>
+  <tr>
+    <td>hooks</td>
+    <td><span class="tag">推奨</span></td>
+    <td>位置は決まるが判定の根拠が無い要求</td>
+    <td>複数の文を持つ段落の位置を返し、意図の確認を促す。充足の判定は出さない</td>
+  </tr>
+  <tr>
+    <td><code>check</code></td>
+    <td><span class="tag">必須</span></td>
+    <td>二値で判定でき、意図を参照しない要求</td>
+    <td>見出しの連番や箇条書きの末尾の形は判断の余地が無く、error が適切である</td>
+  </tr>
+</table>
+
+<div class="ok">
+  <p>
+    <b>層の分担は実測で裏付けた。</b>
+    執筆の前に渡す指示（<code>brief</code>）は語の選択を変える。渡した3組の漢語は15文書で14件から1件へ減った。
+    一方で、同じ場所へ指示を1行加えるたびに、地の文と箇条書きの比率が指示ごとに別の方向へ動いた。
+    条件の間の差は、人間の範囲の幅よりも大きい。構造は執筆前の指示では管理できない。
+  </p>
+</div>
+
+<h3>判定を出さない層の必要</h3>
+
+<p>
+  文の関係を示す語の例を挙げる。「〜する場合は」「〜するために」「ただし」「一方」のような語である。
+  AI が書いた文書では、段落の2文目以降でこれを持つ文が1.3%しかない。人間の翻訳では16.1%である。
+  12倍の差があり、判別力は高い。
+</p>
+
+<p>
+  それでも <code>check</code> の規則にはできない。人間でも6文に1文しか持たないため、残りの5文に指摘を返すことになる。
+  段落単位で見ても、人間が書いた2文の段落の84%は関係を示す語を持たない。
+  不足を引き金にすると、人間の文書のほとんどで発火する。
+</p>
+
+<p>
+  そこで hooks は判定を出さない。複数の文を持つ段落の位置を並べ、2文目以降の意図の確認を促すだけにしてある。
+  対象は今回書き込んだ範囲に限定する。限定しないと、1回の書き込みで文書の全段落が並ぶ。
+</p>
+
+<h2>文書の作成の流れ</h2>
+
+<figure>
+  <img src="flow.drawio.svg" alt="plot で構成を決め、承認を得て、brief で制約を渡し、執筆し、hook で意図を確かめ、check を1回実行して修正を1回で終える流れ">
+  <figcaption>
+    <b>図5. 文書の作成の流れ。</b>
+    構成を先に固め、承認を得てから本文を書く。検査は1回で、修正も1回でまとめる。
+  </figcaption>
+</figure>
+
+<pre><code>suikou plot docs/guide.md --doctype howto   # 節と問いと意図の枠を返す
+suikou brief --doctype howto --lang ja      # 執筆の前に守る制約を返す
+suikou check docs/guide.md                  # 1回だけ実行する
+suikou check docs/guide.md --quiet          # 修正の後に確認する</code></pre>
+
+<p>
+  <code>plot</code> は本文を書かない。節の見出しと、その節が答える問いと、段落ごとの意図を書く枠を返す。
+  主張を一行で書けない節は、検討が足りていない節である。意図が決まらない段落は利用者へ問う。
+</p>
+
+<p>
+  <code>check</code> と修正を繰り返さない理由は、1回の実行で全ての層の指摘が一覧で返ることである。
+  方針だけを見て全文を書き直したり、箇条書きの指摘だけを部分的に直したりしてはならない。
+</p>
+
+<div class="note">
+  <p>
+    <b>出力の量にも制約を置いている。</b>
+    各規則の説明文は規則ごとに一度だけ返す。1つの規則が報告する箇所は最大20件に切る。
+    閾値の範囲内に収まった指標は出力しない。文書指標は数値ではなく指示文へ変換する。
+    読む側のトークンを使い切らないためである。
+  </p>
+</div>
+
+<h2>計測で分かったことと残った課題</h2>
+
+<p>
+  実測で動くと確かめた対象と、動かないまま残っている対象を分けて記す。
+</p>
+
+<h3>動くもの</h3>
+
+<table>
+  <tr><th>対象</th><th>手段</th><th>実測</th></tr>
+  <tr>
+    <td>語の選択</td>
+    <td>執筆前の指示に対応表の上位を渡す</td>
+    <td>渡した3組の漢語が15文書で14件から1件へ。置換先のカタカナ語は1件から12件へ</td>
+  </tr>
+  <tr>
+    <td>文の関係を示す語</td>
+    <td><code>SKILL.md</code> に関係と語の対応表を置く</td>
+    <td>段落の2文目以降で 8.5% から 10.5% へ。日本語で書き下ろした手順書は 8.5%</td>
+  </tr>
+  <tr>
+    <td>連用中止の密度</td>
+    <td>執筆前の指示の文面の強さを変える</td>
+    <td>1000字あたり 5.13、3.03、1.34 と、文面の強さに応じて単調に並ぶ</td>
+  </tr>
+  <tr>
+    <td>見出しの形式</td>
+    <td>見出し専用の規則を置く</td>
+    <td>章の題で用言止めの割合は、人間のネイティブ執筆で 3.34%</td>
+  </tr>
+</table>
+
+<h3>動かないもの</h3>
+
+<table>
+  <tr><th>対象</th><th>試したこと</th><th>結果</th></tr>
+  <tr>
+    <td>漢語率</td>
+    <td>対応表の語を置き換える指示を渡す</td>
+    <td>置換で動く量は 0.0135 にとどまる。漢語の名詞の多さは文の組み立てに由来する</td>
+  </tr>
+  <tr>
+    <td>一文の長さ</td>
+    <td>中央値の目安を示す。従属節でまとめる指示を置く</td>
+    <td>どの文面でも中央値は25字から27字。人間は41字と35字である</td>
+  </tr>
+  <tr>
+    <td>目的を示す語</td>
+    <td>関係と語の対応表に含める</td>
+    <td>100文あたり 0.60 にとどまる。人間は 4.14 と 2.41 である</td>
+  </tr>
+  <tr>
+    <td>共起の不成立</td>
+    <td>参照コーパスに無い組を指摘する</td>
+    <td>人間の手順書の85.5%で発火する。組の種類が少なく、下限の位置が決まらない</td>
+  </tr>
+</table>
+
+<div class="warn">
+  <p>
+    <b>翻訳では差が消える。</b>
+    同じ原文を人間が訳したものと AI が訳したものを比べると、8つの指標すべてで差が消えた。
+    訳文は原文の構成をそのまま引き継ぐため、節の並びも段落の切り方も訳者に選ぶ余地が無い。
+    この結果は、上位の指標の対象が構成の選択であることを裏づけている。
+  </p>
+</div>
+
+<p>
+  数値目標を指示に書かない方針も、この種の計測から来ている。
+  「1000字あたり2.7件以下に収める」は守られないが、「<code>〜し、</code> で重ねたときは句点で切る」は守られる。
+  文献でも、語数の指定が最も違反されやすい制約として報告されている。
+</p>
+
+<h2>実装の構え</h2>
+
+<table>
+  <tr><th>方針</th><th>理由</th></tr>
+  <tr>
+    <td>形態素解析器の呼び出しを1モジュールに閉じる</td>
+    <td>他のモジュールは <code>Morphology</code> トレイト越しに使う。辞書の実装を差し替えられる状態を保つ</td>
+  </tr>
+  <tr>
+    <td>既定の feature に辞書を含めない</td>
+    <td>辞書をダウンロードせずに本体の動作を検証できる。CI の時間も短くなる</td>
+  </tr>
+  <tr>
+    <td>依存のバージョンを <code>=</code> で固定する</td>
+    <td>辞書の素性の順序が変わると、語種や活用形の判定がエラーを出さずに破綻する</td>
+  </tr>
+  <tr>
+    <td>前処理の順序を固定する</td>
+    <td>除去した領域は同数の改行で置き換える。怠ると指摘の行番号が元ファイルと食い違う</td>
+  </tr>
+  <tr>
+    <td>型ごとに閾値を調整する</td>
+    <td>README と設計文書では求められる厳格さが違う。調整は設定へ書き、経緯を残す</td>
+  </tr>
+</table>
+
+<p>
+  判定結果の扱いにも注意が要る。終了コードでは判定しない。
+  <code>--quiet</code> は error でのみ 1 を返し、warning では 0 を返す。
+  件数で判定するか、JSON の重大度の欄を読む。
+</p>
+
+<h2>用語の対応</h2>
+
+<table>
+  <tr><th>この文書の語</th><th>意味</th></tr>
+  <tr><td>指摘</td><td>lint が返す1件の報告。行と列を持つものと、文書全体に対するものがある</td></tr>
+  <tr><td>規則</td><td>位置を持つ指摘を返す判定。<code>register/</code> や <code>maint/</code> の接頭辞を持つ</td></tr>
+  <tr><td>指標</td><td>文書全体で1つの数値を返す判定。位置を持たない</td></tr>
+  <tr><td>発火率</td><td>あるコーパスのうち、その判定が指摘を返した文書の割合</td></tr>
+  <tr><td>閾値</td><td>指標が合格と不合格に分割される境界。人間の範囲と AI の範囲の間に置く</td></tr>
+  <tr><td>型</td><td>文書の種別。手順書、設計、決定記録、参照、概要などに分かれる</td></tr>
+  <tr><td>プロット</td><td><code>suikou plot</code> の出力。節の見出しと問いを並べた作業ファイル</td></tr>
+  <tr><td>指針</td><td><code>suikou brief</code> の出力。執筆の前に渡す制約の一覧</td></tr>
+</table>
+
+<footer>
+  <p>
+    図は <code>research/figures/make_primer_figures.py</code> が生成する。
+    出力は draw.io で開いて編集できる SVG である。図を直す場合は生成器の指定を直して作り直す。
+  </p>
+  <p>
+    各指標の厳密な定義は <code>docs/content/ja/metrics.md</code>、設計判断の経緯は <code>docs/content/ja/decisions.md</code>、
+    執筆規約は <code>docs/content/ja/writing.md</code> にある。
+  </p>
+</footer>
+
+</div>
+</body>
+</html>
