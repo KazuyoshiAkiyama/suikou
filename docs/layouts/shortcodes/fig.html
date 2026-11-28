@@ -1,0 +1,14 @@
+{{- /* 図を本文へ展開する。番号はページごとに出現順で振る。
+       第1引数は static/figures の下のファイル名、第2引数はキャプション。
+       img では SVG が currentColor を継承せず、明暗の切り替えに追従しない。
+       そのため本文へ直に展開する。番号を手で振ると、節を入れ替えたときに崩れる。 */ -}}
+{{- $name := .Get 0 -}}
+{{- $caption := .Get 1 -}}
+{{- $svg := readFile (printf "static/figures/%s.drawio.svg" $name) -}}
+{{- $svg = replaceRE `<\?xml[^>]*\?>` "" $svg -}}
+{{- $n := add 1 (int (.Page.Scratch.Get "figno")) -}}
+{{- .Page.Scratch.Set "figno" $n -}}
+<figure id="fig-{{ $name }}">
+<div class="figbox">{{ $svg | safeHTML }}</div>
+<figcaption><b>図{{ $n }}.</b> {{ $caption }}</figcaption>
+</figure>

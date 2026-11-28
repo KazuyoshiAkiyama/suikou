@@ -2038,7 +2038,9 @@ The measurement has a limit. Triples are taken from a three-token window, so a p
 
 ### Context
 
-The design primer was written as HTML, yet its figures did not reach the reader. Two causes stood behind that.
+The design chapter carried no figure at all. Writing the figures into a separate document was a mistake: figures belong in the chapter that argues the point, and two documents on one subject leave the reader unsure which to read. The separate explanation was merged into the design chapter.
+
+Before that merge the figures did not reach the reader at all. Two causes stood behind that.
 
 The first generation emitted broken SVG. Escaping was insufficient where the mxfile goes into the `content` attribute, leaving raw quotes inside an attribute value. Regenerating fixed the files, but a figure loaded through `<img>` lets the browser keep the broken version in its cache.
 
@@ -2048,7 +2050,9 @@ The figures themselves were weak. Boxes carried names and the arrows carried no 
 
 Figures live as `.drawio.svg`, emitted by a generator that writes the SVG and the mxfile together. `research/figures/make_primer_figures.py` is that generator.
 
-Figures go into HTML inline. An SVG loaded through `<img>` does not inherit `currentColor` and cannot follow a light or dark theme, and inlining also removes the relative-path and cache failure modes.
+Figures go inline in the body. An SVG loaded through `<img>` does not inherit `currentColor` and cannot follow a light or dark theme, and inlining also removes the relative-path and cache failure modes. A Hugo shortcode performs the expansion, reading from `static/figures/`.
+
+A figure sits in the chapter that covers its subject. No document collects figures on its own.
 
 The generator numbers the figures in order of appearance; a human numbering them breaks when sections move.
 
@@ -2095,7 +2099,9 @@ Source types stay distinguished. The artifacts guidance is first-hand. IDEF0, AW
 
 ### Consequences
 
-The primer now carries ten figures, 1.51 per thousand characters across 6,604 characters of prose.
+The design chapter now carries ten figures. A section on the Japanese-language background opens it, explaining word origin, the conjunctive form, noun-phrase headings and demonstratives with worked examples, so the chapter asks no linguistics of its reader.
+
+The site stylesheet holds the figure styling, so no chapter carries a look of its own. Text and strokes inherit `currentColor` and read on a light or a dark ground alike.
 
 Two false positives turned up and were cancelled in the allow list. `語種` draws `register/rare-wago` because the dictionary returns `語り草` as its lexeme. `矢印`, `箱` and `言葉` draw the same rule because the reference corpus is API documentation, where the vocabulary of diagrams is thin.
 
