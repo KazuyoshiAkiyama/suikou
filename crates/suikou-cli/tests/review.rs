@@ -195,3 +195,39 @@ fn 置いたコメントを読み戻せる() {
     assert_eq!(r.status, 200);
     assert!(r.body.contains("読み戻しの確認"), "{}", r.body);
 }
+
+#[test]
+fn 原文がずれても_quote_から再度解決する() {
+    let work = std::env::temp_dir().join("suikou-review-it-relocate");
+    let _ = std::fs::remove_dir_all(&work);
+    let content = work.join("content/ja");
+    std::fs::create_dir_all(&content).unwrap();
+    let dir = work.join(".suikou/review");
+    std::fs::create_dir_all(&dir).unwrap();
+
+    // 原文の該当の段落は6行目にある。
+    std::fs::write(
+        content.join("design.md"),
+        "# 設計\n\n足した段落である。\n\n足した段落である。\n\n語彙の指標を読む。\n",
+    )
+    .unwrap();
+    // 記録の側は、まだ段落を足す前の 3 行目を指している。
+    std::fs::write(
+        dir.join("2026-11-29-0120.toml"),
+        "status = \"ready\"\nbuilt = \"site\"\ncontent = \"content\"\n\n[[comment]]\nid = 1\npage = \"/ja/design/\"\nfile = \"CONTENT/ja/design.md\"\nline = 3\ncolumn = 1\nscope = \"line\"\nquote = \"語彙の指標を読む\"\nbody = \"結論を先に置く\"\nblock = \"語彙の指標を読む。\"\nbefore = \"\"\nafter = \"。\"\nresolved = true\ncandidates = []\n"
+            .replace("CONTENT", &work.join("content").display().to_string()),
+    )
+    .unwrap();
+
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_suikou"))
+        .current_dir(&work)
+        .args(["review", "--list", "--content"])
+        .arg(work.join("content"))
+        .output()
+        .expect("suikou review --list を動かせない");
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(text.contains(":7:1"), "現在の行を出していない: {text}");
+    assert!(text.contains("[ready]"), "状態を出していない: {text}");
+    assert!(text.contains("結論を先に置く"), "{text}");
+    let _ = std::fs::remove_dir_all(&work);
+}
