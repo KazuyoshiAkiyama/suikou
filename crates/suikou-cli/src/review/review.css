@@ -1,0 +1,31 @@
+.suikou-panel {
+  position: fixed; right: 1rem; bottom: 1rem; z-index: 9999;
+  background: #fff; color: #1a1a1a; border: 1px solid #c8c8c8; border-radius: 8px;
+  padding: .6rem .8rem; font: 13px/1.6 system-ui, sans-serif;
+  box-shadow: 0 2px 8px rgba(0,0,0,.15); display: flex; gap: .6rem; align-items: center;
+}
+.suikou-bubble {
+  position: absolute; z-index: 10000; width: 20rem;
+  background: #fff; color: #1a1a1a; border: 1px solid #c8c8c8; border-radius: 8px;
+  padding: .6rem; font: 13px/1.6 system-ui, sans-serif;
+  box-shadow: 0 2px 10px rgba(0,0,0,.2);
+}
+.suikou-kinds { display: flex; gap: .3rem; margin-bottom: .4rem; }
+.suikou-kind {
+  flex: 1; padding: .2rem; border: 1px solid #c8c8c8; border-radius: 4px;
+  background: #f6f6f6; cursor: pointer; font: inherit;
+}
+.suikou-kind.on { background: #1a4f8a; color: #fff; border-color: #1a4f8a; }
+.suikou-text {
+  width: 100%; min-height: 4rem; box-sizing: border-box; font: inherit;
+  border: 1px solid #c8c8c8; border-radius: 4px; padding: .4rem; resize: vertical;
+}
+.suikou-row { display: flex; gap: .4rem; justify-content: flex-end; margin-top: .4rem; }
+.suikou-btn {
+  padding: .25rem .7rem; border: 1px solid #c8c8c8; border-radius: 4px;
+  background: #f6f6f6; cursor: pointer; font: inherit;
+}
+.suikou-btn.primary { background: #1a4f8a; color: #fff; border-color: #1a4f8a; }
+.suikou-mark {
+  border-bottom: 2px solid #c0392b; background: rgba(192,57,43,.08); cursor: help;
+}

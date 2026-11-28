@@ -1,0 +1,197 @@
+//! `suikou review` のサーバーへ `std::net` で要求を送る結合テスト。
+//!
+//! 素材は Zensical 0.1.4 の出力である。HTML と sitemap.xml だけを置き、
+//! 様式と script は含めない。Zensical の実行環境をテストの前提にしない。
+
+use std::io::{BufRead, BufReader, Read, Write};
+use std::net::TcpStream;
+use std::path::{Path, PathBuf};
+
+fn fixture() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/zensical")
+}
+
+/// 起動した子を試験の終わりで必ず止める。
+struct Server {
+    child: std::process::Child,
+    port: u16,
+    work: PathBuf,
+}
+
+impl Drop for Server {
+    fn drop(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
+
+/// 空いている番号でサーバーを起動する。記録の置き場は作業用のディレクトリとする。
+fn start(name: &str) -> Server {
+    let work = std::env::temp_dir().join(format!("suikou-review-it-{name}"));
+    let _ = std::fs::remove_dir_all(&work);
+    std::fs::create_dir_all(&work).unwrap();
+    let port = free_port();
+    let child = std::process::Command::new(env!("CARGO_BIN_EXE_suikou"))
+        .current_dir(&work)
+        .arg("review")
+        .arg(fixture().join("site"))
+        .arg("--content")
+        .arg(fixture().join("content"))
+        .arg("--port")
+        .arg(port.to_string())
+        .stdout(std::process::Stdio::null())
+        .spawn()
+        .expect("suikou review を起動できない");
+    for _ in 0..200 {
+        if TcpStream::connect(("127.0.0.1", port)).is_ok() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(25));
+    }
+    Server { child, port, work }
+}
+
+fn free_port() -> u16 {
+    let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let p = l.local_addr().unwrap().port();
+    drop(l);
+    p
+}
+
+/// 記録の置き場。
+fn review_dir(s: &Server) -> PathBuf {
+    s.work.join(".suikou/review")
+}
+
+struct Reply {
+    status: u16,
+    body: String,
+}
+
+fn send(port: u16, raw: &str) -> Reply {
+    let mut s = TcpStream::connect(("127.0.0.1", port)).unwrap();
+    s.write_all(raw.as_bytes()).unwrap();
+    s.flush().unwrap();
+    let mut buf = Vec::new();
+    s.read_to_end(&mut buf).unwrap();
+    let text = String::from_utf8_lossy(&buf).into_owned();
+    let mut reader = BufReader::new(text.as_bytes());
+    let mut first = String::new();
+    reader.read_line(&mut first).unwrap();
+    let status: u16 = first.split_whitespace().nth(1).unwrap().parse().unwrap();
+    let body = text.split_once("\r\n\r\n").map(|(_, b)| b).unwrap_or("");
+    Reply {
+        status,
+        body: body.to_string(),
+    }
+}
+
+fn get(port: u16, path: &str) -> Reply {
+    send(
+        port,
+        &format!("GET {path} HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n"),
+    )
+}
+
+fn post(port: u16, path: &str, body: &str) -> Reply {
+    send(
+        port,
+        &format!(
+            "POST {path} HTTP/1.1\r\nHost: 127.0.0.1\r\nOrigin: http://127.0.0.1\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+            body.len()
+        ),
+    )
+}
+
+#[test]
+fn 素材のページを配信し_script_を入れる() {
+    let s = start("serve");
+    let r = get(s.port, "/suikou/ja/design/");
+    assert_eq!(r.status, 200);
+    assert!(r.body.contains("語彙の指標"), "本文が配信されていない");
+    assert!(
+        r.body.contains("__review/review.js"),
+        "script が挿入されていない"
+    );
+}
+
+#[test]
+fn 接頭辞の外は見つからない() {
+    let s = start("prefix");
+    assert_eq!(get(s.port, "/ja/design/").status, 404);
+    assert_eq!(get(s.port, "/suikou/../../etc/passwd").status, 403);
+}
+
+#[test]
+fn コメントを受けて位置を解決する() {
+    let s = start("comment");
+    let body = r#"{"page":"/suikou/ja/design/","scope":"word","quote":"body()","block":"語彙の指標が箇条書きを含める理由は、body() を読むためである。","before":"、","after":" を読む","body":"この語を置き換える"}"#;
+    let r = post(s.port, "/__review/comment", body);
+    assert_eq!(r.status, 200);
+    assert!(r.body.contains("\"resolved\":true"), "{}", r.body);
+
+    let files: Vec<PathBuf> = std::fs::read_dir(review_dir(&s))
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .filter(|p| p.extension().is_some_and(|e| e == "toml"))
+        .collect();
+    assert_eq!(files.len(), 1, "記録が1件だけ作られる");
+    let toml = std::fs::read_to_string(&files[0]).unwrap();
+    assert!(toml.contains("ja/design.md"), "{toml}");
+    assert!(toml.contains("line = 8"), "{toml}");
+    assert!(toml.contains("status = \"open\""), "{toml}");
+}
+
+#[test]
+fn 位置が決まらないコメントも残る() {
+    let s = start("ambiguous");
+    let body = r#"{"page":"/suikou/ja/design/","scope":"word","quote":"項目","block":"項目のひとつ 項目のふたつ","before":"","after":"","body":"揃っていない"}"#;
+    assert_eq!(post(s.port, "/__review/comment", body).status, 200);
+    let files: Vec<PathBuf> = std::fs::read_dir(review_dir(&s))
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .collect();
+    let toml = std::fs::read_to_string(&files[0]).unwrap();
+    assert!(toml.contains("resolved = false"), "{toml}");
+    // 配列の整形は toml の実装による。表記ではなく値で確かめる。
+    let flat: String = toml.split_whitespace().collect::<Vec<_>>().join(" ");
+    assert!(flat.contains("candidates = [ 10, 11, ]"), "{flat}");
+}
+
+#[test]
+fn 外から名乗る書き込みを拒む() {
+    let s = start("origin");
+    let body = r#"{"page":"/suikou/ja/design/","scope":"word","quote":"項目","block":"","before":"","after":"","body":"x"}"#;
+    let r = send(
+        s.port,
+        &format!(
+            "POST /__review/comment HTTP/1.1\r\nHost: 127.0.0.1\r\nOrigin: http://evil.example\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+            body.len()
+        ),
+    );
+    assert_eq!(r.status, 403);
+}
+
+#[test]
+fn 完了で_status_が_ready_になる() {
+    let s = start("finish");
+    let body = r#"{"page":"/suikou/ja/design/","scope":"word","quote":"body()","block":"語彙の指標が箇条書きを含める理由は、body() を読むためである。","before":"","after":"","body":"x"}"#;
+    assert_eq!(post(s.port, "/__review/comment", body).status, 200);
+    assert_eq!(post(s.port, "/__review/finish", "{}").status, 200);
+    let files: Vec<PathBuf> = std::fs::read_dir(review_dir(&s))
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .collect();
+    let toml = std::fs::read_to_string(&files[0]).unwrap();
+    assert!(toml.contains("status = \"ready\""), "{toml}");
+}
+
+#[test]
+fn 置いたコメントを読み戻せる() {
+    let s = start("list");
+    let body = r#"{"page":"/suikou/ja/design/","scope":"word","quote":"body()","block":"語彙の指標が箇条書きを含める理由は、body() を読むためである。","before":"","after":"","body":"読み戻しの確認"}"#;
+    assert_eq!(post(s.port, "/__review/comment", body).status, 200);
+    let r = get(s.port, "/__review/comments");
+    assert_eq!(r.status, 200);
+    assert!(r.body.contains("読み戻しの確認"), "{}", r.body);
+}

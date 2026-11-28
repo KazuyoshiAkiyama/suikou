@@ -102,6 +102,22 @@ enum Command {
         /// post-tool-use または config
         event: String,
     },
+    /// ビルド済みの文書を配信し、置かれたコメントを原文の位置へ解決して記録する
+    Review {
+        /// ビルド成果物のディレクトリ
+        built: Option<String>,
+        /// 原文の Markdown が置かれたディレクトリ
+        #[arg(long, default_value = "docs/content")]
+        content: String,
+        #[arg(long, default_value_t = 1414)]
+        port: u16,
+        /// ビルド時に与えた URL の接頭辞。既定では成果物から検出する
+        #[arg(long)]
+        base_path: Option<String>,
+        /// 配信せず、記録済みのコメントを原文の位置つきで出す
+        #[arg(long)]
+        list: bool,
+    },
     /// 常駐モードについて、置かないと決めた理由を出す
     Daemon,
     /// 文書の型を選ぶための問いと、型の一覧を出す
@@ -225,6 +241,19 @@ fn main() -> Result<()> {
         }),
         Command::Mcp => mcp::run(),
         Command::Hook { event } => hook::run(&event),
+        Command::Review {
+            built,
+            content,
+            port,
+            base_path,
+            list,
+        } => review::run(review::Options {
+            built: built.unwrap_or_else(|| "docs/site".into()).into(),
+            content: content.into(),
+            port,
+            base_path,
+            list,
+        }),
         Command::Daemon => {
             // T9 で、辞書の読み込み（0.7 ミリ秒）に続いてプロセス起動そのものの
             // 費用を測った。release ビルドで `check` が数ミリ秒、`--version` が

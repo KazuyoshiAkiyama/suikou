@@ -1,0 +1,158 @@
+// レビューの画面。選択した範囲へコメントを置く。
+//
+// 文字列を本文へ入れるときは textContent を使う。受け取った本文を HTML
+// として解釈しない。
+(() => {
+  const BOX = ['article.md-content__inner', 'article', 'main'];
+  const root = BOX.map((s) => document.querySelector(s)).find(Boolean);
+  if (!root) return;
+
+  const state = { comments: [] };
+
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  };
+
+  const panel = el('div', 'suikou-panel');
+  const count = el('div', 'suikou-count', 'コメント 0件');
+  const finish = el('button', 'suikou-btn', '完了');
+  panel.append(count, finish);
+  document.body.append(panel);
+
+  const refresh = () => {
+    const open = state.comments.filter((c) => !c.resolved).length;
+    count.textContent =
+      `コメント ${state.comments.length}件` +
+      (open ? ` / 位置が未確定 ${open}件` : '');
+  };
+
+  const blockOf = (node) => {
+    let n = node.nodeType === 3 ? node.parentElement : node;
+    while (n && n !== root && !/^(P|LI|H[1-6]|TD|TH|PRE|FIGCAPTION|BLOCKQUOTE)$/.test(n.tagName)) {
+      n = n.parentElement;
+    }
+    return n && n !== root ? n : null;
+  };
+
+  const scopeOf = (quote, block) => {
+    if (block && quote.trim() === block.textContent.trim()) return 'block';
+    if (/[。．.\n]/.test(quote)) return 'line';
+    return 'word';
+  };
+
+  let bubble = null;
+  const close = () => {
+    if (bubble) bubble.remove();
+    bubble = null;
+  };
+
+  document.addEventListener('mouseup', (ev) => {
+    if (bubble && bubble.contains(ev.target)) return;
+    const sel = window.getSelection();
+    const quote = sel ? String(sel) : '';
+    close();
+    if (!quote.trim()) return;
+    const range = sel.getRangeAt(0);
+    const block = blockOf(range.startContainer);
+    if (!block || !root.contains(block)) return;
+
+    const text = block.textContent;
+    const at = text.indexOf(quote);
+    const before = at > 0 ? text.slice(Math.max(0, at - 40), at) : '';
+    const after = at >= 0 ? text.slice(at + quote.length, at + quote.length + 40) : '';
+
+    bubble = el('div', 'suikou-bubble');
+    const kinds = el('div', 'suikou-kinds');
+    let scope = scopeOf(quote, block);
+    for (const k of ['word', 'line', 'block']) {
+      const b = el('button', 'suikou-kind' + (k === scope ? ' on' : ''), k);
+      b.addEventListener('click', () => {
+        scope = k;
+        for (const o of kinds.children) o.classList.toggle('on', o.textContent === k);
+      });
+      kinds.append(b);
+    }
+    const area = el('textarea', 'suikou-text');
+    area.placeholder = 'ここをどう直すか';
+    const cancel = el('button', 'suikou-btn', '取消');
+    const place = el('button', 'suikou-btn primary', '置く');
+    const row = el('div', 'suikou-row');
+    row.append(cancel, place);
+    bubble.append(kinds, area, row);
+
+    const rect = range.getBoundingClientRect();
+    bubble.style.top = `${rect.bottom + window.scrollY + 6}px`;
+    bubble.style.left = `${rect.left + window.scrollX}px`;
+    document.body.append(bubble);
+    area.focus();
+
+    cancel.addEventListener('click', close);
+    place.addEventListener('click', async () => {
+      const body = area.value.trim();
+      if (!body) return;
+      const payload = {
+        page: location.pathname,
+        scope,
+        quote,
+        block: text,
+        before,
+        after,
+        body,
+      };
+      const res = await fetch('/__review/comment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (res.ok) {
+        const c = await res.json();
+        state.comments.push(c);
+        mark(c);
+        refresh();
+      }
+      close();
+    });
+  });
+
+  finish.addEventListener('click', async () => {
+    await fetch('/__review/finish', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}',
+    });
+    count.textContent = `完了。${state.comments.length}件を記録した`;
+  });
+
+  // 置いたコメントの箇所へ下線を引く。
+  const mark = (c) => {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      const at = node.data.indexOf(c.quote);
+      if (at < 0) continue;
+      const range = document.createRange();
+      range.setStart(node, at);
+      range.setEnd(node, at + c.quote.length);
+      const span = el('span', 'suikou-mark');
+      span.title = c.body;
+      try {
+        range.surroundContents(span);
+      } catch (_) {
+        /* 要素をまたぐ選択には印を付けない */
+      }
+      return;
+    }
+  };
+
+  fetch('/__review/comments')
+    .then((r) => r.json())
+    .then((list) => {
+      state.comments = list.filter((c) => c.page === location.pathname);
+      for (const c of state.comments) mark(c);
+      refresh();
+    })
+    .catch(() => {});
+})();
