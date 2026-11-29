@@ -375,3 +375,97 @@ fn 反映して退けた記録を書き戻さない() {
     );
     assert!(toml.contains("新しい指摘"), "{toml}");
 }
+
+/// 作業用のリポジトリを作り、素材の原文を入れて1回コミットする。
+fn repo_with_fixture(name: &str) -> PathBuf {
+    let dir = std::env::temp_dir().join(format!("suikou-review-git-{name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("content/ja")).unwrap();
+    std::fs::copy(
+        fixture().join("content/ja/design.md"),
+        dir.join("content/ja/design.md"),
+    )
+    .unwrap();
+    let git = |args: &[&str]| {
+        let ok = std::process::Command::new("git")
+            .arg("-C")
+            .arg(&dir)
+            .args(["-c", "user.name=t", "-c", "user.email=t@example.com"])
+            .args(args)
+            .output()
+            .expect("git を動かせない")
+            .status
+            .success();
+        assert!(ok, "git {args:?} が失敗した");
+    };
+    git(&["init", "-q"]);
+    git(&["add", "."]);
+    git(&["commit", "-q", "-m", "base"]);
+    dir
+}
+
+fn start_with_content(name: &str, content: &Path) -> Server {
+    let work = std::env::temp_dir().join(format!("suikou-review-it-{name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&work);
+    std::fs::create_dir_all(&work).unwrap();
+    for _ in 0..5 {
+        let port = free_port();
+        let mut child = std::process::Command::new(env!("CARGO_BIN_EXE_suikou"))
+            .current_dir(&work)
+            .arg("review")
+            .arg(fixture().join("site"))
+            .arg("--content")
+            .arg(content)
+            .arg("--port")
+            .arg(port.to_string())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .spawn()
+            .expect("suikou review を起動できない");
+        let began = std::time::Instant::now();
+        while began.elapsed() < std::time::Duration::from_secs(20) {
+            if TcpStream::connect(("127.0.0.1", port)).is_ok() {
+                return Server { child, port, work };
+            }
+            if matches!(child.try_wait(), Ok(Some(_))) {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+        let _ = child.kill();
+        let _ = child.wait();
+    }
+    panic!("サーバーを起動できない");
+}
+
+#[test]
+fn コミットしていない変更だけを返す() {
+    let repo = repo_with_fixture("changes");
+    let file = repo.join("content/ja/design.md");
+    let src = std::fs::read_to_string(&file).unwrap();
+    std::fs::write(
+        &file,
+        src.replace("項目のふたつ", "項目のふたつ\n\n主題は省略して引き継ぐ。"),
+    )
+    .unwrap();
+    let s = start_with_content("changes", &repo.join("content"));
+    let r = get(s.port, "/__review/changes?page=/suikou/ja/design/");
+    assert_eq!(r.status, 200);
+    assert!(r.body.contains("主題は省略して引き継ぐ。"), "{}", r.body);
+    assert!(
+        !r.body.contains("語彙の指標"),
+        "変えていない文を返している: {}",
+        r.body
+    );
+    let _ = std::fs::remove_dir_all(&repo);
+}
+
+#[test]
+fn 変更が無ければ空を返す() {
+    let repo = repo_with_fixture("nochange");
+    let s = start_with_content("nochange", &repo.join("content"));
+    let r = get(s.port, "/__review/changes?page=/suikou/ja/design/");
+    assert_eq!(r.status, 200);
+    assert_eq!(r.body.trim(), "[]");
+    let _ = std::fs::remove_dir_all(&repo);
+}

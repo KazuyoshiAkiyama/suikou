@@ -7,6 +7,7 @@
 //! 単体でテストできる。設計は
 //! `docs/superpowers/specs/2026-11-28-review-harness-design.md` にある。
 
+pub mod diff;
 pub mod http;
 pub mod resolve;
 pub mod store;
@@ -39,6 +40,8 @@ pub struct Options {
     pub port: u16,
     pub base_path: Option<String>,
     pub list: bool,
+    /// 変更を強調するときの基準の版。この版から変わった文を赤字にする。
+    pub since: String,
 }
 
 /// 開いているレビュー。
@@ -46,6 +49,7 @@ struct State {
     dir: PathBuf,
     content: PathBuf,
     built: PathBuf,
+    since: String,
     /// 記録の位置。最初のコメントで決まる。
     file: Option<PathBuf>,
     review: Review,
@@ -66,6 +70,7 @@ pub fn run(opts: Options) -> Result<()> {
         dir,
         content: opts.content.clone(),
         built: opts.built.clone(),
+        since: opts.since.clone(),
         file: None,
         review: Review {
             status: "open".into(),
@@ -158,6 +163,19 @@ fn route(req: &Request, state: &Arc<Mutex<State>>, base: &str) -> Vec<u8> {
                 Value::Array(list).to_string().as_bytes(),
             )
         }
+        ("GET", "/__review/changes") => {
+            let page = query_value(&req.path, "page").unwrap_or_default();
+            let spans = changes_for(&page, state, base);
+            let list: Vec<Value> = spans
+                .iter()
+                .map(|c| json!({ "text": c.text, "from": c.from, "len": c.len }))
+                .collect();
+            http::response(
+                200,
+                "application/json; charset=utf-8",
+                Value::Array(list).to_string().as_bytes(),
+            )
+        }
         ("POST", "/__review/comment") => {
             if !http::origin_ok(req) {
                 return http::response(
@@ -217,6 +235,38 @@ fn route(req: &Request, state: &Arc<Mutex<State>>, base: &str) -> Vec<u8> {
         }
         ("GET", p) => serve_file(p, state, base),
         _ => http::response(404, "text/plain; charset=utf-8", "無い".as_bytes()),
+    }
+}
+
+/// 問い合わせの文字列から値を1つ取り出す。
+fn query_value(path: &str, key: &str) -> Option<String> {
+    let query = path.split_once('?')?.1;
+    query
+        .split('&')
+        .filter_map(|kv| kv.split_once('='))
+        .find(|(k, _)| *k == key)
+        .map(|(_, v)| http::percent_decode(v))
+}
+
+/// ページに対応する原文について、基準の版から変わった範囲を返す。
+///
+/// 原文を特定できない場合と、git から基準の版を取れない場合は空を返す。
+/// 強調は補助であり、出せないことで配信を止めない。
+fn changes_for(page: &str, state: &Arc<Mutex<State>>, base: &str) -> Vec<diff::Span> {
+    let (content, since) = {
+        let s = lock(state);
+        (s.content.clone(), s.since.clone())
+    };
+    let rel = page_rel(page, base);
+    let Some(file) = resolve::source_file(&content, &rel) else {
+        return Vec::new();
+    };
+    let Ok(new) = std::fs::read_to_string(&file) else {
+        return Vec::new();
+    };
+    match diff::old_source(&file, &since) {
+        Some(old) => diff::changed(&old, &new),
+        None => Vec::new(),
     }
 }
 

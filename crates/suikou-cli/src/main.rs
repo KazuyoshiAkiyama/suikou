@@ -1,7 +1,7 @@
 //! suikou の CLI。
 //!
-//! 局所規則と文書指標の両方を自前で実装し、一つのレポートにまとめる。外部の
-//! プロセスは起動しない。
+//! 局所規則と文書指標の両方を自前で実装し、一つのレポートにまとめる。textlint は
+//! 起動しない。外部のプロセスを起動するのは、`review` が git から基準の版を取る場合だけである。
 //!
 //! 同じ局所規則を textlint のプリセットとしても実装し、`packages/` に置いている。
 //! textlint を使う現場で同じ判定を受けられるようにするためである。両者の検出
@@ -123,6 +123,9 @@ enum Command {
         /// 配信せず、記録済みのコメントを原文の位置つきで出す
         #[arg(long)]
         list: bool,
+        /// この版から変わった文を赤字にする。既定ではコミットしていない変更を赤字にする
+        #[arg(long, default_value = "HEAD")]
+        since: String,
     },
     /// 常駐モードについて、置かないと決めた理由を出す
     Daemon,
@@ -253,12 +256,14 @@ fn main() -> Result<()> {
             port,
             base_path,
             list,
+            since,
         } => review::run(review::Options {
             built: built.unwrap_or_else(|| "docs/site".into()).into(),
             content: content.into(),
             port,
             base_path,
             list,
+            since,
         }),
         Command::Daemon => {
             // T9 で、辞書の読み込み（0.7 ミリ秒）に続いてプロセス起動そのものの

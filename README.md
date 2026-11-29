@@ -111,6 +111,8 @@ suikou review docs/site --content docs/content
 suikou review --list --content docs/content
 ```
 
+コミットしていない変更は赤字で示される。`--since v0.4.0` のように基準のリビジョンを与えると、そこからの変更が赤字になる。
+
 `suikou mcp` は、標準入出力を通じて JSON-RPC 2.0 で通信する MCP サーバーとして動作する。`initialize`、`tools/list`、`tools/call` の各メソッドに対応し、`check` と `brief` をツールとして提供する。MCP 対応エージェントは端末向けの出力文字列を解析する必要がなく、CLI と同一の判定処理を直接呼び出せる。
 
 ```sh

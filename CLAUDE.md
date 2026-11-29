@@ -150,7 +150,10 @@ suikou check <path> --format text | grep -c ':[0-9]*:[0-9]*:'
 ```sh
 suikou review docs/site --content docs/content   # 配信する
 suikou review --list --content docs/content      # 記録を位置つきで出す
+suikou review docs/site --content docs/content --since v0.4.0   # 基準のリビジョンからの変更を赤字にする
 ```
+
+変更した箇所は赤字で示される。既定ではコミットしていない変更が対象になる。文書を書き直した後にレビューを受ける場合は、コミットする前に配信する。
 
 `status = "ready"` の記録を読み、`file` と `quote` と `body` を見て原文を修正する。信頼する手掛かりは `quote` であり、`line` は探索の起点として扱う。1件を修正すると後続の行がずれるためである。反映した記録は `.suikou/review/done/` へ移す。
 

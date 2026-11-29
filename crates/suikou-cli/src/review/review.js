@@ -202,6 +202,74 @@
     }
   };
 
+  // 基準の版から変わった範囲を赤字にする。図の中は対象にしない。図は赤を
+  // 意味のある色として使うことがあり、差分の色と区別できなくなる。
+  const applyChanges = (list) => {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(n) {
+        const p = n.parentElement;
+        if (!p || p.closest('svg, script, style, .suikou-bubble, .suikou-panel')) {
+          return NodeFilter.FILTER_REJECT;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      },
+    });
+    // 空白を畳んだ文字列を作り、各文字がどの節点のどこにあるかを覚える。
+    let text = '';
+    const map = [];
+    let lastSpace = true;
+    while (walker.nextNode()) {
+      const n = walker.currentNode;
+      for (let i = 0; i < n.data.length; i++) {
+        const ch = n.data[i];
+        if (/\s/.test(ch)) {
+          if (lastSpace) continue;
+          text += ' ';
+          lastSpace = true;
+        } else {
+          text += ch;
+          lastSpace = false;
+        }
+        map.push([n, i]);
+      }
+    }
+    const ranges = [];
+    for (const c of list) {
+      const at = text.indexOf(c.text);
+      if (at < 0) continue;
+      ranges.push([at + c.from, at + c.from + c.len]);
+    }
+    // 後ろから囲む。前から囲むと、分割された節点の位置がずれる。
+    ranges.sort((x, y) => y[0] - x[0]);
+    for (const [s, e] of ranges) {
+      let i = e - 1;
+      while (i >= s) {
+        const [node, off] = map[i];
+        let j = i;
+        while (j - 1 >= s && map[j - 1][0] === node) j--;
+        const range = document.createRange();
+        range.setStart(node, map[j][1]);
+        range.setEnd(node, off + 1);
+        // 空白だけの範囲は囲まない。表のセルの間にある空白を囲むと、行の中に
+        // 余分なセルが生まれて表が崩れる。
+        if (range.toString().trim()) {
+          try {
+            range.surroundContents(el('span', 'suikou-new'));
+          } catch (_) {
+            /* 囲めない範囲は強調しない */
+          }
+        }
+        i = j - 1;
+      }
+    }
+  };
+
+  const loadChanges = () =>
+    fetch('/__review/changes?page=' + encodeURIComponent(location.pathname))
+      .then((r) => r.json())
+      .then(applyChanges)
+      .catch(() => {});
+
   fetch('/__review/comments')
     .then((r) => r.json())
     .then((list) => {
@@ -209,5 +277,6 @@
       for (const c of state.comments) mark(c);
       refresh();
     })
-    .catch(() => {});
+    .catch(() => {})
+    .then(loadChanges);
 })();

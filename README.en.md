@@ -109,6 +109,8 @@ suikou review docs/site --content docs/content
 suikou review --list --content docs/content
 ```
 
+Uncommitted changes are shown in red. Pass a base such as `--since v0.4.0` to highlight what changed since that revision.
+
 `suikou mcp` launches an MCP server communicating via JSON-RPC 2.0 over stdio and supporting `initialize`, `tools/list`, and `tools/call`. By exposing `check` and `brief` as tools, it enables MCP-compatible agents to invoke the same evaluation logic as the CLI without parsing terminal output.
 
 ```sh

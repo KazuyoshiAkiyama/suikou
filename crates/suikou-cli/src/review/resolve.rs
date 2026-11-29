@@ -177,6 +177,47 @@ fn is_fence(line: &str) -> bool {
     t.starts_with("```") || t.starts_with("~~~")
 }
 
+/// 原文を、画面に出る形の文へ分ける。変更の比較に使う。
+pub fn units(source: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    for g in groups(source) {
+        // 表は行ごとに比べる。まとめて比べると、1行の変更で表の全体が変更になる。
+        // 区切りの行は画面に出ないため除く。
+        if g.lines
+            .iter()
+            .all(|(_, raw)| raw.trim_start().starts_with('|'))
+        {
+            for (_, raw) in &g.lines {
+                let row = plain(raw);
+                if !row.chars().all(|c| matches!(c, '-' | ':' | ' ')) {
+                    out.push(row);
+                }
+            }
+            continue;
+        }
+        let cs: Vec<char> = g.joined.chars().collect();
+        let mut cur = String::new();
+        for (i, c) in cs.iter().enumerate() {
+            cur.push(*c);
+            let end = matches!(c, '。' | '！' | '？')
+                || (matches!(c, '.' | '!' | '?')
+                    && cs.get(i + 1).is_none_or(|n| n.is_whitespace()));
+            if end {
+                let t = cur.trim();
+                if !t.is_empty() {
+                    out.push(t.to_string());
+                }
+                cur.clear();
+            }
+        }
+        let t = cur.trim();
+        if !t.is_empty() {
+            out.push(t.to_string());
+        }
+    }
+    out
+}
+
 /// 選択された文字列の位置を原文の中から探す。
 pub fn locate(source: &str, quote: &str, block: &str, before: &str, after: &str) -> Located {
     if quote.is_empty() {

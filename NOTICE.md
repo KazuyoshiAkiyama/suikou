@@ -55,7 +55,7 @@ suikou 本体は MIT と Apache-2.0 の二重ライセンスで配布する。`L
 
 ### 併用できる textlint のプリセット
 
-`docs/content/*/design.md` の「他の OSS との関係」が挙げるプリセットは、調査の対象であり、本リポジトリは搭載していない。`.textlintrc` を置いておらず、CLI は外部のプロセスを起動しない。
+`docs/content/*/design.md` の「他の OSS との関係」が挙げるプリセットは、調査の対象であり、本リポジトリは搭載していない。`.textlintrc` を置いておらず、CLI は textlint を起動しない。外部のプロセスを起動するのは、`review` が変更の基準を git から取る場合だけである。
 
 ### 本リポジトリが配布するもの
 

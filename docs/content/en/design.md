@@ -403,6 +403,8 @@ suikou review --list --content docs/content      # print the records with positi
 
 Resolution runs in three stages: the URL identifies the source file, a run of lines unbroken by a blank line is matched to find the block, and the selected string is located within it to give the column. Where the position is not unique, the candidate line numbers are kept and the comment itself survives.
 
+Text that changed since a base revision is shown in red. By default the base is the last commit, so uncommitted changes are highlighted, and `--since <rev>` picks another base. The comparison runs sentence by sentence rather than line by line, and where a similar sentence exists in the base only the part that differs turns red. Figures are left alone, because a figure may use red as a colour that carries meaning.
+
 `--list` resolves each position again from `quote` rather than trusting the stored line, because applying one comment shifts the lines after it. Records that have been applied move to `.suikou/review/done/`.
 
 The `check` command accepts the main options listed below.
@@ -615,7 +617,7 @@ The npm packages are divided by responsibility.
 
 ## Relationship to existing open-source tools
 
-This table records a survey. None of these presets ships in this repository: there is no `.textlintrc` here, and the CLI starts no external process. What the survey established is whether each preset can run beside this tool without overlapping it.
+This table records a survey. None of these presets ships in this repository: there is no `.textlintrc` here, and the CLI never starts textlint. The one external process it starts is git, when `review` reads the base revision for highlighting changes. What the survey established is whether each preset can run beside this tool without overlapping it.
 
 | Package | Can it run alongside | Rationale |
 |---|---|---|
