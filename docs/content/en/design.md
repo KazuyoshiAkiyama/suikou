@@ -15,11 +15,13 @@ This page follows the rules it defines. Those rules include the following.
 
 Generative AI introduces habits into technical documentation that extend beyond individual word choices. Generated prose frequently relies on metaphor and indirect phrasing, repeats identical sentence endings, connects clauses awkwardly, and adds excessive detail that complicates maintenance.
 
-Existing tools check only word lists or notation rules and miss these broader patterns. A spell checker, for instance, cannot detect a document that relies heavily on metaphor.
+Consider a section built entirely out of bullet points. Each item may be correct, yet nothing in the text says how the items relate to one another, so the reader has to work that out alone. Existing tools check only word lists or notation rules and miss this kind of absence.
+
+Put another way, what has to be detected is not a word but whether the document was written for a reader.
 
 ## Scope
 
-This tool targets technical documentation and technical writing. Because what qualifies as good prose depends on context, reliable rules require a clearly bounded domain.
+This tool targets technical documentation and technical writing. Because what qualifies as good prose depends on context, reliable rules require a clearly bounded domain. Metaphor, for example, is the heart of a novel and a hazard in a procedure; one detector cannot serve both.
 
 The supported languages are Japanese and English. Style rules rely on per-language empirical measurements, whereas structural rules apply to both languages.
 

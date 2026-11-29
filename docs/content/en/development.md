@@ -5,6 +5,8 @@ doctype: "reference"
 
 This development reference defines the constraints that govern work in this repository, covering builds, version pinning, tokenizer isolation, and golden tests.
 
+Every constraint listed here is one a build will happily violate. Calling the tokenizer directly, for instance, works perfectly well in a build that bundles the dictionary; the failure appears only in a build without one, where compilation stops. That gap is why the invariants are written down.
+
 ## Repository layout
 
 | Path | Description |

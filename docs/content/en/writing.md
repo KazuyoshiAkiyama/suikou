@@ -9,7 +9,7 @@ Architecture details and fixed invariants appear in [Development](development.md
 
 ## Selecting terminology
 
-Terminology decisions rely on established usage rather than personal intuition. Authors verify standard expressions before finalizing wording.
+Terminology decisions rely on established usage rather than personal intuition. Authors verify standard expressions before finalizing wording. Whether to write `読み手` or `読者`, for example, is not a matter of taste: the reference corpus holds zero of the first and thirteen of the second, so only one of them is used in this field.
 
 ### Fixed evaluation order
 

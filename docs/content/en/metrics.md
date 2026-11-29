@@ -61,17 +61,19 @@ English text uses the spaCy sentence splitter. Sentences with fewer than four to
 
 ## Japanese metrics
 
-Japanese metrics use UniDic for tokenization. IPADIC provides neither word origin nor inflected form, so it cannot be used here.
+Japanese metrics use UniDic for tokenization. IPADIC provides neither word origin nor inflected form, so it cannot be used here. Nothing in its features reveals that `検査` is Sino-Japanese, or that `読み` is a conjunctive form; the kango ratio and the conjunctive-form metric both rest on those two features.
 
 ### ja.mattr100
 
-Use a moving window of one hundred tokens across the text, divide the count of distinct tokens in each window by the window width, and average across all windows. When total tokens fall below the window width, divide the distinct token count of the entire text by the total token count. Surface forms serve as tokens.
+Use a moving window of one hundred tokens across the text, divide the count of distinct tokens in each window by the window width, and average across all windows. In other words, the question is not how many distinct words the document holds, but whether the vocabulary turns over inside any hundred tokens you care to cut. When total tokens fall below the window width, divide the distinct token count of the entire text by the total token count. Surface forms serve as tokens.
+
+The window exists to remove the effect of length. Counting distinct words across a whole document drives the figure down as the document grows, so the same writer scores differently on a ten-thousand-character text and a two-thousand-character one.
 
 Human writing ranges from 0.559 to 0.581, and AI output ranges from 0.629 to 0.665. The threshold is 0.60.
 
 ### ja.renyo_per_1k
 
-Count every verb whose inflected form begins with 連用形 and is immediately followed by a comma. Divide by the character count of prose (excluding spaces) and multiply by one thousand.
+Count every verb whose inflected form begins with 連用形 and is immediately followed by a comma; in `設定を読み、検査する`, that is `読み、`. Divide by the character count of prose (excluding spaces) and multiply by one thousand.
 
 ### ja.te_per_1k
 

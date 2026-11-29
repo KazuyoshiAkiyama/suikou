@@ -12,7 +12,7 @@ Technical documentation produced by generative AI exhibits recurring issues beyo
 
 Every rule in suikou derives from empirical measurement or a published style standard rather than intuition. Quantitative evaluation disproves most intuitive assumptions about writing style. Translationese research and AI-prose research reached this same conclusion independently across two separate lines of inquiry.
 
-Threshold measurements are stored in `corpus/baselines.toml`. Evaluated metrics that were rejected are documented in the same file along with the rationale for excluding them, preventing anyone from testing the same hypothesis twice.
+Threshold measurements are stored in `corpus/baselines.toml`. Evaluated metrics that were rejected are documented in the same file along with the rationale for excluding them. The coefficient of variation of sentence length, for instance, was dropped because it cannot be told apart from translated Japanese. With the reason written down, nobody tests the same hypothesis twice.
 
 ### Positional diagnostics and document-wide guidance
 

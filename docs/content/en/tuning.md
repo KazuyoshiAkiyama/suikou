@@ -5,6 +5,8 @@ doctype: "howto"
 
 Tuning suikou aligns each threshold with the measured properties of your own documentation rather than personal preference.
 
+The difference shows up in the procedure. Say the kango ratio keeps producing findings: moving the threshold from 0.42 to 0.50 silences them, but it also moves the boundary without ever asking where your documents sit. Measure the corpus first, see where your median falls inside the human range, and let the threshold follow from that.
+
 ## Before you begin
 
 Run `suikou check` on your documentation prior to modifying any configuration. Identifying which inspection layer emits a finding determines which configuration file you need to edit.
