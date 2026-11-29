@@ -612,12 +612,16 @@ npm パッケージは用途ごとに分割する。
 
 ## 他の OSS との関係
 
-| パッケージ | 位置づけ | 理由 |
+この表は調査の結果である。いずれのプリセットも本リポジトリは搭載していない。`.textlintrc` を置いておらず、CLI は外部のプロセスを起動しない。重複の有無を調べ、併用できるかどうかを判断した記録である。
+
+| パッケージ | 併用できるか | 理由 |
 |---|---|---|
-| textlint-rule-preset-ja-technical-writing | 併用する | 表記統一と可読性を担っており、本ツールと重複しない |
-| @textlint-ja/textlint-rule-preset-ai-writing | 一部を併用する | 大げさな表現、機械的な太字、リストのフォーマットのルールを再利用する |
-| p1ass/textlint-rule-preset-ai-words-ja | 併用する | 辞書レイヤーとして組み込む。陳腐化を前提とし、単独の検出手段にはしない |
-| D1〜D9、M1〜M7 | 独自実装する | 他に該当する実装がない |
+| textlint-rule-preset-ja-technical-writing | 併用できる | 表記統一と可読性を担っており、本ツールと重複しない |
+| @textlint-ja/textlint-rule-preset-ai-writing | 一部を併用できる | 大げさな表現、機械的な太字、リストのフォーマットのルールが重ならない |
+| p1ass/textlint-rule-preset-ai-words-ja | 併用できる | 辞書の層として働く。陳腐化を前提とし、単独の検出手段にはならない |
+| D1〜D9、M1〜M7 | 該当なし | 他に実装がないため自前で実装した |
+
+利用者が自分の `.textlintrc` へこれらを並べる場合に、本ツールと衝突しないことを示す表である。本リポジトリの npm パッケージは `textlint-rule-preset-tech-maintainability` だけであり、その依存は `kuromojin` のみである。
 
 `@textlint-ja/textlint-rule-preset-ai-writing` の `no-ai-colon-continuation` と M1 は対象領域が近い。前者はコロンの直前が述語で終わる形を禁止するのに対し、後者は導入文と項目が文法的に結びついているかを検査する。目的が異なるため併用可能だが、同一箇所が二重に指摘される場合があるため、フォーマッター側で同一行の重複を集約する。
 

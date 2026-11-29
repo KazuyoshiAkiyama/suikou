@@ -474,12 +474,16 @@ The npm packages are divided by responsibility.
 
 ## Relationship to existing open-source tools
 
-| Package | Integration strategy | Rationale |
+This table records a survey. None of these presets ships in this repository: there is no `.textlintrc` here, and the CLI starts no external process. What the survey established is whether each preset can run beside this tool without overlapping it.
+
+| Package | Can it run alongside | Rationale |
 |---|---|---|
-| textlint-rule-preset-ja-technical-writing | Use alongside | Covers notation and readability with no overlap |
-| @textlint-ja/textlint-rule-preset-ai-writing | Use selectively | Reuses rules for overstatement, mechanical bold formatting, and list formatting |
-| p1ass/textlint-rule-preset-ai-words-ja | Use alongside | Provides a word list that loses effectiveness over time and never serves as the sole check |
-| D1 to D9, M1 to M7 | Implemented here | No equivalent implementation exists |
+| textlint-rule-preset-ja-technical-writing | Yes | Covers notation and readability with no overlap |
+| @textlint-ja/textlint-rule-preset-ai-writing | In part | Its rules for overstatement, mechanical bold formatting and list formatting do not overlap |
+| p1ass/textlint-rule-preset-ai-words-ja | Yes | Acts as a word-list layer that loses effectiveness over time and never serves as the sole check |
+| D1 to D9, M1 to M7 | Not applicable | No equivalent implementation existed, so they are implemented here |
+
+The table is for a reader who lists these in their own `.textlintrc`. The only npm package this repository publishes is `textlint-rule-preset-tech-maintainability`, whose sole dependency is `kuromojin`.
 
 The `no-ai-colon-continuation` rule from the ai-writing preset is close in scope to M1. Whereas the former forbids placing a predicate before a colon, the latter checks whether the lead-in attaches grammatically to the list items. Because their goals differ, both rules coexist, though they may flag the same line simultaneously. The formatter merges duplicate findings reported on the same line.
 
