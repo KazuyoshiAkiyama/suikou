@@ -168,7 +168,7 @@ fn route(req: &Request, state: &Arc<Mutex<State>>, base: &str) -> Vec<u8> {
             let spans = changes_for(&page, state, base);
             let list: Vec<Value> = spans
                 .iter()
-                .map(|c| json!({ "text": c.text, "from": c.from, "len": c.len }))
+                .map(|c| json!({ "text": c.text, "from": c.from, "len": c.len, "was": c.was }))
                 .collect();
             http::response(
                 200,

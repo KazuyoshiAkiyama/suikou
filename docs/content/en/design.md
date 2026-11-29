@@ -403,7 +403,7 @@ suikou review --list --content docs/content      # print the records with positi
 
 Resolution runs in three stages: the URL identifies the source file, a run of lines unbroken by a blank line is matched to find the block, and the selected string is located within it to give the column. Where the position is not unique, the candidate line numbers are kept and the comment itself survives.
 
-Text that changed since a base revision is shown in red. By default the base is the last commit, so uncommitted changes are highlighted, and `--since <rev>` picks another base. The comparison runs sentence by sentence rather than line by line, and where a similar sentence exists in the base only the part that differs turns red. Figures are left alone, because a figure may use red as a colour that carries meaning.
+Text that changed since a base revision is shown in red. By default the base is the last commit, so uncommitted changes are highlighted, and `--since <rev>` picks another base. The comparison runs sentence by sentence rather than line by line, and where a similar sentence exists in the base only the part that differs turns red. Hovering over red text shows what stood there before, and a spot where text was only removed carries a mark that shows the removed text the same way. Figures are left alone, because a figure may use red as a colour that carries meaning.
 
 `--list` resolves each position again from `quote` rather than trusting the stored line, because applying one comment shifts the lines after it. Records that have been applied move to `.suikou/review/done/`.
 

@@ -237,11 +237,23 @@
     for (const c of list) {
       const at = text.indexOf(c.text);
       if (at < 0) continue;
-      ranges.push([at + c.from, at + c.from + c.len]);
+      ranges.push([at + c.from, at + c.from + c.len, c.was || '', c.from === 0 && c.len === c.text.length && !c.was]);
     }
     // 後ろから囲む。前から囲むと、分割された節点の位置がずれる。
     ranges.sort((x, y) => y[0] - x[0]);
-    for (const [s, e] of ranges) {
+    for (const [s, e, was, whole] of ranges) {
+      // 削っただけの箇所には印を1つ置く。カーソルを当てると削った文字列が出る。
+      if (e === s) {
+        if (!was || !map[s]) continue;
+        const [node, off] = map[s];
+        const range = document.createRange();
+        range.setStart(node, off);
+        range.collapse(true);
+        const gone = el('span', 'suikou-new suikou-gone', '‸');
+        gone.dataset.was = `削除: ${was}`;
+        range.insertNode(gone);
+        continue;
+      }
       let i = e - 1;
       while (i >= s) {
         const [node, off] = map[i];
@@ -254,7 +266,9 @@
         // 余分なセルが生まれて表が崩れる。
         if (range.toString().trim()) {
           try {
-            range.surroundContents(el('span', 'suikou-new'));
+            const span = el('span', 'suikou-new');
+            span.dataset.was = whole ? '新しく書いた文' : was ? `変更前: ${was}` : '追加した箇所';
+            range.surroundContents(span);
           } catch (_) {
             /* 囲めない範囲は強調しない */
           }
