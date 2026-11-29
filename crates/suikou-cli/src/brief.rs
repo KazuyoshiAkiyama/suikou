@@ -93,7 +93,7 @@ fn lookup_doctype(name: &str) -> Result<&'static DocType> {
 /// 節の型枠と書き方の指針。禁止の一覧より前に置く。
 ///
 /// 禁止だけを渡すと、避けるべき形は分かっても書くべき形が決まらない。
-/// 節ごとに、その節が答える問いと何を書くかを示す。
+/// 節ごとに、読者がその節で知りたいことと、何を書くかを示す。
 /// `suikou plot` が出すものと同じ内容であり、指針は一か所から取る。
 /// 考えの筋道を説明する型かどうか。
 ///
@@ -111,7 +111,7 @@ fn render_structure(dt: &DocType, lang: Lang) -> String {
                 "# 文書の組み立て\n\n型: {}\n\n",
                 dt.description(lang)
             ));
-            out.push_str("次の節をこの順に置く。節ごとに、その節が答える問いを示す。\n\n");
+            out.push_str("次の節をこの順に置く。節ごとに、読者がその節で知りたいことを示す。\n\n");
             for s in &dt.sections {
                 let name = s
                     .names(lang)

@@ -107,7 +107,7 @@ fn list_heading(lang: Lang) -> String {
 fn footer(lang: Lang) -> String {
     match lang {
         Lang::Ja => {
-            "\n型ごとの必須の節と、節が答える問いは `suikou brief --doctype <型>` で出る。\n"
+            "\n型ごとの必須の節と、読者がその節で知りたいことは `suikou brief --doctype <型>` で出る。\n"
                 .to_string()
         }
         Lang::En => "\n`suikou brief --doctype <type>` gives each type's required sections \

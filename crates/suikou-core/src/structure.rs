@@ -132,7 +132,7 @@ pub struct Section {
     /// 位置だけで決めると、最初の節が何であっても代えられてしまう。
     #[serde(default)]
     pub lead_ok: bool,
-    /// その節が答える問い。書く前に示すために持つ。
+    /// 読者がその節で知りたいこと。書く前に示すために持つ。
     #[serde(default)]
     question: String,
     #[serde(default)]
@@ -167,7 +167,7 @@ impl Section {
         }
     }
 
-    /// その節が答える問い。
+    /// 読者がその節で知りたいこと。
     pub fn question(&self, lang: Lang) -> &str {
         match lang {
             Lang::Ja => &self.question,
@@ -239,7 +239,7 @@ pub fn writing_rules(lang: Lang) -> String {
         Lang::Ja => format!(
             "- 一段落に一つの主張だけを置く。{n}文を超えたら分割する。\n\
              - 段落の最初の文でその段落の主張を述べ、理由と詳細を後に続ける。\n\
-             - 節は見出しが示す問いに答える形で書く。答えていない段落はその節に置かない。\n\
+             - 節は、読者がその見出しから知りたいことに答える形で書く。答えていない段落はその節に置かない。\n\
              - 見出しだけを追って全体の筋が分かるようにする。\n\
              - 扱わない範囲を書く。境界を書かないと、読み手が期待を広げる。\n"
         ),

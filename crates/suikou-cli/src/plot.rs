@@ -1,6 +1,6 @@
 //! `suikou plot` の実装。書く前に構成を決めるための型枠を出す。
 //!
-//! 出すのは見出しと、その節が答える問いだけである。本文は書かない。
+//! 出すのは見出しと、読者がその節で知りたいことだけである。本文は書かない。
 //! これを人が承認してから本文を書く流れにすると、構成の誤りを本文を書く前に見つけられる。
 //!
 //! プロットは `.suikou/plans/` に置く。思考の側の文書であり、版管理しない。
@@ -57,7 +57,7 @@ fn render_ja(dt: &DocType, dt_id: &str, target: &str) -> String {
             .unwrap_or_else(|| s.id.clone());
         let mark = if s.required { "" } else { "（任意）" };
         out.push_str(&format!("## {name}{mark}\n\n"));
-        out.push_str(&format!("問い: {}\n", s.question(lang)));
+        out.push_str(&format!("読者が知りたいこと: {}\n", s.question(lang)));
         out.push_str(&format!("書くこと: {}\n", s.writes(lang)));
         // どれだけ書くかは、持っている型でだけ示す。
         if !s.scale(lang).is_empty() {
