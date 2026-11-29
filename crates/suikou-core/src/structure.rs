@@ -54,6 +54,13 @@ pub struct DocType {
     /// 同じ文が、型によって中身になるか混ざり物になるかが変わる。
     #[serde(default)]
     pub work_notes_ok: bool,
+    /// 結論だけでなく、そこへ至る考えの筋道を読者が読む型かどうか。
+    ///
+    /// 設計と決定の記録では、なぜその形にしたかが中身である。手順書と参照では
+    /// 定型であることが求められ、例と言い換えは手順の流れを妨げる。
+    /// 計測は `research/coherence/` にある。
+    #[serde(default)]
+    pub explains_reasoning: bool,
     pub sections: Vec<Section>,
 }
 

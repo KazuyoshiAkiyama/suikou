@@ -95,6 +95,14 @@ fn lookup_doctype(name: &str) -> Result<&'static DocType> {
 /// 禁止だけを渡すと、避けるべき形は分かっても書くべき形が決まらない。
 /// 節ごとに、その節が答える問いと何を書くかを示す。
 /// `suikou plot` が出すものと同じ内容であり、指針は一か所から取る。
+/// 考えの筋道を説明する型かどうか。
+///
+/// 手順書と参照は定型であることが求められるため、この指示を出さない。
+/// 計測は `research/coherence/` にある。
+fn explains(dt: &DocType) -> bool {
+    dt.explains_reasoning
+}
+
 fn render_structure(dt: &DocType, lang: Lang) -> String {
     let mut out = String::new();
     match lang {
@@ -120,6 +128,20 @@ fn render_structure(dt: &DocType, lang: Lang) -> String {
                 if !s.scale(lang).is_empty() {
                     out.push_str(&format!("  どれだけ: {}\n", s.scale(lang)));
                 }
+            }
+            if explains(dt) {
+                out.push_str(
+                    "\n# 考えの筋道を見せる\n\n\
+                     結論だけでなく、そこへ至る筋道を書く。抽象的な主張の後には例を置き、\
+                     密度の高い主張の後には言い換えを置く。人間が書いた技術文書では、\
+                     関係を示す単語のうち例示が 8.5% から 19.6% を占める。AI が書いた\
+                     文書では 0.0% である。\n\n\
+                     操作を並べるときは、2つ目以降が1つ目に対して何であるかを示す。\
+                     `設定を読む。検査する。` ではなく `設定を読む。これにより検査の\
+                     対象が決まる。` の形にする。\n\n\
+                     因果を示す1つの単語に偏らせない。`そのため` だけで繋ぐと、文の\
+                     つながりが単調になる。\n",
+                );
             }
             out.push_str("\n# 書き方\n\n");
         }
@@ -148,6 +170,21 @@ fn render_structure(dt: &DocType, lang: Lang) -> String {
                 if !s.scale(lang).is_empty() {
                     out.push_str(&format!("  How much: {}\n", s.scale(lang)));
                 }
+            }
+            if explains(dt) {
+                out.push_str(
+                    "\n# Show the line of thought\n\n\
+                     Write the path to the conclusion, not only the conclusion. An abstract \
+                     claim is followed by an example, and a dense claim by a restatement in \
+                     other words. Across human technical writing, examples account for 8.5% \
+                     to 19.6% of the words that mark a relation; in AI writing the figure is \
+                     0.0%.\n\n\
+                     Where operations follow one another, say what the second one is to the \
+                     first. Not `Read the config. Run the check.` but `Read the config, which \
+                     fixes what the check covers.`\n\n\
+                     Do not lean on one causal word. Joining everything with the same marker \
+                     flattens the prose.\n",
+                );
             }
             out.push_str("\n# How to write it\n\n");
         }
@@ -477,6 +514,25 @@ mod tests {
 
     // 出典の到達可能性は check の規則にできない。出典の節を持つ人間の文書の
     // 32.1% が発火する。経緯は D-61 にある。生成の前に渡す指示として置く。
+    // 考えの筋道を説明する型では、例と言い換えを求める。人間の文書では関係を
+    // 示す単語のうち例示が 8.5% から 19.6% を占め、AI の文書では 0.0% である。
+    // 手順書と参照には出さない。定型であることが求められる。
+    #[test]
+    fn 説明の型には例と言い換えを求める() {
+        let design = structure_for("design");
+        assert!(design.contains("例"), "{design}");
+        assert!(design.contains("言い換え"), "{design}");
+        let howto = structure_for("howto");
+        assert!(!howto.contains("言い換え"), "{howto}");
+    }
+
+    fn structure_for(id: &str) -> String {
+        let dt = suikou_core::structure::doctypes()
+            .get(id)
+            .expect("型がある");
+        render_structure(dt, Lang::Ja)
+    }
+
     #[test]
     fn balanced_and_detailed_require_reachable_sources() {
         for d in [Detail::Balanced, Detail::Detailed] {

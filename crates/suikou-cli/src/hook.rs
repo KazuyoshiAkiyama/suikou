@@ -117,14 +117,36 @@ fn question(path: &str, src: &str, written: Option<&str>) -> Option<String> {
     } else {
         String::new()
     };
-    Some(format!(
+    let mut text = format!(
         "{path} で、複数の文を持つ段落は {}{tail}。\n\
          それぞれの段落について、2文目以降が前の文に対して何であるかを確認する。\
          条件、目的、手段、理由、帰結、逆接、対比、例示、換言のいずれかであれば、\
-         関係を示す語を置く。表は `skills/ja-style/SKILL.md` にある。\n\
+         関係を示す単語を置く。表は `skills/ja-style/SKILL.md` にある。\n\
          いずれにも当たらない段落はそのままでよい。意図が決まらない段落は利用者へ問う。",
         shown.join("、")
-    ))
+    );
+    if explains(src) {
+        text.push_str(
+            "\nこの文書は考えの筋道を説明する型である。各段落について、\
+             抽象的な主張には例を1つ置けないか、密度の高い主張には言い換えを\
+             1つ置けないかを確認する。置けない段落はそのままでよい。",
+        );
+    }
+    Some(text)
+}
+
+/// 考えの筋道を説明する型かどうか。
+///
+/// 手順書と参照は定型であることが求められるため、例と言い換えを問わない。
+/// 人間の文書では、関係を示す単語のうち例示が 8.5% から 19.6% を占める。
+/// AI の文書では 0.0% である。計測は `research/coherence/` にある。
+fn explains(src: &str) -> bool {
+    let Some(fm) = crate::check::front_matter(src) else {
+        return false;
+    };
+    crate::check::field_value(fm, "doctype")
+        .and_then(|id| suikou_core::structure::doctypes().get(id))
+        .is_some_and(|dt| dt.explains_reasoning)
 }
 
 /// hook の応答を組む。問うことが無ければ空の対象を返す。
@@ -168,6 +190,25 @@ mod tests {
     const JA_ONE: &str = "# 退避の手順\n\n退避は毎日午前3時に実行する。\n\n世代は7つ保持する。\n";
     const EN_TWO: &str =
         "# Backup\n\nThe backup runs at three every morning. Seven generations are kept.\n";
+
+    const JA_DESIGN: &str = "---\ntitle: \"設計\"\ndoctype: \"design\"\n---\n\n# 設計\n\n退避は毎日午前3時に実行する。世代は7つ保持する。\n";
+    const JA_HOWTO: &str = "---\ntitle: \"手順\"\ndoctype: \"howto\"\n---\n\n# 手順\n\n退避は毎日午前3時に実行する。世代は7つ保持する。\n";
+
+    // 説明の文書では、例と言い換えを置けるかも問う。人間の文書では関係を示す
+    // 単語のうち例示が 8.5% から 19.6% を占めるのに対し、AI の文書では 0.0% である。
+    #[test]
+    fn 説明の文書では例を置けるかも問う() {
+        let q = question("docs/design.md", JA_DESIGN, None).expect("問いが出る");
+        assert!(q.contains("例"), "{q}");
+        assert!(q.contains("言い換え"), "{q}");
+    }
+
+    // 手順書は定型であることが求められる。例の有無を問わない。
+    #[test]
+    fn 手順書では例を問わない() {
+        let q = question("docs/howto.md", JA_HOWTO, None).expect("問いが出る");
+        assert!(!q.contains("例を"), "{q}");
+    }
 
     #[test]
     fn the_written_text_comes_from_the_edit_or_the_write() {

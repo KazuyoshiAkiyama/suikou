@@ -73,13 +73,13 @@ fn structure_cfg() -> StructureCfg {
         .unwrap_or_default()
 }
 
-fn front_matter(src: &str) -> Option<&str> {
+pub fn front_matter(src: &str) -> Option<&str> {
     src.strip_prefix("---\n")
         .and_then(|r| r.split_once("\n---"))
         .map(|x| x.0)
 }
 
-fn field_value<'a>(fm: &'a str, field: &str) -> Option<&'a str> {
+pub fn field_value<'a>(fm: &'a str, field: &str) -> Option<&'a str> {
     fm.lines().find_map(|l| {
         l.strip_prefix(field)?
             .strip_prefix(':')
