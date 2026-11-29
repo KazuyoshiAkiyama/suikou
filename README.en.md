@@ -4,7 +4,7 @@ suikou is a linter and authoring harness for Japanese and English technical docu
 
 Technical documentation produced by generative AI exhibits recurring issues beyond vocabulary selection: frequent figurative language, repetitive sentence endings, awkward clause transitions, and excessive detail that complicates maintenance. suikou detects these patterns and helps revise the text into maintainable documentation.
 
-[日本語](README.md) · [Documentation](docs/)
+[日本語](README.md) · [Documentation](https://kazuyoshiakiyama.github.io/suikou/en/)
 
 ## How it works
 
@@ -119,7 +119,7 @@ suikou mcp
 
 Configure an MCP client to connect by specifying `suikou` as the command and `mcp` as its argument in the client's server configuration.
 
-See the [documentation](docs/) for complete installation and usage instructions.
+See the [documentation](https://kazuyoshiakiyama.github.io/suikou/en/) for complete installation and usage instructions.
 
 ## Documentation
 
