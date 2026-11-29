@@ -11,7 +11,9 @@ suikou 本体は MIT と Apache-2.0 の二重ライセンスで配布する。`L
 この HTML には次の素材が含まれる。
 
 - Zensical のテンプレートが出力する markup。[Zensical](https://zensical.org/) は MIT License であり、Copyright (c) 2025-2026 Zensical and contributors が保持する。
-- Lucide のアイコン。SVG として本文へ展開されている。[Lucide](https://lucide.dev/license) は ISC License であり、Lucide Contributors が保持する。Feather 由来の部分は MIT License であり、Copyright (c) 2013-2026 Cole Bemis が保持する。
+- Lucide のアイコン。SVG として本文へ展開されている。[Lucide](https://lucide.dev/license) は ISC License であり、Copyright (c) 2026 Lucide Icons and Contributors が保持する。素材に含まれる `search` は Feather 由来の一覧にあり、MIT License、Copyright (c) 2013-present Cole Bemis も併せて適用される。
+
+どちらも商用利用の制限を置いていない。条件は、著作権の表示と許諾の表示を複製へ含めることだけである。そのため許諾の本文を `crates/suikou-cli/tests/fixtures/zensical/NOTICE.md` へ写している。
 
 様式と script のファイルは素材へ含めていない。
 
