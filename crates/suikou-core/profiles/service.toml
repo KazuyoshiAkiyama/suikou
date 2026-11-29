@@ -29,7 +29,7 @@ guidance = "「〜し、」で繋いだ節を分割するか「〜して、」�
 value = 4.0
 direction = "above"
 severity = "warning"
-guidance = "連用中止を減らす。句点で切るだけにせず、従属節か関係を示す単語でつなぎ直す"
+guidance = "連用中止を減らす。文を分割した場合は、従属節か関係を示す単語で文と文の関係を補う"
 
 [thresholds."ja.demonstrative_per_1k"]
 value = 4.5
