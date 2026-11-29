@@ -324,7 +324,17 @@ fn add_comment(req: &Request, state: &Arc<Mutex<State>>, base: &str) -> Result<C
         }
     }
 
-    s.review.comment.push(comment.clone());
+    // 書き込み先が消えていれば、利用者が反映を終えて done/ へ移したときである。
+    // そのまま書くと、退けた指摘が元の位置へ戻る。記憶も捨てて新しい記録を始める。
+    if s.file.as_ref().is_some_and(|p| !p.exists()) {
+        s.file = None;
+        s.review.comment.clear();
+        s.review.comment.push(comment.clone());
+        s.next_id = 2;
+        comment.id = 1;
+    } else {
+        s.review.comment.push(comment.clone());
+    }
     let path = match &s.file {
         Some(p) => p.clone(),
         None => {

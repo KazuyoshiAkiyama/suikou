@@ -341,3 +341,37 @@ fn 存在の確認にも応じる() {
     assert_eq!(r.status, 200);
     assert!(r.body.is_empty(), "本文を返している");
 }
+
+#[test]
+fn 反映して退けた記録を書き戻さない() {
+    let s = start("moved-away");
+    let body = r#"{"page":"/suikou/ja/design/","scope":"word","quote":"body()","block":"語彙の指標が箇条書きを含める理由は、body() を読むためである。","before":"","after":"","body":"反映済みの指摘"}"#;
+    assert_eq!(post(s.port, "/__review/comment", body).status, 200);
+
+    // 利用者が反映を終え、記録を done/ へ移した状況を作る。
+    let dir = review_dir(&s);
+    let first: PathBuf = std::fs::read_dir(&dir)
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .find(|p| p.extension().is_some_and(|e| e == "toml"))
+        .unwrap();
+    std::fs::create_dir_all(dir.join("done")).unwrap();
+    std::fs::rename(&first, dir.join("done").join(first.file_name().unwrap())).unwrap();
+
+    // 次のコメントは新しい記録へ入る。退けた記録を書き戻さない。
+    let next = r#"{"page":"/suikou/ja/design/","scope":"word","quote":"項目","block":"項目のひとつ 項目のふたつ","before":"","after":"","body":"新しい指摘"}"#;
+    assert_eq!(post(s.port, "/__review/comment", next).status, 200);
+
+    let files: Vec<PathBuf> = std::fs::read_dir(&dir)
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .filter(|p| p.extension().is_some_and(|e| e == "toml"))
+        .collect();
+    assert_eq!(files.len(), 1, "記録が1件だけ残る: {files:?}");
+    let toml = std::fs::read_to_string(&files[0]).unwrap();
+    assert!(
+        !toml.contains("反映済みの指摘"),
+        "退けた指摘が戻っている: {toml}"
+    );
+    assert!(toml.contains("新しい指摘"), "{toml}");
+}

@@ -265,3 +265,10 @@ preferred = "単語"
 rejected = ["語"]
 single_kanji = true
 evidence = "参照 0.009 / このリポジトリ 1.764（千字あたり）。196倍"
+
+# 「採る」は人間の技術文書でほとんど使われない。生成AIが好んで使う形である。
+[[term]]
+concept = "adopt"
+preferred = "採用する"
+rejected = ["採る"]
+evidence = "参照 0.02 / このリポジトリ 2.40（万字あたり）。120倍。採用は参照 0.23"
