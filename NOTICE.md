@@ -15,7 +15,7 @@ suikou 本体は MIT と Apache-2.0 の二重ライセンスで配布する。`L
 - Zensical のテンプレートが出力する markup。[Zensical](https://zensical.org/) は MIT License であり、Copyright (c) 2025-2026 Zensical and contributors が保持する。
 - Lucide のアイコン。SVG として本文へ展開されている。[Lucide](https://lucide.dev/license) は ISC License であり、Copyright (c) 2026 Lucide Icons and Contributors が保持する。素材に含まれる `search` は Feather 由来の一覧にあり、MIT License、Copyright (c) 2013-present Cole Bemis も併せて適用される。
 
-どちらも商用利用の制限を置いていない。条件は、著作権の表示と許諾の表示を複製へ含めることだけである。そのため許諾の本文を `crates/suikou-cli/tests/fixtures/zensical/NOTICE.md` へ写している。
+どちらも商用利用の制限を置いていない。その条件は、著作権の表示と許諾の表示を複製へ含めることだけである。そのため許諾の本文を `crates/suikou-cli/tests/fixtures/zensical/NOTICE.md` へ写している。
 
 様式と script のファイルは素材へ含めていない。
 
@@ -27,7 +27,7 @@ suikou 本体は MIT と Apache-2.0 の二重ライセンスで配布する。`L
 
 ### 参照コーパス
 
-`corpus/baselines.toml` の実測値は、次のリポジトリの文書を計測して得た。文書そのものは本リポジトリへ含めない。`corpus/fetch.sh` が取得し、`corpus/cache/` へ展開する。同ディレクトリは `.gitignore` の対象である。
+`corpus/baselines.toml` の実測値は、次のリポジトリの文書を計測して得た。これらの文書そのものは本リポジトリへ含めない。`corpus/fetch.sh` が取得し、`corpus/cache/` へ展開する。同ディレクトリは `.gitignore` の対象である。
 
 | 取得元 | 用途 |
 |---|---|
@@ -43,15 +43,15 @@ suikou 本体は MIT と Apache-2.0 の二重ライセンスで配布する。`L
 | kaityo256/python_zero | 日本語のネイティブ執筆の参照 |
 | future-architect/coding-standards | 日本語のネイティブ執筆の参照 |
 
-計測して得た統計量だけを `corpus/baselines.toml` へ記録する。本文の引用は収録しない。各リポジトリのライセンスは取得元で確認する。
+計測して得た統計量だけを `corpus/baselines.toml` へ記録しており、本文の引用は収録していない。これらのリポジトリのライセンスは取得元で確認する。
 
 ### 参考にした規範
 
-`glossary/` の語彙選定の方針は [yomiyasu](https://github.com/nanaism/yomiyasu)（MIT License、Copyright (c) 2026 nanaism）の規範を参考にした。表現は引用せず、判断基準の考え方のみを取り入れて独自に作成している。経緯は `glossary/README.md` にある。
+`glossary/` の語彙選定の方針は [yomiyasu](https://github.com/nanaism/yomiyasu)（MIT License、Copyright (c) 2026 nanaism）の規範を参考にした。その表現は引用せず、判断基準の考え方のみを取り入れて独自に作成している。経緯は `glossary/README.md` にある。
 
-`research/translationese/` は [coji/natural-japanese](https://github.com/coji/natural-japanese)（MIT License、Copyright (c) 2026 coji）の各規則を、本リポジトリの基準で計測した記録である。規則の実装は取り込んでいない。
+`research/translationese/` は [coji/natural-japanese](https://github.com/coji/natural-japanese)（MIT License、Copyright (c) 2026 coji）の各規則を、本リポジトリの基準で計測した記録である。その規則の実装は取り込んでいない。
 
-訳語の検証には [PLaMo Translate](https://github.com/pfnet/plamo-translate-cli) を用いた。PLaMo Community License のもとで配布されている。モデルの出力そのものは収録していない。
+訳語の検証には [PLaMo Translate](https://github.com/pfnet/plamo-translate-cli) を用いた。PLaMo Community License のもとで配布されている。このモデルの出力そのものは収録していない。
 
 `skill` のドキュメントタイプの規範は、Anthropic の [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) を根拠にしている。表現は引用せず、簡潔さ、時点に依存しない記述、手順の明示という判断基準だけを採用した。
 

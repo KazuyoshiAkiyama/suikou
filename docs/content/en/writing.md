@@ -142,48 +142,54 @@ Prose should therefore not lean on chaining clauses with renyo forms. A run of s
 
 ## Selecting terminology
 
-Terminology decisions rely on established usage rather than personal intuition. Authors verify standard expressions before finalizing wording. Whether to write `読み手` or `読者`, for example, is not a matter of taste: the reference corpus holds zero of the first and thirteen of the second, so only one of them is used in this field.
+A term in a technical document is chosen from how the field uses the term, not from the feel of the writer. Whether to write `読み手` or `読者`, for example, is not a matter of taste: the reference corpus has zero occurrences of the first term and thirteen of the second term, so the field uses only the second term.
 
 ### Fixed evaluation order
 
-Evaluating vocabulary rules in an arbitrary sequence produces inconsistent results, so checks follow a fixed order.
+When the criteria are applied in whatever order they come to mind, the result is not stable. The order is therefore fixed, so that the same candidates lead to the same term no matter who applies the criteria.
 
-**Constraints** apply first to filter out invalid candidates. **Preferences** apply next to rank the remaining options, followed by spelling conventions and glossary recording.
+First the **constraints** remove the candidates that do not qualify. Next the **preferences** rank the candidates that remain. Last, the **spelling** is fixed and the term is **recorded** with its evidence.
 
-| Step | Check | Category | Verification method |
+| Step | What to check | Kind | How |
 |---|---|---|---|
-| 1 | Defined term status | Constraint | Inspect `.suikou/defined.toml`; if an entry exists, adopt it and skip remaining steps |
-| 2 | Candidate enumeration | — | Collect plausible options; intuition is permitted at this stage |
-| 3 | Domain attestation | Constraint | Count occurrences in the reference corpus; discard candidates with no matches |
-| 4 | Noun-verb compatibility | Constraint | Review the isolated collocation directly |
-| 5 | Semantic specificity | Preference | Measure translation dispersion and favor the candidate that converges |
-| 6 | Bodily imagery | Preference | Between equally specific candidates, favor the one with weaker physical imagery |
-| 7 | Orthography | — | Count spelling variants in the reference corpus; default to the long vowel when counts do not decide |
-| 8 | Glossary entry | — | Record the chosen term and supporting measurement in `glossary_ja.toml` |
+| 1 | Is the term already defined? | Constraint | Look in `.suikou/defined.toml`. If the term is there, use that term and skip the later steps |
+| 2 | List the candidates | — | List the candidates that come to mind. This is the only step where feel may be used |
+| 3 | Does the field use the candidate? | Constraint | Count the occurrences in the reference corpus. Remove a candidate with zero occurrences |
+| 4 | Do the noun and the verb go together? | Constraint | Extract only the pairs of a noun and a verb, and check the pairs |
+| 5 | Is the meaning narrow enough? | Preference | Measure how the translations spread, and prefer the candidate whose translations converge |
+| 6 | Does the candidate evoke a bodily motion? | Preference | Between candidates of the same narrowness, prefer the candidate that evokes a bodily motion less |
+| 7 | Fix the spelling | — | Count the occurrences of each spelling in the reference corpus. When the counts do not decide, use the spelling with the long-vowel mark |
+| 8 | Record the result | — | Write the term in `glossary_ja.toml` with its evidence |
 
-Running constraints before preferences avoids spending effort ranking candidates that fail basic validity checks. A candidate rejected at step 4 returns the process to step 2, and replacing a verb requires repeating step 5.
+The constraints come before the preferences so that a candidate is not ranked first and then removed by a constraint. When the pair in step 4 does not go together, return to step 2. When the verb changes, measure step 5 again.
 
 ### Step 3: reference corpus frequency
+
+Count the occurrences in the reference corpus with the following command.
 
 ```sh
 grep -c "根因" corpus/cache/pro_ja/*.md
 ```
 
-Because the reference corpus consists of professional translations, its counts reflect vocabulary actually selected in published technical prose. Absence from the corpus indicates that the field does not use the term.
+The reference corpus consists of professional Japanese translations, so the corpus shows the terms that professional writers chose. A term with zero occurrences is therefore a term that the field does not write.
 
-Counts exclude code blocks and inline code. Counting `走査` in the raw files gives 33, for example, and 11 once code is excluded.
+Leave out code blocks and inline code when you count. Counting `走査` in the raw files gives 33 occurrences, for example, and 11 occurrences once the code is left out.
 
-Corpus lookup cannot compensate for a genre mismatch. The reference corpus contains API documentation and lacks normative or limit-setting statements, which prevented establishing a corpus-backed substitute for を置く (recorded in T19).
+This check does not work when the field of the reference corpus differs from the field of the document. The reference corpus consists mostly of API descriptions and has no sentences that state a norm or a limit. This is why the check could not find a replacement for `を置く`; T19 records the details.
 
 ### Step 4: isolated collocation review
+
+Extract the pairs with the following command.
 
 ```sh
 cargo run --release --features lindera-unidic --example collocation -- <human side> <AI side>
 ```
 
-This command extracts noun-particle-verb triples via the morphological analyzer and outputs pairs that appear in the AI text but not in the human reference. Because no automated check determines valid collocations reliably, a human reviewer evaluates the reported pairs.
+The command counts the pairs of a noun and a verb, and lists the pairs that occur in the AI documents and not in the human documents. Whether a pair goes together cannot be decided automatically, so a person checks each pair in the list.
 
 ### Step 5: translation dispersion
+
+Measure how the translations spread with a translation model, using the following commands.
 
 ```sh
 plamo-translate server &
@@ -191,16 +197,18 @@ python research/glossary/narrow.py --ja2en 置く 配置する 設定する
 python research/glossary/narrow.py --en2ja place configure deploy
 ```
 
-Each translation direction measures a distinct property.
+Each direction of translation measures a different thing.
 
-| Direction | Property measured | Use case |
+| Direction | What it measures | Use |
 |---|---|---|
-| `--ja2en` | Number of English translations produced from one Japanese term | Gauging the semantic breadth of a Japanese term |
-| `--en2ja` | Number of Japanese translations produced from one English term | Selecting a single standard Japanese equivalent |
+| `--ja2en` | Into how many English words one Japanese word spreads | To learn how broad the meaning of the Japanese word is |
+| `--en2ja` | Into how many Japanese words one English word spreads | To decide one Japanese translation |
 
-Each candidate is inserted into a minimal sentence frame rather than a full corpus sentence, because real corpus context introduces domain-specific subject matter that prevents controlled measurement.
+The word is placed in a minimal sentence frame for the translation. A sentence from the corpus carries words of its own topic, and those words prevent an exact measurement.
 
-| Word | Convergence | Translation |
+The following table shows the measured results.
+
+| Word | Convergence | Translations |
 |---|---|---|
 | 配置する | 100% | place×6 |
 | 作成する | 100% | create×6 |
@@ -208,15 +216,15 @@ Each candidate is inserted into a minimal sentence frame rather than a full corp
 | 置く | 67% | place×4 set×1 establish×1 |
 | 設定する | 67% | set×4 configure×2 |
 
-Because 置く and 設定する show identical breadth, substituting one for the other does not reduce ambiguity; 配置する provides the narrower choice. Prior to this tool, earlier recommendations had proposed replacing one broad verb with another equally broad verb.
+The results show that `置く` and `設定する` are equally broad. Replacing `置く` with `設定する` therefore does not remove the ambiguity; to narrow the meaning, choose `配置する`. A word chosen without the measurement replaces one broad word with another broad word.
 
-Measurement is impossible when a candidate's translation collides with a noun already present in the frame. Because `configure` translates to 設定 and the frame 設定を already contains that noun, the tool reports an unmeasurable case instead of outputting a score.
+The measurement does not work when the translation of the word is the same as a noun in the sentence frame. The translation of `configure`, `設定`, is the same as `設定を` in the frame, for example. In that case the script reports that the word cannot be measured and gives no number.
 
 ### Step 6: fainter physical imagery
 
-When two candidates are equally specific, choose the term with weaker bodily imagery. **Expressions evoking physical movement are a strong marker of AI-generated text.** Technical documentation describes mechanisms rather than physical manipulation of objects.
+Between candidates of the same narrowness, choose the candidate that evokes a bodily motion less. **Heavy use of words that evoke a bodily motion makes a document read as AI writing.** A technical document explains how a system works, not how a hand moves an object.
 
-| Avoid | Prefer |
+| Word to avoid | Word to use |
 |---|---|
 | 外す | 除外する |
 | 落とす | 除去する |
@@ -224,101 +232,103 @@ When two candidates are equally specific, choose the term with weaker bodily ima
 | 寄せる | 統一する |
 | 突き合わせる | 照合する |
 
-This repository contained the left-column verbs at 8 to 32 times their frequency in the reference corpus; for example, `外す` appeared at 0.06 per 10,000 characters in the reference corpus versus 1.90 here.
+The words to avoid occurred in this repository 8 to 32 times as often as in the reference corpus. `外す`, for example, occurred 0.06 times per ten thousand characters in the reference corpus and 1.90 times in this repository.
 
-The `register/rare-wago` rule cannot flag these verbs because they still occur occasionally in the reference corpus and the rule's minimum threshold is 128 times the reference rate. Detection therefore requires a preference rule, enforced by `glossary/variant`, rather than a frequency check. The same criterion applies to verbs not listed in the table: check whether the word evokes a hand or body movement.
+`register/rare-wago` does not detect these words. The words occur in the reference corpus too, though rarely, so they do not reach the lower bound of that rule, which is 128 times the reference frequency. The words are detected as preferred terms by `glossary/variant`.
+
+Apply the same criterion to a word that is not in the table. When you are unsure, ask whether the word directly evokes a motion of the hand or the body.
 
 ### Avoiding over-correction
 
-Terms are never replaced solely to reduce the kanji ratio. Standard technical Japanese words such as `確認`, `使用`, `停止`, and `動作` belong in technical prose and remain untouched; D-27 documents the regression caused when they were replaced.
+Do not change a term only to lower the share of kanji. Use an established Sino-Japanese word such as `確認`, `使用`, `停止`, or `動作` as it is; do not replace it with a native Japanese word. D-27 records this mistake.
 
-Content-free formal expressions such as `多角的` are a separate case and warrant revision. When particles have been omitted to concatenate Sino-Japanese words consecutively, keep those words intact and restore the missing particles and verbs.
+A Sino-Japanese word that is only formal and carries little information, such as `多角的` or `包括的`, is a separate problem and is reviewed separately.
 
 ### Step 8: glossary recording
 
-Finalized word choices are recorded in `crates/suikou-core/data/glossary_ja.toml` together with the supporting measurement. Running `research/glossary/build_glossary.py` regenerates the portable glossary outputs under `glossary/`.
+Record the chosen term in `crates/suikou-core/data/glossary_ja.toml` together with the measured values that are its evidence. Regenerate the general formats under `glossary/` with `research/glossary/build_glossary.py`.
 
-Orthographic rules are maintained separately from terminology choices because each relies on a different authority.
+The spelling rules and the term rules have different sources of evidence, so they are kept apart.
 
 ### Why repetition is not evidence
 
-Step 3 evaluates whether a technical writer in the field would select a term in a specification or procedure, not merely whether the term is intelligible in conversation.
+What step 3 checks is whether a writer in the field chooses the word when writing a specification or a procedure. It does not check whether the word is understood when spoken.
 
-Repeated occurrences within the same document or across this repository do not validate a term. Because AI-generated documents reproduce vocabulary across subsequent drafts, internal repetition fails to demonstrate established domain usage, and that limitation applies to this repository's model-authored documentation.
+That a word is repeated in one document or in one repository is not evidence. The words of an AI document are carried into the next document as they are, so repetition does not show that the field uses the word. The documents in this repository are written by AI too, and this caution applies to them as well.
 
-Automated statistics cannot resolve the collocation candidates flagged in step 4. Corpus-based ranking across 32,822 verbs reaches 80% accuracy only within roughly the top 600 candidates (Nakano and Tomiura, 2011), so human judgment remains necessary (recorded in T19).
+A suitable verb cannot be assigned to a pair from step 4 automatically. A statistical method that estimates candidates among 32,822 verbs reaches 80% accuracy only within about the top 600 verbs (Nakano and Tomiura, 2011). A person makes the final choice; T19 records the details.
 
 ## Authoring a README
 
 ### Defining the subject in the lead
 
-An analysis of 240 READMEs from prominent open-source projects showed that document structure is defined primarily by the opening lead paragraph rather than by section headings.
+A survey of the READMEs of 240 well-known open-source projects showed that what the READMEs have in common is the lead paragraph, not the headings.
 
-| Metric | Measurement |
+| Measure | Value |
 |---|---|
-| Presence of a lead paragraph | 78% |
-| Lead paragraphs within 300 characters | 83% |
-| Median lead length | 121 characters |
+| READMEs with a lead paragraph | 78% |
+| Of those, lead paragraphs within 300 characters | 83% |
+| Median length of the lead paragraph, in characters | 121 |
 
-State what the project is within 300 characters, placing the project name as the grammatical subject.
+In the lead paragraph, make the name of the subject the grammatical subject and state what the subject is, within 300 characters.
 
 ```markdown
 # suikou
 
-suikou is a linter for technical documentation. It handles Japanese and English.
+suikou is a linter for technical documents. It handles Japanese and English.
 ```
 
-Do not open with background, intent, or history. Across 831 lead paragraphs sampled from READMEs, Rust RFCs, ADRs, and the reference corpus, these openings appeared zero times; `structure/lead-opener` flags them.
+Do not open with the background, the purpose, or the history. Among 831 lead paragraphs from READMEs, Rust RFCs, ADRs, and the reference corpus, none opened in one of these ways. `structure/lead-opener` detects such an opening.
 
 ### Optional section headings
 
-Even the most frequent section, installation, appears in only 62% of the surveyed READMEs. Accordingly, the `readme` doctype mandates only the lead paragraph and requires no specific headings.
+The only element that the `readme` document type requires is the lead paragraph. Even the most frequent section whose role can be told from its heading, the installation section, occurs in only 62% of the READMEs.
 
-A README still answers standard reader questions, which `suikou plot README.md --doctype readme` outlines.
+The headings are not required, but the questions of the reader are the same across READMEs. `suikou plot README.md --doctype readme` prints what the reader wants to know in each section.
 
-| Section | Question |
+| Section | What the reader wants to know |
 |---|---|
-| What it is | What is the project in one sentence? |
-| Install | How do users install it? |
-| Usage | What is the minimal way to run it? |
-| Documentation | Where is detailed documentation located? |
-| Contributing | How can contributors participate? |
-| License | Under what license terms is it distributed? |
+| Overview | What is this? Can it be said in one sentence? |
+| Installation | How is it installed? |
+| Usage | What is the shortest way to use it? |
+| Documentation | Where is the detail? |
+| Contributing | How can a change be proposed? |
+| License | Under what terms can it be used? |
 
 ### Per-doctype formality thresholds
 
-A single threshold configuration does not fit both READMEs and reference pages. Measured running prose accounts for 17% of a README, 43% of a reference document, and 54% of a Rust RFC.
+Applying the same thresholds to a README and to a reference document is not appropriate. The share of prose differs widely: 17% in READMEs, 43% in reference documents, and 54% in Rust RFCs.
 
-Per-doctype overrides are configured in `.suikou/profile.toml`.
+Write the setting for each document type in `.suikou/profile.toml`.
 
 ```toml
 [doctype.readme]
-reason = "Agreed with the user: an entry point is mostly lists"
+reason = "Agreed with the user. An entry-point document is made mostly of lists"
 rules = ["structure/long-paragraph"]
 
 [doctype.readme.thresholds."ja.kango_ratio"]
 value = 0.65
 ```
 
-Including a `reason` field is effectively mandatory, as an automated test verifies that every built-in override specifies one. Any threshold relaxation must reflect an explicit agreement with the user rather than an independent adjustment.
+Write the reason for the setting in `reason`. To relax a threshold, agree with the user first and record how the agreement was reached. Do not relax a threshold on your own judgement.
 
-Formality shifts do not move uniformly in a single direction. Japanese READMEs exhibit a higher Sino-Japanese proportion than the reference corpus (0.62 versus 0.52), so relaxing every metric uniformly would be incorrect; each metric must be evaluated individually (see D-41).
+The difference between document types does not go in one direction. A Japanese README has a higher kango ratio than a reference document, 0.62 against 0.52. Do not relax every threshold at once; check the direction of the difference for each metric. D-41 records the details.
 
 ### Excluding author notes
 
-Work-in-progress status, empirical observations from testing, and unresolved defects do not belong in a README because readers do not need internal tracking notes.
+Do not write the progress of the work, what a trial showed, or an open problem in a README. The reader does not need them.
 
-According to Diátaxis, most documentation failures arise when a single document attempts to satisfy multiple distinct needs simultaneously. Personal working notes and a README serve separate purposes.
+Diátaxis makes the same point: many problems in technical documents come from one document trying to serve several needs at once. The notes of the author and a README serve different needs.
 
-Each category of information belongs in its designated location.
+Put each kind of information in its own place.
 
-| Content | Destination |
+| Kind of information | Place |
 |---|---|
-| Design trade-offs that could have been decided either way | `docs/content/*/decisions.md` |
-| Unverified figures or deferred options | `TASKS.md` |
-| Detailed explanations | `docs/content/` |
+| How a design decision was reached | `docs/content/*/decisions.md` |
+| A value whose evidence is not settled, or an option that was put aside | `TASKS.md` |
+| A detailed explanation | `docs/content/` |
 
-Lexical rules cannot reliably exclude author notes. Terms such as `currently` and `TODO` also appear in prominent open-source READMEs — 45 of the 240 surveyed projects contain `currently` — leaving no empirical basis for banning them. Only the opening structure can be validated reliably, as documented in D-39.
+A single word cannot detect the notes of the author. `currently`, for example, occurs in 45 of the 240 READMEs of well-known projects. There is no evidence for forbidding the word, and the only thing that can be detected automatically is the opening of the lead paragraph. D-39 records the details.
 
 ## Authoring rules
 

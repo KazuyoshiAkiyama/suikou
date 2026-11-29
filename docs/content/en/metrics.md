@@ -335,56 +335,43 @@ A match preceded by a noun is skipped as part of a compound, avoiding incorrect 
 Projects using a listed word in a different sense can exempt it in `.suikou/register-allow.toml`.
 ## Structural rules
 
-Unlike style rules, structural rules do not depend on the language of a document.
-Section sets, section ordering, and paragraph boundaries belong to document organization rather than language-specific vocabulary, leaving only localized section names and sentence segmentation to vary per language.
+Unlike the style rules, the structural rules do not depend on the language. Which sections a document has, the order of the sections, and the size of a paragraph are properties of the logic of the document, not of its vocabulary. The measurement agrees: paragraphs of seven or more sentences are 0.27% of the paragraphs in professional English documents and 0.59% in professional Japanese documents, the same order of magnitude in both languages. Only the names of the sections and the way a sentence is split are defined for each language.
 
-Corpus measurements support this separation.
-Paragraphs of seven or more sentences occur at a rate of 0.27 percent in professional English and 0.59 percent in professional Japanese, placing both languages in a comparable range.
-
-The structural design builds on established documentation standards.
-RFC 7322 serves as the model for defining required sections in a recommended order and for allowing a section to contain nothing but subsections.
-Per-doctype section definitions draw from the Rust RFC template, the Kubernetes Enhancement Proposal, Michael Nygard's Architecture Decision Record, and Diátaxis.
-Treating each paragraph as a single unit of thought follows the Google developer documentation style guide and Strunk's The Elements of Style.
+The structural rules rest on several sources. The frame of required sections and a recommended order comes from RFC 7322, which also states that a section may consist only of subsections. The sections of each document type follow the Rust RFC template, the Kubernetes Enhancement Proposal, the Architecture Decision Record of Michael Nygard, and Diátaxis. The rule that a paragraph holds one idea comes from the Google developer documentation style guide and from Strunk's The Elements of Style. The rule that the title states the subject and that the headings show the outline comes from the Japanese government guideline on writing official documents.
 
 ### Doctypes
 
-Doctype definitions reside in `crates/suikou-core/data/structure.toml`.
-Each entry specifies required sections, recommended section order, accepted heading synonyms, the question each section answers, and the content expected inside it.
+The document types are defined in `crates/suikou-core/data/structure.toml`. Each document type holds the required sections, the recommended order, the synonyms of each heading, what the reader wants to know in each section, and what to write in the section.
 
-A section may also specify a `scale` value indicating approximate length.
-Both `plot` and `brief` display this guidance, whereas `check` never reports violations for it: across human-written documents, quartiles range up to 2.5 or 3 times the median, preventing a clean separation.
-Only `readme` includes this attribute, as documented in D-46.
+A section can also hold `scale`, a guide to how much to write. `plot` and `brief` print `scale`; `check` does not check it, because in human documents the quartiles spread to 2.5 or 3 times the median and no threshold separates them. Following D-46, only the `readme` document type sets `scale`.
 
-| Doctype | Purpose |
+| Document type | Use |
 |---|---|
-| `design` | Design proposal covering what is built, why it is needed, and its scope |
-| `enhancement` | Phased proposal covering the test plan, graduation criteria, and rollback strategy |
-| `decision` | Decision record covering context, decision, and consequences |
-| `howto` | Task procedure starting with prerequisites and ending with verification |
-| `reference` | Reference documentation with no required sections |
-| `log` | Record log of decisions, tasks, or changes |
-| `readme` | Project README whose opening paragraph states what the subject is |
-| `overview` | Entry-point document whose opening states what the subject is |
-| `notice` | Notice of third-party material, separating the project's own terms, the work of others, and what is not distributed |
-| `skill` | Instructions an agent follows, saying when to use the skill and what to do. No section is required; the norms are printed by `brief` |
+| `design` | A proposal and its design: what is built, why it is needed, and how far it goes |
+| `enhancement` | A proposal that is introduced in stages, with a test plan, promotion criteria, and a rollback |
+| `decision` | The record of a decision: the context, the decision, and the consequences |
+| `howto` | A procedure that starts at the prerequisites and ends at the check of the result |
+| `reference` | Definitions and specifications. No section is required |
+| `log` | A document that collects records: decision records, a task list, a change history |
+| `readme` | A README, whose lead paragraph states what the subject is |
+| `overview` | An entry-point document that starts from what the subject is |
+| `notice` | A notice of third-party material, separating the terms of the project, the work of others, and what is not distributed |
+| `skill` | Instructions that an agent follows, stating when to use the skill and what to do. No section is required; `brief` prints the norms |
 
-Running `suikou doctype` prints a decision tree of at most two questions for selecting a doctype.
-Because CI jobs and agents invoke it directly, the command prints the tree without prompting interactively.
-The tree is defined under `[[select]]` in `structure.toml`, and a test verifies that every doctype is reachable through it.
+To choose a document type, run `suikou doctype`, which prints the questions. At most two questions decide the document type. The command prints the questions as they are and does not read input, because CI and agents call the command. The questions are defined under `[[select]]` in `structure.toml`, and a test confirms that every document type can be reached.
 
-Doctype declarations are resolved in precedence order, starting with the source closest to the document.
+The declaration of the document type is read from the place nearest to the document first.
 
-| Source | Syntax or configuration |
+| Place | Example |
 |---|---|
-| Document front matter | `doctype: "design"` |
-| Mapped front-matter field from another tool | `[front_matter]` and `[front_matter.map]` |
+| Front matter | `doctype: "design"` |
+| A field that another tool wrote, through a mapping | `[front_matter]` and `[front_matter.map]` |
 | `[paths]` in `.suikou/structure.toml` | `"README.md" = "readme"` |
-| Plot header | `<!-- suikou:doctype design -->` |
+| The top of the plot | `<!-- suikou:doctype design -->` |
 
-When two path prefixes match, the longer prefix takes precedence.
+When more than one path prefix matches, the longer prefix is used.
 
-External documentation systems often declare document types under another front-matter field, such as Hugo's `content_type`.
-Configuring that field name and mapping its values assigns doctypes without editing any source files.
+Some documents declare the document type in a field with another name, such as `content_type` in Hugo. A mapping from the field and its values to the document types lets `check` read the document type without changing the documents.
 
 ```toml
 [front_matter]
@@ -395,81 +382,67 @@ task = "howto"
 reference = "reference"
 ```
 
-Any front-matter value absent from the mapping leaves the doctype undeclared rather than inferring a type.
+A value that is not in the mapping does not decide the document type, so that an unknown value is not assigned by guess.
 
-Because a plot is created with `--doctype`, it records the doctype directly, so a document backed by a plot requires no separate declaration.
-Storing that annotation as an HTML comment keeps it invisible when the plot is rendered as Markdown.
+A plot is generated with `--doctype`, so the plot already holds the document type, and a document written from the plot needs no declaration of its own. The plot holds the document type in an HTML comment so that the mark is not shown to a reader of the rendered Markdown.
 
-Documents with no matching declaration from any of those sources are exempt from doctype checks, preventing documents written before the rule existed from failing once the rule is enabled.
+A document that declares no document type in any of these places gets no rule that depends on the document type. A document without a declaration therefore does not start to fail when a rule is added later.
 
-An unrecognized doctype name triggers an immediate error.
-Ignoring unknown names silently would disable validation whenever a doctype name is misspelled.
+When the declared document type is not defined, `check` exits with an error. If `check` ignored the declaration, a misspelled document type would turn the check off without notice.
 
-`skill` is the document type for instructions an agent reads and follows. Its norms are taken from Anthropic's Skill authoring best practices. That guide prescribes no section layout, so no section is required and the norms are passed through the output of `brief`.
+`skill` is the document type for instructions that an agent reads and follows. The norms of `skill` come from Anthropic's Skill authoring best practices. That guide prescribes no sections, so `skill` requires no section and `brief` prints the norms.
 
-The rules that apply differ from other types. History and options that were tried give the agent nothing, so the type does not carry `work_notes_ok` and `structure/work-note` reports them. Headings name a step, so `structure/heading-form` does not apply. Metrics that presuppose prose do not apply either, because a skill consists mostly of numbered steps and lists and no corpus of skills has been measured. D-68 records the reasoning.
+The rules that apply to `skill` differ from the other document types. History and options that were tried give the agent nothing, so `skill` does not carry `work_notes_ok` and `structure/work-note` reports them. A heading in a skill names a step, so `structure/heading-form` does not apply. The metrics that assume prose do not apply either, because a skill consists mostly of numbered steps and lists and no corpus of skills has been measured. D-68 records the reasoning.
 
 ### structure/missing-section
 
-This rule reports an error when no heading matches a required section of the declared doctype.
+This rule reports a required section of the declared document type that has no matching heading. The severity is error.
 
-Matching checks top-level headings against each section's synonym list.
-An initial level-one heading is treated as the document title rather than a section and excluded.
-Because doctypes govern only the top-level outline, subheadings nested inside a section do not satisfy required sections.
+A section is matched to a heading through the synonyms of the heading. The first level-one heading is the title of the document, not a section, so the rule does not match it. The rule looks for a section at any heading level, because the heading level is a choice of format and not a difference in meaning: in a KEP, for example, `Goals` is a `###` heading under `## Motivation`.
 
-A section whose role is to state the subject can be satisfied by the lead paragraph rather than an explicit heading when the doctype sets `lead_ok`.
-In RFC 7322, the abstract appears between the title and the table of contents without a heading, and READMEs follow the same pattern where adding a heading reduces readability.
+The order of the sections, in contrast, is checked only among the top-level headings, because comparing a nested heading with a top-level heading has no meaning. D-47 records the reasoning.
 
-Previously, this exemption applied automatically to whichever required section came first.
-As a result, any opening paragraph satisfied the first required section regardless of its role, causing all 120 Kubernetes concept pages to pass as `howto` documents even though an opening paragraph cannot supply prerequisites or context.
+Only the section that states the subject may be replaced by prose directly under the title. Such a section carries `lead_ok`. The abstract of RFC 7322 sits between the title and the table of contents without a heading, and a README has the same shape. Requiring a heading there makes the document harder to read.
 
-Heading matching checks both English and Japanese synonym lists so documents written in one language can use headings from the other.
+The replacement is allowed by the nature of the section, not by its position. If the position decided it, the lead paragraph would satisfy whichever required section came first, and all 120 Kubernetes concept pages would pass the required section of `howto`. A lead paragraph cannot replace the prerequisites or the context. D-31 records the reasoning.
 
-Error reports include more than the missing section name; they also show the question the section answers and the content expected inside it.
+The headings are matched against both the Japanese synonyms and the English synonyms, because a document written in Japanese sometimes uses English headings.
 
-Required sections vary across doctypes.
-For `howto`, only prerequisites are required, while steps and verification are optional.
-Running the check across 120 Kubernetes task pages flagged steps as absent on all 120 pages and verification as absent on 113, because the procedural steps form the body of a how-to guide rather than a single dedicated section.
-D-31 records this rationale.
+The message does not only report that the section is missing. The message also states what the reader wants to know in the section and what to write there.
 
-Removing those sections from error detection keeps them in writing guidance.
-Both `plot` and `brief` still ask how to perform the task and how the reader confirms it succeeded, reflecting the distinction between what automated checks can verify and what helps authors before drafting.
+The required sections differ by document type. `howto` requires only the prerequisites; the steps and the verification are not required. Applied to 120 Kubernetes task pages, a rule that required them fired on 120 pages for the steps and on 113 pages for the verification, because the steps are the whole body of such a page and not a section of their own. D-31 records the reasoning.
+
+A section that is not required still holds what the reader wants to know and what to write. `plot` and `brief` still print "How is it done?" and "How do I know it worked?". What can be detected mechanically and what the writer should consider before writing are not the same.
 
 ### structure/section-order
 
-This rule emits a warning when detected sections depart from the recommended order defined by the doctype.
-Section order guides the reader through the document rather than acting as a strict constraint.
+This rule reports sections that are not in the order that the document type recommends. The severity is warning, because the order is a way to make the document easier to read and not a strict rule.
 
-Checking 190 published ADRs verified that the recommended sequence matches established practice.
-Of those, 189 contained enough sections to evaluate ordering, and the rule triggered on none of them.
+The recommended order was checked against 190 published ADRs. Of those, 189 could be checked, and the rule fired on none.
 
 ### structure/long-paragraph
 
-This rule emits a warning when a paragraph contains more than `MAX_SENTENCES_PER_PARAGRAPH` sentences.
-The Google developer documentation style guide sets the upper bound at five or six sentences, and the constant adopts six.
+This rule reports a paragraph with more sentences than `MAX_SENTENCES_PER_PARAGRAPH`. The severity is warning. The limit is six sentences, because the Google developer documentation style guide gives five to six sentences as the upper guide.
 
-Blank lines delimit paragraphs.
-Japanese sentences are segmented with `split_sentences_ja`, whereas English splits only when a sentence terminator is followed by whitespace so decimal values such as `11.095` are not split into two sentences, which would inflate the count.
+A blank line ends a paragraph. Japanese sentences are split with `split_sentences_ja`. In English, a full stop ends a sentence only when a space follows it, so that a decimal such as `11.095` is not split and the number of sentences is not counted too high.
 
 ### structure/empty-section
 
-This rule emits a warning when a leaf section has no body content.
+This rule reports a leaf section that has no body. The severity is warning.
 
-Container sections that hold subsections need no body text of their own, following RFC 7322.
-A section whose only content is a code block counts as non-empty.
+A section that has subsections may have no body of its own, as RFC 7322 states. A section that holds only a code block counts as a section with a body.
 
 ### structure/plot-mismatch
 
-This rule emits a warning when document headings diverge from an approved plot under `.suikou/plans/`.
+When a plot exists under `.suikou/plans/`, this rule compares the headings of the plot with the headings of the document and reports a difference. The severity is warning.
 
-Because plot files are local working drafts kept out of version control, CI pipelines cannot read them.
-This check therefore operates in local development environments and agent loops.
+A plot is a working file that is not under version control, so CI does not see it. The rule works only on the local machine and inside the working loop of an agent.
 
 ### structure/work-note
 
-This rule detects working context the author left for personal use inside a document meant for readers. Its severity is warning. It looks for four kinds of expression, listed as the patterns in the table below.
+This rule detects the working notes of the author in a document that is meant for readers. The severity is warning. The rule looks for four kinds of expression, listed as the patterns in the table below.
 
-Whether it runs depends on the doctype. It is skipped for types marked `work_notes_ok`, which are `design`, `decision`, and `log`, because in those types the options considered and rejected are the very content to convey.
+Whether the rule runs depends on the document type. The rule does not run for a document type that carries `work_notes_ok`, which are `design`, `decision`, and `log`, because in those document types the options that were considered and rejected are the content to convey.
 
 | Pattern | README | Reference (en) | Reference (ja) | Rust RFC | ADR |
 |---|---|---|---|---|---|
@@ -478,47 +451,37 @@ Whether it runs depends on the doctype. It is skipped for types marked `work_not
 | Stage of the work | 0% | 0% | 0.1% | 0% | 0.5% |
 | How it used to be | 0% | 0.3% | 0.3% | 5.0% | 0.5% |
 
-The history of a change was dropped as a candidate. In English, eight of its eleven occurrences were expressions pointing the reader somewhere, and in Japanese it cannot be told apart from an ordinary verb.
+The history of a change was not adopted as a pattern. In English, eight of its eleven occurrences pointed the reader somewhere, and in Japanese the expression cannot be told apart from an ordinary verb.
 
-To quote one of these expressions as an example, write it as code. Written in plain prose it is detected.
+To quote one of these expressions as an example, write the expression as code. Written as prose, the expression is detected.
 
-A document that declares no type is not checked, because there is no way to tell whether it is meant for readers. D-40 and D-42 record the reasoning.
+The rule does not run for a document that declares no document type, because the rule cannot tell whether such a document is meant for readers. D-40 and D-42 record the reasoning.
 
 ### structure/lead-opener
 
-This rule emits a warning when the lead paragraph opens with a flagged phrasing pattern.
+This rule checks how the lead paragraph opens. The severity is warning. The lead paragraph is the first prose after the title and before the first section heading. The rule reports nothing for a document without a lead paragraph.
 
-The lead paragraph is the first prose block following the document title and preceding the first section heading.
-Documents without a lead paragraph are not checked.
-
-Flagged opening patterns are maintained separately per language.
+The patterns are defined for each language.
 
 | Pattern | Japanese | English |
 |---|---|---|
-| Broad generalizations | `近年`, `従来`, `昨今` | `In recent years`, `Traditionally` |
-| Origin narrative | `筆者は`, `当初は` | `I built`, `We decided`, `Originally` |
-| Statement of document purpose | `本文書の目的は` | `The goal of this`, `This aims to` |
+| Opening with a generality | `近年`, `従来`, `昨今` | `In recent years`, `Traditionally` |
+| Opening with the history of the author | `筆者は`, `当初は` | `I built`, `We decided`, `Originally` |
+| Opening with the purpose of the document | `本文書の目的は` | `The goal of this`, `This aims to` |
 
-Adoption was grounded in corpus measurements.
-Across 831 English lead paragraphs — 199 notable open-source READMEs, 20 Rust RFCs, 10 ADRs, and 602 English reference documents — each flagged pattern occurred zero times.
-These patterns were likewise absent across 653 lead paragraphs in the Japanese reference corpus.
+The patterns were adopted from measurement. Among 831 lead paragraphs (199 READMEs of well-known open-source projects, 20 Rust RFCs, 10 ADRs, and 602 English documents of the reference corpus), none of the three patterns occurred. In Japanese, none occurred among 653 lead paragraphs of the reference corpus.
 
-Self-referential openings (`This document describes`, `本文書は`) are not flagged.
-They appear in 37 of 602 English reference documents (6%), where API documentation uses them effectively.
+Self-reference (`本文書は`, `This document describes`) is not a pattern. It occurs in 37 of the 602 English reference documents (6%) and is a natural opening for the description of an API specification.
 
-Evaluated across 2,080 real documents, the rule produced zero warnings, as documented in D-39.
+On 2,080 real documents the rule fired on none. D-39 records the reasoning.
 
-The rule does not detect writer's notes placed in the body of a document.
-Requiring the lead paragraph to begin with the subject keeps such notes out of the opening.
+The rule does not detect the notes of the author directly, and notes in the middle of a document are outside the rule. By making the lead paragraph start from the subject, the rule moves such notes toward the end of the document.
 
 ### Writing guidance
 
-Structural rules also provide guidance that produces no lint findings.
-Before any prose is written, `suikou plot` and `suikou brief --doctype` present the section outline and composition principles.
+The structural rules also give guidance before writing, in addition to detecting a problem afterwards. `suikou plot` and `suikou brief --doctype` print the structure and the guidance before the writing starts.
 
-Reporting violations shows what to remove rather than what to write.
-Each section therefore includes the question it answers and what belongs inside it, accompanied by rules for structuring paragraphs and placing conclusions first.
-All of this guidance is maintained in a single location, `structure::writing_rules`.
+A report of a problem tells the writer what to avoid but does not settle what to write. The guidance therefore states, for each section, what the reader wants to know and what to write, together with how to build a paragraph and the rule of stating the conclusion first. The text of the guidance is kept in one place, `structure::writing_rules`.
 
 ## Adjusting thresholds
 

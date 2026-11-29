@@ -5,19 +5,19 @@ doctype: "overview"
 
 suikou is a documentation linter and authoring harness for Japanese and English technical writing.
 
-Technical documentation produced by generative AI shows habits that go beyond word choice. In a section built entirely out of bullet points, for example, nothing in the text says how the items relate to one another, so the reader has to work that out alone. Topics also change from sentence to sentence, leaving prose in which each sentence is correct while the thinking never advances from one to the next. suikou detects these habits and returns what a writer needs in order to turn the document into one whose reasoning a reader can follow.
+Technical documents written by generative AI show habits that go beyond word choice. In a section that consists only of bullet points, for example, the document does not say how the items relate to one another, so the reader has to work out the relation alone. The topic also changes from sentence to sentence, so each sentence is correct while the reasoning does not advance from one sentence to the next. suikou detects these habits and returns what the writer needs to turn the document into a document whose reasoning the reader can follow.
 
-Every rule rests on a measurement or a written standard, because assumptions about writing style usually fail when they are tested. The coefficient of variation of sentence length is widely cited as a sign of AI-generated text, for example, yet measurement showed that it overlaps with the human range. Metrics that were examined and not adopted are recorded with their reasons, so that the same hypothesis does not have to be tested again. This documentation is itself written under the rules it defines.
+Every rule in suikou rests on a measurement or on a written standard, because assumptions about writing style usually fail when the assumptions are tested. The variation of sentence length is widely cited as a sign of AI writing, for example, yet the measurement showed that it overlaps with the range of human writing. Metrics that were measured and not adopted are recorded with the reason, so that the same assumption does not have to be tested again. This documentation is itself written under the rules that it defines.
 
 ## Getting Started
 
-Install suikou first; [Install](install.md) covers choosing a version and installing by hand. The following script picks the build that fits the machine it runs on, verifies the checksum, and places the binary in `~/.local/bin`.
+Install suikou first; [Install](install.md) covers how to install a different version and how to install by hand. The install script selects the archive for the machine it runs on, verifies the checksum of the archive, and installs the binary in `~/.local/bin`.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/KazuyoshiAkiyama/suikou/main/install.sh | sh
 ```
 
-Use the commands in the following order when writing. Settling the structure before the prose and reading the guidance before writing leaves the check to be run only once, at the end.
+Use the commands in the following order when you write a document. Settle the structure before you write, and read the guidance before you write, so that the check runs only once, after the document is written.
 
 ```sh
 suikou plot docs/design.md --doctype design  # settle the structure before writing
@@ -25,7 +25,7 @@ suikou brief --doctype design                # read the guidance before writing
 suikou check docs/design.md                  # check what was written
 ```
 
-Use `review` when a person is going to read the result. The command serves the built site and records the comments a reader places in the browser together with their positions in the source. Uncommitted changes are shown in red, so the reader can see what changed while reading.
+Use `review` when a reader is going to review the document. `review` serves the built site and records the comments that the reader places in the browser, each with its position in the source. Uncommitted changes are shown in red, so the reader can see what changed in the document.
 
 ```sh
 suikou review docs/site --content docs/content
@@ -33,6 +33,6 @@ suikou review docs/site --content docs/content
 
 ## Where to read next
 
-Start with [Writing](writing.md), which gathers the authoring standards and procedures. If the findings do not suit the nature of your documents, go on to [Tuning](tuning.md), which covers deriving thresholds again from your own measurements.
+Start with [Writing](writing.md), which covers the writing standards and the writing workflow. If the findings do not fit your documents, read [Tuning](tuning.md), which covers how to set the thresholds from measurements of your documents.
 
-To learn how suikou works, read [Design](design.md). It opens with the Japanese-language background and the figures it rests on, so no knowledge of linguistics is assumed. Exact metric definitions are in [Metrics](metrics.md), the reasoning behind each decision is in [Decisions](decisions.md), and the terms of distribution and third-party material are in [License](license.md).
+To learn how suikou works, read [Design](design.md). Design starts with the background on the Japanese language and with figures, so the reader needs no knowledge of linguistics. The definition of each metric is in [Metrics](metrics.md), the reason for each decision is in [Decisions](decisions.md), and the license and the third-party material are in [License](license.md).
