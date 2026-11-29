@@ -75,7 +75,7 @@ suikou brief --doctype howto --lang ja
 suikou check docs/guide.md
 ```
 
-ビルド済みの文書に対してレビューを受けるには `review` を使う。ブラウザーで読みながら語・行・ブロックへコメントを置くと、原文の位置へ解決して `.suikou/review/` へ記録する。原文は書き換えない。
+ビルド済みの文書に対してレビューを受けるには `review` を使う。ブラウザーで読みながら単語・行・ブロックへコメントを置くと、原文の位置へ解決して `.suikou/review/` へ記録する。原文は書き換えない。
 
 ```sh
 suikou review docs/site --content docs/content

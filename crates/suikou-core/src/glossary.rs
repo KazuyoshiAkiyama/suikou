@@ -48,6 +48,10 @@ pub struct Term {
     /// 文字どおりの意味で使う形。ここに当たる箇所は置き換えない。
     #[serde(default)]
     pub keep: Vec<String>,
+    /// 単字の漢字を見つける形として扱うかどうか。既定では扱わない。
+    /// 部分一致で誤るため、前後を見て複合語を外せると確かめた項目にだけ与える。
+    #[serde(default)]
+    pub single_kanji: bool,
 }
 
 /// 置き換えの一覧。見つける形と、寄せる先を持つ。
@@ -58,6 +62,9 @@ pub struct Entry {
     pub keep: Vec<String>,
     /// 直後に長音符号が続く場合は見送る。`サーバ` と `サーバー` を分けるために要る。
     pub guard_choon: bool,
+    /// 単字の漢字を見つける形に持つ項目。前後が漢字かカタカナなら複合語の一部であり、
+    /// その場合は見送る。`語` を見つけつつ `漢語` と `自立語` と `語彙` を外すために要る。
+    pub guard_compound: bool,
 }
 
 /// 寄せる先が見つける形を含む場合、その中の一致は見送る。
@@ -128,13 +135,17 @@ fn build(raw: &Raw) -> Vec<Entry> {
                 to: o.preferred.clone(),
                 keep: Vec::new(),
                 guard_choon,
+                guard_compound: false,
             });
         }
     }
     for t in &raw.term {
         for r in &t.rejected {
-            // 単字は部分一致で誤るため、ここでは見ない。
-            if r.chars().count() < 2 {
+            // 単字は部分一致で誤るため、既定では見ない。`single_kanji` を与えた
+            // 項目だけ、前後を見て複合語を外したうえで見る。仮名1文字は助詞と
+            // 区別できないため、与えられていても見ない。
+            let single = r.chars().count() == 1;
+            if single && !(t.single_kanji && r.chars().next().is_some_and(is_kanji)) {
                 continue;
             }
             out.push(Entry {
@@ -142,6 +153,7 @@ fn build(raw: &Raw) -> Vec<Entry> {
                 to: t.preferred.clone(),
                 keep: t.keep.clone(),
                 guard_choon: false,
+                guard_compound: single,
             });
         }
     }
@@ -173,6 +185,9 @@ pub fn check(doc: &Document, allow: &HashSet<String>) -> Option<LocalFinding> {
                     continue;
                 }
                 if inside_target(&b.text, at, e) {
+                    continue;
+                }
+                if e.guard_compound && in_compound(&b.text, at, e.from.len()) {
                     continue;
                 }
                 // 文字どおりの意味で使う形に入っている箇所は置き換えない。
@@ -214,6 +229,20 @@ pub fn check(doc: &Document, allow: &HashSet<String>) -> Option<LocalFinding> {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn 単字の漢字は複合語の中では当たらない() {
+        let doc = crate::markdown::Document::parse(
+            "意味の狭い語を選ぶ。漢語と和語と自立語とカタカナ語と語彙は複合語である。\n",
+        );
+        let f = check(&doc, &HashSet::new()).expect("単独の語を見つける");
+        assert_eq!(f.positions.len(), 1, "{:?}", f.positions);
+        assert!(
+            f.positions[0].text.starts_with("語→単語"),
+            "{:?}",
+            f.positions[0]
+        );
+    }
     use super::*;
 
     fn none() -> HashSet<String> {
@@ -265,8 +294,17 @@ mod tests {
 
     // 単字は部分一致で誤る。`問題` の中の `題` を拾ってはならない。
     #[test]
-    fn a_single_character_calque_is_left_to_the_morphological_rule() {
-        assert!(entries().iter().all(|e| e.from.chars().count() >= 2));
+    fn a_single_character_kana_entry_is_left_to_the_morphological_rule() {
+        // 単字でも、漢字1文字なら前後を見て複合語を外せる。仮名1文字は助詞と
+        // 区別できないため、いまも項目にしない。
+        for e in entries() {
+            if e.from.chars().count() >= 2 {
+                continue;
+            }
+            let c = e.from.chars().next().expect("1文字ある");
+            assert!(is_kanji(c), "仮名1文字の項目がある: {}", e.from);
+            assert!(e.guard_compound, "単字に複合語の番が無い: {}", e.from);
+        }
         assert!(check(&Document::parse("問題を記録する。\n"), &none()).is_none());
     }
 
@@ -417,6 +455,13 @@ fn is_kanji(c: char) -> bool {
 ///
 /// 直前が仮名の場合は見送らない。`承認済み構成ファイル` の `構成ファイル` は
 /// 長い語の一部ではなく、定義した名前の言い換えである。
+/// 単字の見つける形が複合語の一部かどうか。前か後ろが漢字かカタカナなら一部とみなす。
+fn in_compound(text: &str, at: usize, len: usize) -> bool {
+    let joins = |c: char| is_kanji(c) || ('ァ'..='ヶ').contains(&c) || c == 'ー';
+    text[..at].chars().next_back().is_some_and(joins)
+        || text[at + len..].chars().next().is_some_and(joins)
+}
+
 fn inside_longer_word(text: &str, at: usize, other: &str) -> bool {
     let Some(first) = other.chars().next() else {
         return false;

@@ -256,3 +256,12 @@ concept = "generate a profile"
 preferred = "プロファイルを作成する"
 rejected = ["プロファイルを作る"]
 evidence = "参照 0 / このリポジトリ 1。同じ"
+
+# 「語」を単独で使う形。複合語の一部は `inside_longer_word` が除くため、
+# 漢語や自立語のような語形には当たらない。
+[[term]]
+concept = "word"
+preferred = "単語"
+rejected = ["語"]
+single_kanji = true
+evidence = "参照 0.009 / このリポジトリ 1.764（千字あたり）。196倍"
