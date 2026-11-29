@@ -27,7 +27,8 @@ impl Drop for Server {
 
 /// 空いている番号でサーバーを起動する。記録の置き場は作業用のディレクトリとする。
 fn start(name: &str) -> Server {
-    let work = std::env::temp_dir().join(format!("suikou-review-it-{name}"));
+    // 名前を一意にする。固定の名前だと、並行して動かしたときに衝突する。
+    let work = std::env::temp_dir().join(format!("suikou-review-it-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&work);
     std::fs::create_dir_all(&work).unwrap();
     let port = free_port();
@@ -278,4 +279,37 @@ fn 置いたコメントを消せる() {
         .collect();
     let toml = std::fs::read_to_string(&files[0]).unwrap();
     assert!(!toml.contains("消す対象"), "{toml}");
+}
+
+#[test]
+fn 本文を送らない接続を待ち続けない() {
+    let s = start("timeout");
+    let mut sock = TcpStream::connect(("127.0.0.1", s.port)).unwrap();
+    // 長さを多めに名乗り、本文を送らない。
+    sock.write_all(
+        b"POST /__review/comment HTTP/1.1\r\nHost: 127.0.0.1\r\nOrigin: http://127.0.0.1\r\nContent-Length: 500\r\n\r\n",
+    )
+    .unwrap();
+    sock.flush().unwrap();
+    sock.set_read_timeout(Some(std::time::Duration::from_secs(20)))
+        .unwrap();
+    let began = std::time::Instant::now();
+    let mut buf = Vec::new();
+    // サーバーが諦めて接続を閉じれば、読み取りは終わる。
+    let _ = sock.read_to_end(&mut buf);
+    assert!(
+        began.elapsed() < std::time::Duration::from_secs(20),
+        "接続を待ち続けている"
+    );
+}
+
+#[test]
+fn 存在の確認にも応じる() {
+    let s = start("head");
+    let r = send(
+        s.port,
+        "HEAD /suikou/ja/design/ HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n",
+    );
+    assert_eq!(r.status, 200);
+    assert!(r.body.is_empty(), "本文を返している");
 }

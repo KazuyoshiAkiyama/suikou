@@ -4,6 +4,17 @@
   padding: .6rem .8rem; font: 13px/1.6 system-ui, sans-serif;
   box-shadow: 0 2px 8px rgba(0,0,0,.15); display: flex; gap: .6rem; align-items: center;
 }
+.suikou-panel { flex-wrap: wrap; max-width: 24rem; }
+.suikou-sheet {
+  flex-basis: 100%; max-height: 14rem; overflow-y: auto; margin-top: .4rem;
+  border-top: 1px solid #e0e0e0; padding-top: .4rem;
+}
+.suikou-item {
+  padding: .25rem 0; cursor: pointer; border-bottom: 1px solid #f0f0f0;
+}
+.suikou-item:hover { background: #f6f6f6; }
+.suikou-quote { font-weight: 700; }
+.suikou-warn { color: #c0392b; }
 .suikou-bubble {
   position: absolute; z-index: 10000; width: 20rem;
   background: #fff; color: #1a1a1a; border: 1px solid #c8c8c8; border-radius: 8px;

@@ -25,6 +25,14 @@ use self::store::{Comment, Review};
 const SCRIPT: &str = include_str!("review.js");
 const STYLE: &str = include_str!("review.css");
 
+/// 錠を取る。毒を受けていても中身を取り戻す。
+///
+/// 要求ごとにスレッドを立てるため、1つの要求が落ちると錠が毒を受ける。
+/// そのまま `expect` で落とすと、以後のすべての要求が応答を返さなくなる。
+fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(|e| e.into_inner())
+}
+
 pub struct Options {
     pub built: PathBuf,
     pub content: PathBuf,
@@ -96,14 +104,41 @@ fn normalize_base(b: &str) -> String {
     }
 }
 
+/// 1つの接続を待つ時間の上限。名乗った長さの本文を送らない接続が、
+/// スレッドを占めたまま残らないようにする。
+const READ_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(5);
+
 fn handle(mut stream: TcpStream, state: &Arc<Mutex<State>>, base: &str) -> Result<()> {
+    stream
+        .set_read_timeout(Some(READ_TIMEOUT))
+        .context("読み取りの期限を設定できない")?;
     let mut reader = BufReader::new(stream.try_clone().context("接続を複製できない")?);
     let Some(req) = http::read_request(&mut reader)? else {
         return Ok(());
     };
+    let head_only = req.method == "HEAD";
+    let mut req = req;
+    if head_only {
+        // 存在の確認は GET と同じ経路で判定し、本文だけを落とす。
+        req.method = "GET".into();
+    }
     let out = route(&req, state, base);
+    let out = if head_only { head_of(&out) } else { out };
     stream.write_all(&out).context("応答を書けない")?;
     stream.flush().context("応答を送れない")
+}
+
+/// 応答から本文を落とし、頭だけを返す。
+fn head_of(response: &[u8]) -> Vec<u8> {
+    const SEP: &[u8] = b"\r\n\r\n";
+    match response
+        .windows(SEP.len())
+        .position(|w| w == SEP)
+        .map(|at| at + SEP.len())
+    {
+        Some(end) => response[..end].to_vec(),
+        None => response.to_vec(),
+    }
 }
 
 fn route(req: &Request, state: &Arc<Mutex<State>>, base: &str) -> Vec<u8> {
@@ -115,7 +150,7 @@ fn route(req: &Request, state: &Arc<Mutex<State>>, base: &str) -> Vec<u8> {
             SCRIPT.as_bytes(),
         ),
         ("GET", "/__review/comments") => {
-            let s = state.lock().expect("状態を取れる");
+            let s = lock(state);
             let list: Vec<Value> = s.review.comment.iter().map(as_json).collect();
             http::response(
                 200,
@@ -189,7 +224,7 @@ fn serve_file(path: &str, state: &Arc<Mutex<State>>, base: &str) -> Vec<u8> {
     let Some(rest) = path.strip_prefix(base.trim_end_matches('/')) else {
         return http::response(404, "text/plain; charset=utf-8", "接頭辞の外".as_bytes());
     };
-    let built = state.lock().expect("状態を取れる").built.clone();
+    let built = lock(state).built.clone();
     let Some(file) = http::safe_path(&built, rest) else {
         return http::response(403, "text/plain; charset=utf-8", "成果物の外".as_bytes());
     };
@@ -253,7 +288,7 @@ fn add_comment(req: &Request, state: &Arc<Mutex<State>>, base: &str) -> Result<C
     }
     let block = get("block");
 
-    let mut s = state.lock().expect("状態を取れる");
+    let mut s = lock(state);
     let id = s.next_id;
     s.next_id += 1;
 
@@ -330,7 +365,7 @@ fn page_rel(page: &str, base: &str) -> String {
 fn delete_comment(req: &Request, state: &Arc<Mutex<State>>) -> Result<usize> {
     let v: Value = serde_json::from_slice(&req.body).context("JSON を解釈できない")?;
     let id = v.get("id").and_then(|x| x.as_u64()).unwrap_or(0) as u32;
-    let mut s = state.lock().expect("状態を取れる");
+    let mut s = lock(state);
     s.review.comment.retain(|c| c.id != id);
     if let Some(path) = s.file.clone() {
         store::save(&path, &s.review)?;
@@ -339,7 +374,7 @@ fn delete_comment(req: &Request, state: &Arc<Mutex<State>>) -> Result<usize> {
 }
 
 fn finish(state: &Arc<Mutex<State>>) -> Result<usize> {
-    let mut s = state.lock().expect("状態を取れる");
+    let mut s = lock(state);
     let Some(path) = s.file.clone() else {
         anyhow::bail!("まだコメントが無い");
     };
@@ -374,7 +409,14 @@ pub fn list(dir: &Path, content_root: &Path) -> Result<String> {
         .collect();
     files.sort();
     for f in files {
-        let review = store::load(&f)?;
+        // 1件が壊れていても他は出す。読めない記録のために全体が止まらない。
+        let review = match store::load(&f) {
+            Ok(r) => r,
+            Err(e) => {
+                out.push_str(&format!("[壊れている] {} — {e}\n", f.display()));
+                continue;
+            }
+        };
         for c in &review.comment {
             out.push_str(&line_for(&review.status, c, content_root));
             out.push('\n');
@@ -393,20 +435,79 @@ fn line_for(status: &str, c: &Comment, content_root: &Path) -> String {
     let (place, note) = match std::fs::read_to_string(&file) {
         Ok(src) => match resolve::locate(&src, &c.quote, &c.block, &c.before, &c.after) {
             Located::Exact { line, column } => (format!("{file}:{line}:{column}"), String::new()),
-            Located::Ambiguous { candidates } => (
-                format!("{file}:?"),
-                format!(
-                    "（候補 {}）",
-                    candidates
-                        .iter()
-                        .map(|n| n.to_string())
-                        .collect::<Vec<_>>()
-                        .join(", ")
-                ),
-            ),
+            Located::Ambiguous { candidates } => {
+                // 候補が同じ行に集まるなら、行までは分かっている。
+                let same = candidates
+                    .first()
+                    .filter(|n| candidates.iter().all(|m| m == *n));
+                match same {
+                    Some(n) => (format!("{file}:{n}:?"), String::new()),
+                    None => (
+                        format!("{file}:?"),
+                        format!(
+                            "（候補 {}）",
+                            candidates
+                                .iter()
+                                .map(|n| n.to_string())
+                                .collect::<Vec<_>>()
+                                .join(", ")
+                        ),
+                    ),
+                }
+            }
             Located::Missing => (format!("{file}:?"), "（原文に無い）".into()),
         },
         Err(_) => (format!("{file}:?"), "（読めない）".into()),
     };
     format!("[{status}] {place} [{}] {}{note}", c.scope, c.body)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn 毒を受けた錠からも状態を取り戻す() {
+        let m = Arc::new(Mutex::new(7u32));
+        let m2 = Arc::clone(&m);
+        let _ = std::thread::spawn(move || {
+            let _g = lock(&m2);
+            panic!("わざと落とす");
+        })
+        .join();
+        assert!(m.is_poisoned(), "錠が毒を受けている前提");
+        assert_eq!(*lock(&m), 7, "毒を受けた錠から値を取り出せない");
+    }
+
+    #[test]
+    fn 同じ行に候補が集まるときは行を出す() {
+        let c = Comment {
+            id: 1,
+            page: "/ja/design/".into(),
+            file: Some("無いファイル".into()),
+            line: None,
+            column: None,
+            scope: "word".into(),
+            quote: "項目".into(),
+            body: "揃っていない".into(),
+            block: "項目と項目".into(),
+            before: String::new(),
+            after: String::new(),
+            resolved: false,
+            candidates: vec![],
+        };
+        let dir = std::env::temp_dir().join("suikou-review-sameline");
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let src = dir.join("a.md");
+        std::fs::write(&src, "# 題\n\n項目と項目を並べる。\n").unwrap();
+        let mut c = c;
+        c.file = Some(src.display().to_string());
+        let line = line_for("open", &c, &dir);
+        assert!(
+            line.contains(":3:?"),
+            "行まで分かっているのに落ちている: {line}"
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }

@@ -18,15 +18,47 @@
 
   const panel = el('div', 'suikou-panel');
   const count = el('div', 'suikou-count', 'コメント 0件');
+  const toggle = el('button', 'suikou-btn', '一覧');
   const finish = el('button', 'suikou-btn', '完了');
-  panel.append(count, finish);
+  const sheet = el('div', 'suikou-sheet');
+  sheet.hidden = true;
+  panel.append(count, toggle, finish, sheet);
   document.body.append(panel);
+
+  // 置いた箇所を一覧にする。多いときは画面から辿れないと探せない。
+  const redrawSheet = () => {
+    sheet.textContent = '';
+    if (!state.comments.length) {
+      sheet.append(el('div', 'suikou-item', 'まだ置いていない'));
+      return;
+    }
+    for (const c of state.comments) {
+      const item = el('div', 'suikou-item');
+      const q = el('span', 'suikou-quote', c.quote);
+      const b = el('span', '', ` ${c.body}`);
+      item.append(q, b);
+      if (!c.resolved) item.append(el('span', 'suikou-warn', ' 位置が未確定'));
+      item.addEventListener('click', () => {
+        const mark = [...document.querySelectorAll('.suikou-mark')].find(
+          (m) => m.textContent === c.quote,
+        );
+        if (mark) mark.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      });
+      sheet.append(item);
+    }
+  };
+
+  toggle.addEventListener('click', () => {
+    sheet.hidden = !sheet.hidden;
+    if (!sheet.hidden) redrawSheet();
+  });
 
   const refresh = () => {
     const open = state.comments.filter((c) => !c.resolved).length;
     count.textContent =
       `コメント ${state.comments.length}件` +
       (open ? ` / 位置が未確定 ${open}件` : '');
+    if (!sheet.hidden) redrawSheet();
   };
 
   const blockOf = (node) => {

@@ -156,7 +156,7 @@ pub fn detect_base_path(built_root: &Path) -> String {
             .filter_map(url_path)
             .collect();
         if let Some(p) = common_dir(&paths) {
-            return p;
+            return back_off(built_root, &p, &paths);
         }
     }
     if let Ok(html) = std::fs::read_to_string(built_root.join("index.html")) {
@@ -165,6 +165,44 @@ pub fn detect_base_path(built_root: &Path) -> String {
         }
     }
     "/".to_string()
+}
+
+/// 接頭辞を、成果物の中で実在する経路になるまで戻す。
+///
+/// 表紙が一覧に載らない成果物では、最長共通接頭辞がページ側のディレクトリまで
+/// 伸びる。そのまま配信すると、すべてのページが見つからなくなる。
+fn back_off(built_root: &Path, base: &str, paths: &[String]) -> String {
+    let Some(sample) = paths.first() else {
+        return base.to_string();
+    };
+    let mut candidate = base.to_string();
+    loop {
+        if resolves(built_root, &candidate, sample) {
+            return candidate;
+        }
+        if candidate == "/" {
+            // どの長さでも成果物の中のファイルに届かない。成果物が無い場所で
+            // 検出した場合がこれに当たる。計算した値をそのまま返す。
+            return base.to_string();
+        }
+        let trimmed = candidate.trim_end_matches('/');
+        candidate = match trimmed.rfind('/') {
+            Some(at) if at > 0 => format!("{}/", &trimmed[..at]),
+            _ => "/".to_string(),
+        };
+    }
+}
+
+/// 接頭辞を外した経路が、成果物の中のファイルを指すかどうか。
+fn resolves(built_root: &Path, base: &str, sample: &str) -> bool {
+    let rest = match sample.strip_prefix(base.trim_end_matches('/')) {
+        Some(r) => r,
+        None => return false,
+    };
+    match safe_path(built_root, rest) {
+        Some(p) => p.is_file(),
+        None => false,
+    }
 }
 
 fn canonical_path(html: &str) -> Option<String> {
@@ -326,6 +364,23 @@ mod tests {
             "<html><head><link rel=\"canonical\" href=\"https://e.com/suikou/\"></head><body></body></html>",
         )
         .unwrap();
+        assert_eq!(detect_base_path(&dir), "/suikou/");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn 表紙が載らない一覧では接頭辞を後退させる() {
+        let dir = std::env::temp_dir().join("suikou-review-base-nocover");
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("ja/design")).unwrap();
+        std::fs::write(dir.join("ja/design/index.html"), "<html></html>").unwrap();
+        // 表紙が載っておらず、すべてのページが /suikou/ja/ の下にある。
+        std::fs::write(
+            dir.join("sitemap.xml"),
+            "<urlset><url><loc>https://e.com/suikou/ja/design/</loc></url></urlset>",
+        )
+        .unwrap();
+        // 成果物の中に ja/design/index.html があるため、接頭辞は /suikou/ である。
         assert_eq!(detect_base_path(&dir), "/suikou/");
         let _ = std::fs::remove_dir_all(&dir);
     }

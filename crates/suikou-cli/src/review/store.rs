@@ -56,8 +56,13 @@ pub fn save(path: &Path, review: &Review) -> Result<()> {
             .with_context(|| format!("ディレクトリを作れない: {}", dir.display()))?;
     }
     let body = toml::to_string_pretty(review).context("レビューの記録を組み立てられない")?;
-    std::fs::write(path, body)
-        .with_context(|| format!("レビューの記録を書けない: {}", path.display()))
+    // 作業用のファイルへ書いてから置き換える。書き込みの最中に中断すると、
+    // そのまま書く形では記録が途中で切れる。
+    let tmp = path.with_extension("toml.writing");
+    std::fs::write(&tmp, body)
+        .with_context(|| format!("レビューの記録を書けない: {}", tmp.display()))?;
+    std::fs::rename(&tmp, path)
+        .with_context(|| format!("レビューの記録を置き換えられない: {}", path.display()))
 }
 
 /// まだ使われていない `dir/<年月日-時分>.toml` を返す。
@@ -136,6 +141,29 @@ mod tests {
         assert_eq!(second.file_name().unwrap(), "1970-01-01-0000-2.toml");
         // 先の記録は残る。
         assert!(std::fs::read_to_string(&first).unwrap().contains("ready"));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn 保存は作業用のファイルを残さない() {
+        let dir = std::env::temp_dir().join("suikou-review-store-atomic");
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("r.toml");
+        let review = Review {
+            status: "open".into(),
+            built: "b".into(),
+            content: "c".into(),
+            comment: vec![],
+        };
+        save(&path, &review).unwrap();
+        save(&path, &review).unwrap();
+        let left: Vec<String> = std::fs::read_dir(&dir)
+            .unwrap()
+            .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+            .collect();
+        assert_eq!(left, vec!["r.toml".to_string()], "作業用のファイルが残った");
+        assert!(load(&path).is_ok());
         let _ = std::fs::remove_dir_all(&dir);
     }
 
