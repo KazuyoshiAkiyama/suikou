@@ -26,14 +26,43 @@ M1 から M7 の規則は、Google developer documentation style guide の明文
 
 ## インストール
 
-GitHub Releases で OS ごとのアーカイブを配布している。アーカイブには辞書が同梱されているため、ダウンロード後はネットワーク接続を必要としない。Linux 版は musl で静的リンクされており、glibc のバージョンに依存しない。
+導入用のスクリプトを用意している。走らせる環境に合う配布物を選び、チェックサムを照合してから `~/.local/bin` へ置く。
 
 ```sh
-tar xf suikou-v<version>-<target>.tar.xz
-cd suikou-v<version>-<target>
+curl -fsSL https://raw.githubusercontent.com/KazuyoshiAkiyama/suikou/main/install.sh | sh
+```
+
+取得先や導入先を変える場合は引数を渡す。
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/KazuyoshiAkiyama/suikou/main/install.sh \
+  | sh -s -- --version v0.3.0 --dir ~/bin
+```
+
+スクリプトを読んでから走らせたい場合は、保存して中身を確かめる。パイプで直接渡す形は、取得したものをそのまま実行することになる。
+
+```sh
+curl -fsSL -o install.sh https://raw.githubusercontent.com/KazuyoshiAkiyama/suikou/main/install.sh
+less install.sh
+sh install.sh
+```
+
+スクリプトは SHA256SUMS と照合し、合わない場合は何も導入しない。配布物の出どころは GitHub の証明で確かめられる。
+
+```sh
+gh attestation verify suikou-v0.3.0-x86_64-unknown-linux-gnu.tar.xz --repo KazuyoshiAkiyama/suikou
+```
+
+手で導入する場合は、GitHub Releases からアーカイブを取得する。アーカイブには辞書が同梱されているため、取得後はネットワーク接続を必要としない。
+
+```sh
+tar xf suikou-v<バージョン>-<三つ組>.tar.xz
+cd suikou-v<バージョン>-<三つ組>
 install -m 755 suikou ~/.local/bin/
 suikou selftest
 ```
+
+Linux では glibc 版と musl 版を配っている。glibc がある環境では glibc 版を選ぶ。musl の割り当ては速度で不利になるためである。Alpine のように glibc が無い環境では musl 版を選ぶ。スクリプトはこの判定を自動で行う。
 
 Windows では zip アーカイブを展開し、`suikou.exe` を PATH に含まれるディレクトリへ配置する。
 

@@ -26,7 +26,34 @@ Rules M1 through M7 are derived from the Google developer documentation style gu
 
 ## Install
 
-Prebuilt archives for each operating system are published on GitHub Releases. Every archive bundles the dictionary so no post-install downloads are needed, and the Linux binary links musl statically to run independently of the host glibc version.
+An install script picks the build that matches your machine, verifies its checksum and places it in `~/.local/bin`.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/KazuyoshiAkiyama/suikou/main/install.sh | sh
+```
+
+Pass arguments to choose a different version or directory.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/KazuyoshiAkiyama/suikou/main/install.sh \
+  | sh -s -- --version v0.3.0 --dir ~/bin
+```
+
+To read the script before running it, save it first. Piping straight into a shell runs whatever arrives.
+
+```sh
+curl -fsSL -o install.sh https://raw.githubusercontent.com/KazuyoshiAkiyama/suikou/main/install.sh
+less install.sh
+sh install.sh
+```
+
+The script checks the archive against SHA256SUMS and installs nothing if they disagree. Where the artifacts came from can be verified through GitHub's build provenance.
+
+```sh
+gh attestation verify suikou-v0.3.0-x86_64-unknown-linux-gnu.tar.xz --repo KazuyoshiAkiyama/suikou
+```
+
+To install by hand, take an archive from GitHub Releases. Each archive bundles the dictionary, so nothing is downloaded afterwards.
 
 ```sh
 tar xf suikou-v<version>-<target>.tar.xz
@@ -35,17 +62,17 @@ install -m 755 suikou ~/.local/bin/
 suikou selftest
 ```
 
-On Windows, extract the zip archive and place `suikou.exe` in a directory listed on PATH.
+Two Linux builds are published. Take the glibc build where glibc is present, since musl's allocator costs throughput. Take the musl build where glibc is absent, as on Alpine. The script makes this choice for you.
 
-`suikou selftest` loads the dictionary and runs analysis on a test sentence, failing immediately if the binary lacks dictionary data. Performing an actual analysis prevents false confirmation from a static flag claiming dictionary support that was never linked into the executable.
+On Windows, unpack the zip archive and place `suikou.exe` in a directory on PATH.
 
-To build and install from source, enable the dictionary feature explicitly.
+`suikou selftest` loads the dictionary and runs an analysis, so a binary built without one fails here. Reading the version string alone would not catch that, because a dictionary with no reachable path is dropped by the linker.
+
+To install from source, enable the feature.
 
 ```sh
 cargo install --git https://github.com/KazuyoshiAkiyama/suikou suikou-cli --features lindera-unidic
 ```
-
-Omitting this feature compiles a build without a dictionary that supports English only and exits with an error on Japanese input. Returning an empty analysis instead would evaluate every Japanese metric to zero, remaining below every threshold and falsely reporting no issues.
 
 ## Usage
 

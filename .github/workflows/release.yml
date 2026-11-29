@@ -8,6 +8,9 @@ on:
 
 permissions:
   contents: write
+  # 成果物の出どころを署名つきで残す。利用者は gh attestation verify で確かめられる。
+  id-token: write
+  attestations: write
 
 env:
   CARGO_TERM_COLOR: always
@@ -50,6 +53,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # glibc を既定とする。musl の割り当ては速度で不利になるため、
+          # glibc がある環境では glibc 版を配る。musl 版は glibc が無い環境へ残す。
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-22.04
+            archive: tar.xz
           - target: x86_64-unknown-linux-musl
             os: ubuntu-latest
             archive: tar.xz
@@ -126,6 +134,13 @@ jobs:
         with:
           path: dist
           merge-multiple: true
+
+      # どのワークフローのどのコミットから作られたかを署名つきで残す。
+      # チェックサムは改竄の検出に使えるが、出どころまでは示せない。
+      - name: 出どころの証明を付ける
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/*
 
       - name: チェックサムを作る
         working-directory: dist
