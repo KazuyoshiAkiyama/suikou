@@ -1,10 +1,12 @@
-# 第三者の素材
+# ライセンスと第三者の素材
+
+## ライセンス
 
 suikou 本体は MIT と Apache-2.0 の二重ライセンスで配布する。`LICENSE-MIT` と `LICENSE-APACHE` にある。この文書は、本リポジトリに含まれる第三者の素材と、その扱いを示す。
 
-## リポジトリに含まれるもの
+## 第三者の素材
 
-### テストの素材（Zensical の出力）
+### テストの素材
 
 `crates/suikou-cli/tests/fixtures/zensical/site/` の HTML は、Zensical 0.1.4 が `content/` の Markdown から生成した出力である。`suikou review` が実際の生成器の出力を扱えることを確かめるために置いている。
 
@@ -21,7 +23,7 @@ suikou 本体は MIT と Apache-2.0 の二重ライセンスで配布する。`L
 
 `crates/suikou-cli/src/review/store.rs` の `civil_from_days` は、Howard Hinnant が公開した暦の換算のアルゴリズムに基づく。出典は <https://howardhinnant.github.io/date_algorithms.html> であり、同ページは自由に使用できるものとして公開している。
 
-## リポジトリに含まれないもの
+## 含まれないもの
 
 ### 参照コーパス
 
@@ -55,6 +57,6 @@ suikou 本体は MIT と Apache-2.0 の二重ライセンスで配布する。`L
 
 `docs/content/*/design.md` の「他の OSS との関係」が挙げるプリセットは、調査の対象であり、本リポジトリは搭載していない。`.textlintrc` を置いておらず、CLI は外部のプロセスを起動しない。
 
-## 本リポジトリが配布するもの
+### 本リポジトリが配布するもの
 
 `packages/textlint-rule-preset-tech-maintainability` は本リポジトリの成果物である。依存は `kuromojin` のみである。

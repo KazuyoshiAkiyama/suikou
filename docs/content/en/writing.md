@@ -258,7 +258,8 @@ Documentation in this repository follows these writing conventions.
 - Write each section to answer the question implied by its heading.
 - Call one thing by the same name throughout; a reader cannot tell from the words alone that two of them denote the same thing.
 - Do not restate the previous paragraph's subject as a noun when a paragraph opens; point back to it with `この`, `その`, or `これら`.
-- Place references and citations at the end of the document or of the chapter, never as a list in the middle of the prose. Give a link for every source that has one: a list the reader cannot follow to the original does not establish anything. Where no URL exists, as for a book or a paid standard, identify the source by edition and year.
+- Place references and citations at the end of the document or of the chapter, never as a list in the middle of the prose. Give a link for every source that has one: a list the reader cannot follow to the original does not establish anything. Where no URL exists, as for a book or a paid standard, identify the source by publisher and year. Separate first-hand sources from second-hand ones, and say so where the original was not read.
+- When work by others ships inside what you produce, give its origin, the name of its license and its copyright line. The ISC and MIT licenses make carrying the license text in every copy a condition, so naming the license alone does not satisfy them. Use the `notice` doctype. This requirement is not a check rule; D-61 records why.
 - Follow `skills/figures/SKILL.md` for deciding on and drawing figures: a generator emits the `.drawio.svg`, and every arrow carries a word.
 - To place a figure, pull the SVG in from `docs/figures/` with `--8<--` inside a `<figure>` element. CSS numbers the figures in order of appearance, so never write the number in the prose.
 

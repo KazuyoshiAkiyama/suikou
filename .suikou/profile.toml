@@ -20,7 +20,7 @@
 # 実測は次のコマンドで確認できる。閾値そのものは較正値ではないため、
 # このコマンドの出力とは一致しない。
 #
-#   suikou baseline CLAUDE.md README.ja.md docs/content/ja/*.md --lang ja
+#   suikou baseline CLAUDE.md README.md docs/content/ja/*.md --lang ja
 #
 # `ja.list_ratio` と `ja.prose_ratio` は上書きしない。
 # 実測は 0.167（既定 0.25）と 0.870（既定 0.75）で、どちらも一度も発火していない。

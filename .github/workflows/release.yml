@@ -100,7 +100,7 @@ jobs:
           else
             cp "target/${{ matrix.target }}/release/suikou" "dist/$name/"
           fi
-          cp README.md LICENSE-MIT LICENSE-APACHE "dist/$name/"
+          cp README.md README.en.md NOTICE.md LICENSE-MIT LICENSE-APACHE "dist/$name/"
           cp skills/suikou/SKILL.md "dist/$name/"
           cd dist
           if [ "${{ matrix.archive }}" = "zip" ]; then

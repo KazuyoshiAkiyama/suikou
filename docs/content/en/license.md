@@ -1,0 +1,67 @@
+---
+title: "License"
+doctype: "notice"
+---
+
+# License and third-party material
+
+This page states the terms suikou is distributed under and lists the third-party material inside this repository. The same content sits in `NOTICE.md` at the root of the repository.
+
+## License
+
+suikou is dual-licensed under MIT and Apache-2.0. The texts are in `LICENSE-MIT` and `LICENSE-APACHE`.
+
+The npm package `packages/textlint-rule-preset-tech-maintainability` is produced here, and its only dependency is `kuromojin`.
+
+## Third-party material
+
+### The test fixture
+
+The HTML under `crates/suikou-cli/tests/fixtures/zensical/site/` is output that Zensical 0.1.4 generated from the Markdown in `content/`. It is kept so the tests can prove that `suikou review` handles the output of a real generator.
+
+That HTML carries two pieces of third-party material.
+
+- Markup emitted by Zensical's templates. [Zensical](https://zensical.org/) is under the MIT License, Copyright (c) 2025-2026 Zensical and contributors.
+- Lucide icons, expanded inline as SVG. [Lucide](https://lucide.dev/license) is under the ISC License, Copyright (c) 2026 Lucide Icons and Contributors. The fixture includes `search`, which appears in the list of icons derived from Feather, so the MIT License and Copyright (c) 2013-present Cole Bemis apply to it as well.
+
+Neither license restricts commercial use. The only condition either one places is that the copyright notice and the permission notice travel with every copy, so both texts are reproduced in `crates/suikou-cli/tests/fixtures/zensical/NOTICE.md`.
+
+No stylesheet or script file is included in the fixture.
+
+### The calendar conversion
+
+`civil_from_days` in `crates/suikou-cli/src/review/store.rs` follows the calendar algorithm Howard Hinnant published at <https://howardhinnant.github.io/date_algorithms.html>, which that page offers for free use.
+
+## Not included
+
+### The reference corpora
+
+The measured values in `corpus/baselines.toml` come from documents in the repositories listed below. Those documents are not part of this repository: `corpus/fetch.sh` downloads them into `corpus/cache/`, which `.gitignore` excludes.
+
+| Source | Role |
+|---|---|
+| torvalds/linux (Documentation) | English reference |
+| rust-lang/book | English and its Japanese translation |
+| django/django | English reference |
+| google/eng-practices | English reference |
+| awsdocs/amazon-s3-userguide | English reference |
+| awsdocs/aws-cloudformation-user-guide | English reference |
+| kubernetes/website | Japanese translation |
+| vuejs-translations/docs-ja | Japanese translation |
+| kaityo256/sevendayshpc | Japanese original writing |
+| kaityo256/python_zero | Japanese original writing |
+| future-architect/coding-standards | Japanese original writing |
+
+Only the statistics computed from them are recorded in `corpus/baselines.toml`. No passage is reproduced. Check each repository at its source for its own license.
+
+### Prior work the rules draw on
+
+The vocabulary policy in `glossary/` draws on the norms of [yomiyasu](https://github.com/nanaism/yomiyasu) (MIT License, Copyright (c) 2026 nanaism). None of its wording is reproduced; only the shape of the judgement was taken, and the entries were written here. The account is in `glossary/README.md`.
+
+`research/translationese/` records measurements of the rules of [coji/natural-japanese](https://github.com/coji/natural-japanese) (MIT License, Copyright (c) 2026 coji) against the criteria used here. None of its implementation is incorporated.
+
+Translations were verified with [PLaMo Translate](https://github.com/pfnet/plamo-translate-cli), distributed under the PLaMo Community License. No model output is reproduced here.
+
+### The textlint presets that can run alongside
+
+The presets listed under "Relationship to existing open-source tools" in [Design](design.md) were surveyed, not adopted. This repository ships no `.textlintrc`, and the CLI starts no external process.

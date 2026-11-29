@@ -1,32 +1,32 @@
 # suikou
 
-suikou is a linter and authoring harness for Japanese and English technical documentation.
+suikou は、日本語と英語の技術文書を対象とする lint ツール兼執筆ハーネスである。
 
-Technical documentation produced by generative AI exhibits recurring issues beyond vocabulary selection: frequent figurative language, repetitive sentence endings, awkward clause transitions, and excessive detail that complicates maintenance. suikou detects these patterns and helps revise the text into maintainable documentation.
+生成 AI が執筆した技術文書には、語彙の偏りにとどまらない特有の傾向が現れる。具体的には、比喩の多用、文末表現の偏り、文と文の接続の不自然さ、そして細分化しすぎたことでメンテナンス性を損なう構成などが挙げられる。suikou はこれらの傾向を検出し、メンテナンスしやすい文書へ改善するためのツールである。
 
-[日本語](README.ja.md) · [Documentation](docs/)
+[English](README.en.md) · [ドキュメント](docs/)
 
-## How it works
+## 仕組み
 
-### Rules backed by measurements or published standards
+### 実測値と明文規約に基づく規則設計
 
-Every rule in suikou derives from empirical measurement or a published style standard rather than intuition. Quantitative evaluation disproves most intuitive assumptions about writing style. Translationese research and AI-prose research reached this same conclusion independently across two separate lines of inquiry.
+suikou には、直感だけで定めた規則を一切含めていない。文体の特徴に関する直感的な仮説は、実際に検証すると大半が成立しないためである。この傾向は、翻訳調の研究と AI 文の研究という異なる領域で共通して確認されている。
 
-Threshold measurements are stored in `corpus/baselines.toml`. Evaluated metrics that were rejected are documented in the same file along with the rationale for excluding them, preventing anyone from testing the same hypothesis twice.
+各規則の閾値の根拠となる実測値は `corpus/baselines.toml` に記録してある。不採用とした指標と、その判断理由も同じファイルに残している。不採用の記録を残すのは、同じ仮説を何度も再検証したり修正したりする無駄を避けるためである。
 
-### Positional diagnostics and document-wide guidance
+### 位置を持つ指摘と文書全体の指摘の分離
 
-Line- and sentence-level checks evaluate binary conditions and report an exact source position. Document-wide checks measure properties across the full file without a source position, because most of them identify omitted elements that have no specific location.
+suikou が検出する対象は、行や文の単位で正誤が決まり位置情報を持つ指摘と、文書全体を通してしか計測できず位置情報を持たない指摘に分かれる。位置情報を持たない指摘の大半は、記述の不足に関するものである。存在しない要素には文書内の位置が存在しないため、位置情報を付与できない。
 
-This separation enables resolving all findings in one run and one edit. Positional findings specify where to make changes, while document-wide guidance specifies how to revise the text. Producing both outputs together removes the need for separate lint-and-fix passes per layer.
+この分類は、一度の実行と一度の修正で対応を完了させるという要件に応える設計である。位置情報を持つ指摘が修正箇所を示し、文書全体から導いた方針が修正の方向性を示す。両者が同時にそろうことで、レイヤーごとに修正を繰り返す手間を省ける。
 
-### Maintainability rules independent of AI style
+### AI らしさから独立したメンテナンス性のレイヤー
 
-Rules M1 through M7 are derived from the Google developer documentation style guide. Because these rules address documentation flaws that predate generative AI, they remain valid regardless of how language models evolve. This independence allows the maintainability layer to be used standalone; documentation authored before generative AI existed violates the same rules in the same ways.
+M1 から M7 の規則は、Google developer documentation style guide の明文規約に基づいている。これらが扱う課題は AI の普及以前から存在するものであり、モデルの世代が進んでも陳腐化しない。そのため、メンテナンス性のレイヤーだけを独立して利用することもできる。
 
-## Install
+## インストール
 
-Prebuilt archives for each operating system are published on GitHub Releases. Every archive bundles the dictionary so no post-install downloads are needed, and the Linux binary links musl statically to run independently of the host glibc version.
+GitHub Releases で OS ごとのアーカイブを配布している。アーカイブには辞書が同梱されているため、ダウンロード後はネットワーク接続を必要としない。Linux 版は musl で静的リンクされており、glibc のバージョンに依存しない。
 
 ```sh
 tar xf suikou-v<version>-<target>.tar.xz
@@ -35,91 +35,91 @@ install -m 755 suikou ~/.local/bin/
 suikou selftest
 ```
 
-On Windows, extract the zip archive and place `suikou.exe` in a directory listed on PATH.
+Windows では zip アーカイブを展開し、`suikou.exe` を PATH に含まれるディレクトリへ配置する。
 
-`suikou selftest` loads the dictionary and runs analysis on a test sentence, failing immediately if the binary lacks dictionary data. Performing an actual analysis prevents false confirmation from a static flag claiming dictionary support that was never linked into the executable.
+`suikou selftest` は、辞書を実際に読み込んで解析を実行し、動作を検証するコマンドである。辞書を含まないバイナリを導入している場合、この段階で異常終了する。辞書の有無を表示情報だけで判定すると誤るおそれがあるため、実際の解析処理によって確認する方式を採っている。
 
-To build and install from source, enable the dictionary feature explicitly.
+ソースからインストールする場合は feature を指定する。
 
 ```sh
 cargo install --git https://github.com/KazuyoshiAkiyama/suikou suikou-cli --features lindera-unidic
 ```
 
-Omitting this feature compiles a build without a dictionary that supports English only and exits with an error on Japanese input. Returning an empty analysis instead would evaluate every Japanese metric to zero, remaining below every threshold and falsely reporting no issues.
+この feature を省略すると辞書を含まない構成でインストールされ、英語のみが対象となる。その状態で日本語を指定すると、suikou はその場で異常終了する。辞書がないまま空の解析結果を返してしまうと、漢語率も連用中止も 0 として算出され、閾値を下回った結果「指摘なし」という誤判定につながるためである。
 
-## Usage
+## 使い方
 
-Start a new document by determining its document type. Interactive prompts identify the classification in at most two steps.
+執筆を始める際は、最初に文書の型を選ぶ。選定のための質問は最大2問である。
 
 ```sh
 suikou doctype
 ```
 
-Next, create a structural outline before drafting prose.
+型が決まったら、本文を書く前に全体の構成を作成する。
 
 ```sh
 suikou plot docs/guide.md --doctype howto
 ```
 
-This command generates the section headings and the guiding question for each section under `.suikou/plans/`. Write a one-line claim for each section and confirm approval before drafting the body text. Exclude these plan files from version control because they record intermediate planning rather than a final deliverable.
+このコマンドを実行すると、`.suikou/plans/` に各節の見出しと、それぞれの節が答えるべき問いが書き出される。各節の主張を一行で記述し、承認を得てから本文の執筆へ移る。プロットは執筆前の思考を整理するための文書であるため、バージョン管理の対象には含めない。
 
-Generate model instructions for the selected document type so that each section's guiding question and affirmative writing rules appear before any prohibitions.
+文書生成に渡す指示は、型を指定して出力する。出力内容では、禁止事項の一覧よりも先に、節ごとの問いと記述指針が配置される。
 
 ```sh
-suikou brief --doctype howto --lang en
+suikou brief --doctype howto --lang ja
 ```
 
-Run checks against the drafted document.
+書き終えた文書は `check` で検証する。
 
 ```sh
 suikou check docs/guide.md
 ```
 
-To review a built site, use `review`. Reading the page in a browser, you attach comments to a word, a line, or a block, and each one is resolved to a position in the source and recorded under `.suikou/review/`. The source is never rewritten.
+ビルド済みの文書に対してレビューを受けるには `review` を使う。ブラウザーで読みながら語・行・ブロックへコメントを置くと、原文の位置へ解決して `.suikou/review/` へ記録する。原文は書き換えない。
 
 ```sh
 suikou review docs/site --content docs/content
 suikou review --list --content docs/content
 ```
 
-`suikou mcp` launches an MCP server communicating via JSON-RPC 2.0 over stdio and supporting `initialize`, `tools/list`, and `tools/call`. By exposing `check` and `brief` as tools, it enables MCP-compatible agents to invoke the same evaluation logic as the CLI without parsing terminal output.
+`suikou mcp` は、標準入出力を通じて JSON-RPC 2.0 で通信する MCP サーバーとして動作する。`initialize`、`tools/list`、`tools/call` の各メソッドに対応し、`check` と `brief` をツールとして提供する。MCP 対応エージェントは端末向けの出力文字列を解析する必要がなく、CLI と同一の判定処理を直接呼び出せる。
 
 ```sh
 suikou mcp
 ```
 
-Configure an MCP client to connect by specifying `suikou` as the command and `mcp` as its argument in the client's server configuration.
+MCP クライアント側では、サーバーの起動コマンドに `suikou`、引数に `mcp` を設定する。
 
-See the [documentation](docs/) for complete installation and usage instructions.
+詳しいインストール手順と使い方は[ドキュメント](docs/)に記載している。
 
-## Documentation
+## ドキュメント
 
-Project documentation is stored in `docs/`, built with Zensical, and ships both English and Japanese from a single build. The cover page is the entry point to each language.
+プロジェクトのドキュメントは `docs/` 配下に格納している。Zensical でビルドできる構成になっており、英語版と日本語版の両方を1つのビルドで出す。表紙が言語の入り口になる。
 
 ```sh
 cd docs && zensical serve
 ```
 
-| Page | Overview |
+| ドキュメント | 内容 |
 |---|---|
-| design | Overall architecture and the empirical measurements supporting it |
-| metrics | Formal definitions of every metric for porting to other implementations |
-| decisions | Rationale for each design decision |
-| writing | Conventions for word choice and README layout |
-| development | Repository structure, build procedures, version pinning, and tokenizer handling |
+| design | 設計の全体像。実測値とその根拠を含む |
+| metrics | 各指標の厳密な定義。移植や移行の際に参照する |
+| decisions | 意思決定の経緯 |
+| writing | 語彙の選択基準と README の構成規約 |
+| development | 配置、構成方法、バージョンの固定方法、形態素解析の扱い |
 
-Project constraints are documented in `CLAUDE.md`, and the sequence of work is tracked in `TASKS.md`.
+遵守すべき事項は `CLAUDE.md` に、作業の順序は `TASKS.md` に記載している。
 
-## Status
+## 実装状況
 
-All planned subcommands are implemented except `daemon`, which was rejected because startup takes only a few milliseconds and a resident process would yield no meaningful performance gain. The test suite, fmt, and clippy pass under both the default features and `--features lindera-unidic`. Golden tests enforce identical counts across the Rust rules, the textlint rules, and the reference implementation.
+サブコマンドはすべて実装済みである。ただし、起動が数ミリ秒で完了するため `daemon` は設けない方針とした。test、fmt、clippy は、デフォルトの feature と `--features lindera-unidic` のいずれの構成でも通過する。また、ゴールデンテストによって、Rust 側の規則、textlint 側の規則、参照実装の件数が一致する状態を保っている。
 
-Component-level status is tracked in `CLAUDE.md` rather than duplicated here, because a second copy diverges from the source of truth; an earlier copy in this file was behind by five parts before it was removed.
+各部分の状況は `CLAUDE.md` で管理している。このファイルに転記すると内容が古くなりやすいためである。実際に、転記していた記述を削除する前は、5つの部分で記載内容が実態より古くなっていた。
 
-## Third-party material
+## 第三者の素材
 
-[NOTICE.md](NOTICE.md) lists the third-party material in this repository and how it is handled: the Zensical output and Lucide icons inside the test fixture, where the reference corpora come from, and the prior work the vocabulary rules draw on.
+本リポジトリに含まれる第三者の素材と、その扱いは [NOTICE.md](NOTICE.md) にまとめている。テストの素材に含まれる Zensical の出力と Lucide のアイコン、参照コーパスの取得元、参考にした規範がここに入る。
 
-## License
+## ライセンス
 
-Dual-licensed under MIT or Apache-2.0, at your option.
+本プロジェクトは MIT または Apache-2.0 のいずれかのライセンスを選択して利用できる。

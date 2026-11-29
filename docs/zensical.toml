@@ -21,6 +21,7 @@ nav = [
       { "調整" = "ja/tuning.md" },
       { "開発" = "ja/development.md" },
       { "決定の記録" = "ja/decisions.md" },
+      { "ライセンス" = "ja/license.md" },
   ] },
   { "English" = [
       { "Overview" = "en/index.md" },
@@ -30,6 +31,7 @@ nav = [
       { "Tuning" = "en/tuning.md" },
       { "Development" = "en/development.md" },
       { "Decisions" = "en/decisions.md" },
+      { "License" = "en/license.md" },
   ] },
 ]
 

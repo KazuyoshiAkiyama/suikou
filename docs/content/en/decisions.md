@@ -2168,3 +2168,35 @@ English URLs change. Hugo made English the default language and served it at `/d
 CSS emits the figure caption prefix, so English pages mark their figures with `<figure class="en">`. CSS cannot read the language of the page.
 
 D-18 kept external themes out. That rule does not apply under Zensical, whose theme ships with the generator and cannot be separated from it.
+
+## D-61 Source reachability belongs in the pre-generation instructions, not in a check rule
+
+### Context
+
+A rule was added to the writing conventions: every source that has a URL carries a link to it, because a list the reader cannot follow to the original does not establish anything. Once the convention exists, whether `check` should enforce it has to be decided.
+
+The candidate rule reads: inside a section that lists sources, flag any list item that carries neither a link nor a year.
+
+### Decision
+
+It does not become a `check` rule. It goes into `brief` as a pre-generation instruction. A `notice` doctype is added so that the sections a third-party notice needs are given as a frame.
+
+### Rationale
+
+It fires on human writing. Of the 4,016 documents in the reference corpora, 353 carry a section of sources, and the candidate rule fires on 144 of them (40.8%).
+
+Reading what fired showed that most of it was not a source at all. MDN's `{{domxref(...)}}` becomes a link once rendered. The `src/...` paths listed in architecture decision records point at code, not at sources.
+
+The measurement was repeated under tighter conditions: only sections named 参考文献, 引用文献, 出典, References, Bibliography or Citations, with "See also" excluded; MDN macros counted as a means of reaching the source; and items whose body is nothing but inline code left out. Even so, 18 of the 56 documents with such a section still fire (32.1%), and 96 of 269 items (35.7%).
+
+What remains is not carelessness. Items that name a thing and nothing more, such as `Natvis` and `Pretty Printers`, occur in human documents. A rule that flags one document in three contradicts the rule in `CLAUDE.md` that a candidate firing on human writing is excluded.
+
+As an instruction handed over before generation, however, it costs nothing. Ignoring it produces no false finding. It belongs in the optional layer of the three-layer arrangement.
+
+### Consequences
+
+The requirement is in `brief` at the balanced and detailed levels. The detailed level also covers notices for material taken from others, because the ISC and MIT licenses make carrying the license text in every copy a condition: the basis is the license, not a style guide.
+
+The `notice` doctype was added, with sections for the license, the third-party material and what is not included. The third exists to place material used only for measurement and never redistributed. Mixing it with what ships leaves the reader unable to tell what the notices apply to.
+
+The candidate is recorded in `[rejected]` in `corpus/baselines.toml`, so the measurement does not have to be repeated when it is proposed again.

@@ -5,11 +5,11 @@
 # 接頭辞が重なった場合は長いほうが勝つ。
 [paths]
 "README.md" = "readme"
-"README.ja.md" = "readme"
+"README.en.md" = "readme"
 "TASKS.md" = "log"
 "CLAUDE.md" = "reference"
 "skills/suikou/SKILL.md" = "reference"
 "skills/ja-style/SKILL.md" = "reference"
 "glossary/README.md" = "readme"
 "packages/textlint-rule-preset-tech-maintainability/README.md" = "readme"
-"packages/textlint-rule-preset-tech-maintainability/README.ja.md" = "readme"
+"packages/textlint-rule-preset-tech-maintainability/README.en.md" = "readme"

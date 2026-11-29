@@ -210,7 +210,11 @@ fn render_ja(detail: Detail) -> String {
                  読者は2つの語が同じものを指すと判断できない。\n\
                  - 段落の冒頭で直前の段落の主題を名詞で繰り返さない。この、その、これら で指す。\n\
                  - 次の語はカタカナ語で書く。記録→ログ、版→バージョン、経路→パス。\n  \
-                 ここに無い語は置き換えない。仕様や設計が与えた語をそのまま使う。\n",
+                 ここに無い語は置き換えない。仕様や設計が与えた語をそのまま使う。\n\
+                 - 出典は文書または章の末尾にまとめ、本文の途中に一覧を挟まない。\n  \
+                 URL を持つ出典には必ずリンクを添える。読者が原典へ到達できない\
+                 一覧は、根拠を示したことにならない。\n  \
+                 URL が無い書籍や有償の規格は、出版社と刊行年で特定できる形にする。\n",
             );
         }
         Detail::Detailed => {
@@ -242,6 +246,23 @@ fn render_ja(detail: Detail) -> String {
             out.push_str(
                 "同じ箇条書きの中で、項目の文法的な終わり方をそろえる。文で終える項目と\
                  体言で終える項目が混在すると、読み手が箇条書き全体の構造を読み違える。\n\n",
+            );
+            out.push_str("## 出典の置き方\n\n");
+            out.push_str(
+                "出典は文書または章の末尾にまとめる。本文の途中に一覧を挟まない。\n\n\
+                 URL を持つ出典には必ずリンクを添える。読者が原典へ到達できない一覧は、\
+                 根拠を示したことにならない。URL が無い書籍や有償の規格は、出版社と\
+                 刊行年で特定できる形にする。\n\n\
+                 一次情報と二次情報を区別する。原文を読んでいない出典は、その旨を書く。\n\n",
+            );
+            out.push_str("## 他者の素材を取り込む場合\n\n");
+            out.push_str(
+                "他者が作ったものを成果物へ含める場合は、取得元と許諾の名前と著作権の\
+                 表示を書く。ISC と MIT は、許諾の本文を複製へ含めることを条件に\
+                 している。名前を書くだけでは条件を満たさない。\n\n\
+                 計測や検証に使っただけで再配布しないものは、その旨を分けて書く。\
+                 同梱したものと参照しただけのものを混ぜると、何に表示が要るかが\
+                 読み取れなくなる。\n\n",
             );
             out.push_str("## 「など」終わりの禁止\n\n");
             out.push_str(
@@ -332,7 +353,13 @@ fn render_en(detail: Detail) -> String {
                  - Call one thing by the same name throughout; a reader cannot tell from the \
                  words alone that two of them denote the same thing.\n\
                  - Do not restate the previous paragraph's subject as a noun when a paragraph \
-                 opens; point back to it instead.\n",
+                 opens; point back to it instead.\n\
+                 - Collect every source at the end of the document or of the chapter, never \
+                 as a list in the middle of the prose.\n\
+                 - Give a URL for every source that has one. A list the reader cannot follow \
+                 to the original does not establish anything.\n\
+                 - Where no URL exists, as for a book or a paid standard, identify the source \
+                 by publisher and year.\n",
             );
         }
         Detail::Detailed => {
@@ -367,6 +394,26 @@ fn render_en(detail: Detail) -> String {
                 "Keep the grammatical ending of every item in one list the same. Mixing \
                  sentence-ending items with noun-phrase items in a single list makes the \
                  structure of the list hard to read at a glance.\n\n",
+            );
+            out.push_str("## Where the sources go\n\n");
+            out.push_str(
+                "Sources are collected at the end of the document or of the chapter, never \
+                 as a list in the middle of the prose.\n\n\
+                 Every source that has a URL carries a link to it. A list the reader cannot \
+                 follow to the original does not establish anything. Where no URL exists, as \
+                 for a book or a paid standard, the publisher and the year identify it.\n\n\
+                 Separate first-hand sources from second-hand ones. Say so where the original \
+                 was not read.\n\n",
+            );
+            out.push_str("## Material taken from others\n\n");
+            out.push_str(
+                "When work by others ships inside what you produce, give its origin, the \
+                 name of its license and its copyright line. The ISC and MIT licenses make \
+                 carrying the license text in every copy a condition, so naming the license \
+                 alone does not satisfy them.\n\n\
+                 Material used only for measurement or verification, and not redistributed, \
+                 goes in a separate part. Mixing the two leaves the reader unable to tell \
+                 what the notices apply to.\n\n",
             );
             out.push_str("## No trailing \"etc.\"\n\n");
             out.push_str(
@@ -426,6 +473,27 @@ mod tests {
         for w in TIME_DEPENDENT_EN {
             assert!(out.contains(w), "missing {w} in:\n{out}");
         }
+    }
+
+    // 出典の到達可能性は check の規則にできない。出典の節を持つ人間の文書の
+    // 32.1% が発火する。経緯は D-61 にある。生成の前に渡す指示として置く。
+    #[test]
+    fn balanced_and_detailed_require_reachable_sources() {
+        for d in [Detail::Balanced, Detail::Detailed] {
+            let ja = render_ja(d);
+            assert!(ja.contains("出典"), "{d:?} ja に出典の要件が無い");
+            assert!(ja.contains("URL"), "{d:?} ja にリンクの要件が無い");
+            let en = render_en(d);
+            assert!(en.contains("source"), "{d:?} en に出典の要件が無い");
+            assert!(en.contains("URL"), "{d:?} en にリンクの要件が無い");
+        }
+    }
+
+    // 他者の素材を取り込む場合の表示。許諾そのものが条件として求める。
+    #[test]
+    fn detailed_requires_the_notice_for_borrowed_material() {
+        assert!(render_ja(Detail::Detailed).contains("許諾"));
+        assert!(render_en(Detail::Detailed).contains("licen"));
     }
 
     #[test]

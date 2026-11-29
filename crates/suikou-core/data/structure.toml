@@ -69,6 +69,25 @@ sections = [
   { id = "verify",        required = false, ja = ["確認", "確かめ方"], en = ["Verify", "Verification", "Check your work"] , question = "うまくいったとどう分かるのか", writes = "期待する出力や状態を書く。確かめ方の無い手順は完了を判断できない" , question_en = "How does the reader know it worked?", writes_en = "Give the expected output or state. A procedure with no check cannot be called finished" },
 ]
 
+# 第三者の素材の表示。節は許諾そのものが求める形から取る。
+#
+# 文体の規約ではなく、許諾の条件が根拠である。ISC は「all copies」へ
+# 著作権の表示と許諾の表示を含めることを求める。MIT は「all copies or
+# substantial portions」へ同じものを求める。Apache-2.0 は4条(d)で NOTICE の
+# 引き継ぎを求める。表示の場所を1つに決めておかないと、素材が増えたときに
+# 記載が散る。
+#
+# 自分の配布条件と、他者の素材の表示と、配布しないものを分ける。
+# 3つ目は、計測にだけ使って再配布しないものの位置を示すために要る。
+[doctype.notice]
+description = "第三者の素材の表示。自分の配布条件と、他者の素材と、配布しないものを分ける"
+description_en = "A notice: it separates your own terms, third-party material, and what is not redistributed"
+sections = [
+  { id = "own_terms",   required = true,  ja = ["ライセンス", "配布条件", "この成果物の条件"], en = ["License", "Terms", "Our terms"] , question = "この成果物はどの条件で配布するのか", writes = "ライセンスの名前と、本文の位置を書く" , question_en = "Under what terms is this work distributed?", writes_en = "Name the license and say where its text lives" },
+  { id = "third_party", required = true,  ja = ["第三者の素材", "同梱物", "含まれるもの"], en = ["Third-party material", "Bundled material", "What is included"] , question = "他者の素材のうち、何をこの成果物へ含めているのか", writes = "素材ごとに、取得元と許諾の名前と著作権の表示を書く。許諾が表示の同梱を求める場合は本文を写す" , question_en = "Which third-party material ships inside this work?", writes_en = "For each item give its origin, the license name and the copyright line. Where the license requires the notice to travel with the copy, reproduce its text" },
+  { id = "not_included", required = false, ja = ["含まれないもの", "参照のみ", "再配布しないもの"], en = ["Not included", "Referenced only", "Not redistributed"] , question = "参照しただけで配布していないものは何か", writes = "計測や検証に使っただけの素材を、取得元とともに書く。再配布していないことを明示する" , question_en = "What was referenced without being redistributed?", writes_en = "List material used only for measurement or verification, with its origin, and say plainly that it is not redistributed" },
+]
+
 [doctype.reference]
 description = "定義。必須の節は置かない"
 description_en = "A reference: no section is required"
@@ -217,6 +236,11 @@ next = "proposal"
 ja = "決定や変更の経緯を追う"
 en = "Following the record of decisions or changes"
 next = "record"
+
+[[select.options]]
+ja = "同梱した他者の素材と、その許諾を確かめる"
+en = "Checking the third-party material that ships here, and its terms"
+doctype = "notice"
 
 [[select]]
 id = "proposal"
