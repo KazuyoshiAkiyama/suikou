@@ -481,7 +481,8 @@ This table records a survey. None of these presets ships in this repository: the
 | textlint-rule-preset-ja-technical-writing | Yes | Covers notation and readability with no overlap |
 | @textlint-ja/textlint-rule-preset-ai-writing | In part | Its rules for overstatement, mechanical bold formatting and list formatting do not overlap |
 | p1ass/textlint-rule-preset-ai-words-ja | Yes | Acts as a word-list layer that loses effectiveness over time and never serves as the sole check |
-| D1 to D9, M1 to M7 | Not applicable | No equivalent implementation existed, so they are implemented here |
+
+D1 to D9 and M1 to M7 had no equivalent implementation when the survey was made, so they are implemented here. The table covers external presets, so they do not appear in it.
 
 The table is for a reader who lists these in their own `.textlintrc`. The only npm package this repository publishes is `textlint-rule-preset-tech-maintainability`, whose sole dependency is `kuromojin`.
 

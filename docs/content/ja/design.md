@@ -619,7 +619,8 @@ npm パッケージは用途ごとに分割する。
 | textlint-rule-preset-ja-technical-writing | 併用できる | 表記統一と可読性を担っており、本ツールと重複しない |
 | @textlint-ja/textlint-rule-preset-ai-writing | 一部を併用できる | 大げさな表現、機械的な太字、リストのフォーマットのルールが重ならない |
 | p1ass/textlint-rule-preset-ai-words-ja | 併用できる | 辞書の層として働く。陳腐化を前提とし、単独の検出手段にはならない |
-| D1〜D9、M1〜M7 | 該当なし | 他に実装がないため自前で実装した |
+
+D1〜D9 と M1〜M7 は、調査の時点で該当する実装が無かったため自前で実装した。この表は外部のプリセットを対象とするため、ここには並べない。
 
 利用者が自分の `.textlintrc` へこれらを並べる場合に、本ツールと衝突しないことを示す表である。本リポジトリの npm パッケージは `textlint-rule-preset-tech-maintainability` だけであり、その依存は `kuromojin` のみである。
 

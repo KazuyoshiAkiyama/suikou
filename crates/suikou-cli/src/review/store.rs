@@ -103,6 +103,9 @@ pub fn stamp(epoch_secs: u64) -> String {
 ///
 /// 3月を年の初めとみなして閏日を年末へ送る。この置き換えにより、
 /// 閏年の分岐を書かずに済む。
+///
+/// Howard Hinnant が公開した暦の換算のアルゴリズムに基づく。
+/// <https://howardhinnant.github.io/date_algorithms.html>
 fn civil_from_days(days: i64) -> (i64, u32, u32) {
     let z = days + 719_468;
     let era = z.div_euclid(146_097);

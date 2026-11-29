@@ -116,6 +116,10 @@ All planned subcommands are implemented except `daemon`, which was rejected beca
 
 Component-level status is tracked in `CLAUDE.md` rather than duplicated here, because a second copy diverges from the source of truth; an earlier copy in this file was behind by five parts before it was removed.
 
+## Third-party material
+
+[NOTICE.md](NOTICE.md) lists the third-party material in this repository and how it is handled: the Zensical output and Lucide icons inside the test fixture, where the reference corpora come from, and the prior work the vocabulary rules draw on.
+
 ## License
 
 Dual-licensed under MIT or Apache-2.0, at your option.
