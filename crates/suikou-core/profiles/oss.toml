@@ -13,6 +13,12 @@ direction = "below"
 severity = "warning"
 guidance = "箇条書きに分解した内容を地の文に戻す"
 
+[thresholds."ja.topic_shift_ratio"]
+value = 0.40
+direction = "above"
+severity = "warning"
+guidance = "主題が前の文と繋がらない文を減らす。主題を省略するか、前の文の単語で受ける"
+
 [thresholds."ja.renyo_te_ratio"]
 value = 3.0
 direction = "above"

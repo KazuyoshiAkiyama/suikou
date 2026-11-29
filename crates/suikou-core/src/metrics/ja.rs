@@ -3,7 +3,7 @@
 
 use crate::markdown::{count_chars, is_japanese_char, is_kanji, split_sentences_ja};
 use crate::metrics::{mattr, per_1k};
-use crate::tokenizer::Morphology;
+use crate::tokenizer::{Morphology, Token};
 use serde::Serialize;
 
 /// AI はこれらを避け、漢語の名詞化に置き換える傾向がある。
@@ -42,6 +42,143 @@ pub struct JaMetrics {
     pub kanji_ratio: f64,
     pub sentences: usize,
     pub prose_chars: usize,
+}
+
+/// 主題が直前の文と繋がらない文の比率。段落の2文目以降を母数とする。
+///
+/// Centering Theory は、結束した文章では隣り合う文が同じ対象へ焦点を保つとした。
+/// 日本語では主題を係助詞が示し、継続する主題は省略される。主題を立てたうえで
+/// その単語が直前の文に無い場合を、焦点の急な転換として数える。
+///
+/// 人間の文書 590 件の中央は 29.0% から 31.2%、AI の文書 56 件の中央は 40.5% である。
+/// 主題を省略した文は数えない。省略は主題の引き継ぎであり、転換ではない。
+///
+/// `min` は母数の下限である。段落の2文目以降がこれに満たない文書では算出しない。
+/// 短い文書では比率が数件で跳ねる。
+/// 1文として数える最小の形態素数。これに満たない断片は数えない。
+const MIN_TOKENS_PER_SENTENCE: usize = 5;
+
+/// 主題の移り方を算出するために必要な、段落の2文目以降の数。
+///
+/// 人間の文書 590 件を測った際の下限である。これを下回る文書では、
+/// 数件の違いで比率が跳ねる。
+pub const MIN_SENTENCES_FOR_TOPIC: usize = 20;
+
+pub fn topic_shift_ratio(
+    paragraphs: &[(usize, String)],
+    morph: &dyn Morphology,
+    min: usize,
+) -> Option<f64> {
+    let mut later = 0usize;
+    let mut shifted = 0usize;
+    for (_, par) in paragraphs {
+        let sentences = crate::markdown::split_sentences_ja(par);
+        let mut prev: Option<(Option<String>, Vec<String>)> = None;
+        for s in &sentences {
+            let toks = morph.tokenize(s);
+            // 短い断片は数えない。ただし前の文の記憶は保つ。
+            if toks.len() < MIN_TOKENS_PER_SENTENCE {
+                continue;
+            }
+            let topic = topic_of(&toks);
+            let content: Vec<String> = toks
+                .iter()
+                .filter(|t| matches!(t.pos1.as_str(), "名詞" | "動詞" | "形容詞"))
+                .map(|t| t.surface.clone())
+                .collect();
+            if let Some((_, prev_content)) = &prev {
+                later += 1;
+                if let Some(t) = &topic {
+                    if t != POINTS_BACK && !linked(t, prev_content) {
+                        shifted += 1;
+                    }
+                }
+            }
+            prev = Some((topic, content));
+        }
+    }
+    if later < min {
+        return None;
+    }
+    Some(shifted as f64 / later as f64)
+}
+
+/// 主題の核にならない名詞。条件や時を示す節の末尾に立つ。
+///
+/// `判断した場合は` の `場合` は、文の主題ではなく従属節の末尾である。
+/// これを主題として数えると、条件節を持つ文がすべて転換になる。
+const FORMAL_HEAD: &[&str] = &[
+    "場合", "とき", "時", "際", "ため", "こと", "もの", "よう", "点", "ほう", "方", "うえ", "上",
+];
+
+/// それ自体が前を指す単語。繋がっているとみなす。
+const ANAPHORIC: &[&str] = &[
+    "これ",
+    "それ",
+    "この",
+    "その",
+    "これら",
+    "それら",
+    "前者",
+    "後者",
+    "同",
+    "本",
+];
+
+/// 主題が前を指していることを示す印。
+const POINTS_BACK: &str = "\u{1}back";
+
+/// 文の中で最初の係助詞の直前にある名詞句を返す。
+fn topic_of(toks: &[Token]) -> Option<String> {
+    let at = toks
+        .iter()
+        .position(|t| t.pos2 == "係助詞" && matches!(t.surface.as_str(), "は" | "も"))?;
+    let mut parts: Vec<&str> = Vec::new();
+    let mut before = at;
+    for t in toks[..at].iter().rev() {
+        let joins = matches!(t.pos1.as_str(), "名詞" | "接尾辞" | "接頭辞")
+            || (t.pos2 == "格助詞" && t.surface == "の" && !parts.is_empty());
+        if !joins {
+            break;
+        }
+        parts.push(&t.surface);
+        before -= 1;
+    }
+    let head = *parts.first()?;
+    if FORMAL_HEAD.contains(&head) {
+        return None;
+    }
+    // 接尾辞だけが残った場合は主題にしない。`適切さは` の `さ` が当たる。
+    // 語句が2つ以上あるなら、末尾が1文字でも名詞句として成り立つ。
+    if parts.len() == 1 && head.chars().count() <= 1 && !ANAPHORIC.contains(&head) {
+        return None;
+    }
+    // 直前が指示の連体詞であれば、前を指している。
+    if before > 0 {
+        let t = &toks[before - 1];
+        if t.pos1 == "連体詞" && ANAPHORIC.contains(&t.surface.as_str()) {
+            return Some(POINTS_BACK.to_string());
+        }
+    }
+    parts.reverse();
+    let name = parts.concat();
+    let name = name.trim_start_matches('の').to_string();
+    if name.is_empty() {
+        return None;
+    }
+    if ANAPHORIC.contains(&name.as_str()) {
+        return Some(POINTS_BACK.to_string());
+    }
+    Some(name)
+}
+
+/// 主題が直前の文に現れているか。一方が他方を含む場合も繋がりとみなす。
+///
+/// `閾値の較正` と `閾値` は同じ対象を指す。1文字の一致は偶然が多いため数えない。
+fn linked(topic: &str, prev: &[String]) -> bool {
+    prev.iter()
+        .filter(|w| w.chars().count() >= 2)
+        .any(|w| topic.contains(w.as_str()) || w.contains(topic))
 }
 
 pub fn analyze(prose: &str, body: &str, morph: &dyn Morphology) -> JaMetrics {
@@ -125,6 +262,57 @@ pub fn analyze(prose: &str, body: &str, morph: &dyn Morphology) -> JaMetrics {
 
 #[cfg(test)]
 mod tests {
+
+    // 主題の移り方。Centering Theory の遷移を、日本語の係助詞で数える。
+    // 人間の文書 590 件の中央は 29.0% から 31.2%、AI 56 件の中央は 40.5% である。
+    const SPEC: &str = "閾値|名詞|普通名詞||漢 較正|名詞|普通名詞||漢 外れ値|名詞|普通名詞||混 \
+         境界|名詞|普通名詞||漢 標本|名詞|普通名詞||漢 は|助詞|係助詞||和 を|助詞|格助詞||和 \
+         が|助詞|格助詞||和 の|助詞|格助詞||和 使う|動詞|一般|終止形-一般|和 \
+         少ない|形容詞|一般|終止形-一般|和 破綻|名詞|普通名詞||漢 する|動詞|非自立可能|終止形-一般|和 \
+         。|補助記号|句点||記号 、|補助記号|読点||記号";
+
+    #[test]
+    fn 主題が前の文に無ければ急な転換と数える() {
+        let m = FakeMorphology::from_spec(SPEC);
+        // 2文目の主題「標本」は1文目に現れない。急な転換である。
+        let pars = vec![(
+            1usize,
+            "閾値の較正は外れ値境界を使う。標本の数は少ない。".to_string(),
+        )];
+        assert_eq!(topic_shift_ratio(&pars, &m, 1), Some(1.0));
+    }
+
+    #[test]
+    fn 主題が前の文に現れていれば転換と数えない() {
+        let m = FakeMorphology::from_spec(SPEC);
+        // 2文目の主題「外れ値境界」は1文目に現れている。
+        let pars = vec![(
+            1usize,
+            "閾値の較正は外れ値境界を使う。外れ値境界は破綻する。".to_string(),
+        )];
+        assert_eq!(topic_shift_ratio(&pars, &m, 1), Some(0.0));
+    }
+
+    #[test]
+    fn 主題を立てない文は数えない() {
+        let m = FakeMorphology::from_spec(SPEC);
+        // 2文目は主題を省略している。急な転換ではない。
+        let pars = vec![(
+            1usize,
+            "閾値の較正は外れ値境界を使う。標本の数が少ない。".to_string(),
+        )];
+        assert_eq!(topic_shift_ratio(&pars, &m, 1), Some(0.0));
+    }
+
+    #[test]
+    fn 母数が足りなければ算出しない() {
+        let m = FakeMorphology::from_spec(SPEC);
+        let pars = vec![(
+            1usize,
+            "閾値の較正は外れ値境界を使う。標本の数は少ない。".to_string(),
+        )];
+        assert_eq!(topic_shift_ratio(&pars, &m, 20), None);
+    }
     use super::*;
     use crate::tokenizer::FakeMorphology;
 

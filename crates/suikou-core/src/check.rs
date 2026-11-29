@@ -36,6 +36,13 @@ pub fn measure(doc: &Document, lang: Lang, morph: &dyn Morphology) -> BTreeMap<S
             if let Some(r) = m.renyo_te_ratio {
                 out.insert("ja.renyo_te_ratio".into(), r);
             }
+            if let Some(r) = metrics::ja::topic_shift_ratio(
+                &doc.paragraphs(),
+                morph,
+                metrics::ja::MIN_SENTENCES_FOR_TOPIC,
+            ) {
+                out.insert("ja.topic_shift_ratio".into(), r);
+            }
         }
         Lang::En => {
             let m = metrics::en::analyze(&prose, &body);

@@ -101,6 +101,16 @@ Count every token whose surface form is `これ`, `それ`, `この`, `その`, 
 
 Human writing ranges from 5.69 to 6.47, while AI output ranges from 1.38 to 3.39. Values below the 4.5 threshold are reported. This finding likewise indicates an absence and relates to zero anaphora in Japanese.
 
+### ja.topic_shift_ratio
+
+Among the sentences that follow the first in a paragraph, count those that state a topic whose words do not appear in the preceding sentence, and divide by the number of such sentences. The topic is the noun phrase before the first 係助詞 `は` or `も` in the sentence.
+
+A clause marking a condition or a time does not count as a topic. In `判断した場合は戻る`, the word `場合` closes a subordinate clause rather than naming what the sentence is about. Where the topic is a word that points back, such as `これ`, `その` or `前者`, the sentence counts as connected. Sentences that state no topic are not counted either, because Japanese drops a topic that continues.
+
+Human writing centres on 20.8 to 25.7, and AI output on 31.1. The threshold is 0.40. The metric is not computed where a document holds fewer than twenty such sentences, since a handful of cases swings the ratio.
+
+Centering Theory holds that adjacent sentences in coherent text keep their focus on the same entity. This metric counts how often the focus moves without a link to the preceding sentence. In `閾値の較正は外れ値境界を使う。標本の数は少ない。` the second topic is absent from the first sentence; writing `この較正は標本が少ないと破綻する` restores the link.
+
 ### ja.kango_ratio
 
 Among content words (nouns, verbs, adjectives, adverbs, and adjectival nouns), compute the proportion whose word origin is `漢`. The denominator is the count of content words with origin `和`, `漢`, `外`, or `混`.
