@@ -25,31 +25,59 @@ impl Drop for Server {
     }
 }
 
-/// 空いている番号でサーバーを起動する。記録の置き場は作業用のディレクトリとする。
+/// サーバーを起動し、待ち受けが始まるまで待つ。
+///
+/// 番号は一度結びつけて放した口から取るため、放してから子が結びつけるまでの
+/// 間に他の試験が同じ番号を取りうる。その場合は子が終了するので、別の番号で
+/// やり直す。待たずに要求を送ると接続を拒まれる。
 fn start(name: &str) -> Server {
     // 名前を一意にする。固定の名前だと、並行して動かしたときに衝突する。
     let work = std::env::temp_dir().join(format!("suikou-review-it-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&work);
     std::fs::create_dir_all(&work).unwrap();
-    let port = free_port();
-    let child = std::process::Command::new(env!("CARGO_BIN_EXE_suikou"))
-        .current_dir(&work)
-        .arg("review")
-        .arg(fixture().join("site"))
-        .arg("--content")
-        .arg(fixture().join("content"))
-        .arg("--port")
-        .arg(port.to_string())
-        .stdout(std::process::Stdio::null())
-        .spawn()
-        .expect("suikou review を起動できない");
-    for _ in 0..200 {
-        if TcpStream::connect(("127.0.0.1", port)).is_ok() {
-            break;
+
+    let mut last = String::new();
+    for attempt in 1..=5 {
+        let port = free_port();
+        let mut child = std::process::Command::new(env!("CARGO_BIN_EXE_suikou"))
+            .current_dir(&work)
+            .arg("review")
+            .arg(fixture().join("site"))
+            .arg("--content")
+            .arg(fixture().join("content"))
+            .arg("--port")
+            .arg(port.to_string())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::piped())
+            .spawn()
+            .expect("suikou review を起動できない");
+
+        let began = std::time::Instant::now();
+        let mut ready = false;
+        while began.elapsed() < std::time::Duration::from_secs(20) {
+            if TcpStream::connect(("127.0.0.1", port)).is_ok() {
+                ready = true;
+                break;
+            }
+            // 子が終わっていれば待っても無駄である。番号の取り合いに負けた場合がこれに当たる。
+            if matches!(child.try_wait(), Ok(Some(_))) {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(20));
         }
-        std::thread::sleep(std::time::Duration::from_millis(25));
+        if ready {
+            return Server { child, port, work };
+        }
+        let _ = child.kill();
+        if let Some(mut err) = child.stderr.take() {
+            let mut text = String::new();
+            let _ = err.read_to_string(&mut text);
+            last = text;
+        }
+        let _ = child.wait();
+        eprintln!("{name}: {port} 番で起動できない。{attempt} 回目を試す");
     }
-    Server { child, port, work }
+    panic!("サーバーを起動できない: {last}");
 }
 
 fn free_port() -> u16 {
