@@ -27,64 +27,69 @@ impl Drop for Server {
 
 /// サーバーを起動し、待ち受けが始まるまで待つ。
 ///
-/// 番号は一度結びつけて放した口から取るため、放してから子が結びつけるまでの
-/// 間に他の試験が同じ番号を取りうる。その場合は子が終了するので、別の番号で
-/// やり直す。待たずに要求を送ると接続を拒まれる。
+/// 番号は 0 を渡して OS に選ばせ、子が知らせた番号を読む。試験の側で空いている
+/// 番号を探して渡す方式は使わない。放してから子が結びつけるまでの間に、並行して
+/// 動く別の試験のサーバーが同じ番号を取りうる。その場合、待ち受けの確認は別の
+/// サーバーに対して成功し、そのサーバーが先に終了すると接続が切られる。
 fn start(name: &str) -> Server {
+    start_with_content(name, &fixture().join("content"))
+}
+
+fn start_with_content(name: &str, content: &Path) -> Server {
     // 名前を一意にする。固定の名前だと、並行して動かしたときに衝突する。
     let work = std::env::temp_dir().join(format!("suikou-review-it-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&work);
     std::fs::create_dir_all(&work).unwrap();
 
-    let mut last = String::new();
-    for attempt in 1..=5 {
-        let port = free_port();
-        let mut child = std::process::Command::new(env!("CARGO_BIN_EXE_suikou"))
-            .current_dir(&work)
-            .arg("review")
-            .arg(fixture().join("site"))
-            .arg("--content")
-            .arg(fixture().join("content"))
-            .arg("--port")
-            .arg(port.to_string())
-            .stdout(std::process::Stdio::null())
-            .stderr(std::process::Stdio::piped())
-            .spawn()
-            .expect("suikou review を起動できない");
+    let child = std::process::Command::new(env!("CARGO_BIN_EXE_suikou"))
+        .current_dir(&work)
+        .arg("review")
+        .arg(fixture().join("site"))
+        .arg("--content")
+        .arg(content)
+        .arg("--port")
+        .arg("0")
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::piped())
+        .spawn()
+        .expect("suikou review を起動できない");
+    // 先に Server へ渡す。以降のどの経路で抜けても、Drop が子を終了させて回収する。
+    let mut server = Server {
+        child,
+        port: 0,
+        work,
+    };
 
-        let began = std::time::Instant::now();
-        let mut ready = false;
-        while began.elapsed() < std::time::Duration::from_secs(20) {
-            if TcpStream::connect(("127.0.0.1", port)).is_ok() {
-                ready = true;
-                break;
-            }
-            // 子が終わっていれば待っても無駄である。番号の取り合いに負けた場合がこれに当たる。
-            if matches!(child.try_wait(), Ok(Some(_))) {
-                break;
-            }
-            std::thread::sleep(std::time::Duration::from_millis(20));
+    // 子は待ち受けを始めてから番号を知らせる。その行が届いた時点で接続できる。
+    let mut lines = BufReader::new(
+        server
+            .child
+            .stderr
+            .take()
+            .expect("標準エラーを受け取れない"),
+    );
+    let mut seen = String::new();
+    loop {
+        let mut line = String::new();
+        if !matches!(lines.read_line(&mut line), Ok(n) if n > 0) {
+            panic!("{name}: サーバーが番号を知らせずに終了した: {seen}");
         }
-        if ready {
-            return Server { child, port, work };
+        if let Some(port) = line
+            .split("http://127.0.0.1:")
+            .nth(1)
+            .and_then(|rest| rest.split('/').next())
+            .and_then(|p| p.trim().parse::<u16>().ok())
+        {
+            // 残りの出力を読み捨てる。読まないと、管が詰まって子が止まる。
+            std::thread::spawn(move || {
+                let mut rest = String::new();
+                let _ = lines.read_to_string(&mut rest);
+            });
+            server.port = port;
+            return server;
         }
-        let _ = child.kill();
-        if let Some(mut err) = child.stderr.take() {
-            let mut text = String::new();
-            let _ = err.read_to_string(&mut text);
-            last = text;
-        }
-        let _ = child.wait();
-        eprintln!("{name}: {port} 番で起動できない。{attempt} 回目を試す");
+        seen.push_str(&line);
     }
-    panic!("サーバーを起動できない: {last}");
-}
-
-fn free_port() -> u16 {
-    let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-    let p = l.local_addr().unwrap().port();
-    drop(l);
-    p
 }
 
 /// 記録の置き場。
@@ -402,40 +407,6 @@ fn repo_with_fixture(name: &str) -> PathBuf {
     git(&["add", "."]);
     git(&["commit", "-q", "-m", "base"]);
     dir
-}
-
-fn start_with_content(name: &str, content: &Path) -> Server {
-    let work = std::env::temp_dir().join(format!("suikou-review-it-{name}-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&work);
-    std::fs::create_dir_all(&work).unwrap();
-    for _ in 0..5 {
-        let port = free_port();
-        let mut child = std::process::Command::new(env!("CARGO_BIN_EXE_suikou"))
-            .current_dir(&work)
-            .arg("review")
-            .arg(fixture().join("site"))
-            .arg("--content")
-            .arg(content)
-            .arg("--port")
-            .arg(port.to_string())
-            .stdout(std::process::Stdio::null())
-            .stderr(std::process::Stdio::null())
-            .spawn()
-            .expect("suikou review を起動できない");
-        let began = std::time::Instant::now();
-        while began.elapsed() < std::time::Duration::from_secs(20) {
-            if TcpStream::connect(("127.0.0.1", port)).is_ok() {
-                return Server { child, port, work };
-            }
-            if matches!(child.try_wait(), Ok(Some(_))) {
-                break;
-            }
-            std::thread::sleep(std::time::Duration::from_millis(20));
-        }
-        let _ = child.kill();
-        let _ = child.wait();
-    }
-    panic!("サーバーを起動できない");
 }
 
 #[test]

@@ -83,10 +83,12 @@ pub fn run(opts: Options) -> Result<()> {
 
     let listener = TcpListener::bind(("127.0.0.1", opts.port))
         .with_context(|| format!("{} 番で待ち受けられない", opts.port))?;
-    eprintln!(
-        "レビューを受け付ける: http://127.0.0.1:{}{}",
-        opts.port, base
-    );
+    // 0 番を指定された場合は OS が空いている番号を選ぶ。実際の番号を知らせる。
+    let port = listener
+        .local_addr()
+        .context("待ち受けている番号を取得できない")?
+        .port();
+    eprintln!("レビューを受け付ける: http://127.0.0.1:{port}{base}");
     for stream in listener.incoming() {
         let Ok(stream) = stream else { continue };
         let state = Arc::clone(&state);
