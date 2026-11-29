@@ -31,6 +31,80 @@ Automatic rewriting is also outside the scope. The tool reports issue locations 
 
 Factual verification is outside the scope as well. Style and structure can be measured against a corpus, whereas the truth of a technical claim cannot.
 
+## Japanese-language background
+
+The rules in this chapter rest on properties of Japanese. For a reader who does not know the linguistic terms, what follows covers exactly the part they rest on.
+
+The property everything else follows from is that Japanese puts no space between words. English splits with `text.split(' ')`; Japanese does not. A morphological analyser does the splitting instead. It works like a lexer: it cuts the string into words and returns, for each one, its part of speech, its dictionary form and its origin.
+
+<figure class="en">
+--8<-- "en/tokenize.drawio.svg"
+<figcaption>Splitting into morphemes, and word origin. The input is one string and the output is a sequence of words. The coloured words are kango, and the kango ratio is their share. Particles and commas are not content words, so they stay out of the denominator.</figcaption>
+</figure>
+
+### Word origin
+
+Japanese words divide by where they came from: wago (native), kango (Sino-Japanese) and gairaigo (borrowed). The split carries the kind of difference English has between `get` (Germanic) and `obtain` (Latinate).
+
+> The same action in three origins.
+>
+> `値を落とす` (wago) / `値を除去する` (kango) / `値をドロップする` (gairaigo)
+>
+> Technical writing takes the kango or the borrowed form. Wago evokes a physical action, which is too coarse for describing a process.
+
+Origin comes from the dictionary as a feature, so nothing is inferred. The kango ratio of D7 counts that feature.
+
+### The conjunctive form
+
+One inflected form lets a verb carry on into the next clause instead of ending the sentence. It is called the conjunctive form, and it does the work that a participial clause or `and` does in English.
+
+> Two clauses joined by the form.
+>
+> `設定を読み、検査する。`
+>
+> Cut at the period and there are two sentences.
+>
+> `設定を読む。検査する。`
+>
+> The cut drops the relation. The original said the reading came before the check; split in two, the reader cannot recover that from the text. A word puts it back.
+>
+> `設定を読んだ後に検査する。`
+
+<figure class="en">
+--8<-- "en/renyo.drawio.svg"
+<figcaption>What happens after the conjunctive form is cut. A period alone drops the relation between the two sentences. Put it back with 場合は for a condition, ために for a purpose, によって for a means. Words of this kind are called relation words.</figcaption>
+</figure>
+
+The density of the form is measured as D3. A sentence carrying too many of them is a candidate for cutting. Cut without putting a relation word back, though, and the reader loses something.
+
+### Noun-phrase headings
+
+A heading ends in one of two ways: as a noun phrase, or with a verb. The difference is the one between `Installation` and `Install it`.
+
+> Noun-phrase ending, used in reference and design documents.
+>
+> `## Threshold calibration from measured values`
+>
+> Verb ending, used in procedures and work logs.
+>
+> `## Calibrate the thresholds`
+
+The doctype fixes which form a chapter title takes. It is not a free choice.
+
+### Demonstratives
+
+`この`, `その` and `これら` point back at something already named, as `this` and `that` do in English.
+
+> A paragraph opening that restates the noun.
+>
+> `閾値の較正は Tukey の外れ値境界を使う。閾値の較正はサンプルが少ないと破綻する。`
+>
+> The same opening pointing back instead.
+>
+> `閾値の較正は Tukey の外れ値境界を使う。この較正はサンプルが少ないと破綻する。`
+
+A document with a low density of these is repeating its nouns. It leaves the reader no handle for carrying the previous sentence forward.
+
 ## Primary constraint
 
 The tool does not evaluate one layer at a time or ask a model to fix separate reports across multiple rounds. To limit token consumption, a single run outputs findings from every layer so that one editing pass can resolve the entire report.
@@ -38,6 +112,18 @@ The tool does not evaluate one layer at a time or ask a model to fix separate re
 ## Empirical basis of the design
 
 Every rule derives from corpus measurements or a published standard rather than intuition. Intuitive assumptions about prose style fail most of the time once tested empirically, a conclusion reached independently in translationese research and studies of AI-generated text.
+
+<figure class="en">
+--8<-- "en/rule-gate.drawio.svg"
+<figcaption>Deciding whether a rule ships. A candidate is not adopted at the point of being thought of: it is run against 693 documents of human writing, and a candidate that fires on them is dropped. Rejected metrics are recorded with their reason in a list that forbids reintroduction.</figcaption>
+</figure>
+
+A metric is adopted only where the human range and the AI range lie apart. Where the two overlap, no threshold spares human writing.
+
+<figure class="en">
+--8<-- "en/threshold.drawio.svg"
+<figcaption>Where the threshold sits: between the upper end of human writing and the lower end of AI writing. The example is lexical diversity.</figcaption>
+</figure>
 
 ### Human reference corpus
 
@@ -126,6 +212,17 @@ Because generating eight pieces from a single prompt could introduce drift, valu
 
 Only kango ratio showed a notable correlation at +0.405. Because generation rank and subject matter co-varied in this design, that correlation reflects topic effects rather than ordering drift, consistent with the document-type sensitivity noted above.
 
+### What instructions move, and what they do not
+
+Some metrics respond to instructions given before writing; others hold still whatever the wording.
+
+<figure class="en">
+--8<-- "en/moved.drawio.svg"
+<figcaption>What instructions move and what they do not. The choice of words moves. The kango ratio and the length of a sentence do not, and both come from the same cause: subordinate clauses are not built.</figcaption>
+</figure>
+
+Word choice moves: three kango handed over in the instruction fell from 14 occurrences to 1 across 15 documents. Relation words rose from 8.5% to 10.5% from the second sentence of a paragraph onward. The kango ratio, by contrast, shifted only from 0.5135 to 0.5000, and sentence length stayed at 25 to 27 characters. D-54 and D-56 record the measurements.
+
 ### Compliance with maintainability instructions
 
 Maintainability rules were added to prompts to measure model compliance. Testing compared a short instruction of two sentences against a detailed instruction enumerating each rule.
@@ -160,6 +257,15 @@ Requiring list lead-ins induced connecting prose, moving both prose ratio and li
 The short instruction also reduced output length. Grok output fell from 13629 characters to 8010 in Japanese and from 5053 words to 2260 in English, whereas the detailed instruction did not cause this reduction.
 
 ## Detection categories
+
+What a check reads changes with the kind of check.
+
+<figure class="en">
+--8<-- "en/targets.drawio.svg"
+<figcaption>Separating what each check reads. Vocabulary metrics read prose and lists alike, sentence metrics read prose alone, and heading rules read only the headings.</figcaption>
+</figure>
+
+Vocabulary metrics include the lists because some writers put most of their output into them. Restricted to prose, such a document would lose over 80% of its body.
 
 Tool findings divide into binary checks evaluated at the sentence or line level, which report exact positions, and document-wide metrics computed across the full text, which carry no positions. Most document-wide findings identify an absence of expected elements and therefore have no single line to point to.
 
@@ -211,9 +317,29 @@ The linter flags candidate passages and stops there. All semantic judgment belon
 
 ## Architecture
 
+The machinery divides into three layers by how strongly each one asks. Judging alone does not produce a good document: the aim is a first draft that is already sound, leaving the check to handle small corrections.
+
+<figure class="en">
+--8<-- "en/layers.drawio.svg"
+<figcaption>One paragraph through three layers. Instructions given before writing can move the choice of words and sentences, but the prose-to-list ratio moves in a different direction for every instruction. Structure cannot be managed from instructions, so a layer that asks after writing and a layer that judges are both needed.</figcaption>
+</figure>
+
+| Layer | How strongly it asks | What it covers |
+|---|---|---|
+| `SKILL.md` | Optional | Word choice, the intent of a paragraph, the relation between sentences |
+| hooks | Advised | Requirements with a known position but no ground for a verdict |
+| `check` | Required | Requirements decidable as yes or no without consulting intent |
+
+How strongly a layer asks matches the nature of what it asks for. Put a requirement that needs judgement into `check` as an error and human writing fails it. Put a requirement decidable as yes or no into the optional layer and nobody follows it.
+
 ### Separation of responsibilities
 
 Components divide according to who consumes the output.
+
+<figure class="en">
+--8<-- "en/boundary.drawio.svg"
+<figcaption>Where the dictionary dependency stops. Rules and metrics see only the Morphology trait. The boundary exists so that a build without a dictionary can still exercise the core.</figcaption>
+</figure>
 
 Human writers and editors invoke textlint directly for positional rules, where exact locations matter and incremental runs remain fast.
 
@@ -303,6 +429,11 @@ Maintainability instructions require different lengths depending on rule type. S
 
 Because a short instruction reduces output length, the profile exposes detail level as a setting so callers can select what fits the task.
 ## Output format
+
+<figure class="en">
+--8<-- "en/io.drawio.svg"
+<figcaption>Input and two kinds of output. A finding with a position carries a line and a column, so only that spot needs editing. A finding about the whole document has no position, so it arrives as a direction to follow.</figcaption>
+</figure>
 
 ### JSON
 
@@ -414,6 +545,11 @@ Similes and worked examples are permitted under a single condition derived from 
 No static allowlist ships with the tool. Instead, `suikou terms` generates the allowlist from the target project's own documents. Because terminology varies across projects, building the list locally prevents a fixed word list from becoming outdated.
 
 ## Authoring harness
+
+<figure class="en">
+--8<-- "en/flow.drawio.svg"
+<figcaption>How a document gets written. The structure is settled and approved first, then the prose follows. The check runs once, and the revision is done in one pass.</figcaption>
+</figure>
 
 ### Separating draft notes from deliverables
 

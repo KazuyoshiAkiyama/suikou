@@ -17,7 +17,160 @@ import html
 import pathlib
 import sys
 
-FONT = "'Hiragino Sans','Noto Sans JP','Yu Gothic',sans-serif"
+LANG = "ja"
+FONT_JA = "'Hiragino Sans','Noto Sans JP','Yu Gothic',sans-serif"
+FONT_EN = "'Inter','Helvetica Neue',Arial,sans-serif"
+
+
+def font():
+    return FONT_JA if LANG == "ja" else FONT_EN
+
+
+# 図の中の文字列。日本語の文字列から英語を引く。
+# 幾何は2つの言語で共有するため、英語は箱に収まる長さに保つ。
+EN = {
+    "入力と2種類の出力": "Input and two kinds of output",
+    "1ファイル": "one file",
+    "1回だけ実行": "run once",
+    "修正する箇所": "Where to edit",
+    "docs/a.md:12:8 この語を置き換える": "docs/a.md:12:8 replace this word",
+    "書き直しの方針": "How to revise",
+    "箇条書きを地の文に戻す": "turn lists back into prose",
+    "読む": "reads",
+    "行と列を持つ": "line + col",
+    "文書全体": "whole doc",
+    "位置を持つ指摘は最大20件に切る": "Findings with a position are capped at 20",
+    "指標は数値ではなく指示文へ変換する": "Metrics become instructions, not numbers",
+    "形態素への分割と語種": "Splitting into morphemes, and word origin",
+    "設定を読み、検査する": "設定を読み、検査する",
+    "入力。語の間に空白が無い": "Input. No space between words",
+    "形態素解析": "tokenize",
+    "漢語の割合（漢語率）は、色を付けた自立語の数から求める": "The kango ratio counts the coloured content words",
+    "読点と助詞は自立語ではないため、母数に入らない": "Particles and commas are not content words, so they are left out",
+    "連用中止を切る": "Cutting the conjunctive form",
+    "連用形で2つの節をつなぐ": "two clauses joined by the form",
+    "設定を読む。検査する": "設定を読む。検査する",
+    "句点で切る": "cut",
+    "設定を読んだ後に検査する": "設定を読んだ後に検査する",
+    "関係を示す語を置く": "a relation word restores it",
+    "関係が消える": "relation lost",
+    "切ると2文の関係が本文から消える。条件なら": "Cutting drops the relation between the two sentences.",
+    "「場合は」、目的なら「ために」を置き直す。": "Put it back: 場合は for a condition, ために for a purpose.",
+    "この種類の語を関係を示す語と呼ぶ。": "Words of this kind are called relation words.",
+    "規則の採否の判定": "Deciding whether a rule ships",
+    "規則の候補": "A candidate rule",
+    "直感または文献": "a hunch or a paper",
+    "人間のコーパス": "Human corpus",
+    "693文書に当てる": "693 documents",
+    "[rejected] へ記録": "Recorded in [rejected]",
+    "再導入を禁じる": "never proposed again",
+    "閾値を較正して採用": "Calibrated and shipped",
+    "型ごとに調整する": "tuned per doctype",
+    "測る": "measure",
+    "発火率 85%": "fires on 85%",
+    "発火率 17%": "fires on 17%",
+    "人間の文書で発火する規則は、": "A rule that fires on human writing",
+    "AI を見分ける規則ではなく、": "does not tell AI apart.",
+    "書き手を妨げる規則である。": "It gets in the writer's way.",
+    "閾値の位置": "Where the threshold sits",
+    "人間の文書": "Human writing",
+    "閾値 0.60": "threshold 0.60",
+    "この間に置く": "put it here",
+    "AI の文書": "AI writing",
+    "上端": "upper end",
+    "下端": "lower end",
+    "例は語彙の多様度（MATTR）である。2つの範囲が重なる指標は、": "The example is lexical diversity (MATTR). Where the two ranges overlap,",
+    "閾値をどこに置いても人間の文書を不合格にする。だから採らない。": "no threshold spares human writing, so the metric is not adopted.",
+    "計測の対象の分離": "Separating what each check reads",
+    "見出しのブロック": "Heading blocks",
+    "地の文のブロック": "Prose blocks",
+    "箇条書きのブロック": "List blocks",
+    "見出しの規則。体言止め": "Heading rules. Noun-phrase endings",
+    "語彙の指標。漢語率": "Vocabulary metrics. Kango ratio",
+    "文構造の指標。連用中止": "Sentence metrics. Conjunctive form",
+    "見出し": "headings",
+    "地の文": "prose",
+    "箇条書き": "lists",
+    "文構造の指標は地の文だけを読む。箇条書きを除外すると、": "Sentence metrics read prose alone. Dropping the lists would remove",
+    "箇条書きが主体の文書では本文の8割以上が母数から消える。": "over 80% of the body in a document written mostly as lists.",
+    "三層を通る段落": "One paragraph through three layers",
+    "任意。読ませる": "optional. read it",
+    "初稿": "First draft",
+    "書き手が書く": "by the writer",
+    "推奨。問う": "advised. asks",
+    "必須。判定": "required. gate",
+    "語と文の選択": "Choice of words",
+    "指示で動く": "instructions move",
+    "地の文と箇条書きの比率": "Prose-to-list ratio",
+    "指示ごとに別の方向へ動く": "each instruction moves it elsewhere",
+    "指針を渡す": "hand over",
+    "書いた直後": "on write",
+    "意図を確認": "ask intent",
+    "動かせる": "movable",
+    "動かせない": "not movable",
+    "構造の指標は指示では管理できない。だから hooks と check が要る。": "Structure cannot be managed by instructions, which is why hooks and check exist.",
+    "文書の作成の流れ": "How a document gets written",
+    "節と問いと意図": "sections + intent",
+    "人の承認": "Approval",
+    "構成を固める": "settled",
+    "守る制約": "constraints",
+    "執筆と hook": "Writing and hooks",
+    "直後に問う": "asks on write",
+    "1回だけ": "once only",
+    "修正": "Revision",
+    "1回でまとめる": "all in one pass",
+    "出す": "emits",
+    "承認の後": "approved",
+    "渡す": "hands over",
+    "書き終えたら": "when written",
+    "一覧で返る": "one list",
+    "check と修正を繰り返さない。": "Do not loop between check and revision.",
+    "2回目は確認のためだけに使う。": "The second run is for confirmation only.",
+    "指示で動くものと動かないもの": "What instructions move, and what they do not",
+    "執筆前の指示": "Instruction",
+    "3組の語を渡す": "three word pairs",
+    "記録 → ログ": "記録 → ログ",
+    "14件から1件へ": "14 occurrences down to 1",
+    "関係を示す語": "Relation words",
+    "8.5% から 10.5% へ": "8.5% up to 10.5%",
+    "漢語率": "Kango ratio",
+    "0.5135 から 0.5000": "0.5135 to 0.5000",
+    "一文の字数": "Characters per sentence",
+    "27字のまま": "still 27",
+    "動く": "moves",
+    "動かない": "does not move",
+    "同じ原因": "same cause",
+    "動かない2つは、従属節を含む": "The two that do not move come from",
+    "複文を作れないことに由来する。": "no subordinate clauses are built.",
+    "辞書への依存の境界": "Where the dictionary dependency stops",
+    "規則と指標": "Rules and metrics",
+    "20以上のモジュール": "20 or more modules",
+    "Morphology トレイト": "Morphology trait",
+    "境界はここ": "the boundary is here",
+    "辞書を同梱": "bundles a dictionary",
+    "辞書なしのビルド": "Build without a dictionary",
+    "本体を検証できる": "the core can still be tested",
+    "この型だけ": "trait only",
+    "差し替え可": "swappable",
+    "既定の形": "the default",
+    "素性の順序が変わると、": "If the feature order changes,",
+    "語種の判定が静かに壊れる。": "word origin breaks in silence.",
+    "設定": "設定",
+    "漢": "kango",
+    "を": "を",
+    "読み": "読み",
+    "和": "wago",
+    "検査": "検査",
+    "する": "する",
+}
+
+
+def t(text):
+    """図に出す文字列を今の言語へ直す。"""
+    if LANG == "ja":
+        return text
+    return EN.get(text, text)
+
 # 意味を持つ要素にだけ色を使う。明地と暗地の両方で読める中間の色を選ぶ。
 ACCENT = "#6366f1"
 STOP = "#dc2626"
@@ -50,6 +203,7 @@ class Figure:
     """箱と矢印と小さな注記からなる1枚の図。"""
 
     def __init__(self, name, width, height, title):
+        title = t(title)
         self.name = name
         self.width = width
         self.height = height
@@ -59,12 +213,15 @@ class Figure:
         self.notes = []
 
     def box(self, nid, x, y, w, h, lines, tone="plain"):
+        lines = [t(l) for l in lines]
         self.nodes.append((nid, x, y, w, h, lines, tone))
 
     def edge(self, src, dst, label="", dashed=False, tone="plain", side=None):
+        label = t(label)
         self.edges.append((src, dst, label, dashed, tone, side))
 
     def note(self, x, y, text, anchor="start", size=12):
+        text = t(text)
         """図の中の短い注記。説明の文はキャプションへ置く。"""
         self.notes.append((x, y, text, anchor, size))
 
@@ -155,7 +312,7 @@ class Figure:
             f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.width}" '
             f'height="{self.height}" viewBox="0 0 {self.width} {self.height}" '
             f'role="img" aria-label="{html.escape(self.title)}" '
-            f'font-family="{FONT}" '
+            f'font-family="{font()}" '
             f'content="{html.escape(self.mxfile(), quote=True)}">',
             f"<title>{html.escape(self.title)}</title>",
             "<defs>",
@@ -415,7 +572,16 @@ def write(fig, out_dir):
 
 
 def main():
+    global LANG
     out = sys.argv[1] if len(sys.argv) > 1 else "."
+    for lang in ("ja", "en"):
+        LANG = lang
+        # 日本語は指定された場所へ、英語はその下の en へ置く。
+        target = out if lang == "ja" else str(pathlib.Path(out) / "en")
+        build_all(target)
+
+
+def build_all(out):
     pathlib.Path(out).mkdir(parents=True, exist_ok=True)
     builders = (
         fig_io,
@@ -434,7 +600,7 @@ def main():
     if bad:
         for msg in bad:
             print(msg)
-        raise SystemExit(f"幾何の検査で {len(bad)} 件の問題がある")
+        raise SystemExit(f"{LANG}: 幾何の検査で {len(bad)} 件の問題がある")
     for fig in figures:
         print(write(fig, out))
 
