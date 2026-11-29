@@ -282,7 +282,7 @@ The `log` basis is this repository's `docs/content/ja/decisions.md`, where 49 of
 
 Documents that declare no doctype are in scope. Per-doctype exclusions engage only once a doctype resolves, so an undeclared procedure document draws findings at the 24.5% rate. Such a document either declares its doctype or turns the rule off in `.suikou/profile.toml`.
 
-See D-52 in [Decision record]({{< relref "decisions.md" >}}) for the reasoning.
+See D-52 in [Decision record](decisions.md) for the reasoning.
 
 ## Register rules
 

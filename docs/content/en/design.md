@@ -5,7 +5,11 @@ doctype: "design"
 
 This system is a layered linter and harness that removes AI-generated style patterns from Japanese and English technical documentation and improves maintainability.
 
-This page follows the rules it defines. Every list follows a complete sentence, item counts are never declared ahead of a list, and no bare metaphors appear.
+This page follows the rules it defines. Those rules include the following.
+
+- A complete sentence precedes every list (`We handle three things:` → `We handle the following.`)
+- The prose never states how many items a list holds (`the three points below` → `the points below`)
+- Metaphors are replaced by similes or worked examples (`this layer is the heart` → `this layer works like a heart`)
 
 ## Motivation
 

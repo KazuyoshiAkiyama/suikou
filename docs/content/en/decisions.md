@@ -179,6 +179,8 @@ Linter diagnostics must reference exact line numbers in the user's source file; 
 
 ## D-20 Building documentation as an English-default Hugo site
 
+> D-60 supersedes this decision. The generator is Zensical, the canonical language is Japanese, and the cover page is the entry to each language. The rule against external themes no longer applies, since the theme ships with the generator.
+
 Documentation files moved from the top level of `docs/` into `docs/content/{en,ja}/`, with English set as the default language.
 
 Rather than importing an external theme, minimal layouts are maintained directly in the repository. Keeping layouts internal minimizes dependencies and extends the project's version-pinning policy to documentation.

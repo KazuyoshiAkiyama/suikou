@@ -5,7 +5,7 @@ doctype: "reference"
 
 This reference defines the standards and procedures for authoring documentation with suikou, covering word selection, README structure, and prompts provided to language models.
 
-Architecture details and fixed invariants appear in [Development]({{< relref "development.md" >}}). Threshold calibration for custom repositories appears in [Tuning]({{< relref "tuning.md" >}}).
+Architecture details and fixed invariants appear in [Development](development.md). Threshold calibration for custom repositories appears in [Tuning](tuning.md).
 
 ## Selecting terminology
 

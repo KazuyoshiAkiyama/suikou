@@ -33,7 +33,7 @@ Local rules report the exact position, making the required edit direct. Document
 
 Japanese text is processed by a morphological analyzer that identifies word etymology and inflected forms. English text is tokenized into words. Both processing paths are encapsulated inside `tokenizer.rs`.
 
-Complete specifications for all metrics and rules appear in [Metrics]({{< relref "metrics.md" >}}). How responsibilities are divided across layers is documented in [Design]({{< relref "design.md" >}}).
+Complete specifications for all metrics and rules appear in [Metrics](metrics.md). How responsibilities are divided across layers is documented in [Design](design.md).
 
 ## How default thresholds are derived
 
@@ -43,7 +43,7 @@ Consider the clause-final renyo ratio. Native human writing measures 2.00, human
 
 Changing a threshold based on intuition eliminates that separation. Measure your own corpus before adjusting any value.
 
-Per-corpus measurements for every metric are listed in [Metrics]({{< relref "metrics.md" >}}). Metrics that were evaluated and discarded appear under `[rejected]` in `corpus/baselines.toml`.
+Per-corpus measurements for every metric are listed in [Metrics](metrics.md). Metrics that were evaluated and discarded appear under `[rejected]` in `corpus/baselines.toml`.
 
 ## Configurable settings
 
@@ -75,7 +75,7 @@ value = 0.65
 
 Record the rationale for each override in `reason`. Automated tests verify that every built-in override includes this field, so subsequent maintainers do not have to repeat the original analysis.
 
-File syntax and override precedence are described in the section on threshold adjustment in [Metrics]({{< relref "metrics.md" >}}). Why glossary data is split across three separate stores is explained in [Writing]({{< relref "writing.md" >}}).
+File syntax and override precedence are described in the section on threshold adjustment in [Metrics](metrics.md). Why glossary data is split across three separate stores is explained in [Writing](writing.md).
 
 ## Tuning workflow
 
@@ -116,7 +116,7 @@ Excessive firing stems from distinct underlying causes, each requiring a specifi
 | Distribution differs across doctypes | Compare firing rates between doctypes | Override the threshold per doctype |
 | Distribution is too wide to bound reliably | Review the diagnostics from `suikou baseline` | Exclude the metric for that doctype |
 
-Assuming a doctype mismatch without checking first leaves the same underlying defect across every other doctype. The density of simile markers initially appeared to vary by doctype before analysis showed it depended on document length; D-43 in [Decisions]({{< relref "decisions.md" >}}) documents that investigation.
+Assuming a doctype mismatch without checking first leaves the same underlying defect across every other doctype. The density of simile markers initially appeared to vary by doctype before analysis showed it depended on document length; D-43 in [Decisions](decisions.md) documents that investigation.
 
 ### Adjust one setting per iteration
 
@@ -130,7 +130,7 @@ A passing run requires no errors and no warnings. Reference indicators such as t
 
 ### Do not minimize metrics as a goal
 
-Lowering the kango ratio to zero by substituting native verbs degraded prose quality. To bring that ratio down, rely on established loanwords and avoid consecutive kango nouns. D-27 in [Decisions]({{< relref "decisions.md" >}}) records that outcome.
+Lowering the kango ratio to zero by substituting native verbs degraded prose quality. To bring that ratio down, rely on established loanwords and avoid consecutive kango nouns. D-27 in [Decisions](decisions.md) records that outcome.
 
 ### Do not disable checks just to clear warnings
 
@@ -142,7 +142,7 @@ Whenever a metric triggers frequently, diagnose its cause first. Suppressing it 
 
 Check candidate word frequencies in the reference corpus before replacing a flagged term. Across four million characters of professional Japanese text, `読み手` never appears once, whereas `読者` appears 13 times, a disparity revealed only by counting.
 
-The word-selection workflow is detailed in the section on check order in [Writing]({{< relref "writing.md" >}}).
+The word-selection workflow is detailed in the section on check order in [Writing](writing.md).
 
 ## Verify the results
 
@@ -156,4 +156,4 @@ A firing rate near 10% indicates that the thresholds fit your documentation. A m
 
 If the total finding count drops to zero, verify that exclusions are not overly broad by counting the entries under `disable` and `rules` in `.suikou/profile.toml`.
 
-This guide covers only the tuning procedure. Metric definitions are in [Metrics]({{< relref "metrics.md" >}}), architectural rationale is in [Design]({{< relref "design.md" >}}), and individual design records are in [Decisions]({{< relref "decisions.md" >}}).
+This guide covers only the tuning procedure. Metric definitions are in [Metrics](metrics.md), architectural rationale is in [Design](design.md), and individual design records are in [Decisions](decisions.md).
