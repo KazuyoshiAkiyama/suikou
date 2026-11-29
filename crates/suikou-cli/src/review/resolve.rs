@@ -31,7 +31,7 @@ pub fn source_file(content_root: &Path, rel: &str) -> Option<PathBuf> {
     let rel = rel.trim_matches('/');
     for c in candidates_for(content_root, rel) {
         if c.is_file() {
-            return Some(c);
+            return Some(real(c));
         }
     }
     let mut dirs: Vec<PathBuf> = std::fs::read_dir(content_root)
@@ -44,11 +44,34 @@ pub fn source_file(content_root: &Path, rel: &str) -> Option<PathBuf> {
     for d in dirs {
         for c in candidates_for(&d, rel) {
             if c.is_file() {
-                return Some(c);
+                return Some(real(c));
             }
         }
     }
     None
+}
+
+/// シンボリックリンクを実ファイルへ解決する。
+///
+/// レビューのときだけツリーの外の文書を並べる場合、作業用のツリーにはリンクを置く。
+/// 記録に残す経路と、git から取る基準の版は、リンクではなく実ファイルを指す必要がある。
+/// 作業ディレクトリの下にある場合は相対の経路へ直し、記録の形を他の文書とそろえる。
+fn real(path: PathBuf) -> PathBuf {
+    let is_link = std::fs::symlink_metadata(&path).is_ok_and(|m| m.file_type().is_symlink());
+    if !is_link {
+        return path;
+    }
+    let Ok(target) = path.canonicalize() else {
+        return path;
+    };
+    let here = std::env::current_dir().and_then(|d| d.canonicalize());
+    match here {
+        Ok(here) => target
+            .strip_prefix(&here)
+            .map(Path::to_path_buf)
+            .unwrap_or(target),
+        Err(_) => target,
+    }
 }
 
 fn candidates_for(root: &Path, rel: &str) -> Vec<PathBuf> {
@@ -378,6 +401,22 @@ mod tests {
     use super::*;
 
     const SRC: &str = "---\ntitle: \"設計\"\n---\n\n# 設計\n\n語彙の指標が箇条書きを含める理由は、`body()` を読むためである。\n\n- 項目のひとつ\n- 項目のふたつ\n";
+
+    // レビューのときだけツリーの外の文書（README など）を並べる場合、作業用の
+    // ツリーにはシンボリックリンクを置く。記録と差分は実ファイルを指す必要がある。
+    #[cfg(unix)]
+    #[test]
+    fn シンボリックリンクは実ファイルへ解決する() {
+        let dir = std::env::temp_dir().join("suikou-review-symlink-test");
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("content/outside")).unwrap();
+        std::fs::write(dir.join("README.md"), "# 題\n\n本文である。\n").unwrap();
+        std::os::unix::fs::symlink(dir.join("README.md"), dir.join("content/outside/readme.md"))
+            .unwrap();
+        let found = source_file(&dir.join("content"), "outside/readme").unwrap();
+        assert_eq!(found, dir.join("README.md").canonicalize().unwrap());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     #[test]
     fn インラインコードを含む段落でも位置が決まる() {

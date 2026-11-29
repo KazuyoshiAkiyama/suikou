@@ -432,6 +432,8 @@ Resolution runs in three stages: the URL identifies the source file, a run of li
 
 Text that changed since a base revision is shown in red. By default the base is the last commit, so uncommitted changes are highlighted, and `--since <rev>` picks another base. The comparison runs sentence by sentence rather than line by line, and where a similar sentence exists in the base only the part that differs turns red. Hovering over red text shows what stood there before, and a spot where text was only removed carries a mark that shows the removed text the same way. Figures are left alone, because a figure may use red as a colour that carries meaning.
 
+Documents outside the documentation tree can be reviewed on the same page. A README or a `SKILL.md` is not published on the site, yet it is written for readers all the same. For the review only, a working tree is built that lines up symbolic links to those documents, and that tree is what gets served. `review` resolves each link to the real file, so the recorded path and the red highlighting refer to the original file. The steps for making the working tree are in `skills/suikou/SKILL.md`, which ships a script for Zensical.
+
 `--list` resolves each position again from `quote` rather than trusting the stored line, because applying one comment shifts the lines after it. Records that have been applied move to `.suikou/review/done/`.
 
 The `check` command accepts the main options listed below.

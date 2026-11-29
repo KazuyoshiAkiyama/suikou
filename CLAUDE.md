@@ -153,6 +153,16 @@ suikou review --list --content docs/content      # 記録を位置つきで出�
 suikou review docs/site --content docs/content --since v0.4.0   # 基準のリビジョンからの変更を赤字にする
 ```
 
+README や `SKILL.md` のように文書のツリーの外にある文書をレビューするときは、作業用のツリーを作ってから配信する。手順は `skills/suikou/SKILL.md` の「文書のツリーの外にある文書のレビュー」にある。
+
+```sh
+python3 skills/suikou/review_tree.py --config docs/zensical.toml --out .suikou/review-site \
+    --section "ドキュメントツリー外（日本語）" README.md CLAUDE.md NOTICE.md skills/suikou/SKILL.md skills/ja-style/SKILL.md skills/figures/SKILL.md \
+    --section "Outside the tree (English)" README.en.md
+(cd .suikou/review-site && zensical build)
+suikou review .suikou/review-site/site --content .suikou/review-site/content
+```
+
 変更した箇所は赤字で示される。既定ではコミットしていない変更が対象になる。文書を書き直した後にレビューを受ける場合は、コミットする前に配信する。
 
 `status = "ready"` の記録を読み、`file` と `quote` と `body` を見て原文を修正する。信頼する手掛かりは `quote` であり、`line` は探索の起点として扱う。1件を修正すると後続の行がずれるためである。反映した記録は `.suikou/review/done/` へ移す。

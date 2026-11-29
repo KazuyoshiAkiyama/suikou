@@ -6,6 +6,26 @@ Technical documentation produced by generative AI exhibits recurring issues beyo
 
 [日本語](README.md) · [Documentation](https://kazuyoshiakiyama.github.io/suikou/en/)
 
+[![CI](https://github.com/KazuyoshiAkiyama/suikou/actions/workflows/ci.yml/badge.svg)](https://github.com/KazuyoshiAkiyama/suikou/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/KazuyoshiAkiyama/suikou)](https://github.com/KazuyoshiAkiyama/suikou/releases)
+[![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://kazuyoshiakiyama.github.io/suikou/)
+[![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](#license)
+
+## Review what was written, in the browser
+
+suikou treats checking and human review as one flow. `suikou review` serves the built documentation site as it is and lets a reader place comments on a word, a sentence, or a paragraph while reading in the browser. Each comment is resolved to a file, line, and column in the source and recorded, so a generative model can tell from the record alone where to edit and how.
+
+![The suikou review screen. Changed words are red, hovering shows what stood there before, and the list of comments is at the lower right](docs/images/review.png)
+
+- **Changed text turns red.** The comparison runs by sentence and word rather than by line, so replacing one word turns only that word red. Hovering over red text shows what stood there before.
+- **Comments stay with their position in the source.** Records are TOML files under `.suikou/review/`, and `suikou review --list` prints them as `file:line:column`. The source is never rewritten.
+- **Documents outside the site can be included.** A README or a `SKILL.md` can be lined up on the same screen for the review only.
+- **It does not depend on the generator.** The script is injected into built HTML, so output from generators other than Zensical works too. There are no extra dependencies.
+
+```sh
+suikou review docs/site --content docs/content
+```
+
 ## How it works
 
 ### Rules backed by measurements or published standards

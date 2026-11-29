@@ -6,6 +6,26 @@ suikou は、日本語と英語の技術文書を対象とする lint ツール�
 
 [English](README.en.md) · [ドキュメント](https://kazuyoshiakiyama.github.io/suikou/ja/)
 
+[![CI](https://github.com/KazuyoshiAkiyama/suikou/actions/workflows/ci.yml/badge.svg)](https://github.com/KazuyoshiAkiyama/suikou/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/KazuyoshiAkiyama/suikou)](https://github.com/KazuyoshiAkiyama/suikou/releases)
+[![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://kazuyoshiakiyama.github.io/suikou/)
+[![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](#ライセンス)
+
+## ブラウザーでのレビュー
+
+suikou は、検査だけでなく人によるレビューまでを1つの流れとして扱う。`suikou review` は、ビルド済みの文書サイトをそのまま配信し、読者がブラウザーで読みながら単語、文、段落へコメントを置けるようにする。コメントは原文のファイルと行と列へ解決されて記録されるため、生成 AI は記録を読むだけで、どこをどう直すかを特定できる。
+
+![suikou review の画面。変更した単語が赤字になり、カーソルを当てると変更前の文字列が出る。右下にコメントの一覧がある](docs/images/review.png)
+
+- **変更した箇所が赤字になる。** 比較は行ではなく文と単語の単位で行うため、`切る` を `分割する` に変更した場合は、その単語だけが赤くなる。赤字にカーソルを当てると、変更前の文字列が表示される。
+- **コメントが原文の位置とともに残る。** 記録は `.suikou/review/` の TOML であり、`suikou review --list` が `ファイル:行:列` の形で出力する。原文は書き換えない。
+- **文書サイトに載せない文書も対象にできる。** README や `SKILL.md` も、レビューのときだけ同じ画面に並べられる。
+- **生成器を問わない。** ビルド済みの HTML へ script を差し込む方式であり、Zensical のほかの生成器の出力にも使える。追加の依存は無い。
+
+```sh
+suikou review docs/site --content docs/content
+```
+
 ## 仕組み
 
 ### 実測値と明文規約に基づく規則設計

@@ -116,6 +116,24 @@ suikou review --list --content docs/content
 
 コミットしていない変更は赤字で示されるため、書き直した後にレビューを受ける場合は、コミットする前に配信する。
 
+### 文書のツリーの外にある文書のレビュー
+
+README や `SKILL.md` のように文書サイトへ載せない文書も、同じ画面でレビューできる。レビューのときだけ、これらの文書を並べた作業用のツリーを作り、そのツリーをビルドして配信する。元の設定と文書には手を加えない。
+
+Zensical を使うリポジトリでは、このスキルに同梱している `review_tree.py` が作業用のツリーを作る。目次の節の題と、その節へ並べる文書を指定する。
+
+```sh
+python3 skills/suikou/review_tree.py --config docs/zensical.toml --out .suikou/review-site \
+    --section "ドキュメントツリー外（日本語）" README.md CLAUDE.md skills/suikou/SKILL.md \
+    --section "Outside the tree (English)" README.en.md
+(cd .suikou/review-site && zensical build)
+suikou review .suikou/review-site/site --content .suikou/review-site/content
+```
+
+作業用のツリーには、実ファイルへのシンボリックリンクが置かれる。`suikou review` はリンクを実ファイルへ解決するため、記録の `file` は `README.md` のような元の経路になり、赤字の差分も元のファイルの履歴から計算される。したがって、修正は通常の記録と同じ手順で元のファイルへ反映すればよい。
+
+ほかの生成器を使うリポジトリでは、同じことを手で行う。作業用のディレクトリへ文書のディレクトリを写し、ツリーの外の文書へのシンボリックリンクをファイルごとに置いて、目次へ追加する。ディレクトリへのリンクは生成器が辿らない場合があるため、ファイルごとにリンクを置く。作業用のツリーはバージョン管理に含めない。
+
 ## 反復の禁止
 
 check と修正を何度も繰り返してはならない。一回の check ですべてのレイヤーの指摘が一覧で得られるため、修正は一回で完結する。実行は確認用の二回目までに留める。
