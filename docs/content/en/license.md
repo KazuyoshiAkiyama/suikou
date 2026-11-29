@@ -65,3 +65,7 @@ Translations were verified with [PLaMo Translate](https://github.com/pfnet/plamo
 ### The textlint presets that can run alongside
 
 The presets listed under "Relationship to existing open-source tools" in [Design](design.md) were surveyed, not adopted. This repository ships no `.textlintrc`, and the CLI never starts textlint. The one external process it starts is git, when `review` reads the base revision for highlighting changes.
+
+### What this repository distributes
+
+`packages/textlint-rule-preset-tech-maintainability` is this repository's own work. Its only dependency is `kuromojin`.

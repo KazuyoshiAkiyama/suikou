@@ -2402,3 +2402,41 @@ A lower bound on sentence length does not become a metric. The share of short se
 ### Consequences
 
 The official documents were returned to the text that preceded the rewrite, and only the outdated passages were corrected and the content of D-62 to D-65 added. After that, the mean sentence length is 43.3 characters for Design, 40.5 for Writing, and 41.8 for Tuning, and the share of sentences of 20 characters or fewer is back at its earlier level.
+
+## D-67 The linkage findings hold for English in direction, and go into the instructions rather than a rule
+
+### Context
+
+The measurements of D-62 to D-65 covered Japanese documents. The owner pointed out that much of what was learned in Japanese, connectives above all, should apply to English as well, and asked for whatever research was needed to be done and reflected. The English `brief` had been printing the Japanese figures (examples at 8.5% to 19.6%, AI at 0.0%) as its own.
+
+### Decision
+
+The same properties are measured on the English corpora, and the figures in the English `brief` are replaced with English measurements. Opening later sentences with a relation word or a word that points back, and not cutting sentences short, are added to the guidance for the explanatory doctypes.
+
+No `check` rule is added.
+
+### Rationale
+
+The measurement uses `research/coherence/measure_en.py`. It approximates by the spelling of sentence openings without part-of-speech analysis, and it drops any document in which function words are under a fifth of the words as not being English.
+
+| Measure | Reference | Rust RFCs | KEPs | ADRs | READMEs | AI |
+|---|---|---|---|---|---|---|
+| Sentences opening with a relation word | 22.2% | 22.6% | 17.6% | 9.5% | 9.1% | 3.9% |
+| Sentences opening with a relation word or a word that points back | 38.2% | 46.5% | 40.3% | 29.5% | 18.6% | 13.4% |
+| Examples per thousand words (mean) | 4.10 | 2.71 | 1.17 | 1.64 | 1.43 | 0.70 |
+| Documents with no example | 8.3% | 7.7% | 31.2% | 54.5% | 35.4% | 58.1% |
+| Sentences of eight words or fewer | 9.4% | 8.3% | 9.4% | 9.5% | 16.9% | 17.1% |
+
+The ratios are per-document medians over the second and later sentences of each paragraph. On every row AI documents sit on the low side of human documents, and on the high side for short sentences. The direction matches the Japanese results.
+
+Wordy forms behave as they did in Japanese. `in order to` and `there is` are rarer in AI documents, so the premise that AI prose is wordy fails in English too. Subordinator density is 0.72 to 1.60 for human writing against 0.87 for AI; the ranges overlap and it is not used as evidence.
+
+READMEs are what rules out a rule. A threshold of 0.06 on the share of sentences opening with a relation word or a word that points back fires on no reference document, RFC, KEP, or ADR, but it fires on 3.7% of human READMEs and on only 5.3% of AI documents. Raising it to 0.10 brings AI to 23.7% and READMEs to 18.5%. READMEs written by people line up fragments, which puts them close to AI documents.
+
+The AI sample is also thin: 62 documents once non-English ones are removed, and 38 with at least 20 later sentences.
+
+### Consequences
+
+The English `brief` shows English measurements for the explanatory doctypes, and not for READMEs or procedures.
+
+A table of the measurements was added to the English Writing chapter. The English sentence-opening linkage was recorded under `[rejected]` in `corpus/baselines.toml`. Collecting English AI documents again with the document types matched would justify another look.

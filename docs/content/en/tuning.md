@@ -132,7 +132,9 @@ A passing run requires no errors and no warnings. Reference indicators such as t
 
 ### Do not minimize metrics as a goal
 
-Lowering the kango ratio to zero by substituting native verbs degraded prose quality. To bring that ratio down, rely on established loanwords and avoid consecutive kango nouns. D-27 in [Decisions](decisions.md) records that outcome.
+Lowering the kango ratio to zero by substituting native verbs degraded prose quality. To bring that ratio down, rely on established loanwords rather than native verbs. D-27 in [Decisions](decisions.md) records that outcome.
+
+The same happens with examples and restatements. Adding sentences in order to reach a share of examples only adds sentences the reader does not need, and the document does not improve.
 
 ### Do not disable checks just to clear warnings
 

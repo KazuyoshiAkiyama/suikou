@@ -42,7 +42,7 @@ Pass arguments to choose a different version or directory.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/KazuyoshiAkiyama/suikou/main/install.sh \
-  | sh -s -- --version v0.4.0 --dir ~/bin
+  | sh -s -- --version v0.5.0 --dir ~/bin
 ```
 
 To read the script before running it, save it first. Piping straight into a shell runs whatever arrives.
@@ -56,7 +56,7 @@ sh install.sh
 The script checks the archive against SHA256SUMS and installs nothing if they disagree. Where the artifacts came from can be verified through GitHub's build provenance.
 
 ```sh
-gh attestation verify suikou-v0.4.0-x86_64-unknown-linux-gnu.tar.xz --repo KazuyoshiAkiyama/suikou
+gh attestation verify suikou-v0.5.0-x86_64-unknown-linux-gnu.tar.xz --repo KazuyoshiAkiyama/suikou
 ```
 
 To install by hand, take an archive from GitHub Releases. Each archive bundles the dictionary, so nothing is downloaded afterwards.

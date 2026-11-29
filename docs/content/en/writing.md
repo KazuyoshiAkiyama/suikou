@@ -68,7 +68,23 @@ The command serves the built site and records the comments a reader places on a 
 
 ## Putting sentences together
 
-The guidance in this chapter rests on measured differences between technical writing by people and by AI. The measurements were taken on Japanese documents; the scripts are in `research/coherence/`, and D-62 to D-65 in the decision record have the reasoning. English has not been measured in the same way, so the numbers below should not be read as English baselines.
+The guidance in this chapter rests on measured differences between technical writing by people and by AI. The measurements were first taken on Japanese documents and then repeated on English ones; the scripts are in `research/coherence/`, and D-62 to D-67 in the decision record have the reasoning. The Japanese examples below illustrate the forms, and the English measurements come first because the same tendencies appear in English.
+
+### What the English measurements show
+
+The English corpora give the same direction as the Japanese ones. AI documents open fewer sentences with a relation word or a word that points back, give fewer examples, and contain more short sentences than human reference writing.
+
+| Measure | Reference docs | Rust RFCs | KEPs | ADRs | READMEs | AI documents |
+|---|---|---|---|---|---|---|
+| Later sentences opening with a relation word | 22.2% | 22.6% | 17.6% | 9.5% | 9.1% | 3.9% |
+| Later sentences opening with a relation word or a word that points back | 38.2% | 46.5% | 40.3% | 29.5% | 18.6% | 13.4% |
+| Examples per thousand words (mean) | 4.10 | 2.71 | 1.17 | 1.64 | 1.43 | 0.70 |
+| Documents with no example | 8.3% | 7.7% | 31.2% | 54.5% | 35.4% | 58.1% |
+| Sentences of eight words or fewer | 9.4% | 8.3% | 9.4% | 9.5% | 16.9% | 17.1% |
+
+In practice this means opening a later sentence with `However`, `For example`, or `As a result` where the relation would otherwise be left to the reader, picking the subject up with `This` or `These`, and keeping the clause that gives a reason instead of cutting the sentence short. Wordy forms such as `in order to` and `there is` are, as in Japanese, rarer in AI documents than in human ones, so removing them is advice for one's own drafts, not a mark of AI writing.
+
+None of this is a `check` rule for English. READMEs written by people sit close to AI documents on every row, so a threshold that caught AI documents would fail human READMEs; D-67 records the firing rates. The guidance is given by `suikou brief --lang en` for the explanatory doctypes.
 
 ### Showing the relation to the previous sentence
 

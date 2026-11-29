@@ -54,7 +54,7 @@ guidance = "漢語の名詞化を「〜すること」等の和語表現に戻�
 value = 0.52
 direction = "above"
 severity = "info"
-guidance = "定着したカタカナ語を使い、漢語の名詞を重ねない。和語の動詞に置き換えてはならない"
+guidance = "定着したカタカナ語を使う。和語の動詞に置き換えてはならない"
 
 [thresholds."en.mattr100"]
 value = 0.71

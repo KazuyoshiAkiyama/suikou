@@ -103,6 +103,8 @@ Count every token whose surface form is `これ`, `それ`, `この`, `その`, 
 
 Human writing ranges from 5.69 to 6.47, while AI output ranges from 1.38 to 3.39. Values below the 4.5 threshold are reported. This finding likewise indicates an absence and relates to zero anaphora in Japanese.
 
+What the shortage means is a repeated noun. Writing `閾値の較正は外れ値境界を使う。閾値の較正はサンプルが少ないと破綻する。` leaves the second sentence without a pointer to the first, whereas `この較正は` lets the reader carry the previous sentence forward.
+
 ### ja.topic_shift_ratio
 
 Among the sentences that follow the first in a paragraph, count those that state a topic whose words do not appear in the preceding sentence, and divide by the number of such sentences. The topic is the noun phrase before the first 係助詞 `は` or `も` in the sentence.
@@ -118,6 +120,8 @@ Centering Theory holds that adjacent sentences in coherent text keep their focus
 Among content words (nouns, verbs, adjectives, adverbs, and adjectival nouns), compute the proportion whose word origin is `漢`. The denominator is the count of content words with origin `和`, `漢`, `外`, or `混`.
 
 Human writing ranges from 0.326 to 0.397, while AI output ranges from 0.455 to 0.519. The threshold is 0.42. Because document type and subject matter affect this ratio, severity stays at info.
+
+This value must not be lowered by swapping in native Japanese verbs; D-27 records that failure. Where the kango ratio does need to come down, use an established loanword: writing `ログ` for `記録` lowers the ratio and leaves the register intact.
 
 ### ja.kanji_ratio
 
@@ -150,6 +154,12 @@ Count case-insensitive occurrences of the phrases below and normalize per thousa
 `like a` / `like the` / `as if` / `as though` / `akin to` / `similar to` / `think of it as` / `imagine` / `analogous to` / `for example` / `for instance`
 
 Human writing ranges from 0.84 to 2.54, while AI output ranges from 0.00 to 0.60. Values below the 0.8 threshold are reported.
+
+**A document of fewer than 1,250 words is not compared against the threshold.** A single marker reaches the threshold of 0.8 at 1000 ÷ 0.8 = 1,250 words. Below that length the outcome is binary, under the threshold with no marker or over it with one, and the metric has too little resolution.
+
+Before the lower bound was introduced, the metric fired on 45% of the reference corpus and 75% of ADRs. With it, the rates fell to 1% and 4%. D-43 records the details.
+
+The lower bound applies when the value is compared with the threshold, not when it is computed, because the density itself can be computed at any length.
 
 AI frequently uses figurative terms without marking the comparison. This metric aligns with the convention of avoiding bare metaphors in favor of explicit similes or concrete examples: stating that a cache behaves like a queue marks the comparison, whereas calling the cache a queue does not.
 
@@ -449,6 +459,25 @@ This rule emits a warning when document headings diverge from an approved plot u
 
 Because plot files are local working drafts kept out of version control, CI pipelines cannot read them.
 This check therefore operates in local development environments and agent loops.
+
+### structure/work-note
+
+This rule detects working context the author left for personal use inside a document meant for readers. Its severity is warning. It looks for four kinds of expression, listed as the patterns in the table below.
+
+Whether it runs depends on the doctype. It is skipped for types marked `work_notes_ok`, which are `design`, `decision`, and `log`, because in those types the options considered and rejected are the very content to convey.
+
+| Pattern | README | Reference (en) | Reference (ja) | Rust RFC | ADR |
+|---|---|---|---|---|---|
+| Options tried | 0.4% | 0.2% | 0.1% | 4.5% | 3.2% |
+| Things found out | 0% | 0.3% | 0.1% | 7.5% | 1.6% |
+| Stage of the work | 0% | 0% | 0.1% | 0% | 0.5% |
+| How it used to be | 0% | 0.3% | 0.3% | 5.0% | 0.5% |
+
+The history of a change was dropped as a candidate. In English, eight of its eleven occurrences were expressions pointing the reader somewhere, and in Japanese it cannot be told apart from an ordinary verb.
+
+To quote one of these expressions as an example, write it as code. Written in plain prose it is detected.
+
+A document that declares no type is not checked, because there is no way to tell whether it is meant for readers. D-40 and D-42 record the reasoning.
 
 ### structure/lead-opener
 

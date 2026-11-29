@@ -176,12 +176,20 @@ fn render_structure(dt: &DocType, lang: Lang) -> String {
                     "\n# Show the line of thought\n\n\
                      Write the path to the conclusion, not only the conclusion. An abstract \
                      claim is followed by an example, and a dense claim by a restatement in \
-                     other words. Across human technical writing, examples account for 8.5% \
-                     to 19.6% of the words that mark a relation; in AI writing the figure is \
-                     0.0%.\n\n\
+                     other words. Human technical writing in English carries 1.2 to 4.1 \
+                     examples per thousand words against 0.7 in AI writing, and more than \
+                     half of AI documents contain none.\n\n\
                      Where operations follow one another, say what the second one is to the \
                      first. Not `Read the config. Run the check.` but `Read the config, which \
                      fixes what the check covers.`\n\n\
+                     From the second sentence of a paragraph on, let the opening show the \
+                     link: a relation word (`However`, `For example`, `As a result`) or a \
+                     word that points back (`This`, `These`, `It`). Such openings make up 19% \
+                     to 47% of later sentences in human documents at the median, against 13% \
+                     in AI documents. Add one only where the relation is not already plain.\n\n\
+                     Do not break the text into short sentences. Sentences of eight words or \
+                     fewer are 8% to 9% of human reference writing and 17% of AI writing. \
+                     Keep the clause that gives the reason or the condition.\n\n\
                      Do not lean on one causal word. Joining everything with the same marker \
                      flattens the prose.\n",
                 );
