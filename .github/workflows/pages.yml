@@ -1,0 +1,55 @@
+# 文書サイトを GitHub Pages へ公開する。
+#
+# 生成器は Zensical である。版を固定する。固定しないと、生成器の更新で
+# 出力が変わったときに原因を切り分けられない。経緯は D-60 にある。
+name: pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同時に走らせない。後から来た方を待たせ、公開の順序を保つ。
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install zensical==0.1.4
+      - run: zensical build
+        working-directory: docs
+      # 図が本文へ展開されていることを確かめる。snippets の設定を落とすと
+      # 取り込みが静かに失敗し、空の figure だけが残る。
+      - name: 図の展開を確認する
+        run: |
+          n=$(grep -c '<svg xmlns' docs/site/ja/design/index.html)
+          echo "設計の章の svg: $n"
+          test "$n" -ge 10
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
