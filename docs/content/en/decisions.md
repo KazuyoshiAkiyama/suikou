@@ -2200,3 +2200,205 @@ The requirement is in `brief` at the balanced and detailed levels. The detailed 
 The `notice` doctype was added, with sections for the license, the third-party material and what is not included. The third exists to place material used only for measurement and never redistributed. Mixing it with what ships leaves the reader unable to tell what the notices apply to.
 
 The candidate is recorded in `[rejected]` in `corpus/baselines.toml`, so the measurement does not have to be repeated when it is proposed again.
+
+## D-62 Sentence linkage and visible reasoning go into the instructions, for explanatory types only
+
+### Context
+
+The owner said the prose "lacked an organic feel" and named two properties: that the logical relation and order between sentences is shown, and that the writer's line of thought is visible in the text.
+
+Four frameworks address the same properties. Gopen and Swan observed that when old information is not placed at the head of a sentence a logical gap opens, and the reader has to assemble the relation unaided. Centering Theory and the entity grid measure local coherence by whether adjacent sentences keep their focus on the same entity. Hyland's metadiscourse classifies the words through which a writer's judgement surfaces. On the Japanese side the norms are Ishiguro's four classes and ten types of connective, and Kinoshita's *Rikakei no Sakubun Gijutsu* (Chuko Shinsho, 1981).
+
+### Decision
+
+No `check` rule is added. The guidance goes into three layers: `brief`, `skills/ja-style/SKILL.md`, and hooks. It applies only to document types that explain a line of reasoning. An `explains_reasoning` flag was added to the type definitions and given to design, decision, overview, and enhancement.
+
+### Rationale
+
+The sharpest difference is in examples. Among relation words, the share that introduces an example is 8.5% in human decision records, 15.1% in procedures, and 19.6% in translation. It is 0.0% in AI documents and 0.8% in this repository's documents.
+
+Restatement points the same way. Its density per thousand characters is 0.06 to 0.11 for human writing, 0.00 for AI, and 0.02 for this repository.
+
+The distribution of words is skewed as well. Per thousand sentences, this repository's documents use `そのため` 12.6 times, three times the 4.1 of human procedures, while `例えば` appears 0.6 times, one twenty-third of the human 13.7. `つまり`, `この場合`, `まず`, and `次に` do not appear at all. The total is sufficient; only the distribution is off.
+
+The firing rate is what rules this out as a rule. Among documents with at least 1000 characters of prose, the share with no example at all is 84.0% for human decision records, 60.0% for procedures, and 25.7% for translation. The share with no restatement is higher still.
+
+Linking through old information is not adopted. Human translation scores highest at 7.4% to 8.0%, and decision records written natively in Japanese score lowest at 2.7%. Omitting the topic is natural in Japanese, so a high linking rate may be a sign of translationese.
+
+Restricting by type also rests on measurement. The density of words showing the writer's reasoning is 0.44 in human decision records and 0.29 in procedures: the more a document recounts how a judgement was reached, the more the judgement surfaces. A procedure is expected to keep a fixed form, where examples and restatements interrupt the steps.
+
+### Consequences
+
+`brief` prints a section on showing the line of reasoning for the explanatory types only. For documents of those types, hooks prompt a check, paragraph by paragraph, for places where an example or a restatement could be added. They make no verdict.
+
+The shortage of examples and the old-information link were recorded under `[rejected]` in `corpus/baselines.toml`.
+
+## D-63 Comma usage divides by document type, and no condensing effect was found
+
+### Context
+
+The owner raised two points. One confirmed that the purpose of relation words is readability and condensation. The other asked whether commas are used differently by people and by AI, as opposed to comparing how many there are.
+
+### Decision
+
+No comma rule is added. The difference in usage is written into `skills/ja-style/SKILL.md` as guidance.
+
+The condensing effect is removed from the guidance, which now says that what relation words provide is a relation the reader can see.
+
+### Rationale
+
+Comma usage can be measured. Classified by the part of speech of the word before the comma, the distribution divides by document type.
+
+| Before the comma | Human translation | Human procedures | Human decision records | AI | suikou itself |
+|---|---|---|---|---|---|
+| Topic (は, も) | 30.3% | 26.8% | 11.0% | 18.5% | 19.2% |
+| Renyo form | 10.6% | 14.5% | 22.3% | 23.4% | 22.6% |
+| Te-form | 5.0% | 4.1% | 2.2% | 1.9% | 2.3% |
+| Conjunction | 3.0% | 2.1% | 1.8% | 0.6% | 2.2% |
+| Adverb | 3.1% | 1.4% | 0.5% | 0.2% | 0.2% |
+
+The lean toward the renyo form cannot serve as a discriminator. AI stands at 23.4%, but human decision records written natively in Japanese stand at 22.3%. The difference comes from the document type, not from the writer.
+
+What does divide by writer is the comma after a sentence-initial conjunction or adverb: 0.5% to 3.4% for human writing against 0.6% and 0.2% for AI. This, however, is the shortage of relation words showing up on the punctuation side, the same phenomenon as D-56 seen from another angle, and gives no ground for a separate rule.
+
+The condensing hypothesis is supported by none of three measurements. Splitting 596 human documents in two by how many relation words they use gives the following.
+
+| Quantity measured | Few relation words (7.1%) | Many relation words (20.0%) |
+|---|---|---|
+| Median sentence length | 49.0 characters | 49.5 characters |
+| Sentences per paragraph | 1.96 | 1.97 |
+| Reuse of a word from the previous sentence | 12.8% | 13.2% |
+
+Nor is there a relation between the share of commas that follow a renyo form and sentence length: 29.6 words on the low side and 28.9 on the high side.
+
+### Consequences
+
+A section on commas was added to `skills/ja-style/SKILL.md`, showing the comma after the topic and after a sentence-initial conjunction.
+
+No statement that relation words shorten prose is made, because adding them for brevity produces no measurable effect. The record exists so that the mistake of D-27 is not repeated with a different metric.
+
+The comma-usage ratios were recorded under `[rejected]` in `corpus/baselines.toml`.
+
+## D-64 AI sentences are short and undeveloped, and the wordiness to condense is in this repository's own documents
+
+### Context
+
+D-63 showed that comma density is the same while usage differs. The owner suggested that something must be standing in for something else, and asked for ways to avoid wordiness and condense prose drawn from general writing guidelines.
+
+### Decision
+
+No rule on sentence construction is added. A condensing procedure goes into `skills/ja-style/SKILL.md` and `brief`, with the target forms narrowed by measurement.
+
+### Rationale
+
+What changes is not the kind of structure but the length of a sentence. Counted by morpheme, AI has 4.07 topics per hundred words, more than any human group. Subordinate clauses stand at 2.37 and adnominal modifiers at 1.29, both overlapping the low end of the human range.
+
+| | Words per sentence | Topics per 100 words | Subordinate clauses per 100 words | Adnominal modifiers per 100 words |
+|---|---|---|---|---|
+| Human translation | 35.0 | 3.14 | 3.26 | 2.29 |
+| Human procedures | 27.7 | 3.14 | 3.03 | 1.70 |
+| Human decision records | 29.6 | 3.34 | 2.64 | 1.28 |
+| AI | 24.1 | 4.07 | 2.37 | 1.29 |
+
+AI sets up a topic and closes the sentence at once. A person sets up a topic, develops it with subordinate clauses and adnominal modifiers, and places commas there. The difference in comma usage is this difference showing up in punctuation. It also agrees with the finding of D-54 that sentence length does not move under instruction.
+
+Candidates for wordiness were taken from the hidden verbs of plainlanguage.gov: turning a verb into a noun calls for a light verb to hold it up. In Japanese this is the relation between `検査を行う` and `検査する`.
+
+| Candidate (per 10,000 characters) | Human procedures | AI | This repository |
+|---|---|---|---|
+| Light verb (を行う) | 1.47 | 0.34 | 2.06 |
+| という | 3.74 | 1.78 | 7.13 |
+| に関する, に対する | 2.12 | 0.29 | 4.41 |
+| において, における | 1.39 | 0.24 | 3.38 |
+
+AI uses fewer of every candidate than people do. The premise that AI prose is wordy does not hold for these forms; it is the other face of short sentences.
+
+The documents with the excess are this repository's: 1.4 times the human rate for light verbs, 1.9 times for `という`, 2.1 times for `に関する`, and 2.4 times for `において`.
+
+### Consequences
+
+No rule is added. The forms occur often enough in human documents that any threshold would fire on them.
+
+The guidance separates condensing from compressing. Condensing removes the words that only prop a sentence up; compressing packs meaning into a single word. The latter breeds coined terms and is not adopted.
+
+Mechanical replacement is ruled out. Changing `実験において観測された` to `実験で観測された` brings the sense of place forward, so each case is read and judged on its own.
+
+## D-65 Topic shift is adopted as a metric
+
+### Context
+
+D-64 showed that AI sentences carry more topics per word and are short. The owner suggested that the number of topics might bear on the flow of thought. The question examined was not the number of topics but what the topics refer to.
+
+### Decision
+
+`ja.topic_shift_ratio` is adopted: among the second and later sentences of a paragraph, the share that state a topic whose word does not appear in the previous sentence. The threshold is 0.40 and the severity is warning.
+
+### Rationale
+
+Centering Theory holds that in coherent text adjacent sentences keep their focus on the same entity. In Japanese the binding particle marks the topic, and a continuing topic is omitted. A sentence that states a topic without a link to the previous sentence was counted as an abrupt change of focus.
+
+Measured per document, the ratio separates human and AI writing.
+
+| | Median |
+|---|---|
+| Human translation | 21.9% |
+| Human procedures | 20.8% |
+| Human translation (Kubernetes) | 23.8% |
+| Human decision records | 25.7% |
+| AI | 31.1% |
+
+The firing rates by threshold are as follows.
+
+| Threshold | 590 human documents | 56 AI documents |
+|---|---|---|
+| 0.30 | 18.8% | 53.6% |
+| 0.35 | 8.0% | 44.6% |
+| 0.40 | 4.2% | 35.7% |
+
+0.40 is adopted. Firing on human documents stays at 4.2%, lower than any metric already in use; `ja.prose_ratio` fires on 29.0% of human documents.
+
+The metric is independent of demonstrative density. Dividing the 590 human documents into three by demonstrative density leaves the share of abrupt shifts unchanged at 28.6%, 30.5%, and 29.3%. `ja.demonstrative_per_1k` does not capture this property.
+
+### How the false positives were removed
+
+The first implementation mistook the end of a conditional clause for a topic. Counting `場合` in `判断した場合は戻る` as a topic turns every sentence with a conditional clause into a shift. Formal nouns were excluded from topics.
+
+Words that point back were misread too. `この検証は` and `前者は` point back by definition, and they are now counted as linked.
+
+A further error extracted a suffix alone, taking `さ` from `適切さは`. A topic is dropped only when it consists of a single one-character element.
+
+Across these fixes the gap between AI and human writing narrowed from 1.24 times to 1.16 times. The false positives had been inflating the difference.
+
+### Consequences
+
+The metric is computed only in a build that includes the dictionary, and not for a document with fewer than 20 second-or-later sentences.
+
+Every document in this repository falls below the threshold. Their median is 34.9%, higher than human writing but short of firing.
+
+## D-66 The renyo guidance now asks for the relation to be restored after a split
+
+### Context
+
+After the official documents were rewritten under the guidance of D-62 to D-65, the owner said that the design chapter had got worse and asked that reducing the amount of text not be made a goal.
+
+Measuring before and after the rewrite confirmed it.
+
+| Document | Mean sentence length, before | After | Sentences of 20 characters or fewer, before | After |
+|---|---|---|---|---|
+| Design | 41.1 | 32.1 | 11.8% | 21.5% |
+| Writing | 42.5 | 30.3 | 6.0% | 25.1% |
+| Tuning | 40.6 | 31.1 | 5.6% | 15.3% |
+
+There were two causes. One was that the guidance for `ja.renyo_per_1k` read "reduce renyo joins and split the sentence", asking for the split alone. Splitting at the full stop on that instruction removes the order and causation the original sentence carried and leaves a run of short sentences. As D-64 showed, short sentences are a mark of AI writing, and the median in human documents is about 49 characters. The other cause was that, while fixing outdated passages, whole sections such as the implementation plan and the settled decisions were deleted without checking their content.
+
+### Decision
+
+The guidance for `ja.renyo_per_1k` is changed to "reduce renyo joins; where a sentence is split, restore the relation between the sentences with a subordinate clause or a relation word".
+
+A section on avoiding over-splitting is added to `skills/ja-style/SKILL.md` and a section on rewriting to `skills/suikou/SKILL.md`, giving the step of comparing the amount of prose and the mean sentence length before and after a rewrite.
+
+A lower bound on sentence length does not become a metric. The share of short sentences moves widely with document type, so it cannot become a rule until its firing rate on human documents has been measured.
+
+### Consequences
+
+The official documents were returned to the text that preceded the rewrite, and only the outdated passages were corrected and the content of D-62 to D-65 added. After that, the mean sentence length is 43.3 characters for Design, 40.5 for Writing, and 41.8 for Tuning, and the share of sentences of 20 characters or fewer is back at its earlier level.

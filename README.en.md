@@ -2,7 +2,7 @@
 
 suikou is a linter and authoring harness for Japanese and English technical documentation.
 
-Technical documentation produced by generative AI exhibits recurring issues beyond vocabulary selection: frequent figurative language, repetitive sentence endings, awkward clause transitions, and excessive detail that complicates maintenance. suikou detects these patterns and helps revise the text into maintainable documentation.
+Technical documentation produced by generative AI exhibits recurring issues beyond vocabulary selection. In a section built entirely out of bullet points, for example, nothing in the text says how the items relate to one another. Topics also change from sentence to sentence, so that each sentence is correct while the thinking never advances from one to the next. suikou detects these patterns and helps revise the text into documentation whose reasoning a reader can follow and which stays maintainable.
 
 [日本語](README.md) · [Documentation](https://kazuyoshiakiyama.github.io/suikou/en/)
 
@@ -19,6 +19,12 @@ Threshold measurements are stored in `corpus/baselines.toml`. Evaluated metrics 
 Line- and sentence-level checks evaluate binary conditions and report an exact source position. Document-wide checks measure properties across the full file without a source position, because most of them identify omitted elements that have no specific location.
 
 This separation enables resolving all findings in one run and one edit. Positional findings specify where to make changes, while document-wide guidance specifies how to revise the text. Producing both outputs together removes the need for separate lint-and-fix passes per layer.
+
+### Guidance before writing, a prompt right after, a check at the end
+
+The mechanism is divided into three layers by how strongly each one asks. `brief` and the skills give guidance before writing, hooks prompt a check of each paragraph's intent right after a write, and `check` gives the verdict on what was written. A verdict alone does not improve a document, so the aim is a first draft that is already good, with the check left to make small corrections.
+
+The layers are separate because the requirements differ in nature. If the requirement that later sentences of a paragraph show their relation to the previous one were a condition for failing, 84% of two-sentence paragraphs in professional Japanese translation would fail it. That requirement is therefore returned by the hook as a prompt, and `check` handles only what can be decided as yes or no.
 
 ### Maintainability rules independent of AI style
 
@@ -96,10 +102,16 @@ Generate model instructions for the selected document type so that each section'
 suikou brief --doctype howto --lang en
 ```
 
-Run checks against the drafted document.
+Run checks against the drafted document. The report consists of guidance derived from the document as a whole and of individual findings with positions, so read both and apply the fixes in one pass.
 
 ```sh
 suikou check docs/guide.md
+```
+
+With Claude Code, registering the hook prompts a check of paragraph intent right after a Markdown file is written. The following command prints the JSON to register.
+
+```sh
+suikou hook config
 ```
 
 To review a built site, use `review`. Reading the page in a browser, you attach comments to a word, a line, or a block, and each one is resolved to a position in the source and recorded under `.suikou/review/`. The source is never rewritten.
@@ -109,7 +121,7 @@ suikou review docs/site --content docs/content
 suikou review --list --content docs/content
 ```
 
-Uncommitted changes are shown in red. Pass a base such as `--since v0.4.0` to highlight what changed since that revision.
+Uncommitted changes are shown in red, and hovering over red text shows what stood there before. Pass a base such as `--since v0.4.0` to highlight what changed since that revision.
 
 `suikou mcp` launches an MCP server communicating via JSON-RPC 2.0 over stdio and supporting `initialize`, `tools/list`, and `tools/call`. By exposing `check` and `brief` as tools, it enables MCP-compatible agents to invoke the same evaluation logic as the CLI without parsing terminal output.
 
@@ -123,21 +135,25 @@ See the [documentation](https://kazuyoshiakiyama.github.io/suikou/en/) for compl
 
 ## Documentation
 
-Project documentation is stored in `docs/`, built with Zensical, and ships both English and Japanese from a single build. The cover page is the entry point to each language.
+The documentation is published at <https://kazuyoshiakiyama.github.io/suikou/>. The cover page is the entry point to each language, and both the English and the Japanese editions can be read there.
+
+| Page | Overview |
+|---|---|
+| [Writing](https://kazuyoshiakiyama.github.io/suikou/en/writing/) | The writing workflow, how sentences are put together, word selection, and README structure |
+| [Tuning](https://kazuyoshiakiyama.github.io/suikou/en/tuning/) | Deriving thresholds again from measurements of your own documents |
+| [Design](https://kazuyoshiakiyama.github.io/suikou/en/design/) | Overall architecture, the Japanese-language background, and the measurements supporting it |
+| [Metrics](https://kazuyoshiakiyama.github.io/suikou/en/metrics/) | Formal definitions of every metric and rule |
+| [Development](https://kazuyoshiakiyama.github.io/suikou/en/development/) | Build procedures and the invariants to keep |
+| [Decisions](https://kazuyoshiakiyama.github.io/suikou/en/decisions/) | Rationale for each design decision |
+| [License](https://kazuyoshiakiyama.github.io/suikou/en/license/) | Terms of distribution and third-party material |
+
+The sources are under `docs/content/` and build with Zensical. To read them locally, run the following.
 
 ```sh
 cd docs && zensical serve
 ```
 
-| Page | Overview |
-|---|---|
-| design | Overall architecture and the empirical measurements supporting it |
-| metrics | Formal definitions of every metric for porting to other implementations |
-| decisions | Rationale for each design decision |
-| writing | Conventions for word choice and README layout |
-| development | Repository structure, build procedures, version pinning, and tokenizer handling |
-
-Project constraints are documented in `CLAUDE.md`, and the sequence of work is tracked in `TASKS.md`.
+Agent skills are under `skills/`: `suikou` covers usage, `ja-style` covers Japanese style, and `figures` covers the conventions for figures.
 
 ## Status
 

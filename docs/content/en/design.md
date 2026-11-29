@@ -17,7 +17,9 @@ Generative AI introduces habits into technical documentation that extend beyond 
 
 Consider a section built entirely out of bullet points. Each item may be correct, yet nothing in the text says how the items relate to one another, so the reader has to work that out alone. Existing tools check only word lists or notation rules and miss this kind of absence.
 
-Put another way, what has to be detected is not a word but whether the document was written for a reader.
+The same absence shows in how topics move. AI prose sets up a topic, closes the sentence at once, and opens the next sentence on a different topic, so each sentence is correct on its own while the thinking never advances from one sentence to the next. Human writing keeps one subject in view and develops it.
+
+Put another way, what has to be detected is not a word but whether a reader can follow the line of thought.
 
 ## Scope
 
@@ -113,7 +115,7 @@ The tool does not evaluate one layer at a time or ask a model to fix separate re
 
 ## Empirical basis of the design
 
-Every rule derives from corpus measurements or a published standard rather than intuition. Intuitive assumptions about prose style fail most of the time once tested empirically, a conclusion reached independently in translationese research and studies of AI-generated text.
+Every rule derives from corpus measurements or a published standard rather than intuition. Intuitive assumptions about prose style fail most of the time once tested empirically. For example, the claim that AI sentences are uniform in length is widely repeated, yet the coefficient of variation of sentence length could not be told apart from human translation. Translationese research and studies of AI-generated text reached this conclusion independently.
 
 <figure class="en">
 --8<-- "en/rule-gate.drawio.svg"
@@ -158,6 +160,8 @@ Every condition began in a fresh chat session with memory and custom instruction
 
 Among all evaluated features, the ratio of renyo to te-form separates human and AI writing most clearly. The te-form aligns more closely with spoken Japanese and integrates clauses into a unified statement, whereas the renyo form belongs to written style and coordinates clauses side by side; AI strongly favors the renyo form. This pattern corresponds to the excess of participial clauses noted in English, and Minami's subordinate-clause hierarchy links the two languages.
 
+Topic shift measures the link between sentences directly. Among the second and later sentences of a paragraph that state a topic, it counts the share whose topic has no link to the previous sentence. Human documents have a median of 0.208 to 0.257 against 0.311 for AI documents, because AI prose keeps promoting subjects that the previous sentence never mentioned.
+
 Demonstratives and formal nouns require careful handling because AI generates **fewer** of them than human authors do. A finding about absent elements cannot be attached to a specific source position.
 
 ### Rejected metrics
@@ -165,6 +169,10 @@ Demonstratives and formal nouns require careful handling because AI generates **
 The coefficient of variation of sentence length could not be distinguished from translated Japanese. Loanword ratio, the construction pairing a sahen noun with `を` and `する`, and comma density all overlapped with the human range.
 
 In English, participial clauses and nominalization overlapped with the human range as well. The 5.3 effect size reported in prior work did not replicate under this setup, likely due to experimental design: earlier studies supplied human text and requested a continuation, whereas this evaluation requested complete documents written from scratch. **Effect sizes from earlier studies must not be transferred across different tasks.**
+
+Commas differ in use rather than in density. Human documents place most commas directly after the topic, whereas AI documents place them after a renyo form. Because the difference also moves with the document type, it is not a metric of its own; the renyo metrics and topic shift carry that role instead. D-63 in the decision record has the details.
+
+The hypothesis that more relation words make prose shorter did not hold either. Across 596 human documents, those with many relation words and those with few had median sentence lengths of 49.0 and 49.5 characters. What these words provide is not brevity but a relation the reader can see.
 
 ### Formatting suppression experiment
 
@@ -303,9 +311,26 @@ Stability reflects how reliably a metric remains separated across different docu
 | M6 | Word depends on a point in time | Binary | Google timeless documentation |
 | M7 | Trailing enumeration | Binary | Google timeless documentation |
 
-M-group rules target document maintainability rather than AI-specific style. Because these issues predate generative AI, the rules do not become obsolete as models change.
+M-group rules target document maintainability rather than AI-specific style. The rule against stating the number of items in prose, for example, keeps the text from going wrong when an item is added, and that has nothing to do with whether a person or a model wrote it. Because these issues predate generative AI, the rules do not become obsolete as models change.
 
 This layer must never be calibrated to corpus averages. Among the reference corpora, only the AWS S3 user guide writes list lead-ins properly, whereas the Linux kernel contains 105 incomplete lead-ins against 16 complete ones. Matching the human average would render this layer ineffective.
+
+### Structure rules
+
+Structure rules check a document against its declared type: which sections exist, what order they come in, and how paragraphs are bounded. Types are divided by what the reader is trying to do, so that `design` covers a proposal and its design, `howto` covers a procedure, and `reference` covers definitions. `suikou doctype` prints the list of types and the questions that select one.
+
+| Rule | What it detects | Severity |
+|---|---|---|
+| `structure/missing-section` | A section the type requires has no matching heading | error |
+| `structure/section-order` | Sections are not in the order the type recommends | warning |
+| `structure/long-paragraph` | A paragraph runs past six sentences | warning |
+| `structure/lead-opener` | The lead opens with a generality, the author's history, or a statement of purpose | warning |
+| `structure/work-note` | The author's working notes appear in a document meant for readers | warning |
+| `structure/plot-mismatch` | The headings differ from the plot written before drafting | warning |
+
+Structure rules do not depend on the language, because section layout and paragraph boundaries are properties of the document's logic rather than of its vocabulary. Measurement agrees: paragraphs of seven or more sentences make up 0.27% of professional English documents and 0.59% of professional Japanese ones, the same order of magnitude across languages.
+
+A document that declares no type receives no type-dependent rule, so that an undeclared document never starts failing because a rule was added later.
 
 ### N group: conventional rules rarely triggered by AI
 
@@ -334,7 +359,9 @@ The machinery divides into three layers by how strongly each one asks. Judging a
 | hooks | Advised | Requirements with a known position but no ground for a verdict |
 | `check` | Required | Requirements decidable as yes or no without consulting intent |
 
-How strongly a layer asks matches the nature of what it asks for. Put a requirement that needs judgement into `check` as an error and human writing fails it. Put a requirement decidable as yes or no into the optional layer and nobody follows it.
+How strongly a layer asks matches the nature of what it asks for. Put a requirement that needs judgement into `check` as an error and human writing fails it. Put a requirement decidable as yes or no into the optional layer, conversely, and nobody follows it.
+
+The requirement that the second and later sentences of a paragraph show their relation to the previous one sits in the hooks layer for this reason. Even in professional Japanese translation, 84% of two-sentence paragraphs carry no relation word, so treating the absence as a failure would fire on nearly all human writing. The hook therefore makes no verdict: it returns the positions of the paragraphs and prompts a check of their intent.
 
 ### Separation of responsibilities
 
@@ -345,19 +372,19 @@ Components divide according to who consumes the output.
 <figcaption>Where the dictionary dependency stops. Rules and metrics see only the Morphology trait. The boundary exists so that a build without a dictionary can still exercise the core.</figcaption>
 </figure>
 
-Human writers and editors invoke textlint directly for positional rules, where exact locations matter and incremental runs remain fast.
+For writers working in an editor there is a textlint preset. It covers the positional rules M1 to M7, where showing the exact location matters and incremental runs stay fast.
 
-Agents and CI jobs invoke the `suikou` front end, which computes document-wide metrics, builds the unified report, and manages token budgets.
+Agents and CI jobs invoke `suikou`, which handles the positional rules, the document-wide metrics, the unified report, and the size of the output together.
 
 ```
 suikou
-├─ textlint --format json      Positional rules, M1 to M7 plus three presets
+├─ Positional rules            M1 to M7, structure, register, glossary
 ├─ Document analyzer           D1 to D10
 ├─ Merge and build guidance
 └─ Output: Markdown / JSON / MCP
 ```
 
-Implementing positional checks as textlint rules allows editors such as NeoVim to use them standalone. Because `suikou` calls that same textlint rule set, no logic is implemented twice.
+`suikou` never starts textlint. The positional rules are implemented in Rust as well, so `check` runs every rule on a machine without Node.js. Because the two implementations are independent, golden tests confirm that they report the same number of findings for the same input.
 
 ### Implementation languages
 
@@ -373,26 +400,26 @@ Implementation therefore divides into a validated tier and an exploratory tier.
 
 A metric moves from the exploratory tier to the validated tier only after validation confirms its reliability.
 
-Nominalization and modifier stacking retain value as model-dependent metrics. If either enters production, a resident Python sidecar communicating via newline-delimited JSON on standard input and output will load the model once; this path is opt-in and off by default.
+### Startup time
 
-### Performance
+`suikou` is expected to be started from Claude Code hooks on every Write and Edit. Startup overhead dominates that usage, so a resident process would be needed if loading the dictionary were slow.
 
-The intended workflow triggers the tool from Claude Code hooks on every Write and Edit operation. Because startup latency dominates that usage, zero-copy reading of the UniDic dictionary and a resident daemon mode were both considered.
-
-In a release build, loading the embedded dictionary takes 0.7 milliseconds. That measurement does not justify building a resident mode solely for dictionary loading.
+Measured in a release build, loading the embedded dictionary takes 0.7 milliseconds and `check` starts within a few milliseconds. On those numbers no resident process is provided. D-25 in the decision record has the details.
 
 ## CLI reference
 
 | Command | Role |
 |---|---|
-| `suikou brief [--profile P] [--lang L]` | Print prompt constraints for generation |
+| `suikou doctype` | Print the questions that select a document type, and the list of types |
+| `suikou plot <path> --doctype T` | Write the plot into `.suikou/plans/` before drafting |
+| `suikou brief [--doctype T] [--lang L]` | Print the guidance and constraints to read before writing |
 | `suikou check <path>` | Output positional findings and document metrics together |
+| `suikou hook post-tool-use` | Return, right after a write, the paragraphs whose intent should be checked |
+| `suikou review <built> --content <dir>` | Serve a built site, resolve the comments placed on it to positions in the source, and record them |
 | `suikou baseline <glob>` | Calibrate thresholds from a corpus and write a profile |
 | `suikou terms <glob>` | Extract a glossary and allowlist from a set of documents |
-| `suikou selftest` | Verify the identity and integrity of the installed binary |
 | `suikou mcp` | Run as an MCP server |
-| `suikou plot <path> --doctype T` | Write document structure into `.suikou/plans/` before drafting |
-| `suikou review <built> --content <dir>` | Serve a built site, resolve the comments placed on it to positions in the source, and record them |
+| `suikou selftest` | Verify that the installed binary behaves as expected |
 
 The `review` command serves a built site so that a reader can place comments on it in a browser. It never writes to the source. Comments land in `.suikou/review/<date-time>.toml`, and the edits are made by a generative model and a person.
 
@@ -411,15 +438,19 @@ The `check` command accepts the main options listed below.
 
 - `--format md|json|text` selects the output format, with md as the default.
 - `--lang auto|ja|en` sets the target language, with auto as the default.
-- `--profile oss|service|reference|tutorial|<path>` selects the threshold set.
+- `--profile oss|service|<path>` selects the threshold set, with oss as the default.
 - `--budget <tokens>` caps the report size in tokens.
 - `--quiet` suppresses output and returns only the exit code.
 
+The exit code is 1 only when an error is present and stays 0 while warnings remain, so pass or fail is judged from the number of findings rather than from the exit code.
+
 ### Output of brief
 
-Only the formatting layer and the maintainability layer are emitted by brief. Vocabulary and sentence-structure metrics such as MATTR and the renyo ratio are excluded.
+brief emits only the requirements that measurement showed an instruction given before writing can move: formatting constraints, maintainability constraints, word choice, and relation words. Metrics that no instruction moves, such as MATTR and the kango ratio, are left out.
 
 The formatting experiment showed that prompt instructions eliminate formatting artifacts completely while leaving vocabulary and syntax unchanged. Placing ineffective constraints in a prompt wastes tokens and risks over-correction.
+
+With `--doctype`, the questions each section answers and the guidance on how to write come before the list of prohibitions, because prohibitions alone tell a writer what to avoid without settling what to write. For the design, decision, and overview types a section on showing the line of reasoning is added, asking for an example after an abstract claim and a restatement after a dense one. Its ground is a measurement: in human technical writing 8.5% to 19.6% of relation words introduce an example, against 0.0% in AI writing.
 
 Maintainability instructions require different lengths depending on rule type. Structural rules are stated concisely, whereas time-dependent words must be listed explicitly. Rules that never trigger without prompting are excluded from brief.
 
@@ -433,7 +464,14 @@ Maintainability instructions require different lengths depending on rule type. S
 | M3, numbered headings | Omitted |
 | M4, hand-written numbers | Omitted |
 
-Because a short instruction reduces output length, the profile exposes detail level as a setting so callers can select what fits the task.
+Because a short instruction reduces output length, the detail level of brief can be selected to fit the task.
+
+### Checking intent from the hook
+
+Registering `suikou hook post-tool-use` under `PostToolUse` in `.claude/settings.json` returns, right after a Markdown file is written, the positions of the paragraphs that hold more than one sentence. `suikou hook config` prints the JSON to register.
+
+The hook makes no verdict. It lists the paragraphs and prompts a check of whether each later sentence is a condition, a reason, a consequence, or an example with respect to the one before it. For document types meant to explain, it also prompts a check for places where an example or a restatement could be added. Only the range just written is covered: the hook looks for the `new_string` of `Edit` and the `content` of `Write` in the body and handles those lines alone.
+
 ## Output format
 
 <figure class="en">
@@ -445,24 +483,27 @@ Because a short instruction reduces output length, the profile exposes detail le
 
 ```json
 {
-  "document": [
-    {
-      "metric": "ja.renyo_te_ratio",
-      "value": 15.94,
-      "threshold": 3.0,
-      "direction": "above",
-      "guidance": "..."
-    }
-  ],
-  "local": [
-    {
-      "ruleId": "maint/list-lead-in",
-      "severity": "error",
-      "message": "...",
-      "positions": [{ "line": 12, "column": 1, "text": "..." }],
-      "truncated": 0
-    }
-  ]
+  "docs/guide.md": {
+    "document": [
+      {
+        "metric": "ja.renyo_te_ratio",
+        "value": 15.94,
+        "threshold": 3.0,
+        "direction": "above",
+        "severity": "warning",
+        "guidance": "..."
+      }
+    ],
+    "local": [
+      {
+        "rule_id": "maint/list-lead-in",
+        "severity": "error",
+        "message": "...",
+        "positions": [{ "line": 12, "column": 1, "text": "..." }],
+        "truncated": 0
+      }
+    ]
+  }
 }
 ```
 
@@ -492,16 +533,16 @@ Minimizing token usage is the primary formatting constraint, so reports follow t
 
 ### Mapping metrics to guidance
 
-Raw numerical values do not tell a model how to revise text, so every metric maps to an actionable editing instruction. For example, a high kango ratio produces an instruction to rewrite kango compounds using native Japanese verbs.
+Raw numerical values do not tell a model how to revise text. Being told that the renyo ratio is 5.3 settles no next action, whereas being told to split the clauses joined by a renyo form and restore the relation between them does. Every metric over its threshold is therefore turned into an editing instruction.
 
 | Metric | Resulting instruction |
 |---|---|
 | D1, high MATTR | Refer to each concept with one consistent term instead of varying wording |
 | D2, low prose ratio | Convert bullet lists back into continuous prose |
-| D3 and D4, frequent renyo | Split long clauses or replace them with the te-form |
+| D3 and D4, frequent renyo | Reduce renyo joins; where a sentence is split, restore the relation with a subordinate clause or a relation word |
 | D5, few formal nouns | Replace nominalized kango with native phrasing |
 | D6, few demonstratives | Connect paragraphs using demonstratives rather than repeating nouns |
-| D7, high kango ratio | Use established loanwords instead of chaining kango nouns |
+| D7, high kango ratio | Use established loanwords; do not swap in native Japanese verbs |
 | D8, excessive lists | Convert bullet lists back into continuous prose |
 | D9, few simile markers | Mark comparisons explicitly as similes or examples |
 | D10, topics shift without a link | Drop the topic to carry it over, or pick it up with a word from the previous sentence |
@@ -511,12 +552,10 @@ Raw numerical values do not tell a model how to revise text, so every metric map
 | Severity | Scope | Rationale |
 |---|---|---|
 | error | Maintainability layer (M1 to M7) | Clear violation of an objective standard |
-| warning | D metric exceeding its threshold | Thresholds include margin and vary with context |
+| warning | D metric exceeding its threshold; most structure, register, and glossary rules | Thresholds include margin and vary with context |
 | info | Model-dependent metrics, word lists, exploratory metrics | Advisory; some entries lose relevance over time |
 
 Maintainability takes precedence over AI style because maintainability violations break an explicit written standard, whereas AI style findings depend on statistical thresholds.
-
-Which severity levels cause a hook to reject an edit is configurable.
 
 ## Rule design
 
@@ -551,6 +590,14 @@ Similes and worked examples are permitted under a single condition derived from 
 
 No static allowlist ships with the tool. Instead, `suikou terms` generates the allowlist from the target project's own documents. Because terminology varies across projects, building the list locally prevents a fixed word list from becoming outdated.
 
+### Topic shift (D10)
+
+Topic shift is the share of sentences whose topic has no link to the previous sentence, among the second and later sentences of a paragraph that state a topic. The topic is the noun phrase directly before the first binding particle `は` or `も` in the sentence.
+
+A topic counts as linked when its word appears in the previous sentence, or when it contains a word that points back, such as `この`, `その`, or `前者`. A sentence that states no topic is not counted: in Japanese a continuing topic is naturally omitted, and the omission shows that the link holds. Formal nouns such as `場合` and `とき` are not counted as topics either. They close a conditional clause rather than name a topic, and counting them raises the value on human writing too.
+
+The threshold is 0.40, at which the metric fires on 4.2% of human documents and 35.7% of AI documents. It is not computed for a document with fewer than 20 such sentences, where a handful of cases would swing the ratio.
+
 ## Authoring harness
 
 <figure class="en">
@@ -577,11 +624,14 @@ Converting a writing restriction into a file-placement rule is the central princ
 
 The authoring sequence proceeds as follows.
 
-1. Include the output of `suikou brief` in the prompt.
-2. Generate both a deliverable document and an accompanying notes file.
-3. Run `suikou check` once and review the combined report.
-4. Apply all required edits in a single pass.
-5. Verify the result with `suikou check --quiet`.
+1. Choose the document type with `suikou doctype`.
+2. Produce the plot with `suikou plot`, state the claim of each section in one line, and get it approved.
+3. Read the output of `suikou brief`, then write the deliverable and its notes file.
+4. Run `suikou check` once and review the combined report.
+5. Apply all required edits in a single pass and verify with `suikou check --quiet`.
+6. Have a person read it through `suikou review`, and apply the comments.
+
+The structure is settled before the prose because a structural problem cannot be repaired by editing sentences. A document that lacks a required section, or that packs several claims into one paragraph, does not improve when its words are replaced.
 
 No rule layer is checked and repaired in isolation. Positional diagnostics identify where edits are required, while guidance derived from document metrics specifies how to revise the text.
 
@@ -589,7 +639,17 @@ No rule layer is checked and repaired in isolation. Positional diagnostics ident
 
 Running `suikou terms` extracts domain terminology from the local documents and writes the results to `.suikou/terms.toml`.
 
-Terms recorded in that file count as established vocabulary and are excluded from metaphor checks. Only figurative terms outside the glossary trigger reports. The same mechanism checks terminology consistency across documents.
+Terms recorded in that file count as established vocabulary and are excluded from metaphor checks. Only figurative terms outside the glossary trigger reports.
+
+Terminology is spread over files with different roles. Mixing material whose grounds differ in one file would make it impossible to tell later which entries rest on measurement and which are a project's own convention.
+
+| File | Role | Rule that reports it |
+|---|---|---|
+| `.suikou/terms.toml` | Established domain terms, excluded from the metaphor and register checks | — |
+| `.suikou/defined.toml` | Names the project has defined | `glossary/defined-name` |
+| `.suikou/glossary.toml` | Spelling and preferred terms, adding to or cancelling the built-in glossary | `glossary/variant` |
+
+Besides spelling, the built-in Japanese glossary covers native verbs that evoke a bodily motion and words whose meaning is broad. It offers `除外する` for `外す` and `検出する` for `拾う`, for example. The selection procedure and its measurements are in [Writing](writing.md).
 
 ## Repository structure
 
@@ -598,7 +658,7 @@ suikou/
 ├─ crates/suikou-core      The analyzer, on lindera-unidic and pulldown-cmark
 ├─ crates/suikou-cli       The CLI and the MCP server
 ├─ packages/               npm, holding the positional textlint rules
-├─ skills/suikou/          SKILL.md
+├─ skills/                 SKILL.md for suikou, ja-style, and figures
 ├─ docs/                   The Zensical documentation site
 ├─ research/               The exploratory tier in Python
 └─ corpus/                 The measurements and the fetch script
@@ -610,10 +670,7 @@ This repository holds the canonical copy of the skill, which a dotfiles setup im
 
 ### Package boundaries
 
-The npm packages are divided by responsibility.
-
-- `textlint-rule-preset-tech-maintainability` contains M1 to M7 for both languages and stands alone because it provides value independent of AI style checking.
-- `textlint-rule-preset-ja-ai-structure` contains the Japanese sentence-level rules.
+There is one npm package, `textlint-rule-preset-tech-maintainability`. It contains M1 to M7 for both languages, and because it provides value independent of AI style checking, it can be used alone where `suikou` is not installed.
 
 ## Relationship to existing open-source tools
 
@@ -633,56 +690,41 @@ The `no-ai-colon-continuation` rule from the ai-writing preset is close in scope
 
 Existing presets were tested against these layers and show no overlap. Although `textlint-rule-preset-ja-technical-writing` limits sentences to 100 characters, AI-generated prose averages 39.2 characters and does not trigger the rule. It also restricts sentences to three commas, whereas AI-generated prose averages 0.95 commas per sentence.
 
-## Implementation roadmap
+## Validation
 
-### Implementation sequence
+### Implementation order and its reasons
 
-Work starts with the maintainability layer. Its rules are binary, require no thresholds, reference explicit standards, and remain useful outside AI style checking. Completing this layer alone produces a practical tool. A subsequent experiment demonstrated that instructions covering this layer achieve near-complete compliance and simultaneously improve document-level metrics, offering the highest return on implementation effort.
+Work started with the maintainability layer. Its rules are binary, require no thresholds, reference explicit standards, and remain useful outside AI style checking. A subsequent experiment demonstrated that instructions covering this layer achieve near-complete compliance and simultaneously improve document-level metrics, which made it the highest return on implementation effort.
 
-Stable Japanese document metrics come next, covering D1, D2, D3, D4, and D6. Among these, the ratio of renyo to te-form separates texts most clearly and can be calculated directly from inflected forms provided by lindera-unidic.
+The stable Japanese document metrics came next, covering D1, D2, D3, D4, and D6. Among these, the ratio of renyo to te-form separates texts most clearly and can be calculated directly from the inflected forms provided by lindera-unidic. D5 and D7 were implemented at info severity, and D10 was added later, after the measurements of how sentences connect.
 
-D5 and D7 follow at info severity. Their thresholds will be reconsidered once human baselines exist for each document type.
+Within the exploratory tier, `jametrics.py`, `enmetrics.py`, and `mcheck.py` act as reference implementations for the metrics. Golden tests verify that the Rust implementation outputs the same values.
 
-English support and the MCP server come last. Resident mode is omitted for the reasons recorded in D-25.
+### Firing rates on human writing
 
-Within the exploratory tier, `jametrics.py`, `enmetrics.py`, and `mcheck.py` act as reference implementations for all metrics. Golden tests verify that the Rust implementation outputs identical values.
+Rules are validated by their firing rate on the human corpus: the Linux kernel, gcc, the Rust Book, Django, AWS, the Japanese Kubernetes site, and the Japanese Vue site.
 
-### Evaluation criteria
+The D group should remain silent on the human corpus. A finding it reports there counts as a false positive, and the threshold or the definition is revisited. Topic shift is a case in point: its first implementation counted the end of a conditional clause as a topic, and removing that false positive narrowed the gap between AI and human writing from 1.24 times to 1.16 times. Skipping the step of reading the sentences that fired would turn a difference made by a bug into the ground for a rule.
 
-False-positive rates are evaluated against the human corpus. Target corpora include the Linux kernel, gcc, the Rust Book, Django, AWS, the Japanese Kubernetes site, and the Japanese Vue site, measuring the number of findings reported as error.
-
-The M group is expected to fire frequently even on human-authored documentation. Incomplete list lead-ins are prevalent in the Linux kernel documentation. Such findings represent legitimate opportunities for improvement rather than false positives. If the report volume proves too high in practice, default severities may require adjustment.
-
-Conversely, the D group should remain silent on the human corpus. Any finding it reports on human-authored text counts as a false positive.
-
-### Expanding the human corpus
-
-The native Japanese corpus leans toward expository books. Because document type substantially alters metric values, native Japanese procedural documentation must be added to the corpus. Promoting D5 and D7 to warning severity depends on collecting those baselines.
-
-## Remaining design questions
-
-The following decisions are deferred until implementation and evaluation are complete.
-
-- Decide whether the skill executes `suikou brief` on each run or embeds its output inside SKILL.md.
-- Decide how the brief's level of detail is represented as a profile setting.
-- Decide how finely thresholds should be partitioned by document type.
-- Decide how to ingest the Japanese AWS and Google documentation into the corpus.
-- Expand the native Japanese corpus.
-
-Choosing the brief's detail level requires a trade-off because shorter instructions reduce output volume. Partitioning thresholds also requires deciding how to detect each document's type. Because the Japanese AWS and Google documentation is not hosted on GitHub, adding it requires an alternative acquisition method. The native Japanese corpus draws on two sources, both of which are expository books.
+The M group fires frequently even on human-authored documentation. Incomplete list lead-ins are prevalent in the Linux kernel documentation, and such findings represent legitimate opportunities for improvement rather than false positives.
 
 ### Settled decisions
 
-Empirical measurements settled the following points, so none of them require reconsideration.
+Empirical measurements settled the following points, so none of them is reopened.
 
-- Thresholds do not split by register.
-- Data collected from a single batched prompt is usable.
-- Structural maintainability rules hold under concise instructions.
-- Document metrics do not belong inside textlint.
-- Resident mode is not built because startup time was measured in milliseconds.
-- Rust is the implementation language.
+- Whether thresholds split by register. They do not; one baseline applies.
+- Whether data collected from a single batched prompt is usable. It is.
+- Whether maintainability instructions are followed. Structural rules hold under a concise instruction, while vocabulary rules need a detailed one.
+- Whether document-wide metrics belong inside textlint. They do not; `suikou` owns them.
+- Whether to run a resident process. No, because startup was measured in milliseconds.
+- Which language to implement in. Rust, with Python restricted to calibration and exploratory search.
+- Whether a shortage of relation words becomes a rule. No, because it fires on 84.0% of human decision records; it stays a prompt from the hook.
 
-Unlike structural rules, vocabulary rules require detailed instructions. The front-end CLI owns document metrics, while Python is restricted to calibration and exploratory search.
+### Open issues
+
+The native Japanese corpus leans toward expository books and draws on two sources only. Because document type substantially alters metric values, native Japanese procedural documentation has to be added. Promoting D5 and D7 to warning severity depends on that expansion.
+
+The Japanese AWS and Google documentation is not hosted on GitHub, so adding it requires working out how to acquire it first. No counterpart of topic shift has been measured for English, which leaves English with fewer document metrics than Japanese.
 
 ## References
 

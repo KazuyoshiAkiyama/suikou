@@ -1,5 +1,5 @@
 ---
-title: "Metric definitions"
+title: "Metrics"
 doctype: "reference"
 ---
 
@@ -84,6 +84,8 @@ Count every conjunctive particle whose surface form is `て` or `で` and is imm
 Divide `renyo_per_1k` by `te_per_1k`. If the denominator falls below 0.05, omit the ratio rather than reporting it.
 
 Native Japanese human text measures 2.00, translated Japanese measures 1.79, and AI output ranges from 3.62 to 15.94. The threshold is 3.0.
+
+The guidance printed when the threshold is exceeded does not ask for a split alone. Splitting a sentence at a renyo join and stopping there removes the order and causation the original sentence carried and leaves a run of short sentences, so the guidance goes as far as restoring the relation with a subordinate clause or a relation word. D-66 records why.
 
 Among all metrics, this ratio produces the clearest separation between human and AI writing. The te-form reflects spoken usage and connects clauses into a single unit, whereas the renyo form reflects written usage and coordinates clauses in parallel. AI favors the renyo form, corresponding to its overuse of participial clauses in English.
 
@@ -353,6 +355,7 @@ Only `readme` includes this attribute, as documented in D-46.
 | `log` | Record log of decisions, tasks, or changes |
 | `readme` | Project README whose opening paragraph states what the subject is |
 | `overview` | Entry-point document whose opening states what the subject is |
+| `notice` | Notice of third-party material, separating the project's own terms, the work of others, and what is not distributed |
 
 Running `suikou doctype` prints a decision tree of at most two questions for selecting a doctype.
 Because CI jobs and agents invoke it directly, the command prints the tree without prompting interactively.
@@ -597,12 +600,17 @@ With no configuration file present the rule reports nothing.
 
 This rule emits a warning when a spelling diverges from the canonical form defined in the glossary.
 
-It checks orthographic variants, normalizing `サーバ` to `サーバー`, as well as multi-character calques, normalizing `根因` to `根本原因`.
+It checks the following.
 
-Vocabulary selection belongs to `register/prefer-katakana`, preventing two rules from flagging the same location and forcing the reader to inspect duplicate diagnostics.
+- Orthographic variants, normalizing `サーバ` to `サーバー`.
+- Multi-character calques, normalizing `根因` to `根本原因`.
+- Preferred terms: for native verbs that evoke a bodily motion and for words whose meaning is broad, it offers the term to use, such as `除外する` for `外す` and `採用する` for `採る`.
 
-One-character calques are excluded.
-Substring matching would match `題` inside `問題`, a distinction that requires morphological analysis, which `prefer-katakana` performs.
+Preferred terms share a rule with spelling because both can be expressed as a table of which string to write for one thing. Their grounds differ, however, so the glossary file keeps them apart as `[[term]]` and `[[orthography]]`. The selection procedure and its measurements are in [Writing](writing.md).
+
+The choice between a Sino-Japanese word and a loanword belongs to `register/prefer-katakana`, which prevents two rules from flagging the same location and forcing the reader to inspect duplicate diagnostics.
+
+A one-character kanji entry is not checked by default, because substring matching would match `題` inside `問題`. Only an entry marked `single_kanji = true` is checked, and then only where the characters on both sides are neither kanji nor katakana, that is, where it is not part of a compound. In the built-in glossary this applies to `語`: the rule offers `単語` for `語` standing alone and leaves the `語` inside `漢語` or `語彙` untouched.
 
 The rule inspects prose and list bodies while skipping headings and code.
 Because it requires no dictionary, it runs even in builds compiled without one.

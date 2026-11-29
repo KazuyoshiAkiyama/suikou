@@ -3,9 +3,126 @@ title: "Writing"
 doctype: "reference"
 ---
 
-This reference defines the standards and procedures for authoring documentation with suikou, covering word selection, README structure, and prompts provided to language models.
+This reference defines the standards and procedures for authoring documentation with suikou, covering the writing workflow, how sentences are put together, word selection, and README structure.
 
 Architecture details and fixed invariants appear in [Development](development.md). Threshold calibration for custom repositories appears in [Tuning](tuning.md).
+
+## Writing workflow
+
+A document is written in a fixed order: settle the structure, write the prose, and check once at the end. Keeping to that order gets the structure right in the first draft, which leaves the check with only small corrections to make.
+
+### Choosing the document type
+
+The first step is to choose a type. Types are divided by what the reader is trying to do, and answering at most two of the questions printed by the following command selects one.
+
+```sh
+suikou doctype          # the questions and the list of types
+suikou doctype --list   # the list of types only
+```
+
+A reader who wants to carry out a task step by step is served by `howto`, for example, and a reader who wants to understand why a design was chosen is served by `design`.
+
+Markdown pages under `docs/content/` specify `doctype:` in their front matter. Files that cannot contain front matter declare their doctype under `[paths]` in `.suikou/structure.toml`. Specifying a doctype enables verification of mandatory sections and their recommended ordering.
+
+### Settling the structure before the prose
+
+Authoring begins with an outline rather than full prose.
+
+```sh
+suikou plot docs/content/en/example.md --doctype design
+```
+
+This command creates a plan file under `.suikou/plans/` listing each section heading alongside the question that section must answer. Enter each section's claim in one line and obtain approval before writing the prose. A claim that cannot be stated in one line indicates a section that has not been thought through: a section labelled only "design background" has not decided what about the background it will say, whereas "the current implementation cannot vary thresholds per document" is ready to be written.
+
+The `Paragraphs and intent` field takes the paragraphs of that section with the intent of each; ask the user about a paragraph whose intent cannot be settled rather than filling it in by guesswork.
+
+Plan files remain excluded from version control because they capture intermediate planning rather than final deliverables. When the document structure changes during drafting, update the plan file accordingly, since `structure/plot-mismatch` flags discrepancies between the document and its plan.
+
+### Reading the guidance before writing
+
+Prompts generated for language models incorporate the target doctype.
+
+```sh
+suikou brief --doctype design --lang en
+```
+
+The generated brief gives each section's guiding question and affirmative writing guidelines before it lists prohibitions, because prohibitions alone tell a writer what to avoid without settling what to write.
+
+### Checking and revising once
+
+Run `suikou check` on each page when it is written. A page passes when it has no errors or warnings; info-level diagnostics serve as advice.
+
+Read the whole report and apply the fixes in one pass instead of fixing findings one at a time. Fixing them singly and re-running the check lets one fix raise another finding: replacing Sino-Japanese words in response to the kango ratio alone, for example, brings on a finding about native Japanese words, whereas reading both together allows a word that triggers neither.
+
+Reducing every metric to zero is not an objective. The kango ratio is reported at info level; an earlier attempt to reduce it to zero turned 検証 into 確かめ and degraded the register across all Japanese pages (recorded in D-27). To reduce the kango ratio, substitute an established loanword rather than a native verb.
+
+### Having a person read it
+
+Use `review` when a person is going to read what was written.
+
+```sh
+suikou review docs/site --content docs/content
+```
+
+The command serves the built site and records the comments a reader places on a word, a sentence, or a paragraph in the browser, together with their positions in the source, under `.suikou/review/`. Uncommitted changes are shown in red, and hovering over red text shows what stood there before, so the reader can see both what changed and how.
+
+## Putting sentences together
+
+The guidance in this chapter rests on measured differences between technical writing by people and by AI. The measurements were taken on Japanese documents; the scripts are in `research/coherence/`, and D-62 to D-65 in the decision record have the reasoning. English has not been measured in the same way, so the numbers below should not be read as English baselines.
+
+### Showing the relation to the previous sentence
+
+From the second sentence of a paragraph on, each sentence shows what it is with respect to the one before it: a condition, a purpose, a means, a reason, a consequence, a concession, a contrast, an example, or a restatement. A relation word goes in where the order of the sentences alone does not make the relation readable.
+
+Take the two sentences `設定を読む。検査する。` ("Read the settings. Run the check."): nothing in the text says how reading relates to checking. Written as `設定を読む。これにより検査の対象が決まる。` ("Read the settings. This determines what is checked."), the second sentence is visibly a consequence of the first.
+
+When a sentence is split to reduce renyo joins, the work does not end with the split. Splitting removes the order or the causation the original sentence carried, so the relation has to be restored afterwards with a subordinate clause or a relation word. A run of short sentences is itself a mark of AI writing: the median sentence in human documents is about 49 characters, against 25 to 27 in AI documents.
+
+Relation words should not lean on a single word. Chaining sentences with `そのため` alone flattens the flow. In human-written procedures, `例えば` makes up 15.1% of relation words, `しかし` 9.2%, and `ただし` 8.6%, with none of them dominating.
+
+### Carrying the topic over
+
+When a later sentence of a paragraph states a topic, that topic should link to the previous sentence. The link can be made in the following ways.
+
+- Omit the topic. In Japanese, leaving a continuing topic unstated is the natural form.
+- Pick it up with a word that appeared in the previous sentence.
+- Use a word that points back, such as `これ`, `その`, or `前者`.
+
+The form to avoid is a topic made of a word the previous sentence never used. In `閾値の較正は外れ値境界を使う。標本の数は少ない。` the topic of the second sentence appears nowhere in the first, so the reader has to supply the relation between the two. `この較正は標本が少ないと破綻する。` picks the topic up from the sentence before.
+
+The share of sentences whose topic has no such link is 20.8% to 25.7% at the median for human documents and 31.1% for AI documents. AI prose sets up a topic, closes the sentence at once, and opens the next on a different topic, whereas human writing keeps one subject in view and develops it. `ja.topic_shift_ratio` reports a finding when the share exceeds 0.40.
+
+### Examples and restatements along the line of reasoning
+
+In types meant to explain, such as design, decision, and overview, write the route to the conclusion as well as the conclusion. Put a concrete example after an abstract claim, and a restatement in other words after a dense one.
+
+In human technical writing, 8.5% to 19.6% of relation words introduce an example, against 0.0% in AI writing. AI documents state a claim and move on to the next, which leaves the reader unable to confirm what the claim refers to.
+
+Examples and restatements belong only where the reader needs them, however. Adding sentences in order to reach a share produces sentences that give the reader nothing. The guidance does not apply to procedures and references either: where a fixed form is expected, examples and restatements interrupt the steps.
+
+### Condensing without compressing
+
+Remove the words that only prop a sentence up and carry no meaning, and keep the words that carry it. This is condensing. It is a different operation from compressing, which packs meaning into a single word, and it must not lead to coining terms.
+
+| Wordy form | Condensed form |
+|---|---|
+| 検査を行う | 検査する |
+| 閾値に関する規則 | 閾値の規則 |
+| 設定において指定する | 設定で指定する |
+| 不合格になるという判定 | 不合格の判定 |
+| 計測することが可能である | 計測できる |
+
+The operation corresponds to what plainlanguage.gov calls hidden verbs: turning a verb into a noun calls for a light verb to hold the noun up, and the sentence grows. In English the same pattern is "perform an inspection" for "inspect".
+
+Condensing is not cutting sentences short. What goes is the word without meaning, not the clause that gives a reason or a condition; removing clauses to shorten a sentence takes away what the reader needs to follow the reasoning.
+
+The table is not to be applied mechanically. Changing `実験において観測された` to `実験で観測された` brings the sense of place forward, for example, so each case is read and replaced only once the meaning is confirmed unchanged.
+
+### Commas after the topic and the conjunction
+
+In human documents most commas come directly after the topic: 30.3% of them in translation and 26.8% in procedures, while those after a renyo form stay at 10.6% to 14.5%.
+
+Prose should therefore not lean on chaining clauses with renyo forms. A run of sentences shaped like `設定を読み、検査し、結果を返す。` grows long without stating how its clauses relate. Rewrite such a sentence into a form that shows the relation, as in `設定を読んでから検査し、その結果を返す。`.
 
 ## Selecting terminology
 
@@ -37,6 +154,8 @@ grep -c "根因" corpus/cache/pro_ja/*.md
 ```
 
 Because the reference corpus consists of professional translations, its counts reflect vocabulary actually selected in published technical prose. Absence from the corpus indicates that the field does not use the term.
+
+Counts exclude code blocks and inline code. Counting `走査` in the raw files gives 33, for example, and 11 once code is excluded.
 
 Corpus lookup cannot compensate for a genre mismatch. The reference corpus contains API documentation and lacks normative or limit-setting statements, which prevented establishing a corpus-backed substitute for を置く (recorded in T19).
 
@@ -185,18 +304,44 @@ Each category of information belongs in its designated location.
 
 Lexical rules cannot reliably exclude author notes. Terms such as `currently` and `TODO` also appear in prominent open-source READMEs — 45 of the 240 surveyed projects contain `currently` — leaving no empirical basis for banning them. Only the opening structure can be validated reliably, as documented in D-39.
 
+## Authoring rules
+
+Documentation in this repository adheres to the same rules that suikou checks. Besides the guidance on sentences and terminology, it follows these conventions.
+
+- Precede every bullet list with a complete sentence that does not connect grammatically to the list items.
+- Omit item counts from surrounding prose.
+- Omit sequential numbers from section headings.
+- Avoid time-dependent expressions unless qualified by a specific year or version.
+- Avoid bare metaphors; use an explicit simile or a concrete example instead.
+- Do not repeat rare native Japanese words avoided in professional technical writing.
+- Limit each paragraph to a single claim, and split any paragraph exceeding six sentences.
+- Write each section to answer the question implied by its heading.
+- Call one thing by the same name throughout; a reader cannot tell from the words alone that two of them denote the same thing.
+
+The same-name rule corresponds to `ja.mattr100` and the point-back rule to `ja.demonstrative_per_1k`, and `suikou brief` emits both. A page that calls one value a threshold in one section and a cutoff in the next, for example, asks the reader to decide whether those are the same quantity. Metric names themselves stay out of `brief`'s output: D-10 settled that vocabulary and sentence-structure metrics do not belong in a pre-generation instruction, and instructing a concrete behaviour that moves a metric is consistent with that decision.
+
+### Sources and work by others
+
+Place references and citations at the end of the document or of the chapter. Give a link for every source that has one, because a list the reader cannot follow to the original does not establish anything. Where no URL exists, as for a book or a paid standard, identify the source by publisher and year. Separate first-hand sources from second-hand ones, and say so where the original was not read.
+
+When work by others ships inside what you produce, give its origin, the name of its license and its copyright line. The ISC and MIT licenses make carrying the license text in every copy a condition, so naming the license alone does not satisfy them. Use the `notice` doctype for such a document.
+
+The requirement on sources is not a check rule. It fires on 32.1% of the human documents that have a references section and would fail human writing; D-61 records the details.
+
+### Figures
+
+Follow `skills/figures/SKILL.md` for deciding on and drawing figures. To place a figure, pull the SVG in from `docs/figures/` with `--8<--` inside a `<figure>` element. CSS numbers the figures in order of appearance, so the number is never written in the prose.
+
 ## Working with PLaMo Translate
 
 PLaMo Translate is an optional local translation model used when drafting documentation from scratch or verifying vocabulary choices.
 
-### Model selection for this machine
+### Choosing a model size
 
 | Hardware constraint | Model | Rationale |
 |---|---|---|
 | 8 GB of VRAM or less, or no GPU | `plamo-3-translate-2b` at Q4_K_M, 1.81 GB | Default on Linux; starts rapidly and is adequate for sentence-level checks |
 | 12 GB of VRAM or more | `plamo-2-translate` 10B at Q4, about 6.2 GB | Capable of paragraph-level translation |
-
-Because this machine has 8 GB of VRAM, it uses the 2B model.
 
 ### Scope of each model size
 
@@ -214,59 +359,4 @@ plamo-translate --from English --to Japanese --input "..."
 
 An individual invocation takes 5.1 seconds without the resident server versus 1.3 seconds with it, so start the server first when querying multiple words in a batch.
 
-`llama-server` requires build b11960 or higher. Because prebuilt binaries depend on glibc 2.38, this machine compiles it from source.
-
-## Repository documentation workflow
-
-Documentation in this repository adheres to the same rules that suikou checks.
-
-### Finalizing structure before drafting
-
-Authoring begins with an outline rather than full prose.
-
-```sh
-suikou plot docs/content/en/example.md --doctype design
-```
-
-This command creates a plan file under `.suikou/plans/` listing each section heading alongside the question that section must answer. Enter each section's claim in one line and obtain approval before writing the prose; any claim that cannot be stated in one line indicates an under-developed section. The `Paragraphs and intent` field takes the paragraphs of that section with the intent of each; ask the user about a paragraph whose intent cannot be settled.
-
-Plan files remain excluded from version control because they capture intermediate planning rather than final deliverables. When the document structure changes during drafting, update the plan file accordingly, since `structure/plot-mismatch` flags discrepancies between the document and its plan.
-
-Prompts generated for language models also incorporate the target doctype.
-
-```sh
-suikou brief --doctype design --lang en
-```
-
-The generated brief outputs each section's guiding question and affirmative writing guidelines before listing prohibitions.
-
-### Declaring the doctype
-
-Markdown pages under `docs/content/` specify `doctype:` in their front matter. Files that cannot contain front matter declare their doctype under `[paths]` in `.suikou/structure.toml`. Specifying a doctype enables verification of mandatory sections and their recommended ordering.
-
-### Authoring rules applied in this repository
-
-Documentation in this repository follows these writing conventions.
-
-- Precede every bullet list with a complete sentence that does not connect grammatically to the list items.
-- Omit item counts from surrounding prose.
-- Omit sequential numbers from section headings.
-- Avoid time-dependent expressions unless qualified by a specific year or version.
-- Avoid bare metaphors; use an explicit simile or a concrete example instead.
-- Do not repeat rare native Japanese words avoided in professional technical writing.
-- Limit each paragraph to a single claim, and split any paragraph exceeding six sentences.
-- Write each section to answer the question implied by its heading.
-- Call one thing by the same name throughout; a reader cannot tell from the words alone that two of them denote the same thing.
-- Do not restate the previous paragraph's subject as a noun when a paragraph opens; point back to it with `この`, `その`, or `これら`.
-- Place references and citations at the end of the document or of the chapter, never as a list in the middle of the prose. Give a link for every source that has one: a list the reader cannot follow to the original does not establish anything. Where no URL exists, as for a book or a paid standard, identify the source by publisher and year. Separate first-hand sources from second-hand ones, and say so where the original was not read.
-- When work by others ships inside what you produce, give its origin, the name of its license and its copyright line. The ISC and MIT licenses make carrying the license text in every copy a condition, so naming the license alone does not satisfy them. Use the `notice` doctype. This requirement is not a check rule; D-61 records why.
-- Follow `skills/figures/SKILL.md` for deciding on and drawing figures: a generator emits the `.drawio.svg`, and every arrow carries a word.
-- To place a figure, pull the SVG in from `docs/figures/` with `--8<--` inside a `<figure>` element. CSS numbers the figures in order of appearance, so never write the number in the prose.
-
-The same-name rule and the point-back rule are behaviours chosen for the metrics they move: `ja.mattr100` and `ja.demonstrative_per_1k`. `suikou brief` emits both at the `balanced` and `detailed` levels. For example, a page that calls one value a threshold in one section and a cutoff in the next asks the reader to decide whether those are the same quantity.
-
-Metric names stay out of `brief`'s output, and that has not changed. D-10 settled that vocabulary and sentence-structure metrics themselves do not belong in a pre-generation instruction. The same record ends by noting that asking for list lead-ins raised the prose ratio and the list ratio into the human range. Instructing a concrete behaviour that moves a metric is consistent with that decision.
-
-Run `suikou check` on each page prior to committing it. A page passes when it has no errors or warnings; info-level diagnostics serve as advice.
-
-Reducing every metric to zero is not an objective. The kango ratio is reported at info level; an earlier attempt to reduce it to zero turned 検証 into 確かめ and degraded the register across all Japanese pages (recorded in D-27). To reduce the kango ratio, substitute an established loanword rather than a native verb; `suikou brief` prints three of the pairs, the ones that separate human from AI writing most sharply. Breaking up runs of Sino-Japanese nouns does not work, as D-54 records.
+`llama-server` requires build b11960 or higher. Prebuilt binaries depend on glibc 2.38, so on an older system it is compiled from source.
