@@ -62,6 +62,8 @@ The vocabulary policy in `glossary/` draws on the norms of [yomiyasu](https://gi
 
 Translations were verified with [PLaMo Translate](https://github.com/pfnet/plamo-translate-cli), distributed under the PLaMo Community License. No model output is reproduced here.
 
+The norms of the `skill` document type rest on Anthropic's [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices). No wording is quoted; only the criteria were adopted: conciseness, no time-sensitive information, and explicit steps.
+
 ### The textlint presets that can run alongside
 
 The presets listed under "Relationship to existing open-source tools" in [Design](design.md) were surveyed, not adopted. This repository ships no `.textlintrc`, and the CLI never starts textlint. The one external process it starts is git, when `review` reads the base revision for highlighting changes.

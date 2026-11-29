@@ -1,4 +1,4 @@
-# 文書の型ごとの必須の節と、その推奨する順序。
+# ドキュメントタイプごとの必須の節と、その推奨する順序。
 #
 # 出典は次のとおり。
 #   design   … Rust RFC テンプレート、Kubernetes Enhancement Proposal
@@ -29,7 +29,7 @@
 # `Explanation` は `Guide-level explanation` と `Reference-level explanation` を含む。
 # RFC テンプレートが「どう動くか」をこの名前で呼ぶためである。
 [doctype.design]
-# 何を試して何が駄目だったかは、この型では伝えるべき中身である。
+# 何を試して何が駄目だったかは、このドキュメントタイプでは伝えるべき中身である。
 work_notes_ok = true
 description = "提案と設計。何を作るか、なぜ要るか、どこまでやるかを示す"
 description_en = "A proposal or design: what is being built, why it is needed, and how far it goes"
@@ -45,7 +45,7 @@ sections = [
 ]
 
 [doctype.decision]
-# 何を試して何が駄目だったかは、この型では伝えるべき中身である。
+# 何を試して何が駄目だったかは、このドキュメントタイプでは伝えるべき中身である。
 work_notes_ok = true
 description = "決定の記録。文脈、決定、帰結を残す"
 description_en = "A decision record: the context, the decision, and the consequences"
@@ -90,6 +90,42 @@ sections = [
   { id = "not_included", required = false, ja = ["含まれないもの", "参照のみ", "再配布しないもの"], en = ["Not included", "Referenced only", "Not redistributed"] , question = "参照しただけで配布していないものは何か", writes = "計測や検証に使っただけの素材を、取得元とともに書く。再配布していないことを明示する" , question_en = "What was referenced without being redistributed?", writes_en = "List material used only for measurement or verification, with its origin, and say plainly that it is not redistributed" },
 ]
 
+# スキル。エージェントが読んで従う指示である。
+#
+# 根拠は Anthropic の Skill authoring best practices である。
+# https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices
+# 節の構成は指定されていないため、必須の節は置かない。規範は `notes` で渡す。
+#
+# `work_notes_ok` を与えない。経緯と試した案は、指示を読むエージェントに何も
+# 与えない。同じ指針が「Claude が既に持っていない文脈だけを足す」ことと、
+# 時点に依存する情報を本文に置かないことを求めている。
+[doctype.skill]
+description = "スキル。エージェントが従う指示。いつ使うかと、何をするかを書く"
+description_en = "A skill: instructions an agent follows, saying when to use it and what to do"
+notes = [
+  "フロントマターの description に、何をするスキルかと、いつ使うかの両方を三人称で書く。エージェントはこの欄だけを読んで、スキルを読み込むかどうかを決める",
+  "エージェントが既に知っていることを説明しない。段落ごとに、その記述が無いとエージェントが誤るかどうかを確認し、誤らないなら削る",
+  "経緯、試した案、計測の過程を本文に書かない。根拠が必要な場合は別のファイルへ置き、本文からは経路だけを示す",
+  "手順は番号付きで並べ、各手順に実行するコマンドか具体例を添える。確認の手順を入れ、失敗した場合に戻る先を示す",
+  "同じ対象は同じ単語で呼ぶ。選択肢を並べず、既定の方法を1つ示す",
+  "本文は500行以内に収める。超える場合は詳細を別のファイルへ分け、SKILL.md から1段だけで参照する",
+  "時点に依存する情報を書かない",
+]
+notes_en = [
+  "Write the description in the front matter in the third person, covering both what the skill does and when to use it. The agent reads this field alone to decide whether to load the skill",
+  "Do not explain what the agent already knows. For each paragraph, ask whether the agent would go wrong without it, and cut it if not",
+  "Keep history, options that were tried, and the course of a measurement out of the body. Where the ground is needed, put it in a separate file and give only the path",
+  "Number the steps of a workflow and give each a command to run or a concrete example. Include a verification step and say where to go back to on failure",
+  "Use one term for one thing. Give one default method instead of a list of options",
+  "Keep the body under 500 lines. Past that, move detail into separate files referenced one level deep from SKILL.md",
+  "Leave out time-sensitive information",
+]
+sections = [
+  { id = "workflow",  required = false, ja = ["手順", "ワークフロー", "進め方", "使い方"], en = ["Workflow", "Steps", "Instructions", "Quick start"], question = "エージェントは何をどの順で行うのか", writes = "手順を順番に並べ、各手順に実行するコマンドか具体例を添える", question_en = "What does the agent do, and in what order?", writes_en = "List the steps in order, each with a command to run or a concrete example" },
+  { id = "examples",  required = false, ja = ["例", "入出力の例"], en = ["Examples"], question = "期待する出力はどのような形か", writes = "入力と出力の対を具体的に示す", question_en = "What does the expected output look like?", writes_en = "Show concrete pairs of input and output" },
+  { id = "reference", required = false, ja = ["参照", "詳細"], en = ["Reference", "Advanced"], question = "詳細はどこにあるか", writes = "本文に入れない詳細を置いたファイルと、それを読む場面を示す", question_en = "Where is the detail?", writes_en = "Name the files that hold detail kept out of the body, and when to read each" },
+]
+
 [doctype.reference]
 description = "定義。必須の節は置かない"
 description_en = "A reference: no section is required"
@@ -98,11 +134,11 @@ sections = []
 # 記録を束ねた文書。決定の記録の一覧、作業の一覧、変更の履歴である。
 # 必須の節は置かない。記録ごとの様式は記録の側が持つ。
 #
-# `work_notes_ok` をこの型に与える。
+# `work_notes_ok` をこのドキュメントタイプに与える。
 # 何を試して何が駄目だったかは、記録を束ねた文書では伝えるべき中身である。
 # `structure/work-note` が決定の記録そのものに発火していたため分けた。
 #
-# この型は検出を足さない。`reference` から緩めるだけである。
+# このドキュメントタイプは検出を足さない。`reference` から緩めるだけである。
 # 外部のコーパスで測っていないが、緩める方向であり、
 # 当たらない規則を増やす側の危険は無い。経緯は D-42 にある。
 [doctype.log]
@@ -111,12 +147,12 @@ description = "記録を束ねた文書。決定の記録、作業の一覧、�
 description_en = "A log of records: decisions, tasks, or changes"
 sections = []
 
-# README の型。必須は先頭の一段落だけとする。
+# README のドキュメントタイプ。必須は先頭の一段落だけとする。
 # 著名 OSS の README 240件（199組織、8言語）に当てて測った結果である。
 # 見出しで同定できる節は、最も多い `入れ方` でも 62% にとどまる。
 # 62% を必須にすると、著名 OSS の4割を拒むことになる。
 #
-# README は見出しに構造を持たない型である。
+# README は見出しに構造を持たないドキュメントタイプである。
 # 先頭の段落が主題を述べ、残りは射影ごとに分かれる。
 # 先頭に段落を持つものが 78%、そのうち 300字以内が 83%、字数の中央値は 121 であった。
 #
@@ -199,14 +235,14 @@ sections = [
   { id = "history",      required = false, ja = ["経過", "実装の経過", "履歴"], en = ["Implementation History", "History"] , question = "いつ何が決まったのか", writes = "節目を日付とともに並べる。経緯の本体は決定の記録に置く" , question_en = "What happened when?", writes_en = "List the milestones with their dates; keep the full account in the decision record" },
 ]
 
-# 型を選ぶための問い。`suikou doctype` が出力する。
+# ドキュメントタイプを選ぶための問い。`suikou doctype` が出力する。
 #
 # ツールは問わない。ツリーを出力して、呼び出す側が読者に問う。
 # CI とエージェントから呼ばれるため、対話的な入力を置かない。
 # `brief` が指示を出力して書く側に委ねるのと同じ形である。
 #
-# 各選択肢は `next`（次の問い）か `doctype`（決まった型）のどちらかを持つ。
-# 試験が、すべての型にこのツリーから到達できることと、
+# 各選択肢は `next`（次の問い）か `doctype`（決まったドキュメントタイプ）のどちらかを持つ。
+# 試験が、すべてのドキュメントタイプにこのツリーから到達できることと、
 # すべての選択肢の行き先が実在することを確かめている。
 #
 # 最初の問いは Diátaxis の軸から取った。
@@ -225,6 +261,11 @@ doctype = "readme"
 ja = "手順どおりに作業する"
 en = "Following a procedure"
 doctype = "howto"
+
+[[select.options]]
+ja = "エージェントが指示として読み、そのとおりに作業する"
+en = "An agent reads it as instructions and works from it"
+doctype = "skill"
 
 [[select.options]]
 ja = "値や定義を引く"
@@ -261,7 +302,7 @@ ja = "既にあるものの入口"
 en = "An entry point to what exists"
 doctype = "overview"
 
-# 提案の型を分ける問い。
+# 提案のドキュメントタイプを分ける問い。
 # KEP と Rust RFC の違いは、運用の準備を問うかどうかにある。
 # 段階的に出すものは、試験計画と昇格条件と切り戻しを決めないと出せない。
 [[select]]

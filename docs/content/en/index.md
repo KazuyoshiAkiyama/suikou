@@ -11,7 +11,7 @@ Every rule rests on a measurement or a written standard, because assumptions abo
 
 ## Getting Started
 
-Install suikou first. The following script picks the build that fits the machine it runs on, verifies the checksum, and places the binary in `~/.local/bin`.
+Install suikou first; [Install](install.md) covers choosing a version and installing by hand. The following script picks the build that fits the machine it runs on, verifies the checksum, and places the binary in `~/.local/bin`.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/KazuyoshiAkiyama/suikou/main/install.sh | sh

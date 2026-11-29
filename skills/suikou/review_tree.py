@@ -6,7 +6,7 @@ README や SKILL.md のように文書サイトへ載せない文書も、同じ
 `suikou review` が記録する位置と赤字の差分は、リンクではなく実ファイルを指す。
 
 対象は Zensical の `zensical.toml` で、`nav = [...]` を持つ設定である。ほかの生成器では、
-同じことを手で行う。文書のディレクトリへ実ファイルへのリンクを置き、目次へ足す。
+同じ構成を手動で作る。文書のディレクトリへ実ファイルへのリンクを置き、目次へ足す。
 
 使い方:
   python3 review_tree.py --config docs/zensical.toml --out .suikou/review-site \\

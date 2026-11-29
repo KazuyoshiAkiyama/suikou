@@ -23,7 +23,7 @@ pub struct Options {
     pub profile: String,
     pub lang: String,
     pub detail: String,
-    /// 文書の型。与えると、禁止の一覧の前に節の型枠を出す。
+    /// ドキュメントタイプ。与えると、禁止の一覧の前に節の型枠を出す。
     pub doctype: Option<String>,
 }
 
@@ -86,7 +86,10 @@ fn lookup_doctype(name: &str) -> Result<&'static DocType> {
     doctypes().get(name).with_context(|| {
         let mut names: Vec<&str> = doctypes().keys().map(String::as_str).collect();
         names.sort_unstable();
-        format!("型 {name} を知らない。使えるのは {}", names.join("、"))
+        format!(
+            "ドキュメントタイプ {name} を知らない。使えるのは {}",
+            names.join("、")
+        )
     })
 }
 
@@ -95,7 +98,7 @@ fn lookup_doctype(name: &str) -> Result<&'static DocType> {
 /// 禁止だけを渡すと、避けるべき形は分かっても書くべき形が決まらない。
 /// 節ごとに、読者がその節で知りたいことと、何を書くかを示す。
 /// `suikou plot` が出すものと同じ内容であり、指針は一か所から取る。
-/// 考えの筋道を説明する型かどうか。
+/// 考えの筋道を説明するドキュメントタイプかどうか。
 ///
 /// 手順書と参照は定型であることが求められるため、この指示を出さない。
 /// 計測は `research/coherence/` にある。
@@ -108,7 +111,7 @@ fn render_structure(dt: &DocType, lang: Lang) -> String {
     match lang {
         Lang::Ja => {
             out.push_str(&format!(
-                "# 文書の組み立て\n\n型: {}\n\n",
+                "# 文書の組み立て\n\nドキュメントタイプ: {}\n\n",
                 dt.description(lang)
             ));
             out.push_str("次の節をこの順に置く。節ごとに、読者がその節で知りたいことを示す。\n\n");
@@ -124,9 +127,15 @@ fn render_structure(dt: &DocType, lang: Lang) -> String {
                     s.question(lang),
                     s.writes(lang)
                 ));
-                // どれだけ書くかは、持っている型でだけ示す。
+                // どれだけ書くかは、持っているドキュメントタイプでだけ示す。
                 if !s.scale(lang).is_empty() {
                     out.push_str(&format!("  どれだけ: {}\n", s.scale(lang)));
+                }
+            }
+            if !dt.notes(lang).is_empty() {
+                out.push_str("\n# このドキュメントタイプで守ること\n\n");
+                for n in dt.notes(lang) {
+                    out.push_str(&format!("- {n}。\n"));
                 }
             }
             if explains(dt) {
@@ -169,6 +178,12 @@ fn render_structure(dt: &DocType, lang: Lang) -> String {
                 // How much to write is shown only for the types that carry it.
                 if !s.scale(lang).is_empty() {
                     out.push_str(&format!("  How much: {}\n", s.scale(lang)));
+                }
+            }
+            if !dt.notes(lang).is_empty() {
+                out.push_str("\n# What this document type requires\n\n");
+                for n in dt.notes(lang) {
+                    out.push_str(&format!("- {n}.\n"));
                 }
             }
             if explains(dt) {
@@ -544,7 +559,7 @@ mod tests {
 
     // 出典の到達可能性は check の規則にできない。出典の節を持つ人間の文書の
     // 32.1% が発火する。経緯は D-61 にある。生成の前に渡す指示として置く。
-    // 考えの筋道を説明する型では、例と言い換えを求める。人間の文書では関係を
+    // 考えの筋道を説明するドキュメントタイプでは、例と言い換えを求める。人間の文書では関係を
     // 示す単語のうち例示が 8.5% から 19.6% を占め、AI の文書では 0.0% である。
     // 手順書と参照には出さない。定型であることが求められる。
     // 凝縮は支えの単語を外す操作である。plainlanguage.gov の「隠れた動詞」に
@@ -559,7 +574,7 @@ mod tests {
     }
 
     #[test]
-    fn 説明の型には例と言い換えを求める() {
+    fn 説明のドキュメントタイプには例と言い換えを求める() {
         let design = structure_for("design");
         assert!(design.contains("例"), "{design}");
         assert!(design.contains("言い換え"), "{design}");
@@ -570,7 +585,7 @@ mod tests {
     fn structure_for(id: &str) -> String {
         let dt = suikou_core::structure::doctypes()
             .get(id)
-            .expect("型がある");
+            .expect("ドキュメントタイプがある");
         render_structure(dt, Lang::Ja)
     }
 
@@ -844,5 +859,15 @@ mod tests {
             doctype: Some("no-such-type".to_string()),
         });
         assert!(err.is_err());
+    }
+    // スキルのドキュメントタイプでは、ドキュメントタイプに固有の注意を節の後に出す。
+    #[test]
+    fn skill_doctype_prints_its_authoring_notes() {
+        let dt = suikou_core::structure::doctypes().get("skill").unwrap();
+        let ja = render_structure(dt, Lang::Ja);
+        assert!(ja.contains("500"), "{ja}");
+        assert!(ja.contains("経緯"), "{ja}");
+        let en = render_structure(dt, Lang::En);
+        assert!(en.contains("500 lines"), "{en}");
     }
 }

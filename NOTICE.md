@@ -53,6 +53,8 @@ suikou 本体は MIT と Apache-2.0 の二重ライセンスで配布する。`L
 
 訳語の検証には [PLaMo Translate](https://github.com/pfnet/plamo-translate-cli) を用いた。PLaMo Community License のもとで配布されている。モデルの出力そのものは収録していない。
 
+`skill` のドキュメントタイプの規範は、Anthropic の [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) を根拠にしている。表現は引用せず、簡潔さ、時点に依存しない記述、手順の明示という判断基準だけを採用した。
+
 ### 併用できる textlint のプリセット
 
 `docs/content/*/design.md` の「他の OSS との関係」が挙げるプリセットは、調査の対象であり、本リポジトリは搭載していない。`.textlintrc` を置いておらず、CLI は textlint を起動しない。外部のプロセスを起動するのは、`review` が変更の基準を git から取る場合だけである。

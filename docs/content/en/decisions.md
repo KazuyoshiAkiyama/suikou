@@ -2440,3 +2440,37 @@ The AI sample is also thin: 62 documents once non-English ones are removed, and 
 The English `brief` shows English measurements for the explanatory doctypes, and not for READMEs or procedures.
 
 A table of the measurements was added to the English Writing chapter. The English sentence-opening linkage was recorded under `[rejected]` in `corpus/baselines.toml`. Collecting English AI documents again with the document types matched would justify another look.
+
+## D-68 A document type for skills is added, and the README opens with an overview and hands detail to the docs
+
+### Context
+
+Having read the README and the `SKILL.md` files on the review screen, the owner raised three points. No document type corresponds to `SKILL.md`, and those files, which are meant to give instructions, recount history. The README carries fine-grained installation steps and does not follow the usual shape of moving from an overview to detail. And the Japanese term for document type suggests static types in a programming language.
+
+### Decision
+
+A `skill` document type is added. Its norms are taken from Anthropic's [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices). No section is required, and the norms are passed through the output of `brief`. The type does not carry `work_notes_ok`, so `structure/work-note` reports history.
+
+History and the course of measurements are removed from the three `SKILL.md` files. The evidence behind the `ja-style` conventions moves to `evidence.md`, and the body gives only the path.
+
+The README is ordered as definition, screenshot, highlights, a one-line install, and usage, and each section hands its detail to the documentation site. The fine-grained installation steps move to an Install page added to the site.
+
+The Japanese term is unified as ドキュメントタイプ. It is registered in `.suikou/defined.toml`, and `glossary/defined-name` reports the earlier wording.
+
+### Rationale
+
+The skill guide derives its norms from the nature of the reader, not from style. The body consumes the agent's context, so it holds only what the agent does not already have. Time-sensitive information stays out of the body. Steps are stated explicitly and in order. The body stays under 500 lines, with detail moved to files one level away. A recounting of history runs against every one of these.
+
+The guide prescribes no section layout. Section presence is therefore not checked, and the three sections its examples use, workflow, examples, and reference, are carried as optional.
+
+The prose ratio, the list ratio, and the densities of demonstratives and formal nouns are not applied to skills. Their thresholds were calibrated on prose-centred corpora and do not hold for a document made mostly of numbered steps. No corpus of skills has been measured, so no number is chosen and the metrics are simply not applied.
+
+The shape of the README was settled by looking at the READMEs of 17 widely used tool repositories. All 17 put an image near the top, and the install or getting-started section is among the first two sections in most of them. The short ones (364 words for claude-code, 446 for codex, 1068 for uv) show a brief example in each section and then hand over to the matching page of their documentation; uv closes each section in the form `See the installation documentation`.
+
+### Consequences
+
+`suikou doctype` gains an option for a document that an agent reads as instructions. Skills are assigned under `skills/` through `[paths]` in `.suikou/structure.toml`.
+
+An Install page was added in Japanese and English. The status section of the README was removed, as it was the author's own notes.
+
+Where the tool's Japanese output refers to the document type, the wording changes.

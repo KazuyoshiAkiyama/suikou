@@ -11,7 +11,7 @@ suikou が採用している規則は、すべて実測値か明文化された�
 
 ## 使い方
 
-最初に suikou を導入する。次のスクリプトは、実行した環境に合う配布物を選び、チェックサムを照合したうえで `~/.local/bin` へ配置する。
+最初に suikou を導入する。バージョンの指定や手動での導入は[インストール](install.md)にある。次のスクリプトは、実行した環境に合う配布物を選び、チェックサムを照合したうえで `~/.local/bin` へ配置する。
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/KazuyoshiAkiyama/suikou/main/install.sh | sh

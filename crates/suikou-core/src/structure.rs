@@ -9,7 +9,7 @@
 //!
 //! - 必須の節と推奨する順序という枠組みは RFC 7322 による。
 //!   節が下位の節だけを含んでよいことも、そこに明記がある。
-//! - 型ごとの節は Rust RFC テンプレート、Kubernetes Enhancement Proposal、
+//! - ドキュメントタイプごとの節は Rust RFC テンプレート、Kubernetes Enhancement Proposal、
 //!   Michael Nygard の Architecture Decision Record、Diátaxis による。
 //! - 段落を一つの考えの単位とすることと、5〜6文を超えたら分割の目安とすることは
 //!   Google developer documentation style guide による。
@@ -47,25 +47,41 @@ pub struct DocType {
     description: String,
     #[serde(default)]
     description_en: String,
-    /// 作業について述べた文が、この型では読み手に向けた中身になるかどうか。
+    /// 作業について述べた文が、このドキュメントタイプでは読み手に向けた中身になるかどうか。
     ///
     /// 何を試して何が駄目だったかは、設計と決定の記録では伝えるべき中身である。
     /// README と参照の文書では読み手に何も与えない。
-    /// 同じ文が、型によって中身になるか混ざり物になるかが変わる。
+    /// 同じ文が、ドキュメントタイプによって中身になるか混ざり物になるかが変わる。
     #[serde(default)]
     pub work_notes_ok: bool,
-    /// 結論だけでなく、そこへ至る考えの筋道を読者が読む型かどうか。
+    /// 結論だけでなく、そこへ至る考えの筋道を読者が読むドキュメントタイプかどうか。
     ///
     /// 設計と決定の記録では、なぜその形にしたかが中身である。手順書と参照では
     /// 定型であることが求められ、例と言い換えは手順の流れを妨げる。
     /// 計測は `research/coherence/` にある。
     #[serde(default)]
     pub explains_reasoning: bool,
+    /// このドキュメントタイプに固有の注意。節の一覧の後に `brief` が出す。
+    ///
+    /// 節の有無では表せない規範を持つタイプのために置く。スキルがこれにあたり、
+    /// 規範の出典は Anthropic の Skill authoring best practices である。
+    #[serde(default)]
+    notes: Vec<String>,
+    #[serde(default)]
+    notes_en: Vec<String>,
     pub sections: Vec<Section>,
 }
 
 impl DocType {
-    /// 型の説明。型枠を出すときに見出しの下に置く。
+    /// このドキュメントタイプに固有の注意。無いタイプでは空を返す。
+    pub fn notes(&self, lang: Lang) -> &[String] {
+        match lang {
+            Lang::Ja => &self.notes,
+            Lang::En => &self.notes_en,
+        }
+    }
+
+    /// ドキュメントタイプの説明。型枠を出すときに見出しの下に置く。
     pub fn description(&self, lang: Lang) -> &str {
         match lang {
             Lang::Ja => &self.description,
@@ -74,7 +90,7 @@ impl DocType {
     }
 }
 
-/// 型を選ぶための問い。`structure.toml` の `[[select]]` から読む。
+/// ドキュメントタイプを選ぶための問い。`structure.toml` の `[[select]]` から読む。
 ///
 /// ツールは問わない。ツリーを出力して、呼び出す側が読者に問う。
 /// CI とエージェントから呼ばれるため、対話的な入力を置かない。
@@ -95,7 +111,7 @@ impl Question {
     }
 }
 
-/// 問いの選択肢。次の問いか、決まった型のどちらかを指す。
+/// 問いの選択肢。次の問いか、決まったドキュメントタイプのどちらかを指す。
 #[derive(Debug, Clone, Deserialize)]
 pub struct Choice {
     ja: String,
@@ -103,7 +119,7 @@ pub struct Choice {
     /// 次の問いの id。
     #[serde(default)]
     pub next: Option<String>,
-    /// 決まった型の名前。
+    /// 決まったドキュメントタイプの名前。
     #[serde(default)]
     pub doctype: Option<String>,
 }
@@ -219,7 +235,7 @@ pub fn doctypes() -> &'static std::collections::HashMap<String, DocType> {
 
 /// 書き方の指針。違反の検出ではなく、書く前に示すために持つ。
 ///
-/// 型を選ぶための問い。並びは `structure.toml` に書いた順である。
+/// ドキュメントタイプを選ぶための問い。並びは `structure.toml` に書いた順である。
 pub fn questions() -> &'static [Question] {
     static Q: OnceLock<Vec<Question>> = OnceLock::new();
     Q.get_or_init(|| {
@@ -232,7 +248,7 @@ pub fn questions() -> &'static [Question] {
 /// `suikou plot` と `suikou brief --doctype` がこれを出す。
 /// 出どころは段落の単位が Google developer documentation style guide と Strunk、
 /// 結論を先に置くことと見出しで筋が分かることが「公用文作成の考え方」である。
-/// 文書の型に依存しないため、ここに一か所だけ置く。
+/// ドキュメントタイプに依存しないため、ここに一か所だけ置く。
 pub fn writing_rules(lang: Lang) -> String {
     let n = MAX_SENTENCES_PER_PARAGRAPH;
     match lang {
@@ -273,7 +289,7 @@ pub struct Outline<'a> {
 /// 「公用文作成の考え方」が標題に主題と文書の性格を示す役割を与えている。
 /// 外さないと、標題が同名の節に当たってしまい、節の有無と順序の判定が狂う。
 ///
-/// 残りのうち最も浅い階層だけを節とする。文書の型が定めるのは最上位の並びであり、
+/// 残りのうち最も浅い階層だけを節とする。ドキュメントタイプが定めるのは最上位の並びであり、
 /// 下位の見出しまで見ると、節の中の小見出しが別の節に当たって順序の判定が狂う。
 pub fn sections(doc: &Document) -> Vec<Outline<'_>> {
     let mut all = outline(doc);
@@ -386,7 +402,7 @@ fn pos(line: usize, text: String) -> Position {
     }
 }
 
-/// 型を宣言していない文書にも当てられる規則。言語と型によらない。
+/// ドキュメントタイプを宣言していない文書にも当てられる規則。言語とドキュメントタイプによらない。
 pub fn check_universal(doc: &Document, lang: Lang) -> Vec<LocalFinding> {
     let mut out = Vec::new();
 
@@ -432,7 +448,7 @@ pub fn check_universal(doc: &Document, lang: Lang) -> Vec<LocalFinding> {
 /// 読み手はそこから次の行動を得られない。
 ///
 /// 同じ形が、設計と決定の記録では伝えるべき中身になる。
-/// `work_notes_ok` を持つ型では検出しない。
+/// `work_notes_ok` を持つドキュメントタイプでは検出しない。
 ///
 /// 採否は実測で決めた。文書数に対する割合である。
 ///
@@ -486,7 +502,7 @@ const WORK_NOTE_EN: &[(&str, &str)] = &[
     ),
 ];
 
-/// 作業について述べた文を、読み手に向けた型の文書で検出する。
+/// 作業について述べた文を、読み手に向けたドキュメントタイプの文書で検出する。
 pub fn check_work_notes(doc: &Document, lang: Lang, dt: &DocType) -> Vec<LocalFinding> {
     // 設計と決定の記録では、何を試したかが伝えるべき中身である。
     if dt.work_notes_ok {
@@ -601,7 +617,7 @@ fn has_lead(doc: &Document) -> bool {
         .any(|(line, _)| first_section.is_none_or(|h| *line < h))
 }
 
-/// 型を宣言した文書に当てる規則。必須の節と、その順序を見る。
+/// ドキュメントタイプを宣言した文書に当てる規則。必須の節と、その順序を見る。
 pub fn check_doctype(doc: &Document, lang: Lang, dt: &DocType) -> Vec<LocalFinding> {
     let heads = sections(doc);
     // 節があるかどうかは、見出しの階層を問わずに見る。
@@ -638,7 +654,7 @@ pub fn check_doctype(doc: &Document, lang: Lang, dt: &DocType) -> Vec<LocalFindi
     out.extend(finding(
         RULE_MISSING_SECTION,
         Severity::Error,
-        "この型の文書に要る節が無い",
+        "このドキュメントタイプの文書に要る節が無い",
         missing,
     ));
 
@@ -1041,7 +1057,7 @@ mod tests {
         assert!(check_lead(&Document::parse(src), Lang::Ja).is_empty());
     }
 
-    // readme の型は240件で測った。発火率が高すぎないことを確かめる。
+    // readme のドキュメントタイプは240件で測った。発火率が高すぎないことを確かめる。
     #[test]
     fn the_readme_doctype_requires_only_the_lead() {
         let dt = doctypes().get("readme").unwrap();
@@ -1056,7 +1072,7 @@ mod tests {
         assert!(check_doctype(&Document::parse(src), Lang::Ja, dt).is_empty());
     }
 
-    // 作業について述べた文。型によって中身になるか混ざり物になるかが変わる。
+    // 作業について述べた文。ドキュメントタイプによって中身になるか混ざり物になるかが変わる。
     #[test]
     fn a_work_note_in_a_readme_is_reported() {
         let dt = doctypes().get("readme").unwrap();
@@ -1123,7 +1139,7 @@ mod tests {
         assert!(check_work_notes(&Document::parse(src), Lang::En, dt).is_empty());
     }
 
-    // 型の旗が意図した型にだけ立っていることを確かめる。
+    // ドキュメントタイプの旗が意図したドキュメントタイプにだけ立っていることを確かめる。
     //
     // design と decision と enhancement は、何を試したかが伝えるべき中身である。
     // log は記録を束ねた文書であり、記録そのものが中身である。
@@ -1139,7 +1155,7 @@ mod tests {
         assert_eq!(ok, vec!["decision", "design", "enhancement", "log"]);
     }
 
-    // 記録を束ねた型では、作業について述べた文を検出しない。
+    // 記録を束ねたドキュメントタイプでは、作業について述べた文を検出しない。
     #[test]
     fn a_log_keeps_its_account_of_the_work() {
         let dt = doctypes().get("log").unwrap();
@@ -1148,7 +1164,7 @@ mod tests {
         assert!(dt.sections.is_empty());
     }
 
-    // どれだけ書くかは、持っている型でだけ示す。規則にはしない。
+    // どれだけ書くかは、持っているドキュメントタイプでだけ示す。規則にはしない。
     #[test]
     fn only_the_readme_type_carries_a_scale() {
         let mut with: Vec<&str> = doctypes()
@@ -1175,8 +1191,8 @@ mod tests {
         }
     }
 
-    // 型を選ぶツリーと型の一覧を、試験で同期させる。
-    // 選択肢の行き先が実在しないと、問いに答えても型に届かない。
+    // ドキュメントタイプを選ぶツリーとドキュメントタイプの一覧を、試験で同期させる。
+    // 選択肢の行き先が実在しないと、問いに答えてもドキュメントタイプに届かない。
     #[test]
     fn every_choice_points_at_something_that_exists() {
         let ids: Vec<&str> = questions().iter().map(|q| q.id.as_str()).collect();
@@ -1185,14 +1201,17 @@ mod tests {
             for c in &q.options {
                 match (&c.next, &c.doctype) {
                     (Some(n), None) => assert!(ids.contains(&n.as_str()), "{n} という問いが無い"),
-                    (None, Some(d)) => assert!(doctypes().contains_key(d), "{d} という型が無い"),
+                    (None, Some(d)) => assert!(
+                        doctypes().contains_key(d),
+                        "{d} というドキュメントタイプが無い"
+                    ),
                     _ => panic!("{} の選択肢は next か doctype のどちらか一方を持つ", q.id),
                 }
             }
         }
     }
 
-    // すべての型にツリーから到達できる。到達できない型は選べない。
+    // すべてのドキュメントタイプにツリーから到達できる。到達できないドキュメントタイプは選べない。
     #[test]
     fn every_doctype_is_reachable_from_the_tree() {
         let mut reached: Vec<&str> = questions()
@@ -1204,7 +1223,10 @@ mod tests {
         reached.dedup();
         let mut all: Vec<&str> = doctypes().keys().map(String::as_str).collect();
         all.sort_unstable();
-        assert_eq!(reached, all, "ツリーから到達できない型がある");
+        assert_eq!(
+            reached, all,
+            "ツリーから到達できないドキュメントタイプがある"
+        );
     }
 
     #[test]
@@ -1229,5 +1251,17 @@ mod tests {
     #[test]
     fn the_first_question_comes_first() {
         assert_eq!(questions().first().map(|q| q.id.as_str()), Some("purpose"));
+    }
+    // スキルは、エージェントが従う指示である。Anthropic の Skill authoring best
+    // practices が、簡潔さ、時点に依存しない記述、手順の明示を求めている。
+    // 経緯の記述は読み手に向けた中身ではないため、作業の記録を許さない。
+    #[test]
+    fn skill_doctype_carries_authoring_notes_and_rejects_work_notes() {
+        let dt = doctypes()
+            .get("skill")
+            .expect("skill のドキュメントタイプがある");
+        assert!(!dt.work_notes_ok);
+        assert!(dt.notes(Lang::Ja).iter().any(|n| n.contains("500")));
+        assert!(dt.notes(Lang::En).iter().any(|n| n.contains("500")));
     }
 }

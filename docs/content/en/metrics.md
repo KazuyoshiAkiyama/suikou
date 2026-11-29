@@ -366,6 +366,7 @@ Only `readme` includes this attribute, as documented in D-46.
 | `readme` | Project README whose opening paragraph states what the subject is |
 | `overview` | Entry-point document whose opening states what the subject is |
 | `notice` | Notice of third-party material, separating the project's own terms, the work of others, and what is not distributed |
+| `skill` | Instructions an agent follows, saying when to use the skill and what to do. No section is required; the norms are printed by `brief` |
 
 Running `suikou doctype` prints a decision tree of at most two questions for selecting a doctype.
 Because CI jobs and agents invoke it directly, the command prints the tree without prompting interactively.
@@ -403,6 +404,10 @@ Documents with no matching declaration from any of those sources are exempt from
 
 An unrecognized doctype name triggers an immediate error.
 Ignoring unknown names silently would disable validation whenever a doctype name is misspelled.
+
+`skill` is the document type for instructions an agent reads and follows. Its norms are taken from Anthropic's Skill authoring best practices. That guide prescribes no section layout, so no section is required and the norms are passed through the output of `brief`.
+
+The rules that apply differ from other types. History and options that were tried give the agent nothing, so the type does not carry `work_notes_ok` and `structure/work-note` reports them. Headings name a step, so `structure/heading-form` does not apply. Metrics that presuppose prose do not apply either, because a skill consists mostly of numbered steps and lists and no corpus of skills has been measured. D-68 records the reasoning.
 
 ### structure/missing-section
 

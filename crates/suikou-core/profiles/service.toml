@@ -74,7 +74,7 @@ direction = "below"
 severity = "warning"
 guidance = "If you use a comparison, mark it as a simile or an example"
 
-# 型ごとの調整。入り口の README と参照の文書では硬さが違う。
+# ドキュメントタイプごとの調整。入り口の README と参照の文書では硬さが違う。
 #
 # 著名な OSS の README を実測して導いた。
 # 英語 240件（199組織、8言語）、日本語 150件（144組織）である。
@@ -114,10 +114,10 @@ value = 10.0
 #
 # 既定の閾値を当てると `en.mattr100` が 45%、`en.prose_ratio` が 45% で発火する。
 # 同じ語数帯（400から800語）の一般の文書では 17% と 20% である。
-# 長さでは説明できず、型の性質である。
+# 長さでは説明できず、ドキュメントタイプの性質である。
 # 節が定型で短く、1件の決定を述べるため語の重複が少ない。
 #
-# `en.prose_ratio` はこの型では除外する。
+# `en.prose_ratio` はこのドキュメントタイプでは除外する。
 # `suikou baseline corpus/cache/adrs` が、較正値 -0.18 は値域の外に出ると報告する。
 # 分布が広すぎて境界を引けない。数値を選ぶのではなく、当てない。
 #
@@ -132,7 +132,7 @@ disable = ["en.prose_ratio"]
 [doctype.decision.thresholds."en.mattr100"]
 value = 0.88
 
-# 設計の型の調整。Rust RFC 200件を実測して導いた。
+# 設計のドキュメントタイプの調整。Rust RFC 200件を実測して導いた。
 # 既定の閾値では `en.mattr100` が 19% で発火する。参照コーパスの 15% より高い。
 # 提案の文書は扱う対象ごとに語彙が変わり、語の重複が少ない。
 # `suikou baseline corpus/cache/rfcs` の較正値を採った。
@@ -153,18 +153,26 @@ value = 0.54
 # 測ると用言止めが 11.16% あり、発火する文書は 24.5% に達する。
 # `docs/content/ja/tuning.md` が示す適合の基準 10% を大きく超える。
 # 中身は `テーブルを作成する`、`データをダウンロードする` のような操作であり、
-# 閾値の不適合ではなく型による分布の差である。
+# 閾値の不適合ではなくドキュメントタイプによる分布の差である。
 #
 # 作業記録では章が作業の項目であり、項目は動作で表す。
-# このリポジトリの `docs/content/ja/decisions.md` は `log` 型であり、
+# このリポジトリの `docs/content/ja/decisions.md` は `log` タイプであり、
 # 章タイトル50件のうち49件（98.00%）が用言止めである。決定を一文で言い切る様式のためである。
 # 外部コーパスでは確認していない。経緯は決定の記録の D-52 にある。
 #
-# 同じ `log` 型の `TASKS.md` は 2/33（6.06%）に留まる。章タイトルが `（済み）` で終わり、
-# 末尾を整えると名詞句になるためである。型の中でも様式によって分布が分かれる。
+# 同じ `log` タイプの `TASKS.md` は 2/33（6.06%）に留まる。章タイトルが `（済み）` で終わり、
+# 末尾を整えると名詞句になるためである。ドキュメントタイプの中でも様式によって分布が分かれる。
 [doctype.howto]
 reason = "手順書。章タイトルが手順の一歩であり、用言で終わる形が正しい。手順書コーパスでの発火率 24.5%"
 rules = ["structure/heading-form"]
+
+[doctype.skill]
+reason = "スキル。見出しが手順の一歩を示すため、用言で終わる形が正しい。Anthropic の Skill authoring best practices の例も動詞で始まる見出しを使う"
+rules = ["structure/heading-form"]
+# スキルは番号付きの手順と箇条書きが主になる。地の文を前提にした指標は、地の文中心の
+# コーパスで較正したものであり、この形の文書には成立しない。スキルのコーパスを
+# 計測していないため、数値を選ばず、当てない。
+disable = ["ja.prose_ratio", "ja.list_ratio", "ja.demonstrative_per_1k", "ja.keishiki_meishi_per_1k", "en.prose_ratio"]
 
 [doctype.log]
 reason = "作業記録。章タイトルが決定や作業の項目を言い切る。docs/content/ja/decisions.md では章タイトル50件中49件（98.00%）が用言止め"

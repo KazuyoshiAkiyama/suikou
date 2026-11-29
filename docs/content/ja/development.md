@@ -107,25 +107,25 @@ cargo run --release --features lindera-unidic --example structure_rate -- corpus
 
 参照コーパスは、取得元ごとにライセンスが異なるためリポジトリに含めていない。計測前に `corpus/fetch.sh` を実行して取得する。取得元の一覧は `NOTICE.md` にある。
 
-必須セクションの規則を計測するには、文書型が宣言されたコーパスが必要になる。
+必須セクションの規則を計測するには、ドキュメントタイプが宣言されたコーパスが必要になる。
 
 ```sh
 python research/structure/fetch_typed.py corpus/cache/typed 120
 ```
 
-このスクリプトは Kubernetes の `content_type:` ごとにページを収集する。収集した文書に対し、`.suikou/structure.toml` の `[front_matter]` 設定で本ツールの文書型へマッピングしたうえで `check` を実行する。使用する設定ファイルは `research/structure/structure.toml` である。
+このスクリプトは Kubernetes の `content_type:` ごとにページを収集する。収集した文書に対し、`.suikou/structure.toml` の `[front_matter]` 設定で本ツールのドキュメントタイプへマッピングしたうえで `check` を実行する。使用する設定ファイルは `research/structure/structure.toml` である。
 
 規則を変更した際は、変更前後でレポートの総文字数を比較する。`git worktree` を用いて変更前のバージョンをビルドし、同一のコーパスに対して実行した出力文字数の合計を照合する。
 
-`design` 型の検証には Rust RFC を用いる。
+`design` タイプの検証には Rust RFC を用いる。
 
 ```sh
 python research/structure/fetch_rfcs.py corpus/cache/rfcs 200
 ```
 
-文書型の由来元そのものを対象とするため、最も厳格な検証となる。
+ドキュメントタイプの由来元そのものを対象とするため、最も厳格な検証となる。
 
-`decision` 型の検証には公開されている ADR を用いる。
+`decision` タイプの検証には公開されている ADR を用いる。
 
 ```sh
 python research/structure/fetch_adrs.py corpus/cache/adrs 200 12

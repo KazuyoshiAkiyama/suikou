@@ -1,15 +1,15 @@
-# このリポジトリの文書の型。フロントマターを持てない文書はここで宣言する。
+# このリポジトリのドキュメントタイプ。フロントマターを持てない文書はここで宣言する。
 #
 # `docs/content/` 以下はフロントマターに `doctype:` を書く。
-# 文書を開いた人がその場で型を見られるためである。
+# 文書を開いた人がその場でドキュメントタイプを見られるためである。
 # 接頭辞が重なった場合は長いほうが勝つ。
 [paths]
 "README.md" = "readme"
 "README.en.md" = "readme"
 "TASKS.md" = "log"
 "CLAUDE.md" = "reference"
-"skills/suikou/SKILL.md" = "reference"
-"skills/ja-style/SKILL.md" = "reference"
+"skills/" = "skill"
+"skills/ja-style/evidence.md" = "reference"
 "glossary/README.md" = "readme"
 "packages/textlint-rule-preset-tech-maintainability/README.md" = "readme"
 "packages/textlint-rule-preset-tech-maintainability/README.en.md" = "readme"

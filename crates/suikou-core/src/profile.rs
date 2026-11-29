@@ -20,32 +20,32 @@ pub struct Profile {
     pub name: String,
     /// 指標名から閾値へ。指標名は "ja.renyo_te_ratio" のような形にする。
     pub thresholds: BTreeMap<String, Threshold>,
-    /// 型ごとの調整。型を宣言した文書にだけ重ねる。
+    /// ドキュメントタイプごとの調整。ドキュメントタイプを宣言した文書にだけ重ねる。
     ///
     /// 同じ閾値を README と参照の文書に当てることはできない。
     /// 著名な OSS の README 240件（英語）では `en.mattr100` が 70% で発火し、
     /// 参照コーパス 652件では 15% であった。差は 4.7 倍である。
-    /// 発火率が 70% の指標は、型と閾値が合っていないことを示す。経緯は D-41 にある。
+    /// 発火率が 70% の指標は、ドキュメントタイプと閾値が合っていないことを示す。経緯は D-41 にある。
     #[serde(default)]
     pub doctype: BTreeMap<String, DoctypeAdjust>,
 }
 
-/// 型ごとの調整。閾値と、黙らせる局所の規則を持つ。
+/// ドキュメントタイプごとの調整。閾値と、黙らせる局所の規則を持つ。
 ///
 /// `reason` は調整の経緯を残すために置く。
 /// 緩めた判断は、後から読む人が同じ検討を繰り返さずに済む形で残す。
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct DoctypeAdjust {
-    /// なぜこの型で変えたのか。実測した値か、利用者との調整の結果を書く。
+    /// なぜこのドキュメントタイプで変えたのか。実測した値か、利用者との調整の結果を書く。
     #[serde(default)]
     pub reason: String,
-    /// この型では出さない指標の名前。
+    /// このドキュメントタイプでは出さない指標の名前。
     #[serde(default)]
     pub disable: Vec<String>,
-    /// この型では出さない局所の規則の id。`structure/long-paragraph` のような形にする。
+    /// このドキュメントタイプでは出さない局所の規則の id。`structure/long-paragraph` のような形にする。
     #[serde(default)]
     pub rules: Vec<String>,
-    /// この型で差し替える閾値。書いた欄だけを変える。
+    /// このドキュメントタイプで差し替える閾値。書いた欄だけを変える。
     #[serde(default)]
     pub thresholds: BTreeMap<String, ThresholdPatch>,
 }
@@ -73,10 +73,10 @@ pub struct ProfileOverride {
     /// 書いた欄だけを差し替える。
     #[serde(default)]
     pub thresholds: BTreeMap<String, ThresholdPatch>,
-    /// 型ごとの調整。組み込みの型の調整に重ねる。
+    /// ドキュメントタイプごとの調整。組み込みのドキュメントタイプの調整に重ねる。
     ///
     /// 入り口の README と参照の文書で硬さが違うという判断を、
-    /// 型ごとにプロジェクトの側で決められるようにするために置く。
+    /// ドキュメントタイプごとにプロジェクトの側で決められるようにするために置く。
     #[serde(default)]
     pub doctype: BTreeMap<String, DoctypeAdjust>,
 }
@@ -138,22 +138,22 @@ impl Profile {
         Ok(())
     }
 
-    /// 型ごとの調整を重ねた複製を返す。黙らせる規則の一覧も返す。
+    /// ドキュメントタイプごとの調整を重ねた複製を返す。黙らせる規則の一覧も返す。
     ///
-    /// 重ねる順序は、組み込みの型の調整、利用者の全体の上書き、利用者の型の調整とする。
+    /// 重ねる順序は、組み込みのドキュメントタイプの調整、利用者の全体の上書き、利用者のドキュメントタイプの調整とする。
     /// 利用者が書いたものが常に後に来る。
     /// 組み込みの調整を利用者が戻せない形にすると、実測と合わない現場で逃げ道が無くなる。
     pub fn for_doctype(&self, doctype: &str, ov: Option<&ProfileOverride>) -> (Self, Vec<String>) {
         let mut out = self.clone();
         let mut silenced = Vec::new();
 
-        // 組み込みの型の調整。
+        // 組み込みのドキュメントタイプの調整。
         if let Some(a) = self.doctype.get(doctype) {
             out.absorb(a, &mut silenced);
         }
         if let Some(ov) = ov {
             // 利用者の全体の上書きは、呼ぶ側が既に当てている場合もある。
-            // ここでは型の調整だけを当てる。二重に当てても結果は同じになる。
+            // ここではドキュメントタイプの調整だけを当てる。二重に当てても結果は同じになる。
             if let Some(a) = ov.doctype.get(doctype) {
                 out.absorb(a, &mut silenced);
             }
@@ -179,8 +179,8 @@ impl Profile {
                     t.guidance = g.clone();
                 }
             }
-            // 組み込みに無い指標は型の調整では足さない。
-            // 足すのは全体の上書きの役目とする。型ごとに別の指標が現れると追えなくなる。
+            // 組み込みに無い指標はドキュメントタイプの調整では足さない。
+            // 足すのは全体の上書きの役目とする。ドキュメントタイプごとに別の指標が現れると追えなくなる。
         }
         for metric in &a.disable {
             self.thresholds.remove(metric);
@@ -202,12 +202,12 @@ impl Profile {
 mod override_tests {
     use super::*;
 
-    // 章タイトルが手順の一歩や作業の項目になる型では、用言止めが正しい形である。
+    // 章タイトルが手順の一歩や作業の項目になるドキュメントタイプでは、用言止めが正しい形である。
     #[test]
     fn heading_form_is_silenced_for_howto_and_log_in_both_profiles() {
         for p in ["oss", "service"] {
             let profile = Profile::builtin(p).unwrap();
-            for name in ["howto", "log"] {
+            for name in ["howto", "log", "skill"] {
                 let (_, silenced) = profile.for_doctype(name, None);
                 assert!(
                     silenced.contains(&"structure/heading-form".to_string()),
@@ -351,7 +351,7 @@ mod override_tests {
         assert!(!p.thresholds.contains_key("ja.kango_ratio"));
     }
 
-    // 型ごとの調整。入り口と参照で硬さが違うという判断を、型で表す。
+    // ドキュメントタイプごとの調整。入り口と参照で硬さが違うという判断を、ドキュメントタイプで表す。
     #[test]
     fn a_doctype_adjustment_changes_only_that_doctype() {
         let base = Profile::builtin("oss").unwrap();
@@ -362,7 +362,7 @@ mod override_tests {
         assert_eq!(reference.thresholds["en.mattr100"].value, before);
     }
 
-    // 較正できない指標は、型ごとに除外できる。
+    // 較正できない指標は、ドキュメントタイプごとに除外できる。
     // ADR 190件で `en.prose_ratio` の較正値が値域の外に出たため `decision` で外した。
     #[test]
     fn a_doctype_adjustment_can_remove_a_metric() {
@@ -370,13 +370,13 @@ mod override_tests {
         assert!(base.thresholds.contains_key("en.prose_ratio"));
         let (decision, _) = base.for_doctype("decision", None);
         assert!(!decision.thresholds.contains_key("en.prose_ratio"));
-        // ほかの型からは消えない。
+        // ほかのドキュメントタイプからは消えない。
         let (reference, _) = base.for_doctype("reference", None);
         assert!(reference.thresholds.contains_key("en.prose_ratio"));
     }
 
-    // 比喩の標識は型ごとに外さない。語数の門で制御する。
-    // どの型でも閾値は残り、語数が足りない文書で比べないだけである。
+    // 比喩の標識はドキュメントタイプごとに外さない。語数の門で制御する。
+    // どのドキュメントタイプでも閾値は残り、語数が足りない文書で比べないだけである。
     #[test]
     fn the_simile_metric_is_not_removed_by_any_doctype() {
         let base = Profile::builtin("oss").unwrap();
@@ -410,7 +410,7 @@ mod override_tests {
         .unwrap();
         let (_, silenced) = base.for_doctype("readme", Some(&ov));
         assert_eq!(silenced, vec!["structure/long-paragraph"]);
-        // ほかの型には及ばない。
+        // ほかのドキュメントタイプには及ばない。
         let (_, none) = base.for_doctype("reference", Some(&ov));
         assert!(none.is_empty());
     }
@@ -440,7 +440,7 @@ mod override_tests {
         }
     }
 
-    // 型の調整では指標を足せない。足すのは全体の上書きの役目とする。
+    // ドキュメントタイプの調整では指標を足せない。足すのは全体の上書きの役目とする。
     #[test]
     fn a_doctype_adjustment_does_not_add_a_metric() {
         let base = Profile::builtin("oss").unwrap();

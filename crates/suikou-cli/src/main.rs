@@ -57,7 +57,7 @@ enum Command {
         /// 指示の詳細度。構造の規則は concise で守られるが、時点依存語は detailed が要る
         #[arg(long, default_value = "balanced")]
         detail: String,
-        /// 文書の型。与えると、節の型枠と書き方の指針を先に出す
+        /// ドキュメントタイプ。与えると、節の型枠と書き方の指針を先に出す
         #[arg(long)]
         doctype: Option<String>,
     },
@@ -129,18 +129,18 @@ enum Command {
     },
     /// 常駐モードについて、置かないと決めた理由を出す
     Daemon,
-    /// 文書の型を選ぶための問いと、型の一覧を出す
+    /// ドキュメントタイプを選ぶための問いと、ドキュメントタイプの一覧を出す
     Doctype {
         #[arg(long, default_value = "ja")]
         lang: String,
-        /// 問いを出さず、型の一覧だけを出す
+        /// 問いを出さず、ドキュメントタイプの一覧だけを出す
         #[arg(long)]
         list: bool,
     },
     /// 書く前に構成を決めるための型枠を出す
     Plot {
         path: String,
-        /// 文書の型。一覧は `suikou doctype --list` で出る
+        /// ドキュメントタイプ。一覧は `suikou doctype --list` で出る
         #[arg(long, default_value = "design")]
         doctype: String,
         #[arg(long, default_value = "ja")]

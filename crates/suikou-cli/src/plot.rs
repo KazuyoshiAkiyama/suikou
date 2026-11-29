@@ -24,9 +24,9 @@ pub fn plan_path(target: &Path) -> PathBuf {
     Path::new(".suikou/plans").join(target)
 }
 
-/// プロットの先頭に置く、型の id の印。
+/// プロットの先頭に置く、ドキュメントタイプの id の印。
 ///
-/// `check` がここから型を読む。説明の文だけでは機械が読み戻せない。
+/// `check` がここからドキュメントタイプを読む。説明の文だけでは機械が読み戻せない。
 /// HTML のコメントにしてあるのは、Markdown として表示したときに見えないためである。
 const DOCTYPE_MARK: &str = "<!-- suikou:doctype";
 
@@ -40,7 +40,7 @@ fn render(dt: &DocType, dt_id: &str, lang: Lang, target: &str) -> String {
 fn render_ja(dt: &DocType, dt_id: &str, target: &str) -> String {
     let lang = Lang::Ja;
     let mut out = format!(
-        "# {target} のプロット\n\n{DOCTYPE_MARK} {dt_id} -->\n型: {}\n\n",
+        "# {target} のプロット\n\n{DOCTYPE_MARK} {dt_id} -->\nドキュメントタイプ: {}\n\n",
         dt.description(lang)
     );
     out.push_str(
@@ -59,7 +59,7 @@ fn render_ja(dt: &DocType, dt_id: &str, target: &str) -> String {
         out.push_str(&format!("## {name}{mark}\n\n"));
         out.push_str(&format!("読者が知りたいこと: {}\n", s.question(lang)));
         out.push_str(&format!("書くこと: {}\n", s.writes(lang)));
-        // どれだけ書くかは、持っている型でだけ示す。
+        // どれだけ書くかは、持っているドキュメントタイプでだけ示す。
         if !s.scale(lang).is_empty() {
             out.push_str(&format!("どれだけ: {}\n", s.scale(lang)));
         }
@@ -111,7 +111,7 @@ pub fn run(opts: Options) -> Result<()> {
     let dt = doctypes().get(&opts.doctype).with_context(|| {
         let names: Vec<&str> = doctypes().keys().map(String::as_str).collect();
         format!(
-            "型 {} を知らない。使えるのは {}",
+            "ドキュメントタイプ {} を知らない。使えるのは {}",
             opts.doctype,
             names.join("、")
         )
@@ -141,10 +141,10 @@ pub fn run(opts: Options) -> Result<()> {
     Ok(())
 }
 
-/// プロットが宣言した型を読む。
+/// プロットが宣言したドキュメントタイプを読む。
 ///
-/// フロントマターを持てない文書でも、プロットがあれば型が決まる。
-/// プロットは `--doctype` を与えて作るため、型はそこに既にある。
+/// フロントマターを持てない文書でも、プロットがあればドキュメントタイプが決まる。
+/// プロットは `--doctype` を与えて作るため、ドキュメントタイプはそこに既にある。
 pub fn plot_doctype(target: &Path) -> Option<String> {
     let src = std::fs::read_to_string(plan_path(target)).ok()?;
     src.lines()
@@ -296,7 +296,7 @@ mod tests {
         assert!(err.is_err());
     }
 
-    // プロットは型を機械が読める形で持つ。文書の側に書き足さずに済む。
+    // プロットはドキュメントタイプを機械が読める形で持つ。文書の側に書き足さずに済む。
     #[test]
     fn the_plot_declares_its_doctype() {
         for lang in [Lang::Ja, Lang::En] {

@@ -200,7 +200,7 @@ fn known_doctype(
             .collect();
         names.sort_unstable();
         anyhow::anyhow!(
-            "{} が宣言した型 {name} を知らない。使えるのは {}",
+            "{} が宣言したドキュメントタイプ {name} を知らない。使えるのは {}",
             path.display(),
             names.join("、")
         )

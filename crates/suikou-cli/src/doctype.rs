@@ -1,11 +1,11 @@
-//! 型を選ぶための問いを出す。
+//! ドキュメントタイプを選ぶための問いを出す。
 //!
 //! ツールは問わない。ツリーを出力して、呼び出す側が読者に問う。
 //! CI とエージェントから呼ばれるため、対話的な入力を置かない。
 //! `brief` が指示を出力して書く側に委ねるのと同じ形である。
 //!
 //! ツリーは `structure.toml` の `[[select]]` にある。
-//! 型を足したらツリーも伸ばす。試験が両者の同期を確かめている。
+//! ドキュメントタイプを足したらツリーも伸ばす。試験が両者の同期を確かめている。
 
 use anyhow::Result;
 use suikou_core::lang::Lang;
@@ -13,7 +13,7 @@ use suikou_core::structure::{doctypes, questions};
 
 pub struct Options {
     pub lang: String,
-    /// 問いを出さず、型の一覧だけを出す。
+    /// 問いを出さず、ドキュメントタイプの一覧だけを出す。
     pub list: bool,
 }
 
@@ -65,9 +65,9 @@ fn render(lang: Lang, list_only: bool) -> String {
 
 fn heading(lang: Lang) -> String {
     match lang {
-        Lang::Ja => "# 文書の型を選ぶ\n\n\
-                     読者に次の問いを当てて、型を決める。最大2問で決まる。\n\
-                     決まったら `suikou plot <path> --doctype <型>` で型枠を出す。\n"
+        Lang::Ja => "# ドキュメントタイプを選ぶ\n\n\
+                     読者に次の問いを当てて、ドキュメントタイプを決める。最大2問で決まる。\n\
+                     決まったら `suikou plot <path> --doctype <タイプ>` で型枠を出す。\n"
             .to_string(),
         Lang::En => "# Choosing a doctype\n\n\
                      Put the questions below to the reader; two at most settle it.\n\
@@ -99,7 +99,7 @@ fn doctype_label(lang: Lang, name: &str) -> String {
 
 fn list_heading(lang: Lang) -> String {
     match lang {
-        Lang::Ja => "# 型の一覧\n\n".to_string(),
+        Lang::Ja => "# ドキュメントタイプの一覧\n\n".to_string(),
         Lang::En => "# The doctypes\n\n".to_string(),
     }
 }
@@ -107,7 +107,7 @@ fn list_heading(lang: Lang) -> String {
 fn footer(lang: Lang) -> String {
     match lang {
         Lang::Ja => {
-            "\n型ごとの必須の節と、読者がその節で知りたいことは `suikou brief --doctype <型>` で出る。\n"
+            "\nドキュメントタイプごとの必須の節と、読者がその節で知りたいことは `suikou brief --doctype <タイプ>` で出る。\n"
                 .to_string()
         }
         Lang::En => "\n`suikou brief --doctype <type>` gives each type's required sections \
@@ -123,8 +123,8 @@ mod tests {
     #[test]
     fn the_tree_and_the_list_both_appear() {
         let out = render(Lang::Ja, false);
-        assert!(out.contains("文書の型を選ぶ"));
-        assert!(out.contains("型の一覧"));
+        assert!(out.contains("ドキュメントタイプを選ぶ"));
+        assert!(out.contains("ドキュメントタイプの一覧"));
         for name in doctypes().keys() {
             assert!(out.contains(&format!("`{name}`")), "{name} が出ていない");
         }
@@ -133,8 +133,8 @@ mod tests {
     #[test]
     fn list_only_leaves_the_questions_out() {
         let out = render(Lang::Ja, true);
-        assert!(!out.contains("文書の型を選ぶ"));
-        assert!(out.contains("型の一覧"));
+        assert!(!out.contains("ドキュメントタイプを選ぶ"));
+        assert!(out.contains("ドキュメントタイプの一覧"));
     }
 
     // 選択肢の行き先が、読める言葉で出ることを確かめる。
@@ -151,7 +151,7 @@ mod tests {
         let out = render(Lang::En, false);
         assert!(out.contains("Choosing a doctype"));
         assert!(out.contains("next question:"));
-        assert!(!out.contains("型"));
+        assert!(!out.contains("ドキュメントタイプ"));
         // 全角の括弧と中黒が混ざると読みにくい。
         for c in ['（', '）', '…', '。'] {
             assert!(!out.contains(c), "英語の出力に {c} が混ざっている");

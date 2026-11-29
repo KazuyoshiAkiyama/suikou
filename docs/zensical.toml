@@ -15,6 +15,7 @@ nav = [
   { "suikou" = "index.md" },
   { "日本語" = [
       { "概要" = "ja/index.md" },
+      { "インストール" = "ja/install.md" },
       { "設計" = "ja/design.md" },
       { "指標" = "ja/metrics.md" },
       { "書き方" = "ja/writing.md" },
@@ -25,6 +26,7 @@ nav = [
   ] },
   { "English" = [
       { "Overview" = "en/index.md" },
+      { "Install" = "en/install.md" },
       { "Design" = "en/design.md" },
       { "Metrics" = "en/metrics.md" },
       { "Writing" = "en/writing.md" },

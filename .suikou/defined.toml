@@ -31,3 +31,8 @@ note = "見出しを名詞句で終える形式。`structure/heading-form` が�
 name = "発火率"
 instead_of = ["検出率", "ヒット率"]
 note = "規則が指摘を出した文書の割合。検出力とは別の量である"
+
+[[defined]]
+name = "ドキュメントタイプ"
+instead_of = ["文書の型", "文書型", "文書種別"]
+note = "`doctype` のこと。`型` は静的型を連想させるため使わない"
