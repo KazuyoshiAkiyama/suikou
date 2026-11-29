@@ -144,6 +144,7 @@ Every condition began in a fresh chat session with memory and custom instruction
 | Metric | Human | AI | Language |
 |---|---|---|---|
 | renyo over te-form | 1.79–2.00 | 3.62–15.94 | ja |
+| Topic shift | 0.208–0.257 | 0.311 | ja |
 | MATTR100 | 0.559–0.581 | 0.629–0.665 | ja |
 | MATTR100 | 0.58–0.69 | 0.72–0.82 | en |
 | Prose ratio | 0.816–0.847 | 0.480–0.711 | ja |
@@ -284,6 +285,7 @@ Tool findings divide into binary checks evaluated at the sentence or line level,
 | D7 | High kango ratio | ja | >0.42 | No | info | Low |
 | D8 | High list ratio | ja | >0.25 | Yes | warning | Medium |
 | D9 | Scarce simile markers | en | <0.8 per 1k | No | warning | Medium |
+| D10 | Topic unlinked to the previous sentence | ja | >0.40 | No | warning | High |
 
 Every threshold is placed between the upper bound of the human range and the lower bound of the AI range.
 
@@ -350,7 +352,7 @@ Agents and CI jobs invoke the `suikou` front end, which computes document-wide m
 ```
 suikou
 ├─ textlint --format json      Positional rules, M1 to M7 plus three presets
-├─ Document analyzer           D1 to D9
+├─ Document analyzer           D1 to D10
 ├─ Merge and build guidance
 └─ Output: Markdown / JSON / MCP
 ```
@@ -500,6 +502,7 @@ Raw numerical values do not tell a model how to revise text, so every metric map
 | D7, high kango ratio | Use established loanwords instead of chaining kango nouns |
 | D8, excessive lists | Convert bullet lists back into continuous prose |
 | D9, few simile markers | Mark comparisons explicitly as similes or examples |
+| D10, topics shift without a link | Drop the topic to carry it over, or pick it up with a word from the previous sentence |
 
 ### Severity levels
 
@@ -620,7 +623,7 @@ This table records a survey. None of these presets ships in this repository: the
 | @textlint-ja/textlint-rule-preset-ai-writing | In part | Its rules for overstatement, mechanical bold formatting and list formatting do not overlap |
 | p1ass/textlint-rule-preset-ai-words-ja | Yes | Acts as a word-list layer that loses effectiveness over time and never serves as the sole check |
 
-D1 to D9 and M1 to M7 had no equivalent implementation when the survey was made, so they are implemented here. The table covers external presets, so they do not appear in it.
+D1 to D10 and M1 to M7 had no equivalent implementation when the survey was made, so they are implemented here. The table covers external presets, so they do not appear in it.
 
 The table is for a reader who lists these in their own `.textlintrc`. The only npm package this repository publishes is `textlint-rule-preset-tech-maintainability`, whose sole dependency is `kuromojin`.
 
