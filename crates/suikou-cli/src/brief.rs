@@ -284,6 +284,16 @@ fn render_ja(detail: Detail) -> String {
                 "同じ箇条書きの中で、項目の文法的な終わり方をそろえる。文で終える項目と\
                  体言で終える項目が混在すると、読み手が箇条書き全体の構造を読み違える。\n\n",
             );
+            out.push_str("## 冗長さの除去\n\n");
+            out.push_str(
+                "支えの単語を外して凝縮する。意味を担う単語は残す。意味を1つの単語へ\
+                 詰め込む圧縮とは別の操作であり、造語を作ってはならない。\n\n\
+                 `検査を行う` は `検査する` へ、`閾値に関する規則` は `閾値の規則` へ、\
+                 `設定において指定する` は `設定で指定する` へ、`計測することが可能である` は\
+                 `計測できる` へ直す。動詞を名詞にすると、それを支える軽い動詞が必要になる。\n\n\
+                 意味が変わる箇所は触らない。`実験において観測された` を `実験で観測された` に\
+                 すると場所の意味が強く出る。機械的に置き換えず、1件ずつ読む。\n\n",
+            );
             out.push_str("## 出典の置き方\n\n");
             out.push_str(
                 "出典は文書または章の末尾にまとめる。本文の途中に一覧を挟まない。\n\n\
@@ -432,6 +442,18 @@ fn render_en(detail: Detail) -> String {
                  sentence-ending items with noun-phrase items in a single list makes the \
                  structure of the list hard to read at a glance.\n\n",
             );
+            out.push_str("## Cut the scaffolding\n\n");
+            out.push_str(
+                "Remove the words that hold a sentence up, and keep the words that carry \
+                 its meaning. This is not compression: no term is coined to pack meaning \
+                 into fewer characters.\n\n\
+                 A hidden verb is a verb turned into a noun, which then needs a light verb \
+                 to carry it. `conduct an analysis of the data` becomes `analyze the data`; \
+                 `make a decision` becomes `decide`. The same move applies to `provide \
+                 support for`, which becomes `support`.\n\n\
+                 Leave a phrase alone where the shorter form changes the meaning. Read each \
+                 one rather than replacing them by pattern.\n\n",
+            );
             out.push_str("## Where the sources go\n\n");
             out.push_str(
                 "Sources are collected at the end of the document or of the chapter, never \
@@ -517,6 +539,17 @@ mod tests {
     // 考えの筋道を説明する型では、例と言い換えを求める。人間の文書では関係を
     // 示す単語のうち例示が 8.5% から 19.6% を占め、AI の文書では 0.0% である。
     // 手順書と参照には出さない。定型であることが求められる。
+    // 凝縮は支えの単語を外す操作である。plainlanguage.gov の「隠れた動詞」に
+    // 対応する形を挙げる。実測で人間より多い形だけを挙げる。
+    #[test]
+    fn detailed_asks_to_cut_the_scaffolding() {
+        let ja = render_ja(Detail::Detailed);
+        assert!(ja.contains("検査を行う"), "{ja}");
+        assert!(ja.contains("凝縮"), "{ja}");
+        let en = render_en(Detail::Detailed);
+        assert!(en.contains("hidden verb"), "{en}");
+    }
+
     #[test]
     fn 説明の型には例と言い換えを求める() {
         let design = structure_for("design");
