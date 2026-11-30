@@ -40,6 +40,24 @@ nav = [
 [project.theme]
 language = "ja"
 
+# 配色は OS の設定に従い、ヘッダーのボタンで切り替えられる。
+[[project.theme.palette]]
+media = "(prefers-color-scheme)"
+toggle.icon = "lucide/sun-moon"
+toggle.name = "ライトモードへ切り替える / Switch to light mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "ダークモードへ切り替える / Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "OS の設定に従う / Follow the system setting"
+
 [project.markdown_extensions]
 "pymdownx.snippets" = { base_path = ["figures"] }
 
