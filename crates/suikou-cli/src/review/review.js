@@ -9,6 +9,24 @@
 
   const state = { comments: [] };
 
+  // ページの背景の明るさから配色を選ぶ。生成器ごとに異なるテーマの印には依存しない。
+  const applyScheme = () => {
+    let dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    for (const n of [document.body, document.documentElement]) {
+      const m = getComputedStyle(n).backgroundColor.match(/[\d.]+/g);
+      if (!m || (m.length > 3 && Number(m[3]) === 0)) continue;
+      dark = 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2] < 128;
+      break;
+    }
+    document.documentElement.classList.toggle('suikou-dark', dark);
+  };
+  applyScheme();
+  const watch = { attributes: true, attributeFilter: ['class', 'style', 'data-md-color-scheme', 'data-theme'] };
+  const observer = new MutationObserver(applyScheme);
+  observer.observe(document.documentElement, watch);
+  observer.observe(document.body, watch);
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyScheme);
+
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
