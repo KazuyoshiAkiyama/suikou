@@ -23,7 +23,7 @@ curl -fsSL https://raw.githubusercontent.com/KazuyoshiAkiyama/suikou/main/instal
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/KazuyoshiAkiyama/suikou/main/install.sh \
-  | sh -s -- --version v0.5.0 --dir ~/bin
+  | sh -s -- --version v0.5.1 --dir ~/bin
 ```
 
 パイプで直接渡すと、取得した内容をそのまま実行することになる。スクリプトの内容を読んでから実行する場合は、いったん保存する。
@@ -39,7 +39,7 @@ sh install.sh
 配布物がこのリポジトリのワークフローでビルドされたものであることは、GitHub のビルドの証明で検証できる。
 
 ```sh
-gh attestation verify suikou-v0.5.0-x86_64-unknown-linux-gnu.tar.xz --repo KazuyoshiAkiyama/suikou
+gh attestation verify suikou-v0.5.1-x86_64-unknown-linux-gnu.tar.xz --repo KazuyoshiAkiyama/suikou
 ```
 
 ### アーカイブから手動で導入する
