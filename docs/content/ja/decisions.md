@@ -2535,7 +2535,7 @@ README と `SKILL.md` をレビューの画面で確認した所有者から、3
 
 `skill` のドキュメントタイプを追加する。規範は Anthropic の [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) から採用する。必須の節は設けず、規範を `brief` の出力として渡す。`work_notes_ok` を与えないため、経緯の記述は `structure/work-note` が検出する。
 
-3つの `SKILL.md` から、経緯と計測の過程を除く。`ja-style` の規約の根拠は `evidence.md` へ分け、本文からは経路だけを示す。
+3つの `SKILL.md` から、経緯と計測の過程を除く。`ja-style` の規約の根拠は `evidence.md` へ分け、本文からは経路だけを示す。その後、根拠は分量が少なく分割の効果が薄いという所有者の指摘を受けて、`SKILL.md` の末尾の「規約の根拠」へ統合した。
 
 README は、定義、画面の画像、特徴、1行のインストール、使い方の順に並べ、各節の詳細を文書サイトへ誘導する。細かい導入手順は、文書サイトに追加したインストールのページへ移す。
 

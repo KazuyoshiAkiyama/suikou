@@ -154,7 +154,7 @@ suikou hook config
 
    ```sh
    python3 skills/suikou/review_tree.py --config docs/zensical.toml --out .suikou/review-site \
-       --section "ドキュメントツリー外（日本語）" README.md CLAUDE.md skills/suikou/SKILL.md skills/ja-style/SKILL.md skills/ja-style/evidence.md \
+       --section "ドキュメントツリー外（日本語）" README.md CLAUDE.md skills/suikou/SKILL.md skills/ja-style/SKILL.md \
        --section "Outside the tree (English)" README.en.md
    ```
 

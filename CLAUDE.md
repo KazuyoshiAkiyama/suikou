@@ -157,7 +157,7 @@ README や `SKILL.md` のように文書のツリーの外にある文書をレ�
 
 ```sh
 python3 skills/suikou/review_tree.py --config docs/zensical.toml --out .suikou/review-site \
-    --section "ドキュメントツリー外（日本語）" README.md CLAUDE.md NOTICE.md skills/suikou/SKILL.md skills/ja-style/SKILL.md skills/ja-style/evidence.md skills/figures/SKILL.md \
+    --section "ドキュメントツリー外（日本語）" README.md CLAUDE.md NOTICE.md skills/suikou/SKILL.md skills/ja-style/SKILL.md skills/figures/SKILL.md \
     --section "Outside the tree (English)" README.en.md
 (cd .suikou/review-site && zensical build)
 suikou review .suikou/review-site/site --content .suikou/review-site/content

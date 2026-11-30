@@ -9,7 +9,6 @@
 "TASKS.md" = "log"
 "CLAUDE.md" = "reference"
 "skills/" = "skill"
-"skills/ja-style/evidence.md" = "reference"
 "glossary/README.md" = "readme"
 "packages/textlint-rule-preset-tech-maintainability/README.md" = "readme"
 "packages/textlint-rule-preset-tech-maintainability/README.en.md" = "readme"

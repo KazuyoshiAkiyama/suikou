@@ -2451,7 +2451,7 @@ Having read the README and the `SKILL.md` files on the review screen, the owner 
 
 A `skill` document type is added. Its norms are taken from Anthropic's [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices). No section is required, and the norms are passed through the output of `brief`. The type does not carry `work_notes_ok`, so `structure/work-note` reports history.
 
-History and the course of measurements are removed from the three `SKILL.md` files. The evidence behind the `ja-style` conventions moves to `evidence.md`, and the body gives only the path.
+History and the course of measurements are removed from the three `SKILL.md` files. The evidence behind the `ja-style` conventions moves to `evidence.md`, and the body gives only the path. Later the owner pointed out that the evidence is too short for a separate file to help, and it was merged into the last section of `SKILL.md`.
 
 The README is ordered as definition, screenshot, highlights, a one-line install, and usage, and each section hands its detail to the documentation site. The fine-grained installation steps move to an Install page added to the site.
 
