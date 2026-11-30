@@ -153,7 +153,7 @@ suikou review --list --content docs/content      # 記録を位置つきで出�
 suikou review docs/site --content docs/content --since v0.4.0   # 基準のリビジョンからの変更を赤字にする
 ```
 
-README や `SKILL.md` のように文書のツリーの外にある文書をレビューするときは、作業用のツリーを作ってから配信する。手順は `skills/suikou/SKILL.md` の「文書のツリーの外にある文書のレビュー」にある。
+README や `SKILL.md` のように文書のツリーの外にある文書をレビューするときは、作業用のツリーを作ってから配信する。手順は `skills/suikou/SKILL.md` の「人によるレビューを受ける」にある。
 
 ```sh
 python3 skills/suikou/review_tree.py --config docs/zensical.toml --out .suikou/review-site \

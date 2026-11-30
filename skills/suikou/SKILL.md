@@ -148,43 +148,43 @@ suikou hook config
 
 ## 人によるレビューを受ける
 
-1. 文書サイトをビルドしてから配信する。書き直した文書は、コミットする前に配信する。コミットしていない変更が赤字で表示されるためである。
+レビューの対象には、文書サイトの文書に加えて、README や `SKILL.md` のように文書のツリーの外にある文書も含める。そのため、両方を入れた作業用のツリーを作ってから配信する。
+
+1. 作業用のツリーを作る。`--section` には目次の見出しと、ツリーの外にある文書を並べる。Zensical を使うリポジトリでは、同梱の `review_tree.py` を使う。
 
    ```sh
-   suikou review docs/site --content docs/content
+   python3 skills/suikou/review_tree.py --config docs/zensical.toml --out .suikou/review-site \
+       --section "ドキュメントツリー外（日本語）" README.md CLAUDE.md skills/suikou/SKILL.md \
+       --section "Outside the tree (English)" README.en.md
    ```
 
-2. 利用者がコメントを置き終えたら、記録を読む。
+2. 作業用のツリーをビルドしてから配信する。書き直した文書は、コミットする前に配信する。コミットしていない変更が赤字で表示されるためである。
 
    ```sh
-   suikou review --list --content docs/content
+   (cd .suikou/review-site && zensical build)
+   suikou review .suikou/review-site/site --content .suikou/review-site/content
    ```
 
-3. 記録の `file`、`quote`、`body` を読んで原文を修正する。位置は `quote` で特定する。`line` は探索の起点として扱う。1件を修正すると後続の行がずれるためである。
+3. 利用者がコメントを置き終えたら、記録を読む。
 
-4. 位置が `?` の記録は、候補の行番号を利用者に示して、どれを指すかを質問する。
+   ```sh
+   suikou review --list --content .suikou/review-site/content
+   ```
 
-5. 反映した記録を `.suikou/review/done/` へ移す。
+4. 記録の `file`、`quote`、`body` を読んで原文を修正する。`file` は `README.md` や `docs/content/ja/design.md` のような元の経路になるため、修正は元のファイルに対して行う。位置は `quote` で特定する。`line` は探索の起点として扱う。1件を修正すると後続の行がずれるためである。
 
-### 文書サイトに載せない文書をレビューする
+5. 位置が `?` の記録は、候補の行番号を利用者に示して、どれを指すかを質問する。
 
-README や `SKILL.md` をレビューする場合は、作業用のツリーを作ってから配信する。Zensical を使うリポジトリでは、同梱の `review_tree.py` を使う。
+6. 反映した記録を `.suikou/review/done/` へ移す。
+
+作業用のツリーはバージョン管理に含めない。ツリーの外にレビューする文書がない場合は、手順1を省略して、文書サイトの出力をそのまま配信する。
 
 ```sh
-python3 skills/suikou/review_tree.py --config docs/zensical.toml --out .suikou/review-site \
-    --section "ドキュメントツリー外（日本語）" README.md CLAUDE.md skills/suikou/SKILL.md \
-    --section "Outside the tree (English)" README.en.md
-(cd .suikou/review-site && zensical build)
-suikou review .suikou/review-site/site --content .suikou/review-site/content
+suikou review docs/site --content docs/content
 ```
 
-記録の `file` は `README.md` のような元の経路になる。修正は元のファイルに対して行う。
+Zensical 以外の生成器を使うリポジトリでは、手順1の構成を手動で作る。
 
-ほかの生成器を使うリポジトリでは、同じ構成を手動で作る。
-
-1. 作業用のディレクトリへ、文書のディレクトリの各ファイルへのシンボリックリンクを置く。ディレクトリへのリンクは使わない。
-2. 同じディレクトリへ、レビューする文書へのシンボリックリンクを置く。
+1. 作業用のディレクトリへ、文書のディレクトリの各ファイルへのシンボリックリンクを配置する。ディレクトリへのリンクは使わない。
+2. 同じディレクトリへ、ツリーの外にある文書へのシンボリックリンクを配置する。
 3. 生成器の設定を作業用のディレクトリへ複製し、目次へ手順2の文書を追加する。
-4. 作業用のディレクトリでビルドし、その出力を `suikou review` に渡す。
-
-作業用のツリーはバージョン管理に含めない。
