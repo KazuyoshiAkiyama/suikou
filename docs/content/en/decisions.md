@@ -2474,3 +2474,29 @@ The shape of the README was settled by looking at the READMEs of 17 widely used 
 An Install page was added in Japanese and English. The status section of the README was removed, as it was the author's own notes.
 
 Where the tool's Japanese output refers to the document type, the wording changes.
+
+## D-69 The English decision log takes the same vocabulary threshold as the decision document type
+
+### Context
+
+The English decision log measured 0.733 on `en.mattr100`, above the default threshold of 0.71. The warning had been present since v0.4.0 (0.741), but the check in use counted only findings that carry a position and did not see it.
+
+On the other English pages the cause was that one thing was called by several words, and the warning went away once one word was used for one thing. The decision log is about 32,000 words, and its value does not fall unless every record from D-1 on is translated again.
+
+### Decision
+
+In `.suikou/profile.toml` of this repository, the `en.mattr100` threshold of the `log` document type is set to 0.88. The text of the log is not rewritten. The `log` document type of the built-in profile is not changed.
+
+### Rationale
+
+The document type of this file is `log`, but its content is a series of decision records, each with a context, a decision, a rationale, and consequences. On 190 ADRs written by people, the default threshold fired on 45% (D-43). Each decision record deals with a different thing, so fewer words repeat. From that measurement the built-in `decision` document type already has its threshold at 0.88.
+
+`en.mattr100` is the mean over windows of 100 words. For that reason, putting the records into one file leaves the value almost the same as measuring each record alone. In other words, this warning comes from the nature of the document type and not from varied vocabulary.
+
+Translating the old records again to lower the metric was rejected. It would change the wording of every record, and it goes against the principle that a metric is not minimized for its own sake.
+
+The built-in `log` document type is left alone because no corpus of logs has been measured. There is no evidence that the same value holds for task lists or change histories.
+
+### Consequences
+
+In this repository the vocabulary metric loses detection power on English documents of the `log` document type. The only such document is the English decision log. The Japanese thresholds are unchanged.
