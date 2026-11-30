@@ -13,6 +13,7 @@
   padding: .25rem 0; cursor: pointer; border-bottom: 1px solid #f0f0f0;
 }
 .suikou-item:hover { background: #f6f6f6; }
+.suikou-panel a, .suikou-bubble a { color: #1a4f8a; }
 .suikou-quote { font-weight: 700; }
 .suikou-warn { color: #c0392b; }
 .suikou-bubble {
@@ -24,17 +25,18 @@
 .suikou-kinds { display: flex; gap: .3rem; margin-bottom: .4rem; }
 .suikou-kind {
   flex: 1; padding: .2rem; border: 1px solid #c8c8c8; border-radius: 4px;
-  background: #f6f6f6; cursor: pointer; font: inherit;
+  background: #f6f6f6; color: #1a1a1a; cursor: pointer; font: inherit;
 }
 .suikou-kind.on { background: #1a4f8a; color: #fff; border-color: #1a4f8a; }
 .suikou-text {
   width: 100%; min-height: 4rem; box-sizing: border-box; font: inherit;
+  background: #fff; color: #1a1a1a;
   border: 1px solid #c8c8c8; border-radius: 4px; padding: .4rem; resize: vertical;
 }
 .suikou-row { display: flex; gap: .4rem; justify-content: flex-end; margin-top: .4rem; }
 .suikou-btn {
   padding: .25rem .7rem; border: 1px solid #c8c8c8; border-radius: 4px;
-  background: #f6f6f6; cursor: pointer; font: inherit;
+  background: #f6f6f6; color: #1a1a1a; cursor: pointer; font: inherit;
 }
 .suikou-btn.primary { background: #1a4f8a; color: #fff; border-color: #1a4f8a; }
 .suikou-mark {
@@ -49,3 +51,4 @@
   font: 12px/1.6 system-ui, sans-serif; box-shadow: 0 2px 8px rgba(0,0,0,.25);
 }
 .suikou-gone { font-weight: 700; }
+.suikou-text::placeholder { color: #6b6b6b; }
