@@ -1,7 +1,7 @@
 "use strict";
 
 // tests/golden/input/*.md に対して、Rust 実装 (`suikou check --format json`)
-// と同じ件数の指摘が出ることを確かめる。T7 の完了条件そのものにあたる。
+// と同じ件数の指摘が出ることを確かめる。このプリセットの完了条件にあたる。
 //
 // 期待値は `suikou check tests/golden/input/*.md --format json` を実際に
 // 走らせて得た件数を書き写したものである

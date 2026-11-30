@@ -1,4 +1,4 @@
-//! T3。`research/mcheck.py` の出力を固定した `tests/golden/expected/rules.json` と
+//! `research/mcheck.py` の出力を固定した `tests/golden/expected/rules.json` と
 //! Rust 実装の件数を突き合わせる。M 系は整数の一致を求める。
 //!
 //! 日本語の判定は形態素解析を要するため `lindera-unidic` を有効にしたときだけ走る。

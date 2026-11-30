@@ -270,7 +270,7 @@ mod lindera_impl {
 mod lindera_tests {
     use super::*;
 
-    /// T2 の完了条件。素性の並びが想定どおりであることを実際の辞書で確かめる。
+    /// 素性の並びが想定どおりであることを実際の辞書で確かめる。
     /// `new` が `verify_schema` を呼ぶため、構築が通ること自体が自己診断の通過を意味する。
     #[test]
     fn reads_goshu_and_cform_from_the_real_dictionary() {

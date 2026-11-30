@@ -1,4 +1,4 @@
-//! T3。文書指標を `research/` の参照実装の出力と突き合わせる。
+//! 文書指標を `research/` の参照実装の出力と突き合わせる。
 //!
 //! 形態素解析器が lindera と fugashi で異なるため完全一致は期待できない。
 //! `tests/golden/README.md` の方針に従い、比率は絶対誤差 0.02、
@@ -102,6 +102,32 @@ fn en_prose_metrics_match_reference() {
     c.add("list_ratio", doc.list_ratio(), &want, RATIO_TOL);
     c.add_count("words", m.words as f64, &want);
     c.assert_all(name);
+}
+
+/// バックスラッシュのエスケープを解除してから文を数えることを、参照実装の期待値で確認する。
+///
+/// 参照実装（spaCy）は、解除しないと `\.` を文末と認めず、文数が 11 から 6 へ減る。
+/// この実装の英語の数え方は終止符の直後の空白だけを見るため、解除の有無で文数は変わらない。
+/// そのため、解除した側の文数を期待値と突き合わせ、解除そのものは本文にバックスラッシュが
+/// 残らないことで確認する。
+#[test]
+fn en_escaped_sentences_match_reference() {
+    let name = "en_escaped.md";
+    let src = include_str!("../../../tests/golden/expected/unescape.json");
+    let all: BTreeMap<String, BTreeMap<String, Value>> = serde_json::from_str(src).unwrap();
+    let want = all[name]["sentences_with_unescape"].as_u64().unwrap() as usize;
+
+    let doc = Document::parse(&read(name));
+    let prose = doc.prose();
+    assert!(
+        !prose.contains('\\'),
+        "エスケープが解除されていない: {prose}"
+    );
+    let got: usize = prose
+        .split("\n\n")
+        .map(|p| suikou_core::structure::sentence_count(p, suikou_core::lang::Lang::En))
+        .sum();
+    assert_eq!(got, want, "{name} の文数");
 }
 
 #[cfg(feature = "lindera-unidic")]

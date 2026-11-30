@@ -27,7 +27,10 @@ pub fn measure(doc: &Document, lang: Lang, morph: &dyn Morphology) -> BTreeMap<S
             out.insert("ja.renyo_per_1k".into(), m.renyo_per_1k);
             out.insert("ja.te_per_1k".into(), m.te_per_1k);
             out.insert("ja.keishiki_meishi_per_1k".into(), m.keishiki_meishi_per_1k);
-            out.insert("ja.demonstrative_per_1k".into(), m.demonstrative_per_1k);
+            // 指示詞の密度は下限を当てる指標であり、短い文書では分解能が無い。経緯は D-70 にある。
+            if m.body_chars >= metrics::ja::MIN_CHARS_FOR_DEMONSTRATIVE {
+                out.insert("ja.demonstrative_per_1k".into(), m.demonstrative_per_1k);
+            }
             out.insert("ja.kango_ratio".into(), m.kango_ratio);
             out.insert("ja.kanji_ratio".into(), m.kanji_ratio);
             out.insert("ja.prose_ratio".into(), doc.prose_ratio());
@@ -222,6 +225,17 @@ mod tests {
             .local
             .iter()
             .any(|f| f.rule_id == rules::RULE_TIME_DEPENDENT));
+    }
+
+    #[test]
+    fn the_demonstrative_density_is_skipped_for_short_documents() {
+        let short = Document::parse("設定を読む。\n\n検査する。\n");
+        let v = measure(&short, Lang::Ja, &morph());
+        assert!(!v.contains_key("ja.demonstrative_per_1k"));
+
+        let long = Document::parse(&"設定を読んでから検査する。".repeat(100));
+        let v = measure(&long, Lang::Ja, &morph());
+        assert!(v.contains_key("ja.demonstrative_per_1k"));
     }
 
     #[test]

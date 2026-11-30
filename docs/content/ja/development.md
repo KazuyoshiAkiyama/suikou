@@ -103,7 +103,7 @@ cargo run --release --features lindera-unidic --example structure_rate -- corpus
 
 日本語では `--features lindera-unidic` を付ける。章タイトルの形は形態素解析を要するため、辞書なしのビルドでは `structure/heading-form` の計測が省かれる。
 
-`suikou check` は規則ごとに出力する検出位置の件数に上限を設けているため、CLI の出力結果からは総件数を集計できない。上記のサンプルプログラムは規則を直接呼び出して集計するものであり、計測値は `TASKS.md` に記録する。
+`suikou check` は規則ごとに出力する検出位置の件数に上限を設けているため、CLI の出力結果からは総件数を集計できない。上記のサンプルプログラムは規則を直接呼び出して集計するものであり、計測値は決定の記録に記載する。
 
 文のつながりに関する計測は `research/coherence/` に置いている。関係を示す単語、読点の用法、主題の移り方、冗長な形をそれぞれ数えるスクリプトがあり、いずれも fugashi を使うため、Python の環境に `fugashi` と `unidic-lite` を導入してから実行する。
 

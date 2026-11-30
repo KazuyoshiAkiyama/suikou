@@ -79,7 +79,7 @@ figures は、技術文書の図を決める規約である。図を入れる判
 
 `.drawio.svg` で持つ。SVG の `content` 属性へ mxfile を埋めると、draw.io が編集できる状態で開く。
 
-生成器を通す。1つの指定から SVG と mxfile の両方を組み立てる。片方だけを手動で修正すると、画面に出る図と draw.io で開く図が食い違う。本リポジトリでは `research/figures/make_primer_figures.py` がこの形である。
+生成器を通す。1つの指定から SVG と mxfile の両方を組み立てる。片方だけを手動で修正すると、画面に出る図と draw.io で開く図が一致しない。本リポジトリでは `research/figures/make_primer_figures.py` がこの形である。
 
 HTML へはインラインで展開する。`<img>` で読み込んだ SVG は `currentColor` を継承せず、明暗の切り替えに追従しない。相対パスの解決とキャッシュの問題も避けられる。
 

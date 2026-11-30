@@ -101,7 +101,7 @@ cargo run --release --features lindera-unidic --example structure_rate -- corpus
 
 For Japanese, add `--features lindera-unidic`. The form of a chapter title needs the tokenizer, so a build without the dictionary leaves `structure/heading-form` out of the measurement.
 
-The output of the CLI cannot be used to count all findings, because `suikou check` limits the number of positions that it prints for each rule. The example program above calls the rules directly and counts every finding. Record the measured values in `TASKS.md`.
+The output of the CLI cannot be used to count all findings, because `suikou check` limits the number of positions that it prints for each rule. The example program above calls the rules directly and counts every finding. Record the measured values in the decision log.
 
 The measurements of how sentences connect are under `research/coherence/`. The scripts there count relation words, comma usage, topic movement, and wordy forms. The Japanese scripts use fugashi, so install `fugashi` and `unidic-lite` in the Python environment first.
 

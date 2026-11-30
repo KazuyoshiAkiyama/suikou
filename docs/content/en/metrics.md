@@ -103,6 +103,8 @@ Count every token whose surface form is `これ`, `それ`, `この`, `その`, 
 
 Human writing ranges from 5.69 to 6.47, while AI output ranges from 1.38 to 3.39. Values below the 4.5 threshold are reported. This finding likewise indicates an absence and relates to zero anaphora in Japanese.
 
+A document with a body shorter than 1,000 characters is not judged. In a short document, one demonstrative more or less changes the value a great deal, and the metric fires on more than half of the documents written by people. The measured values are in D-70 of the [decision log](decisions.md).
+
 What the shortage means is a repeated noun. Writing `閾値の較正は外れ値境界を使う。閾値の較正はサンプルが少ないと破綻する。` leaves the second sentence without a pointer to the first, whereas `この較正は` lets the reader carry the previous sentence forward.
 
 ### ja.topic_shift_ratio

@@ -219,7 +219,8 @@ mod tests {
         assert!(!morph.tokenize("これ").is_empty(), "テスト設定を確かめる");
 
         // 境界を下回る（指示詞が少ない）文書。findings に出るはずである。
-        let sparse = Document::parse("設定を確認する。\n");
+        // 指示詞の密度は短い文書では判定しないため、どちらの文書も下限より長くする。
+        let sparse = Document::parse(&"設定を確認する。".repeat(200));
         let r = suikou_core::check::evaluate(&sparse, Lang::Ja, &morph, &profile);
         assert!(
             r.document
@@ -230,10 +231,7 @@ mod tests {
         );
 
         // 境界を上回る（指示詞が多い）文書。findings に出ないはずである。
-        let dense = Document::parse(
-            "これ。これ。これ。これ。これ。これ。これ。これ。これ。これ。\
-             これ。これ。これ。これ。これ。これ。これ。これ。これ。これ。\n",
-        );
+        let dense = Document::parse(&"これ。".repeat(400));
         let r = suikou_core::check::evaluate(&dense, Lang::Ja, &morph, &profile);
         assert!(
             !r.document

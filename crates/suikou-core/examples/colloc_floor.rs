@@ -1,4 +1,4 @@
-//! 共起の頻度の下限で不成立を検出できるかを測る。T19 の判定に使う。
+//! 共起の頻度の下限で不成立を検出できるかを測る。名詞と動詞の共起の調査で使った。
 //!
 //! ```sh
 //! cargo run --release --features lindera-unidic --example colloc_floor -- \
@@ -13,7 +13,7 @@ use std::path::Path;
 use suikou_core::markdown::Document;
 use suikou_core::tokenizer::{LinderaMorphology, Morphology};
 
-/// 意味の希薄な動詞。T19 の計測で過剰使用が出た語である。
+/// 意味の希薄な動詞。共起の計測で過剰使用が出た語である。
 const LIGHT: [&str; 5] = ["置く", "作る", "取る", "与える", "持つ"];
 
 fn files(dir: &str) -> Vec<std::path::PathBuf> {

@@ -22,6 +22,25 @@ pub const DEMONSTRATIVES: &[&str] = &[
     "そこ",
 ];
 
+/// 指示詞の密度を判定するために必要な本文の字数。
+///
+/// 密度に下限を当てる指標であり、短い文書では分解能が無い。1,000字の文書では、
+/// 指示詞1件の増減で値が 1.0 動く。閾値は 4.5 である。
+///
+/// 人間が書いたコーパス（`corpus/cache/pro_ja` の 798 文書）でも、この境を下回ると
+/// 過半の文書で発火する。計測は `research/shortdoc/demonstrative_by_length.py` で行った。
+///
+/// | 本文の字数 | 発火率 |
+/// |---|---|
+/// | 0 から 499 | 70.0% |
+/// | 500 から 999 | 51.6% |
+/// | 1,000 から 1,999 | 47.1% |
+/// | 2,000 から 3,999 | 34.4% |
+/// | 4,000 以上 | 20.0% |
+///
+/// 経緯は D-70 にある。
+pub const MIN_CHARS_FOR_DEMONSTRATIVE: usize = 1000;
+
 /// テ形接続の分母がこれを下回る文書では比を計算しない。
 pub const MIN_TE_FOR_RATIO: f64 = 0.05;
 
@@ -42,6 +61,8 @@ pub struct JaMetrics {
     pub kanji_ratio: f64,
     pub sentences: usize,
     pub prose_chars: usize,
+    /// 密度の分母に使う本文の字数。
+    pub body_chars: usize,
 }
 
 /// 主題が直前の文と繋がらない文の比率。段落の2文目以降を母数とする。
@@ -257,6 +278,7 @@ pub fn analyze(prose: &str, body: &str, morph: &dyn Morphology) -> JaMetrics {
         },
         sentences: split_sentences_ja(prose).len(),
         prose_chars,
+        body_chars,
     }
 }
 

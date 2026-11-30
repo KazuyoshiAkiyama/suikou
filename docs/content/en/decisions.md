@@ -2500,3 +2500,45 @@ The built-in `log` document type is left alone because no corpus of logs has bee
 ### Consequences
 
 In this repository the vocabulary metric loses detection power on English documents of the `log` document type. The only such document is the English decision log. The Japanese thresholds are unchanged.
+
+## D-70 Finished tasks are removed from the task list, and the demonstrative metric gets a lower limit on body length
+
+### Context
+
+`TASKS.md` held the records of T1 through T48 in more than 1,700 lines, and most of them were the history of finished tasks. That history repeats the decision log. The unfinished items were scattered inside the sections of finished tasks, so the remaining work could not be read as one list. `TASKS.md` itself also carried four warnings from the document metrics.
+
+### Decision
+
+The finished tasks are deleted from `TASKS.md`, and only the unfinished work is listed, numbered from T49. An unfinished item that can be checked on the spot is checked and closed.
+
+`ja.demonstrative_per_1k` gets a lower limit of 1,000 body characters. For a document with a shorter body, this metric is not judged.
+
+### Rationale
+
+The following items were checked and closed.
+
+- **Reproducing the thresholds with `suikou baseline`.** Run where the corpora are present, the Rust RFCs gave 0.761 for `en.mattr100` and 0.544 for `en.prose_ratio`, which match the 0.76 and 0.54 of the `design` document type. The ADRs gave 0.878 for `en.mattr100`, which matches the 0.88 of the `decision` document type. The reference corpora gave 0.795 for `en.mattr100` and 0.674 for `ja.mattr100`. These are larger than the defaults of 0.71 and 0.60 because a default threshold is placed between the human range and the AI range, not at the outlier fence.
+- **The sentence count of an unescaped document.** A test now compares it with `unescape.json`, the expected values of the reference implementation. The sentence count of the unescaped document matches the expected 11.
+- **Distribution.** The releases up to v0.5.2 confirmed the path from pushing a tag to publishing the release.
+- **How `brief` is called.** The skill does not embed the output of `brief`; it runs `brief` each time as a step.
+- **A kango ratio for each paragraph.** The advice it would have pointed to, not to stack kango nouns, was not supported in D-54. For that reason it is not added.
+- **Replacing `食い違う`.** The word does not appear once in the reference corpus, and it was replaced with `一致しない` and `不一致`. It was also deleted from the list of allowed words.
+- **Findings that had been missed.** Every document metric warning on the English pages was resolved by D-69.
+
+The demonstrative metric lacks resolution on a short document. In a document of 1,000 characters, one demonstrative more or less moves the value by 1.0. The threshold is 4.5. Even on a corpus of explanations written by people (the 798 documents of `corpus/cache/pro_ja`), the shorter the body, the more often the metric fires.
+
+| Body characters | Documents | Firing rate |
+|---|---|---|
+| 0 to 499 | 237 | 70.0% |
+| 500 to 999 | 91 | 51.6% |
+| 1,000 to 1,999 | 140 | 47.1% |
+| 2,000 to 3,999 | 160 | 34.4% |
+| 4,000 or more | 170 | 20.0% |
+
+The lower limit is 1,000 characters because below it the metric fires on more than half of the human documents. In other words, below that limit the metric measures one word more or less and not the nature of the document. The measurement can be repeated with `research/shortdoc/demonstrative_by_length.py`.
+
+### Consequences
+
+A Japanese document with a body shorter than 1,000 characters no longer gets the demonstrative finding. In this repository the Japanese overview page is such a document.
+
+Even with the lower limit, the firing rate above 1,000 characters is 20.0% to 47.1%, which is higher than expected. On the corpus of how-to guides the metric fires on 56.9% to 77.8% regardless of length. The lower limit resolves neither, and both remain as T49. Whether the formal noun metric needs the same lower limit has not been measured, and it remains as T50.
