@@ -60,8 +60,16 @@ def nav_end(text):
     sys.exit("nav の閉じ括弧が見つからない")
 
 
-def slug(path):
-    return re.sub(r"[^a-z0-9]+", "-", path.lower().removesuffix(".md")).strip("-") + ".md"
+def placed(src, here):
+    """作業用のツリーでの経路を返す。元の階層を保つため、並べた文書どうしの相対リンクがそのまま通る。"""
+    try:
+        rel = src.relative_to(here)
+    except ValueError:
+        rel = pathlib.Path(src.name)
+    # 生成器は README.md をディレクトリの表紙として扱い、URL から原文を特定できなくなる。
+    if rel.name == "README.md":
+        rel = rel.with_name("readme.md")
+    return rel.as_posix()
 
 
 def main(argv):
@@ -93,7 +101,7 @@ def main(argv):
             src = pathlib.Path(f).resolve()
             if not src.is_file():
                 sys.exit(f"{f} が無い")
-            rel = f"outside-{n}/{slug(f)}"
+            rel = f"outside-{n}/{placed(src, pathlib.Path.cwd().resolve())}"
             dst = content / rel
             dst.parent.mkdir(parents=True, exist_ok=True)
             os.symlink(src, dst)
