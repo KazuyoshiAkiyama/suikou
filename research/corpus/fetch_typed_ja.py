@@ -6,7 +6,11 @@ fetch_pre_llm_ja.py のコード検索は日付で絞り込めず、fetch_snowba
 決定の記録と設計文書の経路にある日本語の Markdown を取得する。
 
 リポジトリの検索は1つの条件で 1,000 件までしか返さない。そのため、語と作成年の組ごとに
-検索して、候補を増やす。
+検索して、候補を増やす。候補は語の順に並べ、先頭から MAX_REPOS 件までを確認する。
+文書に関わる語を先に置いてあるため、収率の高い候補から確認することになる。
+
+候補の一覧は `<出力先>/candidates.tsv` に保存し、次の実行ではそれを読む。
+確認を終えたリポジトリは `<出力先>/done.txt` に記録し、中断した実行を再開できるようにする。
 
 種別は経路から決める。ブログの記事を避けるため、経路に posts か blog を含む文書は対象にしない。
 
@@ -38,6 +42,7 @@ WORDS = ["設計", "仕様", "アーキテクチャ", "ドキュメント", "シ
          "アプリ", "開発", "管理", "サンプル"]
 YEARS = range(2016, 2023)
 SEARCH_PAGES = 3
+MAX_REPOS = 3000
 PER_REPO = 8
 DOC_MIN = 400
 PROSE_MIN = 200
@@ -99,22 +104,39 @@ def raw(full, sha, path):
 def main(argv):
     out_dir = pathlib.Path(argv[0])
     out_dir.mkdir(parents=True, exist_ok=True)
+    listing = out_dir / "candidates.tsv"
     repos = {}
-    for word in WORDS:
-        for year in YEARS:
-            high = min(f"{year + 1}-01-01", CUTOFF)
-            q = urllib.parse.quote(f"{word} in:description created:{year}-01-01..{high} fork:false")
-            for page in range(1, SEARCH_PAGES + 1):
-                got = api(f"search/repositories?q={q}&sort=stars&order=desc&per_page=100&page={page}", pause=2.5)
-                if not got or not got.get("items"):
-                    break
-                for r in got["items"]:
-                    if TRANSLATED.search(r["name"]) or TRANSLATED.search(r.get("description") or ""):
-                        continue
-                    repos.setdefault(r["full_name"], (r.get("license") or {}).get("spdx_id") or "NONE")
-        print(f"{word}: 候補のリポジトリ {len(repos)} 件", file=sys.stderr, flush=True)
+    if listing.exists():
+        for line in listing.read_text(encoding="utf-8").splitlines():
+            full, license_id = line.split("\t")
+            repos[full] = license_id
+    else:
+        for word in WORDS:
+            for year in YEARS:
+                high = min(f"{year + 1}-01-01", CUTOFF)
+                q = urllib.parse.quote(f"{word} in:description created:{year}-01-01..{high} fork:false")
+                for page in range(1, SEARCH_PAGES + 1):
+                    got = api(f"search/repositories?q={q}&sort=stars&order=desc&per_page=100&page={page}",
+                              pause=2.5)
+                    if not got or not got.get("items"):
+                        break
+                    for r in got["items"]:
+                        if TRANSLATED.search(r["name"]) or TRANSLATED.search(r.get("description") or ""):
+                            continue
+                        repos.setdefault(r["full_name"], (r.get("license") or {}).get("spdx_id") or "NONE")
+            print(f"{word}: 候補のリポジトリ {len(repos)} 件", file=sys.stderr, flush=True)
+        listing.write_text("".join(f"{k}\t{v}\n" for k, v in repos.items()), encoding="utf-8")
+    done_file = out_dir / "done.txt"
+    done = set(done_file.read_text(encoding="utf-8").split()) if done_file.exists() else set()
+    provenance = out_dir / "provenance.tsv"
+    if not provenance.exists():
+        provenance.write_text("repo\tpath\tsha\tdate\tlicense\tkind\n", encoding="utf-8")
     rows = []
-    for number, (full, license_id) in enumerate(repos.items(), 1):
+    for number, (full, license_id) in enumerate(list(repos.items())[:MAX_REPOS], 1):
+        if full in done:
+            continue
+        with done_file.open("a", encoding="utf-8") as f:
+            f.write(full + "\n")
         commits = api(f"repos/{full}/commits?per_page=1&until={CUTOFF}T00:00:00Z", pause=0.7)
         if not commits:
             continue
@@ -140,17 +162,15 @@ def main(argv):
                 name += ".md"
             (dest / name).write_text(src, encoding="utf-8")
             rows.append((full, t["path"], sha, date, license_id, kind))
+            with provenance.open("a", encoding="utf-8") as f:
+                f.write("\t".join(rows[-1]) + "\n")
             taken[kind] += 1
         if number % 200 == 0:
             print(f"{number} 件目まで: 採用した文書 {len(rows)} 件", file=sys.stderr, flush=True)
-    with (out_dir / "provenance.tsv").open("w", encoding="utf-8") as f:
-        f.write("repo\tpath\tsha\tdate\tlicense\tkind\n")
-        for row in rows:
-            f.write("\t".join(row) + "\n")
     kinds = {}
     for row in rows:
         kinds[row[5]] = kinds.get(row[5], 0) + 1
-    print(f"確認したリポジトリ {len(repos)} 件、採用した文書 {len(rows)} 件 {kinds}、"
+    print(f"候補のリポジトリ {len(repos)} 件、この実行で採用した文書 {len(rows)} 件 {kinds}、"
           f"リポジトリ {len({r[0] for r in rows})} 件")
 
 

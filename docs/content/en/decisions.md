@@ -2885,3 +2885,41 @@ The median of `en.mattr100` is 0.71 for the human articles and 0.75 for the AI a
 ### Consequences
 
 The definition of the `column` type does not change. This decision completes T64 in `TASKS.md`.
+
+## D-76 The corpora of Japanese decision records and design documents could not be enlarged, and the values of D-71 and D-72 stay
+
+### Context
+
+The Japanese adjustments of the `decision` and `design` types rest on 10 decision records and 27 design documents. The sources of D-73 did not add to them, so the work of fetching at least 50 of each and measuring again was left open.
+
+### Decision
+
+The Japanese adjustments of the `decision` and `design` types keep the values of D-71 and D-72. Further fetching from public repositories stops.
+
+### Rationale
+
+Repositories whose description holds a Japanese word were searched widely with the repository search. Searching for each pair of a word and a year of creation gave 17,798 candidate repositories. With the candidates for words about documents (design, specification, architecture, documentation) placed first, 3,000 repositories were examined. Japanese Markdown under the paths of decision records and design documents was fetched from the tree at the last commit before 2022-11-30, with `research/corpus/fetch_typed_ja.py`.
+
+| Kind | Documents | Repositories |
+|---|---|---|
+| Decision records | 0 | 0 |
+| Design documents | 25 | 9 |
+
+The 25 design documents include some that are not proposals, such as guidelines for the look of a screen and worked examples of control. The number usable for measurement does not exceed the 27 of D-71.
+
+The sources tried from D-71 to this decision are as follows.
+
+| Source | Decision records | Design documents |
+|---|---|---|
+| Code search (D-71) | 0 | 27 |
+| Commit search (D-72) | 9 | Not covered |
+| Fetch from known owners (D-73) | 10 (nearly the same documents as D-72) | Could not be told from a word in the path |
+| Search for repositories with a Japanese description | 0 | 25 (including documents that are not proposals) |
+
+Whatever the source, only about 10 Japanese decision records published before 2022-11-30 are found. The likely reason is that the practice of writing decision records in Japanese spread late, and that such records are seldom placed in a public repository. The public GitHub data on BigQuery was not tried, because the working environment had no means of access to it. Judging from the yield of the 3,000 repositories, however, the result is unlikely to change much.
+
+### Consequences
+
+The Japanese adjustment of the `decision` type stays at values chosen from a small sample. A user whose documents fire often can adjust it under `[doctype.decision]` in `.suikou/profile.toml`.
+
+This decision completes T65 in `TASKS.md`.
