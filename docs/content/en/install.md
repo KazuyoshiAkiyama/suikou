@@ -23,7 +23,7 @@ Pass arguments to the script to install a different version or to install in a d
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/KazuyoshiAkiyama/suikou/main/install.sh \
-  | sh -s -- --version v0.5.2 --dir ~/bin
+  | sh -s -- --version v0.6.0 --dir ~/bin
 ```
 
 Piping the script into a shell runs the script as it arrives. To read the script before it runs, save the script first.
@@ -39,7 +39,7 @@ sh install.sh
 GitHub's build provenance verifies that the archive was built by the workflow of this repository.
 
 ```sh
-gh attestation verify suikou-v0.5.2-x86_64-unknown-linux-gnu.tar.xz --repo KazuyoshiAkiyama/suikou
+gh attestation verify suikou-v0.6.0-x86_64-unknown-linux-gnu.tar.xz --repo KazuyoshiAkiyama/suikou
 ```
 
 ### Install from an archive by hand
