@@ -131,6 +131,16 @@ description = "定義。必須の節は置かない"
 description_en = "A reference: no section is required"
 sections = []
 
+# コラム。技術ブログや投稿サイトの記事のような、気軽な記事である。
+# 必須の節は置かない。Qiita の記事 2,158 件と Zenn の記事 702 件には、共通する節の様式が無い。
+#
+# このドキュメントタイプは検出を足さない。`reference` から緩めるだけである。
+# 閾値と規則の調整はプロファイルの `[doctype.column]` が持つ。経緯は D-73 にある。
+[doctype.column]
+description = "コラム。技術ブログや投稿サイトの気軽な記事"
+description_en = "A column: a casual article for a technical blog or a posting site"
+sections = []
+
 # 記録を束ねた文書。決定の記録の一覧、作業の一覧、変更の履歴である。
 # 必須の節は置かない。記録ごとの様式は記録の側が持つ。
 #
@@ -281,6 +291,11 @@ next = "proposal"
 ja = "決定や変更の経緯を追う"
 en = "Following the record of decisions or changes"
 next = "record"
+
+[[select.options]]
+ja = "技術ブログや投稿サイトの記事として、気軽に読む"
+en = "Reading it casually, as an article on a technical blog or a posting site"
+doctype = "column"
 
 [[select.options]]
 ja = "同梱した他者の素材と、その許諾を確かめる"

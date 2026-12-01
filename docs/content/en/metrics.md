@@ -359,6 +359,7 @@ A section can also hold `scale`, a guide to how much to write. `plot` and `brief
 | `log` | A document that collects records: decision records, a task list, a change history |
 | `readme` | A README, whose lead paragraph states what the subject is |
 | `overview` | An entry-point document that starts from what the subject is |
+| `column` | A column: a casual article for a technical blog or a posting site. No section is required |
 | `notice` | A notice of third-party material, separating the terms of the project, the work of others, and what is not distributed |
 | `skill` | Instructions that an agent follows, stating when to use the skill and what to do. No section is required; `brief` prints the norms |
 
@@ -560,6 +561,19 @@ Across 150 Japanese READMEs, adjusted warning rates fall between 0% and 2%.
 Formality differences do not shift in only one direction.
 Japanese READMEs have a higher kango ratio than the reference corpus—0.62 versus 0.52—because enumerating features and components concentrates Sino-Japanese compounds.
 D-41 records this measurement.
+
+The `readme` type does not apply `ja.list_ratio` or `ja.demonstrative_per_1k`. On 201 Japanese READMEs from before 2022-11-30, the default thresholds fire on 59.2% and 32.8%, and the distributions overlap with those of AI documents.
+
+The `column` type applies to casual articles, such as posts on a technical blog or a posting site. The values were chosen on 2,158 Qiita articles and confirmed on 702 Zenn articles.
+
+| Metric | Default | `column` | Qiita after | Zenn after | AI documents at the same value |
+|---|---|---|---|---|---|
+| `ja.mattr100` | 0.60 | 0.66 | 10.6% | 5.1% | 18.0% |
+| `ja.demonstrative_per_1k` | 2.5 | 2.0 | 12.7% | 11.3% | 36.0% |
+| `ja.list_ratio` | 0.25 | 0.35 | 13.4% | 9.7% | 49.3% |
+| `ja.prose_ratio` | 0.75 | 0.65 | 12.9% | 10.3% | 78.0% |
+
+The `column` type does not apply `structure/heading-form` or `register/rare-wago`. They fire on 30.6% and 73.9% of the Qiita articles. The English thresholds are not adjusted. D-73 records this measurement.
 
 ## Context excerpts in diagnostics
 

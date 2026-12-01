@@ -20,8 +20,24 @@ pub struct Options {
 }
 
 /// 成果物のパスから、対応するプロットのパスを作る。
+///
+/// 絶対パスは、作業ディレクトリからの相対パスに直してから繋ぐ。`Path::join` は
+/// 絶対パスを渡すと元のパスを捨てるため、そのまま繋ぐと成果物そのものを指す。
+/// 作業ディレクトリの外にある成果物は、ルートを除いた経路を使う。
 pub fn plan_path(target: &Path) -> PathBuf {
-    Path::new(".suikou/plans").join(target)
+    let relative: PathBuf = if target.is_absolute() {
+        let cwd = std::env::current_dir().unwrap_or_default();
+        match target.strip_prefix(&cwd) {
+            Ok(rest) => rest.to_path_buf(),
+            Err(_) => target
+                .components()
+                .filter(|c| matches!(c, std::path::Component::Normal(_)))
+                .collect(),
+        }
+    } else {
+        target.to_path_buf()
+    };
+    Path::new(".suikou/plans").join(relative)
 }
 
 /// プロットの先頭に置く、ドキュメントタイプの id の印。
@@ -177,6 +193,15 @@ mod tests {
 
     fn dt(name: &str) -> &'static DocType {
         doctypes().get(name).unwrap()
+    }
+
+    #[test]
+    fn the_plan_of_an_absolute_path_is_not_the_document_itself() {
+        let cwd = std::env::current_dir().unwrap();
+        let inside = plan_path(&cwd.join("docs/x.md"));
+        assert_eq!(inside, Path::new(".suikou/plans/docs/x.md"));
+        let outside = plan_path(Path::new("/elsewhere/docs/x.md"));
+        assert_eq!(outside, Path::new(".suikou/plans/elsewhere/docs/x.md"));
     }
 
     #[test]

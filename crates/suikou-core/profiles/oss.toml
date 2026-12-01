@@ -96,8 +96,14 @@ guidance = "If you use a comparison, mark it as a simile or an example"
 # 硬さの差は一方向ではない。経緯は D-41 にある。
 # `en.simile_marker_per_1k` は残す。語数の下限を超える README 50 件では 68.0% で発火するが、
 # README 240 件の全体では 14.2% である。経緯は D-72 にある。
+#
+# `ja.list_ratio` と `ja.demonstrative_per_1k` は適用しない。2022-11-30 より前の日本語の
+# README 201 件（46 所有者）では、既定の閾値で 59.2% と 32.8% が発火する。
+# 中央値は README が 0.30 と 2.45、AI の文書が 0.35 と 1.92 であり、分布が重なる。
+# 境界を引けないため、数値を選ばず、当てない。経緯は D-73 にある。
 [doctype.readme]
 reason = "入り口の文書。地の文が少なく、語彙は広く、名前と機能の列挙で漢語が増える"
+disable = ["ja.list_ratio", "ja.demonstrative_per_1k"]
 
 [doctype.readme.thresholds."en.mattr100"]
 value = 0.87
@@ -204,3 +210,39 @@ disable = ["ja.prose_ratio", "ja.list_ratio", "ja.demonstrative_per_1k", "ja.kei
 [doctype.log]
 reason = "作業記録。章タイトルが決定や作業の項目を言い切る。docs/content/ja/decisions.md では章タイトル50件中49件（98.00%）が用言止め"
 rules = ["structure/heading-form"]
+
+# コラムのドキュメントタイプの調整。技術ブログや投稿サイトの記事のような、気軽な記事に当てる。
+# Qiita の記事 2,158 件（著者 1,471 人、ストック数 500 超）から値を決めて、
+# Zenn の記事 702 件で確かめた。どちらも 2022-11-30 より前に内容が確定した記事である。
+#
+# | 指標と規則 | 既定での Qiita の発火率 | 調整 | 調整後の Qiita | 調整後の Zenn | 同じ値での AI の文書 |
+# |---|---|---|---|---|---|
+# | `ja.mattr100` | 67.8% | 0.66 | 10.6% | 5.1% | 18.0% |
+# | `ja.demonstrative_per_1k` | 18.0% | 2.0 | 12.7% | 11.3% | 36.0% |
+# | `ja.list_ratio` | 21.2% | 0.35 | 13.4% | 9.7% | 49.3% |
+# | `ja.prose_ratio` | 18.0% | 0.65 | 12.9% | 10.3% | 78.0% |
+# | `structure/heading-form` | 30.6% | 当てない | | | |
+# | `register/rare-wago` | 73.9% | 当てない | | | |
+#
+# `suikou baseline` の較正値は採らない。`ja.mattr100` の較正値 0.717 では、
+# AI の文書の発火率が 3.3% になり、検出力が残らない。
+# `ja.mattr100` は 0.66 でも人間と AI の差が小さい。気軽な記事は話題ごとに語彙が変わり、
+# この指標では AI の文書と分布が重なる。
+# AI の文書の列は、技術文書として生成した 150 件の値である。コラムとして生成した文書は計測していない。
+# `register/rare-wago` は、専門的な技術文書で使われない和語を指摘する規則であり、
+# 気軽な記事の文体には成り立たない。経緯は D-73 にある。
+[doctype.column]
+reason = "気軽な記事。話題ごとに語彙が変わり、章タイトルと文体が自由である。Qiita の記事 2,158 件の実測から導いた"
+rules = ["structure/heading-form", "register/rare-wago"]
+
+[doctype.column.thresholds."ja.mattr100"]
+value = 0.66
+
+[doctype.column.thresholds."ja.demonstrative_per_1k"]
+value = 2.0
+
+[doctype.column.thresholds."ja.list_ratio"]
+value = 0.35
+
+[doctype.column.thresholds."ja.prose_ratio"]
+value = 0.65

@@ -2663,3 +2663,85 @@ Even on how-to guides confirmed to be written by people, the rule fires far abov
 Japanese decision records get fewer findings from `ja.mattr100` and `ja.prose_ratio`. The sample is only nine documents, so the measurement should be repeated when a larger corpus of Japanese decision records exists.
 
 This decision completes all the work that was listed in `TASKS.md`.
+
+## D-73 The Japanese corpora grow from known owners and posting sites, and a column document type is added
+
+### Context
+
+The corpus of Japanese original writing added in D-71 held 223 documents from 13 repositories. Most of it was teaching material and books, and it had no organization READMEs and no casual articles. GitHub code search cannot filter by date, so it is an inefficient way to find documents written before the cutoff.
+
+A source is useful only if it shows that a person wrote the document, that the document is not a translation, and what type of document it is. The following sources were tried.
+
+- List the repositories of the owners that gave Japanese documents in the D-71 and D-72 corpora, and of organizations based in Japan, and fetch the content at a commit before 2022-11-30.
+- Use the Qiita search API to select articles last updated before 2022-11-30, filtered by the number of stocks.
+- Find the repositories that hold Zenn articles and fetch the content at a commit before 2022-11-30.
+
+The public GitHub data on BigQuery was not used, because the working environment had no means of access to it.
+
+### Decision
+
+`research/corpus/fetch_snowball_ja.py`, `research/corpus/fetch_qiita_ja.py`, and `research/corpus/fetch_zenn_ja.py` are added to fetch the corpora. The content is taken as it was before 2022-11-30, as in D-71.
+
+A `column` document type is added. It applies to casual articles, such as posts on a technical blog or a posting site. It has no required section. The type does not apply `structure/heading-form` or `register/rare-wago`, and it sets the Japanese thresholds to the following values.
+
+| Metric | Default | `column` |
+|---|---|---|
+| `ja.mattr100` | 0.60 | 0.66 |
+| `ja.demonstrative_per_1k` | 2.5 | 2.0 |
+| `ja.list_ratio` | 0.25 | 0.35 |
+| `ja.prose_ratio` | 0.75 | 0.65 |
+
+The `readme` type no longer applies `ja.list_ratio` or `ja.demonstrative_per_1k`.
+
+A defect is fixed in which `suikou check` with an absolute path resolved the plot path to the document itself.
+
+### Rationale
+
+**Documents fetched.** The counts for each source are as follows.
+
+| Source | Documents | Origins |
+|---|---|---|
+| Fetch from known owners | 1,500 | 357 repositories |
+| Qiita (more than 500 stocks) | 2,158 | 1,471 authors |
+| Zenn | 702 | 238 repositories |
+
+The fetch from known owners is heavily skewed toward a few owners. The measurements therefore use a sample of at most 15 documents from each owner. The sample holds 201 READMEs (46 owners), 84 blog posts (7 owners), and 420 other documents (49 owners). Only 10 decision records were found, and they were nearly the same documents as the nine in D-72. The 58 documents classified as design documents by a word in their path included many blog posts, so they were left out of the sample.
+
+**Casual articles overlap with AI documents on the vocabulary metric.** The firing rates at the default thresholds are as follows.
+
+| Metric or rule | Original writing (223) | Qiita (2,158) | Blog posts (84) | AI documents (150) |
+|---|---|---|---|---|
+| `ja.mattr100` | 24.7% | 67.8% | 79.8% | 69.3% |
+| `register/rare-wago` | 61.4% | 73.9% | 66.7% | 68.7% |
+| `structure/heading-form` | 14.3% | 30.6% | 17.9% | 14.7% |
+
+The median of `ja.mattr100` is 0.58 for the original writing, 0.62 for Qiita, and 0.62 for the AI documents. The metric therefore responds to the kind of document as well as to the difference between people and AI. When a casual article is checked at the default thresholds, most articles written by people get a warning, in the same way as a document written by AI. This is the reason for the `column` type.
+
+**The values for the `column` type.** The values were chosen on the Qiita articles and confirmed on the Zenn articles. The firing rates after the adjustment are as follows.
+
+| Metric | Qiita | Zenn | Blog posts | AI documents |
+|---|---|---|---|---|
+| `ja.mattr100` | 10.6% | 5.1% | 13.1% | 18.0% |
+| `ja.demonstrative_per_1k` | 12.7% | 11.3% | 16.7% | 36.0% |
+| `ja.list_ratio` | 13.4% | 9.7% | 19.0% | 49.3% |
+| `ja.prose_ratio` | 12.9% | 10.3% | 13.1% | 78.0% |
+
+The values calibrated by `suikou baseline` were not adopted. At the calibrated value of 0.717 for `ja.mattr100`, the AI documents fire at 3.3%, and no power of detection is left. Even at 0.66, `ja.mattr100` separates people and AI only slightly. The column for AI documents shows documents that were generated as technical documents. Documents generated as columns were not measured.
+
+`register/rare-wago` reports native Japanese words that professional technical documents do not use. Casual articles use such words freely, so the rule does not fit them.
+
+**The README metrics.** With the `readme` type applied to 201 Japanese READMEs from before 2022-11-30, `ja.list_ratio` fired on 59.2% and `ja.demonstrative_per_1k` on 32.8%. The medians are 0.30 and 2.45 for the READMEs and 0.35 and 1.92 for the AI documents, so the distributions overlap. On these metrics a README written by a person looks like a document written by AI. Even when `ja.list_ratio` is loosened to 0.70, the rate is 9.0% for the READMEs and 10.0% for the AI documents, and no power of detection is left.
+
+No boundary can be drawn, so no value was chosen and the metrics are not applied. This agrees with the adjustment in D-41 that loosens `ja.prose_ratio` to 0.20. The user agreed to this treatment.
+
+**The defect in the plot path.** It was found because `structure/plot-mismatch` fired on 49.9% of the Qiita articles. `Path::join` in Rust discards the base path when it is given an absolute path. A document checked by its absolute path was therefore compared with its own `## ` lines instead of a plot. An absolute path is now made relative to the working directory before it is joined.
+
+### Consequences
+
+Japanese READMEs no longer get findings from `ja.list_ratio` and `ja.demonstrative_per_1k`. The false `structure/plot-mismatch` findings on documents checked by an absolute path are gone.
+
+The `column` type does not adjust the English thresholds, because no corpus of casual English articles was measured.
+
+In the sample of 420 documents with no declared document type, the default thresholds fire more often than on the 223 documents of original writing: 41.0% for `ja.mattr100`, 41.4% for `ja.prose_ratio`, 40.7% for `ja.list_ratio`, and 27.9% for `ja.demonstrative_per_1k`. The sample mixes different kinds of documents, such as how-to guides and reading notes, so the default thresholds were not changed. The remaining work is listed in `TASKS.md`.
+
+The fetched documents are not redistributed. Their sources are recorded in `provenance.tsv` on each fetch.

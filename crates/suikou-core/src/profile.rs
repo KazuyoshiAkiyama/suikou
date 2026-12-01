@@ -217,6 +217,42 @@ mod override_tests {
         }
     }
 
+    // コラムは気軽な記事であり、章タイトルの形と和語の文体を問わない。
+    // Qiita の記事 2,158 件で、どちらも基準の 10% を大きく超えて発火する。
+    #[test]
+    fn the_column_doctype_silences_the_heading_form_and_the_register_rule() {
+        for p in ["oss", "service"] {
+            let profile = Profile::builtin(p).unwrap();
+            let (adjusted, silenced) = profile.for_doctype("column", None);
+            for rule in ["structure/heading-form", "register/rare-wago"] {
+                assert!(
+                    silenced.contains(&rule.to_string()),
+                    "{p}: {rule} を黙らせていない"
+                );
+            }
+            assert_eq!(adjusted.thresholds["ja.mattr100"].value, 0.66);
+            assert_eq!(adjusted.thresholds["ja.demonstrative_per_1k"].value, 2.0);
+            assert_eq!(adjusted.thresholds["ja.list_ratio"].value, 0.35);
+            assert_eq!(adjusted.thresholds["ja.prose_ratio"].value, 0.65);
+        }
+    }
+
+    // 日本語の README では、箇条書きの比率と指示詞の密度が人間と AI を分けない。
+    // 2022-11-30 より前の README 201 件での発火率は 59.2% と 32.8% である。
+    #[test]
+    fn the_readme_doctype_drops_the_list_ratio_and_the_demonstrative_density() {
+        for p in ["oss", "service"] {
+            let profile = Profile::builtin(p).unwrap();
+            let (adjusted, _) = profile.for_doctype("readme", None);
+            for metric in ["ja.list_ratio", "ja.demonstrative_per_1k"] {
+                assert!(
+                    !adjusted.thresholds.contains_key(metric),
+                    "{p}: {metric} が残っている"
+                );
+            }
+        }
+    }
+
     // `decision` は除外しない。公開 ADR は決定文を第1階層の標題に置き、
     // `structure::sections` がそれを外すため、判定対象は体言止めの節名になる。
     #[test]
