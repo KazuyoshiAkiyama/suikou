@@ -2614,3 +2614,52 @@ Japanese documents get fewer findings for demonstratives and formal nouns. The d
 A README or a how-to guide that contains `未実装` or `未対応` now gets a `structure/work-note` warning. The `design`, `decision`, and `log` document types do not.
 
 The corpora are fetched with `research/corpus/fetch_native_ja.py` and `research/corpus/fetch_pre_llm_ja.py`. The fetched documents are not redistributed, and their sources are recorded in `NOTICE.md` and `provenance.tsv`.
+
+## D-72 Japanese decision records reuse the design values, and the evidence for how-to headings is replaced with documents written by people
+
+### Context
+
+Three pieces of work remained after D-71: calibrating Japanese decision records, checking the English density metric, and checking where the how-to corpus came from.
+
+Code search had found no Japanese decision record from before the cutoff. The reason `structure/heading-form` is off for the `howto` document type was a firing rate of 24.5% on 200 how-to guides collected from GitHub, and that corpus was suspected of containing AI writing.
+
+### Decision
+
+The Japanese thresholds of the `decision` document type reuse the values of the `design` document type. `ja.mattr100` is 0.64 and `ja.prose_ratio` is not applied.
+
+The threshold and the word floor of `en.simile_marker_per_1k` are unchanged. No document type is exempted from it.
+
+The decision to turn `structure/heading-form` off for the `howto` document type stands, and its evidence is replaced with values from documents confirmed to be written by people.
+
+### Rationale
+
+**Japanese decision records.** Commit search can filter by date, so repositories were found from commits that added a decision record before the cutoff. Of 126 repositories, 5 had a path for decision records and met the conditions for Japanese prose, which gave 9 documents.
+
+| Metric | 9 decision records | 27 design documents |
+|---|---|---|
+| Median of `ja.mattr100` | 0.60 | 0.60 |
+| `ja.mattr100` fires at 0.60 | 44.4% | 48.1% |
+| `ja.mattr100` fires at 0.64 | 11.1% | 18.5% |
+| Median of `ja.prose_ratio` | 0.47 | 0.61 |
+| `ja.prose_ratio` fires at 0.75 | 88.9% | 66.7% |
+
+Nine documents cannot be calibrated alone, but their distribution is almost the same as that of the design documents. For that reason the design values are reused. Not applying `ja.prose_ratio` matches the English side of the `decision` document type.
+
+**The English simile marker.** The distribution of the value of each document was measured. Among documents above the word floor, the metric fires at 0.8 on 7.9% of the reference corpus, on 10.1% of the Rust RFCs, and on 86.5% of the AI documents, so the threshold is in a sound place. Among documents above the word floor, READMEs and ADRs fire at 68.0% and 69.2%. Only 50 of 240 READMEs and 13 of 190 ADRs are above the word floor, however, so the firing rate over all documents is 14.2% and 4.7%. This is within what D-43 decided to control with the word floor, and nothing changes.
+
+**How-to headings.** The firing rate was measured again on how-to guides confirmed to be written by people.
+
+| Corpus | Documents | Firing rate |
+|---|---|---|
+| How-to guides collected from GitHub (the former evidence) | 200 | 24.5% |
+| How-to guides fetched at a commit before 2022-11-30 | 39 | 20.5% |
+| Kubernetes task pages translated by people | 111 | 44.1% |
+| Japanese original writing (not only how-to guides) | 223 | 14.3% |
+
+Even on how-to guides confirmed to be written by people, the rule fires far above the 10% that counts as a fit. In other words, the doubt about the former corpus does not change the decision.
+
+### Consequences
+
+Japanese decision records get fewer findings from `ja.mattr100` and `ja.prose_ratio`. The sample is only nine documents, so the measurement should be repeated when a larger corpus of Japanese decision records exists.
+
+This decision completes all the work that was listed in `TASKS.md`.

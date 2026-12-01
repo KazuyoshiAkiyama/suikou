@@ -35,7 +35,7 @@ def main(argv):
         for i in range(0, len(files), 100):
             chunk = [str(p.resolve()) for p in files[i:i + 100]]
             out = subprocess.run([str(pathlib.Path("target/release/suikou").resolve()), "check", *chunk,
-                                  "--lang", "ja", "--format", "json", "--profile", profile],
+                                  "--lang", metric.split(".")[0], "--format", "json", "--profile", profile],
                                  capture_output=True, text=True, cwd=tempfile.gettempdir()).stdout
             for name, rep in json.loads(out).items():
                 for m in rep["document"]:

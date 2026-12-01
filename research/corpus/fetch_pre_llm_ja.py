@@ -25,7 +25,7 @@ D-44 は、GitHub から集めた日本語の文書を較正に使わないと�
 同じディレクトリの provenance.tsv に、リポジトリ、経路、コミット、日付、許諾を記録する。
 取得した文書は再配布しない。
 
-使い方: python3 -I fetch_pre_llm_ja.py <出力先> [adr|design|howto_sections_ja|howto_sections_en|overview_ja|overview_en ...]
+使い方: python3 -I fetch_pre_llm_ja.py <出力先> [adr|adr_commits|design|howto_sections_ja|howto_sections_en|overview_ja|overview_en ...]
 """
 
 import base64
@@ -95,6 +95,16 @@ QUERIES = {
         '"is a" filename:about.md path:docs',
     ],
 }
+# 日本語の決定の記録は、コード検索では基準日より前のものが見つからなかった（842 件中 0 件）。
+# コミット検索は日付で絞り込めるため、基準日より前に決定の記録を追加したコミットから
+# リポジトリを探し、その時点のツリーから決定の記録を取り出す。
+COMMIT_QUERIES = [
+    "ADR 追加", "ADR 作成", "ADR 更新", "ADRを", "adr 決定", "ADR 記録",
+    "アーキテクチャ決定", "意思決定記録", "設計判断 記録", "Architecture Decision Record 追加",
+    "決定記録", "ADR 書く", "adr 日本語",
+]
+ADR_PATH = re.compile(r"(^|/)(adrs?|decisions?|architecture[-_]decisions?[-_a-z]*)/[^/]+\.md$", re.I)
+COMMIT_SLEEP = 8
 SEARCH_PAGES = 3
 CODE_SLEEP = 7
 API_SLEEP = 1.0
@@ -231,10 +241,77 @@ def collect(kind, out_root):
     print(f"{kind}: 採用 {len(rows)} 件、除外 {dict(stats)}")
 
 
+def collect_adr_by_commits(out_root):
+    """コミット検索で見つけたリポジトリから、基準日より前の決定の記録を取り出す。"""
+    kind = "adr_commits"
+    out_dir = out_root / kind
+    out_dir.mkdir(parents=True, exist_ok=True)
+    repos = []
+    for query in COMMIT_QUERIES:
+        for page in range(1, SEARCH_PAGES + 1):
+            q = urllib.parse.quote(f"{query} committer-date:<{CUTOFF[:10]}")
+            res = gh(f"search/commits?q={q}&per_page=100&page={page}", COMMIT_SLEEP)
+            if not isinstance(res, dict) or not res.get("items"):
+                break
+            for item in res["items"]:
+                full = item["repository"]["full_name"]
+                if full not in repos:
+                    repos.append(full)
+            print(f"{kind} {query} p{page}: リポジトリ {len(repos)} 件", file=sys.stderr)
+            if len(res["items"]) < 100:
+                break
+    per_owner, rows, stats = collections.Counter(), [], collections.Counter()
+    for full in repos:
+        owner = full.split("/")[0]
+        if per_owner[owner] >= PER_OWNER:
+            stats["cap"] += 1
+            continue
+        commits = gh(f"repos/{full}/commits?until={CUTOFF}&per_page=1", API_SLEEP)
+        if not isinstance(commits, list) or not commits:
+            stats["after_cutoff"] += 1
+            continue
+        sha = commits[0]["sha"]
+        date = max(commits[0]["commit"]["author"]["date"], commits[0]["commit"]["committer"]["date"])
+        if date >= CUTOFF:
+            stats["after_cutoff"] += 1
+            continue
+        tree = gh(f"repos/{full}/git/trees/{sha}?recursive=1", API_SLEEP)
+        paths = [t["path"] for t in (tree or {}).get("tree", [])
+                 if t.get("type") == "blob" and ADR_PATH.search(t["path"])
+                 and not any(w in t["path"].lower() for w in SKIP_WORDS)]
+        if not paths:
+            stats["no_adr_path"] += 1
+            continue
+        repo = gh(f"repos/{full}", API_SLEEP)
+        lic = ((repo or {}).get("license") or {}).get("spdx_id") or "NONE"
+        taken = 0
+        for path in sorted(paths):
+            if taken >= PER_REPO:
+                break
+            src = content_at(full, path, sha)
+            if src is None or not acceptable(src, kind):
+                stats["not_japanese_prose"] += 1
+                continue
+            name = f"{full.replace('/', '__')}__{path.replace('/', '_')}"
+            (out_dir / name).write_text(src, encoding="utf-8")
+            rows.append((full, path, sha, date, lic))
+            taken += 1
+            print(f"{kind}: 採用 {len(rows)} 件 {full} {path} {date[:10]}", file=sys.stderr)
+        per_owner[owner] += taken
+    with (out_dir / "provenance.tsv").open("w", encoding="utf-8") as f:
+        f.write("repo\tpath\tsha\tdate\tlicense\n")
+        for row in rows:
+            f.write("\t".join(row) + "\n")
+    print(f"{kind}: リポジトリ {len(repos)} 件、採用 {len(rows)} 件、除外 {dict(stats)}")
+
+
 def main(argv):
     out_root = pathlib.Path(argv[0])
     for kind in argv[1:] or list(QUERIES):
-        collect(kind, out_root)
+        if kind == "adr_commits":
+            collect_adr_by_commits(out_root)
+        else:
+            collect(kind, out_root)
 
 
 if __name__ == "__main__":

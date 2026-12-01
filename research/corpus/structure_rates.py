@@ -3,6 +3,8 @@
 一時的なディレクトリへ文書を複製し、`.suikou/structure.toml` の `[paths]` でドキュメントタイプを
 割り当ててから `suikou check` を実行する。リポジトリの設定は重ならない。
 
+ドキュメントタイプに `none` を指定すると、宣言の無い文書として検査する。
+
 使い方:
   python3 research/corpus/structure_rates.py overview en corpus/cache/pre_llm/overview_en
 """
@@ -23,7 +25,8 @@ def main(argv):
         root = pathlib.Path(tmp)
         (root / "docs").mkdir()
         (root / ".suikou").mkdir()
-        (root / ".suikou" / "structure.toml").write_text(f'[paths]\n"docs/" = "{doctype}"\n', encoding="utf-8")
+        if doctype != "none":
+            (root / ".suikou" / "structure.toml").write_text(f'[paths]\n"docs/" = "{doctype}"\n', encoding="utf-8")
         for i, p in enumerate(files):
             shutil.copy(p, root / "docs" / f"{i:04d}.md")
         fired = collections.Counter()
