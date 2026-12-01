@@ -52,7 +52,7 @@ suikou 本体は MIT と Apache-2.0 の二重ライセンスで配布する。`L
 
 計測して得た統計量だけを `corpus/baselines.toml` へ記録しており、本文の引用は収録していない。これらのリポジトリのライセンスは取得元で確認する。
 
-日本語のネイティブ執筆の参照は、`research/corpus/fetch_native_ja.py` が 2022-11-30 より前のコミットの時点で取得する。設計文書、手順書、概要の文書は、`research/corpus/fetch_pre_llm_ja.py` が GitHub のコード検索で候補を探し、同じ基準日より前のコミットの内容を取得する。所有者を起点にした文書は `research/corpus/fetch_snowball_ja.py` が、Qiita の記事は `research/corpus/fetch_qiita_ja.py` が、Zenn の記事は `research/corpus/fetch_zenn_ja.py` が取得する。Qiita の記事は検索 API から取得し、最終更新が 2022-11-30 より前のものに限る。AI が書いた日本語の記事は `research/corpus/fetch_ai_columns_ja.py` が、英語のブログの記事は `research/corpus/fetch_blog_en.py` が取得する。この方法で取得した文書の取得元は、取得のたびに `corpus/cache/` の `provenance.tsv` へ記録され、本リポジトリには含まれない。
+日本語のネイティブ執筆の参照は、`research/corpus/fetch_native_ja.py` が 2022-11-30 より前のコミットの時点で取得する。設計文書、手順書、概要の文書は、`research/corpus/fetch_pre_llm_ja.py` が GitHub のコード検索で候補を探し、同じ基準日より前のコミットの内容を取得する。所有者を起点にした文書は `research/corpus/fetch_snowball_ja.py` が、Qiita の記事は `research/corpus/fetch_qiita_ja.py` が、Zenn の記事は `research/corpus/fetch_zenn_ja.py` が取得する。Qiita の記事は検索 API から取得し、最終更新が 2022-11-30 より前のものに限る。AI が書いた日本語と英語の記事は `research/corpus/fetch_ai_columns_ja.py` と `research/corpus/fetch_ai_columns_en.py` が、英語のブログの記事は `research/corpus/fetch_blog_en.py` が取得する。この方法で取得した文書の取得元は、取得のたびに `corpus/cache/` の `provenance.tsv` へ記録され、本リポジトリには含まれない。
 
 ### 参考にした規範
 

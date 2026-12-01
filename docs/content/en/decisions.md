@@ -2857,3 +2857,31 @@ The checks on the documents of this repository do not change.
 This decision completes T61 to T63 in `TASKS.md`. The remaining work is listed as T64 and T65.
 
 The fetched documents are not redistributed. Their sources are recorded in `provenance.tsv` on each fetch.
+
+## D-75 The English threshold of the column type is confirmed on English articles written by AI
+
+### Context
+
+D-74 set `en.mattr100` to 0.76 for the `column` type. The AI firing rate of 45.0% behind that value came from documents written as technical documents. In Japanese, articles written by AI gave a rate far from that of technical documents, so the English value also had to be confirmed on the same kind of document.
+
+### Decision
+
+The value of 0.76 for `en.mattr100` in the `column` type stays. No other English metric is adjusted.
+
+### Rationale
+
+English articles written by AI were fetched from commits that carry the attribution of Claude Code. Only articles whose every commit carries the attribution were kept, which gave 144 articles from 51 repositories. They are fetched with `research/corpus/fetch_ai_columns_en.py`. The firing rates under the `column` type are as follows.
+
+| Metric | Human articles (240) | AI articles (144) |
+|---|---|---|
+| `en.mattr100` | 8.8% | 36.8% |
+| `en.simile_marker_per_1k` | 10.0% | 18.1% |
+| `en.prose_ratio` | 15.8% | 12.5% |
+
+The median of `en.mattr100` is 0.71 for the human articles and 0.75 for the AI articles. At 0.76 the firing rates differ by a factor of about four, so the threshold has power of detection. At the default of 0.71, 49.6% of the human articles and 81.2% of the AI articles fire.
+
+`en.prose_ratio` does not separate people and AI in articles. The median is 0.94 for the human articles and 0.86 for the AI articles, and the human articles fire more often. In technical documents the metric fires on 54.0% of the AI documents, for example where prose is broken into lists, but that tendency does not appear in articles. Leaving the metric out of the `column` type would loosen a standard, so it waits for the user's decision.
+
+### Consequences
+
+The definition of the `column` type does not change. This decision completes T64 in `TASKS.md`.
