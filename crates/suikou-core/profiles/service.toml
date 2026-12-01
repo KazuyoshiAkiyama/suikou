@@ -245,9 +245,13 @@ rules = ["structure/heading-form"]
 # 英語は、2022-11-30 より前のブログの記事 240 件（59 リポジトリ）から決めた。
 # 既定の閾値では `en.mattr100` が 49.6% で発火する。0.76 での発火率は、人間の記事が 8.8%、
 # AI の文書 200 件が 45.0% である。AI の文書は技術文書として書かれたものである。経緯は D-74 にある。
+# AI が書いた英語の記事 144 件では、0.76 が 36.8% で発火する。
+# `en.prose_ratio` は適用しない。発火率は人間の記事が 15.8%、AI の記事が 12.5% であり、
+# 記事では人間と AI を分けない。経緯は D-75 にある。
 [doctype.column]
 reason = "気軽な記事。話題ごとに語彙が変わり、章タイトルと文体が自由である。Qiita の記事 2,158 件の実測から導いた"
 rules = ["structure/heading-form", "register/rare-wago"]
+disable = ["en.prose_ratio"]
 
 [doctype.column.thresholds."ja.mattr100"]
 value = 0.66

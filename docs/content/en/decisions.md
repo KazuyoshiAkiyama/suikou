@@ -2866,7 +2866,7 @@ D-74 set `en.mattr100` to 0.76 for the `column` type. The AI firing rate of 45.0
 
 ### Decision
 
-The value of 0.76 for `en.mattr100` in the `column` type stays. No other English metric is adjusted.
+The value of 0.76 for `en.mattr100` in the `column` type stays. The `column` type does not apply `en.prose_ratio`.
 
 ### Rationale
 
@@ -2880,11 +2880,11 @@ English articles written by AI were fetched from commits that carry the attribut
 
 The median of `en.mattr100` is 0.71 for the human articles and 0.75 for the AI articles. At 0.76 the firing rates differ by a factor of about four, so the threshold has power of detection. At the default of 0.71, 49.6% of the human articles and 81.2% of the AI articles fire.
 
-`en.prose_ratio` does not separate people and AI in articles. The median is 0.94 for the human articles and 0.86 for the AI articles, and the human articles fire more often. In technical documents the metric fires on 54.0% of the AI documents, for example where prose is broken into lists, but that tendency does not appear in articles. Leaving the metric out of the `column` type would loosen a standard, so it waits for the user's decision.
+`en.prose_ratio` does not separate people and AI in articles. The median is 0.94 for the human articles and 0.86 for the AI articles, and the human articles fire more often. In technical documents the metric fires on 54.0% of the AI documents, for example where prose is broken into lists, but that tendency does not appear in articles. A metric with no power of detection would warn on 15.8% of the human articles, so the `column` type does not apply it. The user decided this treatment.
 
 ### Consequences
 
-The definition of the `column` type does not change. This decision completes T64 in `TASKS.md`.
+English articles no longer get findings from `en.prose_ratio`. This decision completes T64 in `TASKS.md`.
 
 ## D-76 The corpora of Japanese decision records and design documents could not be enlarged, and the values of D-71 and D-72 stay
 

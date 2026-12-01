@@ -578,7 +578,7 @@ On 84 articles confirmed to be written by AI, `ja.mattr100` fires on 39.3% at 0.
 
 At the default threshold, `ja.mattr100` fires on 48.4% of the Qiita articles. The other metrics use the default values.
 
-The `column` type does not apply `structure/heading-form` or `register/rare-wago`. They fire on 30.6% and 73.9% of the Qiita articles. For English, the type sets `en.mattr100` to 0.76. On 240 English blog posts from before 2022-11-30, the default of 0.71 fires on 49.6%, and 0.76 fires on 8.8%. D-73 and D-74 record these measurements.
+The `column` type does not apply `structure/heading-form` or `register/rare-wago`. They fire on 30.6% and 73.9% of the Qiita articles. For English, the type sets `en.mattr100` to 0.76. On 240 English blog posts from before 2022-11-30, the default of 0.71 fires on 49.6%, and 0.76 fires on 8.8%, against 36.8% of 144 English articles written by AI. The type does not apply `en.prose_ratio`, which fires on 15.8% of the human articles and 12.5% of the AI articles and so does not separate them. D-73 to D-75 record these measurements.
 
 ## Context excerpts in diagnostics
 

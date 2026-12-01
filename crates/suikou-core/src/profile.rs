@@ -233,6 +233,11 @@ mod override_tests {
             }
             assert_eq!(adjusted.thresholds["ja.mattr100"].value, 0.66);
             assert_eq!(adjusted.thresholds["en.mattr100"].value, 0.76);
+            // 英語の記事では、地の文の比率が人間と AI を分けない。
+            assert!(
+                !adjusted.thresholds.contains_key("en.prose_ratio"),
+                "{p}: en.prose_ratio が残っている"
+            );
             for metric in ["ja.demonstrative_per_1k", "ja.list_ratio", "ja.prose_ratio"] {
                 assert_eq!(
                     adjusted.thresholds[metric].value, profile.thresholds[metric].value,
