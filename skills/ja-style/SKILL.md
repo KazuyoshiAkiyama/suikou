@@ -31,7 +31,7 @@ description: 日本語の技術文書の文体を整える規約と検証の手�
 
 | 項目 | 満たす値 | 検証 |
 |---|---|---|
-| 指示詞の密度 | 本文1000字あたり 4.5 以上 | `ja.demonstrative_per_1k` |
+| 指示詞の密度 | 本文1000字あたり 2.5 以上 | `ja.demonstrative_per_1k` |
 | 主題の転換 | 0.40 以下 | `ja.topic_shift_ratio` |
 | 漢語率の上限 | 0.59 まで | `ja.kango_ratio` |
 | 漢語率の下限 | 0.50 以上 | `--format json` の `value` を読む |

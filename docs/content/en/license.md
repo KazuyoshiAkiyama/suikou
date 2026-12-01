@@ -51,8 +51,17 @@ The measured values in `corpus/baselines.toml` come from documents in the reposi
 | kaityo256/sevendayshpc | Japanese original writing |
 | kaityo256/python_zero | Japanese original writing |
 | future-architect/coding-standards | Japanese original writing |
+| kaityo256/github | Japanese original writing |
+| asciidwango/js-primer | Japanese original writing |
+| azu/JavaScript-Plugin-Architecture, azu/promises-book | Japanese original writing |
+| dwango/scala_text | Japanese original writing |
+| hatena/Hatena-Textbook | Japanese original writing |
+| mixi-inc/iOSTraining, mixi-inc/AndroidTraining, mixi-inc/JavaScriptTraining | Japanese original writing |
+| cookpad/styleguide | Japanese original writing |
 
 Only the statistics computed from them are recorded in `corpus/baselines.toml`. No passage is reproduced. Check each repository at its source for its own license.
+
+`research/corpus/fetch_native_ja.py` fetches the Japanese original writing as it was at a commit before 2022-11-30. `research/corpus/fetch_pre_llm_ja.py` finds design documents, how-to guides, and overviews with GitHub code search and fetches their content at a commit before the same date. The sources of the documents fetched this way are recorded in `provenance.tsv` under `corpus/cache/` on each fetch and are not part of this repository.
 
 ### Prior work the rules draw on
 

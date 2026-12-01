@@ -31,8 +31,11 @@ direction = "above"
 severity = "warning"
 guidance = "連用中止を減らす。文を分割した場合は、従属節か関係を示す単語で文と文の関係を補う"
 
+# 文書ごとの値の分布から決めた。人間の文書 668 件（書き下ろし 200、翻訳 468）の発火率は 10.9%、
+# AI の文書 103 件の発火率は 57.3% である。以前の 4.5 は、人間の文書の 34.7% で発火していた。
+# 経緯は D-71 にある。
 [thresholds."ja.demonstrative_per_1k"]
-value = 4.5
+value = 2.5
 direction = "below"
 severity = "warning"
 guidance = "段落間の接続に指示詞を使い、名詞の再掲を減らす"
@@ -44,8 +47,10 @@ severity = "warning"
 guidance = "箇条書きを地の文に戻す"
 
 # ジャンルとトピックへの感度が高い。ベースラインが揃うまで info に置く。
+# 人間の文書 668 件の発火率は 14.5%、AI の文書 103 件の発火率は 71.8% である。
+# 以前の 8.5 は、人間の文書の 42.5% で発火していた。経緯は D-71 にある。
 [thresholds."ja.keishiki_meishi_per_1k"]
-value = 8.5
+value = 5.0
 direction = "below"
 severity = "info"
 guidance = "漢語の名詞化を「〜すること」等の和語表現に戻す"
@@ -137,9 +142,18 @@ value = 0.88
 # 提案の文書は扱う対象ごとに語彙が変わり、語の重複が少ない。
 # `suikou baseline corpus/cache/rfcs` の較正値を採った。
 #
-# 日本語の提案の文書のコーパスが無いため、日本語側は調整していない。
+# 日本語側は、2022-11-30 より前のコミットで取得した設計文書 27 件（19 リポジトリ）から決めた。
+# 既定の閾値では `ja.mattr100` が 48.1%、`ja.prose_ratio` が 66.7% で発火する。
+# `ja.mattr100` は 0.64 にする。人間の設計文書の発火率は 18.5%、AI の文書は 36.0% である。
+# 較正値の 0.71 は採らない。AI の文書の発火率が 3.3% になり、検出力が残らない。
+# `ja.prose_ratio` は適用しない。四分位が 0.32 から 0.93 に広がり、較正した境界が値域の外に出る。
+# 経緯は D-71 にある。
 [doctype.design]
 reason = "提案の文書。扱う対象ごとに語彙が変わり、語の重複が少ない"
+disable = ["ja.prose_ratio"]
+
+[doctype.design.thresholds."ja.mattr100"]
+value = 0.64
 
 [doctype.design.thresholds."en.mattr100"]
 value = 0.76

@@ -42,8 +42,17 @@ suikou 本体は MIT と Apache-2.0 の二重ライセンスで配布する。`L
 | kaityo256/sevendayshpc | 日本語のネイティブ執筆の参照 |
 | kaityo256/python_zero | 日本語のネイティブ執筆の参照 |
 | future-architect/coding-standards | 日本語のネイティブ執筆の参照 |
+| kaityo256/github | 日本語のネイティブ執筆の参照 |
+| asciidwango/js-primer | 日本語のネイティブ執筆の参照 |
+| azu/JavaScript-Plugin-Architecture、azu/promises-book | 日本語のネイティブ執筆の参照 |
+| dwango/scala_text | 日本語のネイティブ執筆の参照 |
+| hatena/Hatena-Textbook | 日本語のネイティブ執筆の参照 |
+| mixi-inc/iOSTraining、mixi-inc/AndroidTraining、mixi-inc/JavaScriptTraining | 日本語のネイティブ執筆の参照 |
+| cookpad/styleguide | 日本語のネイティブ執筆の参照 |
 
 計測して得た統計量だけを `corpus/baselines.toml` へ記録しており、本文の引用は収録していない。これらのリポジトリのライセンスは取得元で確認する。
+
+日本語のネイティブ執筆の参照は、`research/corpus/fetch_native_ja.py` が 2022-11-30 より前のコミットの時点で取得する。設計文書、手順書、概要の文書は、`research/corpus/fetch_pre_llm_ja.py` が GitHub のコード検索で候補を探し、同じ基準日より前のコミットの内容を取得する。この方法で取得した文書の取得元は、取得のたびに `corpus/cache/` の `provenance.tsv` へ記録され、本リポジトリには含まれない。
 
 ### 参考にした規範
 

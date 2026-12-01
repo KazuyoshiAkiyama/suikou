@@ -215,7 +215,7 @@ The requested document type has a substantial effect on metric values, far excee
 
 Even in the worst-case document type, renyo, demonstratives, MATTR, and prose ratio remain distinct from the human range.
 
-Formal nouns and kango ratio are more sensitive to document type. Formal nouns reach 8.11 in procedures, leaving almost no margin below the 8.5 threshold, while kango ratio reaches 0.435 in explanations, close to the 0.397 native human value. Both metrics require either per-type thresholds or a lower severity level.
+Formal nouns and kango ratio are more sensitive to document type. Formal nouns reach 8.11 in procedures, which left almost no margin below the first threshold of 8.5, while kango ratio reaches 0.435 in explanations, close to the 0.397 native human value. Both metrics require either per-type thresholds or a lower severity level. The formal noun threshold was later changed to 5.0 after the distribution of each document was measured.
 
 ### Effect of generation order
 
@@ -288,8 +288,8 @@ Tool findings divide into binary checks evaluated at the sentence or line level,
 | D2 | Low prose ratio | ja, en | ja <0.75 / en <0.65 | Yes | warning | High |
 | D3 | Renyo over te-form | ja | >3.0 | No | warning | High |
 | D4 | Renyo density | ja | >4.0 per 1k | No | warning | High |
-| D5 | Scarce formal nouns | ja | <8.5 per 1k | Yes | info | Low |
-| D6 | Scarce demonstratives | ja | <4.5 per 1k | No | warning | High |
+| D5 | Scarce formal nouns | ja | <5.0 per 1k | Yes | info | Low |
+| D6 | Scarce demonstratives | ja | <2.5 per 1k | No | warning | High |
 | D7 | High kango ratio | ja | >0.42 | No | info | Low |
 | D8 | High list ratio | ja | >0.25 | Yes | warning | Medium |
 | D9 | Scarce simile markers | en | <0.8 per 1k | No | warning | Medium |

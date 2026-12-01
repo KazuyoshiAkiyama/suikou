@@ -2542,3 +2542,75 @@ The lower limit is 1,000 characters because below it the metric fires on more th
 A Japanese document with a body shorter than 1,000 characters no longer gets the demonstrative finding. In this repository the Japanese overview page is such a document.
 
 Even with the lower limit, the firing rate above 1,000 characters is 20.0% to 47.1%, which is higher than expected. On the corpus of how-to guides the metric fires on 56.9% to 77.8% regardless of length. The lower limit resolves neither, and both remain as T49. Whether the formal noun metric needs the same lower limit has not been measured, and it remains as T50.
+
+## D-71 A corpus of Japanese original writing is added, and the density thresholds are set again from the distribution of each document
+
+### Context
+
+Most of the work left in D-70 was blocked because no corpus existed. The Japanese reference corpus (`corpus/cache/pro_ja`) consisted only of translations and held no document written in Japanese from the start. The Japanese documents collected from GitHub could not be shown to be free of AI writing, so D-44 had ruled them out for calibration.
+
+The measurement in D-70 had also shown that the demonstrative metric fires on 20.0% to 47.1% of documents written by people.
+
+### Decision
+
+The commit date is the means of confirming that a person wrote a document. The cutoff is 2022-11-30, the day ChatGPT was released, and only the content at a commit before that date is fetched. Two kinds of corpus were added on this basis.
+
+| Corpus | How it is fetched | Documents |
+|---|---|---|
+| Japanese original writing | 13 known repositories such as training material and textbooks | 223 |
+| Japanese design documents | Code search candidates that have a commit before the cutoff | 27 |
+| How-to guides with defined sections | Same as above | 39 Japanese, 103 English |
+| Overviews | Same as above | 113 Japanese, 250 English |
+
+With these corpora the following was decided.
+
+- The threshold of `ja.demonstrative_per_1k` changes from 4.5 to 2.5.
+- The threshold of `ja.keishiki_meishi_per_1k` changes from 8.5 to 5.0, and the metric gets the same lower limit of 1,000 body characters as the demonstrative metric.
+- For the `design` document type, `ja.mattr100` is 0.64 and `ja.prose_ratio` is not applied.
+- `structure/work-note` reports the Japanese `未実装` and `未対応` as the state of the work. It also skips any span inside quotation marks.
+- `maint/item-count` also reports the English form with `key` or `main` in it, as in `three main approaches`.
+- For `maint/time-dependent`, checking list items is the specified behavior.
+
+The owner chose the new density thresholds after reading the measured values.
+
+### Rationale
+
+**The density thresholds.** The former thresholds came from values over whole corpora. Human writing measured 5.69 to 6.47 and AI output 1.38 to 3.39, and 4.5 lies between them. The value of each document, however, differs widely by source.
+
+| Source | Documents | Median | Fires at 4.5 | Fires at 2.5 |
+|---|---|---|---|---|
+| Original writing | 200 | 5.53 | 37.5% | 13.5% |
+| Translation (Kubernetes) | 153 | 4.94 | 38.6% | 12.4% |
+| Translation (MDN) | 141 | 4.39 | 53.2% | 17.7% |
+| Translation (React) | 48 | 8.47 | 10.4% | 2.1% |
+| Translation (the Rust book) | 77 | 7.57 | 6.5% | 0.0% |
+| Translation (Vue) | 49 | 5.56 | 26.5% | 2.0% |
+| AI | 103 | 1.92 | 86.4% | 57.3% |
+
+Over the 668 human documents together, the metric fires on 34.7% at 4.5 and on 10.9% at 2.5. In other words, the former threshold reported one human document in three. The formal noun metric was in the same state. At 8.5 it fires on 42.5% of the human documents and 94.2% of the AI documents, and at 5.0 on 14.5% and 71.8%.
+
+The observation in D-70 that the metric fires often on how-to guides did not come from the document type. On the Kubernetes pages translated by people, the task pages and the concept pages fire at 40.7% and 37.4% at 4.5, which is almost no difference. The how-to corpus that fired often had been collected from GitHub, and the distribution of its values lies between the human one and the AI one.
+
+**Design documents.** At the default thresholds, of the 27 design documents from before the cutoff, `ja.mattr100` fired on 48.1% and `ja.prose_ratio` on 66.7%. The calibrated value of `ja.mattr100` is 0.71, but at that value the metric fires on 3.3% of the AI documents and no detection power is left. For that reason the value is 0.64. It fires on 18.5% of the human design documents and on 36.0% of the AI documents. The quartiles of `ja.prose_ratio` spread from 0.32 to 0.93 and the calibrated limit falls outside the range of the metric, so it is not applied.
+
+**Decision records.** Of 842 code search candidates for Japanese decision records, none had a commit before the cutoff. The Japanese `decision` document type could not be adjusted.
+
+**The required section of an overview.** `structure/missing-section` was measured on overviews from outside this repository. It fires on 4.1% of 242 English documents and on 12.6% of 111 Japanese documents, so the required section holds for outside documents too. The candidates were found by the file names `overview.md` and `introduction.md` and by the phrases `とは` and `is a`, so they may lean toward documents that open with a definition.
+
+**The order of sections in a how-to guide.** The how-to guides with two or more defined sections number 95 in English and 38 in Japanese. `structure/section-order` fires on one English document (1.0%) and on no Japanese document. Until D-70 only seven documents met the condition, and a result of zero could not serve as evidence.
+
+**The forms of a work note.** A document that contains any of the four forms of `structure/work-note` makes up 9 of 150 Japanese AI documents (6.0%), 0.6% of the human explanations, and 2.7% of the original writing. The same forms hold in Japanese. `未実装` and `未対応` appear in 18 AI documents (12.0%), in 1 of 223 documents of original writing, and in none of 798 translations. The English `not implemented` and `for now` appear in 4.0% of the AI documents and in 2.5% to 18.5% of the human documents; they do not separate and are not added.
+
+**Skipping quoted spans.** Words inside quotation marks explain a form or report what someone else said. With quoted spans skipped, the number of matching documents did not change on the four Japanese corpora and on three English corpora. On the Rust RFCs it went from 29 to 28, and the one that dropped was a quoted remark.
+
+**Overlap between a heading and its body.** One way to judge whether the body of a section answers its heading is to see whether the words of the heading appear in the body. The share of sections whose heading words do not appear in the body has a median of 0.25 for human documents and 0.50 for AI documents. The third quartile of the human documents (0.42 to 0.50), however, overlaps the first quartile of the AI documents (0.36), so it does not become a rule. It is recorded under `[rejected]` in `corpus/baselines.toml`.
+
+**Differences from the reference implementation.** The form with `key` or `main` fixes the number of the items that follow in the prose, the same as the other forms. It appears in 7 of 652 documents of the human reference corpus and in 8 of 200 Rust RFCs. A time-dependent word inside a list item is covered by the specification, and it was the reference implementation that differed from the specification.
+
+### Consequences
+
+Japanese documents get fewer findings for demonstratives and formal nouns. The detection rate on AI documents falls from 86.4% to 57.3% for demonstratives and from 94.2% to 71.8% for formal nouns. This is the price of fewer wrong findings on documents written by people.
+
+A README or a how-to guide that contains `未実装` or `未対応` now gets a `structure/work-note` warning. The `design`, `decision`, and `log` document types do not.
+
+The corpora are fetched with `research/corpus/fetch_native_ja.py` and `research/corpus/fetch_pre_llm_ja.py`. The fetched documents are not redistributed, and their sources are recorded in `NOTICE.md` and `provenance.tsv`.

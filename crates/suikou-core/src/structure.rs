@@ -459,6 +459,12 @@ pub fn check_universal(doc: &Document, lang: Lang) -> Vec<LocalFinding> {
 /// | 作業の段階 | 0% | 0% | 0.1% | 0% | 0.5% |
 /// | 以前はこうだった | 0% | 0.3% | 0.3% | 5.0% | 0.5% |
 ///
+/// `未実装` と `未対応` は、作業の段階の形に含める。日本語だけに適用する。
+/// AI が書いた文書では 150 件のうち 18 件（12.0%）に現れ、人間が書き下ろした文書では
+/// 223 件のうち1件（0.4%）、人間の翻訳では 798 件のうち0件であった。
+/// 英語の `not implemented` や `for now` は、人間の文書にも同じ割合で現れるため含めない。
+/// 経緯は D-71 にある。
+///
 /// `変更の経緯`（`we refactored`、`移動した`）は候補から除いた。
 /// 英語では 11 件のうち 8 件が読み手に行き先を与えており、
 /// `moved to their own repositories` のように、どこを見ればよいかを伝えている。
@@ -474,7 +480,7 @@ const WORK_NOTE_JA: &[(&str, &str)] = &[
         "作業の途中で判明したことを述べている。読み手に向けた結論に書き換える",
     ),
     (
-        r"(第|フェーズ|段階|ステップ)\s*\d+\s*(は|が)?(完了|終了|済み|進行中)|(実装|移行|対応)(は|が)(完了|進行中|途中)(した|である|。)",
+        r"(第|フェーズ|段階|ステップ)\s*\d+\s*(は|が)?(完了|終了|済み|進行中)|(実装|移行|対応)(は|が)(完了|進行中|途中)(した|である|。)|未実装|未対応",
         "作業の段階を述べている。読み手が使えるかどうかを書く",
     ),
     (
@@ -502,6 +508,27 @@ const WORK_NOTE_EN: &[(&str, &str)] = &[
     ),
 ];
 
+/// 引用符で囲んだ範囲を、同じバイト数の空白に置き換える。
+///
+/// 引用符の中の語句は、その形についての説明か他者の発言であり、著者の備忘ではない。
+/// 規則を説明する文書が検出の対象の語句を書くと、規則自身が発火していた。
+/// バイト数を保つのは、一致した位置から元の文字列の抜粋を取るためである。
+///
+/// 除いても検出は減らない。日本語の4つのコーパス（1,298 文書）と英語の README、
+/// 参照コーパス、AI の文書（1,092 文書）で、該当する文書の数は変わらなかった。
+/// Rust RFC 200 件では 29 件が 28 件になり、減った1件は発言の引用であった。
+/// 経緯は D-71 にある。
+fn mask_quoted(text: &str, lang: Lang) -> String {
+    static JA: OnceLock<regex::Regex> = OnceLock::new();
+    static EN: OnceLock<regex::Regex> = OnceLock::new();
+    let re = match lang {
+        Lang::Ja => JA.get_or_init(|| regex::Regex::new(r"「[^」]*」|『[^』]*』").unwrap()),
+        _ => EN.get_or_init(|| regex::Regex::new(r#""[^"]*"|“[^”]*”"#).unwrap()),
+    };
+    re.replace_all(text, |c: &regex::Captures| " ".repeat(c[0].len()))
+        .into_owned()
+}
+
 /// 作業について述べた文を、読み手に向けたドキュメントタイプの文書で検出する。
 pub fn check_work_notes(doc: &Document, lang: Lang, dt: &DocType) -> Vec<LocalFinding> {
     // 設計と決定の記録では、何を試したかが伝えるべき中身である。
@@ -517,7 +544,7 @@ pub fn check_work_notes(doc: &Document, lang: Lang, dt: &DocType) -> Vec<LocalFi
         let re = regex::Regex::new(pat).expect("作業の形の正規表現");
         let mut positions = Vec::new();
         for (line, text) in doc.paragraphs() {
-            if let Some(m) = re.find(&text) {
+            if let Some(m) = re.find(&mask_quoted(&text, lang)) {
                 let excerpt: String = text[m.start()..].chars().take(36).collect();
                 positions.push(pos(line, excerpt));
             }
@@ -1102,6 +1129,41 @@ mod tests {
         let src = "# suikou\n\nsuikou は lint である。\n\nフェーズ 2 は完了している。\n";
         assert_eq!(
             check_work_notes(&Document::parse(src), Lang::Ja, dt).len(),
+            1
+        );
+    }
+
+    // 未実装と未対応の告知は、作業の段階を述べる形である。
+    #[test]
+    fn an_unimplemented_notice_is_reported_in_a_readme() {
+        let dt = doctypes().get("readme").unwrap();
+        for src in [
+            "# suikou\n\nsuikou は lint である。\n\n通報の機能は未実装。\n",
+            "# suikou\n\nsuikou は lint である。\n\n画像の変換は未対応である。\n",
+        ] {
+            assert_eq!(
+                check_work_notes(&Document::parse(src), Lang::Ja, dt).len(),
+                1,
+                "{src}"
+            );
+        }
+    }
+
+    // 引用符の中は、その形についての説明であって備忘ではない。
+    #[test]
+    fn a_quoted_form_is_not_reported_as_a_work_note() {
+        let dt = doctypes().get("readme").unwrap();
+        let ja = "# suikou\n\nsuikou は lint である。\n\n\
+                  この規則は「うまくいかなかった」や「フェーズ 2 は完了している」の形を検出する。\n";
+        assert!(check_work_notes(&Document::parse(ja), Lang::Ja, dt).is_empty());
+        let en = "# suikou\n\nsuikou is a linter.\n\n\
+                  The rule reports forms such as \"we tried\" and \"it turned out\".\n";
+        assert!(check_work_notes(&Document::parse(en), Lang::En, dt).is_empty());
+        // 引用符の外にある備忘は、同じ段落に引用があっても検出する。
+        let mixed = "# suikou\n\nsuikou は lint である。\n\n\
+                     「設定」の読み込みを試したが、うまくいかなかった。\n";
+        assert_eq!(
+            check_work_notes(&Document::parse(mixed), Lang::Ja, dt).len(),
             1
         );
     }

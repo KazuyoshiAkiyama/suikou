@@ -93,15 +93,17 @@ Among all metrics, this ratio produces the clearest separation between human and
 
 Count every noun token whose surface form is `こと`, `もの`, `ため`, `よう`, `点`, or `場合`, and normalize per thousand characters.
 
-Human writing measures 11.1, while AI output ranges from 4.99 to 6.95. Values below the 8.5 threshold are reported. **Because this finding indicates an absence**, it carries no location.
+Over whole corpora, human writing measures 11.1, while AI output ranges from 4.99 to 6.95. The threshold is 5.0, and values below it are reported.
 
-This metric varies with the requested document type. In procedural documents, AI values reach 8.11, nearly meeting the threshold. Severity stays at info until human baselines exist for each document type.
+The threshold comes from the distribution of the value of each document. The median of 668 documents written by people ranges from 7.21 to 11.99 by source, and the median of 103 AI documents is 3.67. At 5.0 the metric fires on 14.5% of the human documents and on 71.8% of the AI documents. A document with a body shorter than 1,000 characters is not judged. **Because this finding indicates an absence**, it carries no location.
+
+This metric varies with the requested document type. In procedural documents, the AI value over the whole corpus reaches 8.11, above the threshold of 5.0. Severity stays at info until human baselines exist for each document type.
 
 ### ja.demonstrative_per_1k
 
 Count every token whose surface form is `これ`, `それ`, `この`, `その`, `これら`, `それら`, `こちら`, `そちら`, `ここ`, or `そこ`, and normalize per thousand characters.
 
-Human writing ranges from 5.69 to 6.47, while AI output ranges from 1.38 to 3.39. Values below the 4.5 threshold are reported. This finding likewise indicates an absence and relates to zero anaphora in Japanese.
+Over whole corpora, human writing ranges from 5.69 to 6.47, while AI output ranges from 1.38 to 3.39. The threshold is 2.5, and values below it are reported. The threshold comes from the distribution of the value of each document. The median of 668 documents written by people ranges from 4.39 to 8.47 by source, and the median of 103 AI documents is 1.92. At 2.5 the metric fires on 10.9% of the human documents and on 57.3% of the AI documents. This finding likewise indicates an absence and relates to zero anaphora in Japanese.
 
 A document with a body shorter than 1,000 characters is not judged. In a short document, one demonstrative more or less changes the value a great deal, and the metric fires on more than half of the documents written by people. The measured values are in D-70 of the [decision log](decisions.md).
 
@@ -194,7 +196,7 @@ In prose outside headings, match the patterns below.
 
 In Japanese, match a numeral followed by `つ`, `個`, `点`, `種`, or `類`, and then one of `理由`, `方法`, `ポイント`, `点`, `要素`, `ステップ`, `手順`, `方針`, `特徴`, `観点`, `側面`, `利点`, `欠点`, `課題`, `原則`, `要因`, or `種類`. Forms such as `以下の3つ`, `次の2点`, `3つある`, and `3つあります` also match.
 
-In English, match `two` through `seven`, or `2` through `7`, followed by one of `reasons`, `ways`, `steps`, `things`, `types`, `categories`, `benefits`, `points`, `factors`, `approaches`, `options`, `principles`, `rules`, `components`, or `parts`.
+In English, match `two` through `seven`, or `2` through `7`, followed by one of `reasons`, `ways`, `steps`, `things`, `types`, `categories`, `benefits`, `points`, `factors`, `approaches`, `options`, `principles`, `rules`, `components`, or `parts`. A noun that follows `key` or `main`, as in `three main approaches`, also matches.
 
 Stating an item count in prose becomes inaccurate the moment an item is added or removed.
 
@@ -454,6 +456,10 @@ Whether the rule runs depends on the document type. The rule does not run for a 
 | How it used to be | 0% | 0.3% | 0.3% | 5.0% | 0.5% |
 
 The history of a change was not adopted as a pattern. In English, eight of its eleven occurrences pointed the reader somewhere, and in Japanese the expression cannot be told apart from an ordinary verb.
+
+In Japanese, `未実装` and `未対応` are also reported as the state of the work. They appear in 18 of 150 AI documents (12.0%), in 1 of 223 documents written in Japanese by people, and in none of 798 human translations. The English `not implemented` and `for now` are not included, because they appear at the same rate in documents written by people.
+
+A span inside quotation marks is not searched. In Japanese these are corner brackets and double corner brackets, and in English double quotation marks. Words inside quotation marks explain a form or report what someone else said; they are not a work note of the author. This keeps the rule from firing on a document that explains the rule. On 2,390 documents written by people and by AI, the number of documents that match did not change. D-71 records the reasoning.
 
 To quote one of these expressions as an example, write the expression as code. Written as prose, the expression is detected.
 

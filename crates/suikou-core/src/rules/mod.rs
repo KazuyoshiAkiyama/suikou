@@ -102,7 +102,7 @@ re!(
 );
 re!(
     re_m2_en,
-    r"(?i)\b(two|three|four|five|six|seven|2|3|4|5|6|7)\s+(reasons|ways|steps|things|types|categories|benefits|points|factors|approaches|options|principles|rules|components|parts)\b"
+    r"(?i)\b(two|three|four|five|six|seven|2|3|4|5|6|7)\s+(reasons|ways|steps|things|types|categories|benefits|points|factors|approaches|options|principles|rules|components|parts|key\s+\w+|main\s+\w+)\b"
 );
 re!(
     re_m3,
@@ -653,6 +653,26 @@ mod tests {
         let d = Document::parse("よくある失敗は3つある。\n\n- 一つ目\n- 二つ目\n");
         let f = check_all(&d, Lang::Ja, &morph());
         assert!(f.iter().any(|x| x.rule_id == RULE_ITEM_COUNT));
+    }
+
+    // `main` と `key` を挟んだ形も、後続の項目の数を本文に固定する。参照実装と同じ範囲である。
+    #[test]
+    fn detects_an_english_item_count_with_main_or_key() {
+        for src in [
+            "There are three main approaches:\n\n- one\n- two\n- three\n",
+            "The following two key questions remain.\n",
+        ] {
+            let f = check_all(&Document::parse(src), Lang::En, &morph());
+            assert!(f.iter().any(|x| x.rule_id == RULE_ITEM_COUNT), "{src}");
+        }
+    }
+
+    // 箇条書きの項目の中の時点に依存する単語も検出する。参照実装は箇条書きの行を対象から除く。
+    #[test]
+    fn detects_a_time_dependent_word_inside_a_list_item() {
+        let d = Document::parse("次の値を設定する。\n\n- 現在の値を確認する\n- 値を変更する\n");
+        let f = check_all(&d, Lang::Ja, &morph());
+        assert!(f.iter().any(|x| x.rule_id == RULE_TIME_DEPENDENT));
     }
 
     #[test]

@@ -52,7 +52,7 @@ const RE_M2_JA = new RegExp(
 );
 
 const RE_M2_EN =
-    /\b(two|three|four|five|six|seven|2|3|4|5|6|7)\s+(reasons|ways|steps|things|types|categories|benefits|points|factors|approaches|options|principles|rules|components|parts)\b/gi;
+    /\b(two|three|four|five|six|seven|2|3|4|5|6|7)\s+(reasons|ways|steps|things|types|categories|benefits|points|factors|approaches|options|principles|rules|components|parts|key\s+\w+|main\s+\w+)\b/gi;
 
 const RE_M3 = new RegExp(
     `^#{1,6}\\s*(?:第?\\s*[0-9${FULLWIDTH_DIGITS}]+\\s*[.．、)）章節]|[0-9${FULLWIDTH_DIGITS}]+\\s*[-–]\\s)`,
