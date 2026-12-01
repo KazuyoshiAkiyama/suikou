@@ -17,7 +17,13 @@ STOCKS_MIN を超える記事の全件（2026-12 の時点で約2,500件）を1�
 出力は `<出力先>/<記事の ID>.md` の名前で書く。provenance.tsv に、記事の ID、URL、
 作成日、最終更新日、ストック数を記録する。取得した文書は再配布しない。
 
-使い方: python3 -I fetch_qiita_ja.py <出力先>
+ストック数の上限を指定すると、人気の低い記事を比較のために取得する。検索の結果は新しい順に
+並ぶため、上限を指定した場合は作成年（2015 年から 2022 年）ごとに YEAR_PAGES ページずつ取得して、
+作成の時期が偏らないようにする。
+
+使い方:
+  python3 -I fetch_qiita_ja.py <出力先>
+  python3 -I fetch_qiita_ja.py <出力先> <ストック数の下限> <ストック数の上限>
 """
 
 import json
@@ -33,6 +39,8 @@ CUTOFF = "2022-11-30"
 STOCKS_MIN = 500
 PER_AUTHOR = 5
 PAGES = 100
+YEAR_PAGES = 3
+YEARS = range(2015, 2023)
 DOC_MIN = 400
 PROSE_MIN = 200
 KANA_MIN = 300
@@ -49,9 +57,9 @@ def acceptable(src):
     return len(src) >= DOC_MIN and prose >= PROSE_MIN and kana >= KANA_MIN and han <= kana * HAN_KANA_RATIO
 
 
-def page_of(number):
+def page_of(number, condition):
     query = urllib.parse.urlencode({
-        "query": f"updated:<{CUTOFF} stocks:>{STOCKS_MIN}", "per_page": 100, "page": number})
+        "query": f"updated:<{CUTOFF} {condition}", "per_page": 100, "page": number})
     req = urllib.request.Request(f"https://qiita.com/api/v2/items?{query}",
                                  headers={"User-Agent": "corpus-research"})
     for _ in range(3):
@@ -62,6 +70,8 @@ def page_of(number):
             if err.code in (403, 429):
                 print("API の呼び出し回数の上限に達した", file=sys.stderr)
                 return None
+            if err.code == 400:
+                return []
             time.sleep(5)
         except (urllib.error.URLError, TimeoutError):
             time.sleep(5)
@@ -74,14 +84,32 @@ def main(argv):
     per_author = {}
     rows = []
     seen = 0
-    for number in range(1, PAGES + 1):
-        items = page_of(number)
-        if not items:
+    if len(argv) >= 3:
+        low, high = int(argv[1]), int(argv[2])
+        floor = f"stocks:>{low} " if low >= 0 else ""
+        plan = [(number, f"{floor}stocks:<{high} created:>={year}-01-01 created:<{year + 1}-01-01")
+                for year in YEARS for number in range(1, YEAR_PAGES + 1)]
+    else:
+        low, high = STOCKS_MIN, None
+        plan = [(number, f"stocks:>{low}") for number in range(1, PAGES + 1)]
+    empty = set()
+    for number, condition in plan:
+        if condition in empty:
+            continue
+        items = page_of(number, condition)
+        if items is None:
             break
+        if not items:
+            if high is None:
+                break
+            empty.add(condition)
+            continue
         for item in items:
             seen += 1
             # 検索の条件を、返ってきた値でもう一度確かめる。
-            if item["updated_at"][:10] >= CUTOFF or item["stocks_count"] <= STOCKS_MIN:
+            if item["updated_at"][:10] >= CUTOFF or item["stocks_count"] <= low:
+                continue
+            if high is not None and item["stocks_count"] >= high:
                 continue
             if TRANSLATED.search(item["title"]) or not acceptable(item["body"]):
                 continue
@@ -96,7 +124,8 @@ def main(argv):
                 encoding="utf-8")
             rows.append((item["id"], item["url"], item["created_at"], item["updated_at"],
                          str(item["stocks_count"])))
-        print(f"{number} ページ目まで: 確認 {seen} 件、採用 {len(rows)} 件", file=sys.stderr, flush=True)
+        print(f"{condition} の {number} ページ目まで: 確認 {seen} 件、採用 {len(rows)} 件",
+              file=sys.stderr, flush=True)
         time.sleep(2)
     with (out_dir / "provenance.tsv").open("w", encoding="utf-8") as f:
         f.write("id\turl\tcreated\tupdated\tstocks\n")

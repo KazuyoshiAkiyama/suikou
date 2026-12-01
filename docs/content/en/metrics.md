@@ -69,7 +69,7 @@ Use a moving window of one hundred tokens across the text, divide the count of d
 
 The window exists to remove the effect of length. Counting distinct words across a whole document drives the figure down as the document grows, so the same writer scores differently on a ten-thousand-character text and a two-thousand-character one.
 
-Human writing ranges from 0.559 to 0.581, and AI output ranges from 0.629 to 0.665. The threshold is 0.60.
+Human writing ranges from 0.559 to 0.581, and AI output ranges from 0.629 to 0.665. The threshold is 0.62. Measured for each document, the earlier threshold of 0.60 fired on 36.7% of 166 teaching documents and 33.1% of 151 product documents written before 2022-11-30. At 0.62 the rates are 18.1% and 15.9%, and 50.0% for 150 AI documents. D-74 records this measurement.
 
 ### ja.renyo_per_1k
 
@@ -103,7 +103,9 @@ This metric varies with the requested document type. In procedural documents, th
 
 Count every token whose surface form is `これ`, `それ`, `この`, `その`, `これら`, `それら`, `こちら`, `そちら`, `ここ`, or `そこ`, and normalize per thousand characters.
 
-Over whole corpora, human writing ranges from 5.69 to 6.47, while AI output ranges from 1.38 to 3.39. The threshold is 2.5, and values below it are reported. The threshold comes from the distribution of the value of each document. The median of 668 documents written by people ranges from 4.39 to 8.47 by source, and the median of 103 AI documents is 1.92. At 2.5 the metric fires on 10.9% of the human documents and on 57.3% of the AI documents. This finding likewise indicates an absence and relates to zero anaphora in Japanese.
+Over whole corpora, human writing ranges from 5.69 to 6.47, while AI output ranges from 1.38 to 3.39. The threshold is 1.5, and values below it are reported.
+
+The threshold comes from the distribution of the value of each document. The medians of the teaching documents and the product documents written before 2022-11-30 are 3.34 and 3.79, and the median of 103 AI documents is 1.92. At 1.5 the metric fires on 19.7% of the teaching documents, 20.9% of the product documents, and 36.9% of the AI documents. The value of 2.5 chosen in D-71 came from a corpus skewed toward 13 repositories, and it fired on 35.2% and 33.0% of these documents. D-74 records this measurement. This finding likewise indicates an absence and relates to zero anaphora in Japanese.
 
 A document with a body shorter than 1,000 characters is not judged. In a short document, one demonstrative more or less changes the value a great deal, and the metric fires on more than half of the documents written by people. The measured values are in D-70 of the [decision log](decisions.md).
 
@@ -136,6 +138,8 @@ Divide the count of kanji characters (U+4E00 through U+9FFF) by the total count 
 The prose ratio divides the character count of prose by the combined character count of prose and list item bodies. The list ratio divides the count of list item lines by the total count of non-empty lines.
 
 Both counts exclude spaces.
+
+The prose ratio is reported below 0.65, and the list ratio above 0.35. On the teaching documents and the product documents written before 2022-11-30, the prose ratio fires on 22.9% and 33.1% and the list ratio on 21.1% and 31.1%, while the AI documents fire on 78.0% and 49.3%. The human distribution is wide, and no value brings the rate into the range of 10% to 15%. The earlier thresholds of 0.75 and 0.25 fired on 34.9% to 43.7% of these documents. D-74 records this measurement.
 
 ## English metrics
 
@@ -568,12 +572,13 @@ The `column` type applies to casual articles, such as posts on a technical blog 
 
 | Metric | Default | `column` | Qiita after | Zenn after | AI documents at the same value |
 |---|---|---|---|---|---|
-| `ja.mattr100` | 0.60 | 0.66 | 10.6% | 5.1% | 18.0% |
-| `ja.demonstrative_per_1k` | 2.5 | 2.0 | 12.7% | 11.3% | 36.0% |
-| `ja.list_ratio` | 0.25 | 0.35 | 13.4% | 9.7% | 49.3% |
-| `ja.prose_ratio` | 0.75 | 0.65 | 12.9% | 10.3% | 78.0% |
+| `ja.mattr100` | 0.62 | 0.66 | 10.6% | 5.1% | 18.0% |
 
-The `column` type does not apply `structure/heading-form` or `register/rare-wago`. They fire on 30.6% and 73.9% of the Qiita articles. The English thresholds are not adjusted. D-73 records this measurement.
+On 84 articles confirmed to be written by AI, `ja.mattr100` fires on 39.3% at 0.66.
+
+At the default threshold, `ja.mattr100` fires on 48.4% of the Qiita articles. The other metrics use the default values.
+
+The `column` type does not apply `structure/heading-form` or `register/rare-wago`. They fire on 30.6% and 73.9% of the Qiita articles. For English, the type sets `en.mattr100` to 0.76. On 240 English blog posts from before 2022-11-30, the default of 0.71 fires on 49.6%, and 0.76 fires on 8.8%. D-73 and D-74 record these measurements.
 
 ## Context excerpts in diagnostics
 

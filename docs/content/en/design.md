@@ -284,14 +284,14 @@ Tool findings divide into binary checks evaluated at the sentence or line level,
 
 | ID | Target | Language | Threshold | Preventable | Severity | Stability |
 |---|---|---|---|---|---|---|
-| D1 | High MATTR | ja, en | ja >0.60 / en >0.71 | Partly | warning | High |
-| D2 | Low prose ratio | ja, en | ja <0.75 / en <0.65 | Yes | warning | High |
+| D1 | High MATTR | ja, en | ja >0.62 / en >0.71 | Partly | warning | High |
+| D2 | Low prose ratio | ja, en | ja <0.65 / en <0.65 | Yes | warning | High |
 | D3 | Renyo over te-form | ja | >3.0 | No | warning | High |
 | D4 | Renyo density | ja | >4.0 per 1k | No | warning | High |
 | D5 | Scarce formal nouns | ja | <5.0 per 1k | Yes | info | Low |
-| D6 | Scarce demonstratives | ja | <2.5 per 1k | No | warning | High |
+| D6 | Scarce demonstratives | ja | <1.5 per 1k | No | warning | High |
 | D7 | High kango ratio | ja | >0.42 | No | info | Low |
-| D8 | High list ratio | ja | >0.25 | Yes | warning | Medium |
+| D8 | High list ratio | ja | >0.35 | Yes | warning | Medium |
 | D9 | Scarce simile markers | en | <0.8 per 1k | No | warning | Medium |
 | D10 | Topic unlinked to the previous sentence | ja | >0.40 | No | warning | High |
 

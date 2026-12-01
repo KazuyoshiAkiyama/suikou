@@ -2745,3 +2745,115 @@ The `column` type does not adjust the English thresholds, because no corpus of c
 In the sample of 420 documents with no declared document type, the default thresholds fire more often than on the 223 documents of original writing: 41.0% for `ja.mattr100`, 41.4% for `ja.prose_ratio`, 40.7% for `ja.list_ratio`, and 27.9% for `ja.demonstrative_per_1k`. The sample mixes different kinds of documents, such as how-to guides and reading notes, so the default thresholds were not changed. The remaining work is listed in `TASKS.md`.
 
 The fetched documents are not redistributed. Their sources are recorded in `provenance.tsv` on each fetch.
+
+## D-74 The Japanese default thresholds are set again from documents written before 2022-11-30, and the detection power of the column type is confirmed
+
+### Context
+
+In the sample of 420 documents with no declared document type that D-73 fetched, the default thresholds fired more often than on the 223 documents of original writing. It was not known whether the cause was the thresholds or the kind of document.
+
+The thresholds of the `column` type were chosen from the firing rates of articles written by people. The rates for AI were taken from documents generated as technical documents, and the English thresholds were not adjusted.
+
+The user also asked for two points to be examined. A README should let the reader try the software at once: is that checked? Do popular documents differ from unpopular ones in how they are written?
+
+### Decision
+
+The Japanese default thresholds change to the following values.
+
+| Metric | Before | After |
+|---|---|---|
+| `ja.mattr100` | 0.60 | 0.62 |
+| `ja.prose_ratio` | 0.75 | 0.65 |
+| `ja.list_ratio` | 0.25 | 0.35 |
+| `ja.demonstrative_per_1k` | 2.5 | 1.5 |
+
+For Japanese, the `column` type keeps only the value of 0.66 for `ja.mattr100` and the excluded rules. Its adjustments of `ja.demonstrative_per_1k`, `ja.list_ratio`, and `ja.prose_ratio` are removed, because the defaults are now the same as, or looser than, the values chosen in D-73. For English, the type sets `en.mattr100` to 0.76.
+
+The documents of this repository stay under the earlier default values, which `.suikou/profile.toml` applies.
+
+No rule is added to report a README that has no code block near its top. No rule is derived from the difference in popularity.
+
+### Rationale
+
+**Firing rates for each kind of document.** The sample of 420 documents was split into kinds by words in the repository name and the path, with `research/corpus/split_snowball_docs.py`. The firing rates at the earlier thresholds are as follows.
+
+| Metric | Original writing (223) | Teaching (166) | Product (151) | Notes (65) | Articles (38) |
+|---|---|---|---|---|---|
+| `ja.mattr100` | 24.7% | 36.7% | 33.1% | 53.8% | 68.4% |
+| `ja.prose_ratio` | 30.0% | 34.9% | 43.7% | 60.0% | 28.9% |
+| `ja.list_ratio` | 31.4% | 34.9% | 43.7% | 58.5% | 23.7% |
+| `ja.demonstrative_per_1k` | 12.1% | 25.9% | 25.2% | 29.2% | 44.7% |
+
+Notes and articles fire often because they are a different kind of document. Teaching documents, however, are the same kind as the corpus of D-71, and they still fired at 25.9% to 36.7%. The corpus of D-71 was skewed toward 13 repositories. Its median demonstrative density was 5.53, while the teaching documents from 62 repositories have a median of 3.34. The default thresholds were therefore too strict for documents written by people.
+
+**Firing rates after the change.** The values were chosen from the distributions of the teaching and product documents. The user selected the values.
+
+| Metric | After | Teaching | Product | Human translation (798) | AI documents (150) |
+|---|---|---|---|---|---|
+| `ja.mattr100` | 0.62 | 18.1% | 15.9% | 10.9% | 50.0% |
+| `ja.prose_ratio` | 0.65 | 22.9% | 33.1% | 16.4% | 78.0% |
+| `ja.list_ratio` | 0.35 | 21.1% | 31.1% | 22.6% | 49.3% |
+| `ja.demonstrative_per_1k` | 1.5 | 14.5% | 15.9% | 1.8% | 25.3% |
+
+The human distributions of `ja.prose_ratio` and `ja.list_ratio` are wide. The first quartile of the prose ratio in the product documents is 0.55, and no value brings the firing rate into the range of 10% to 15%. For `ja.prose_ratio`, where the gap to the AI documents is large, keeping the power of detection was given priority.
+
+**The detection power of the column type.** Articles written by AI were fetched from commits that carry the attribution of Claude Code. Only articles whose every commit carries the attribution were kept, which gave 84 articles from 32 repositories. They are fetched with `research/corpus/fetch_ai_columns_ja.py`. The firing rates under the `column` type are as follows.
+
+| Metric | Qiita (2,158) | Zenn (702) | AI articles (84) |
+|---|---|---|---|
+| `ja.mattr100` | 10.6% | 5.1% | 39.3% |
+| `ja.renyo_te_ratio` | 9.9% | 8.1% | 38.1% |
+| `ja.prose_ratio` | 12.9% | 10.3% | 25.0% |
+| `ja.demonstrative_per_1k` | 7.9% | 6.8% | 17.9% |
+| `ja.renyo_per_1k` | 2.0% | 4.8% | 17.9% |
+| `ja.list_ratio` | 13.4% | 9.7% | 14.3% |
+
+D-73 was concerned that `ja.mattr100` separated people and AI only slightly at 0.66. Compared on the same kind of document, the median is 0.65 for the AI articles and 0.60 for the human articles, and at 0.66 the firing rates differ by a factor of four to eight. The adjustment of the `column` type therefore stays. `ja.list_ratio` does not separate people and AI in articles.
+
+**The English threshold of the column type.** English articles from before 2022-11-30 were fetched from the blog repositories of people and organizations. Of 800 repositories examined, 59 gave 240 articles. They are fetched with `research/corpus/fetch_blog_en.py`.
+
+| Source | Documents | Median `en.mattr100` | Fires at 0.71 | Fires at 0.76 |
+|---|---|---|---|---|
+| English blog posts | 240 | 0.71 | 49.6% | 8.8% |
+| Reference corpus | 652 | 0.64 | 15.0% | 9.0% |
+| AI documents | 200 | 0.75 | 77.5% | 45.0% |
+
+As in Japanese, about half of the casual articles fire at the default threshold. The value of 0.76 is the same as for the `design` type. `en.prose_ratio` fires on 15.8% and is not adjusted. The AI documents were written as technical documents, and English articles written by AI were not measured.
+
+**Examples in a README.** How early a README shows a runnable example was measured by the position of its first code block, with `research/structure/readme_quickstart.py`.
+
+| Corpus | Documents | Has a code block | Has one within the first 30 lines |
+|---|---|---|---|
+| Well-known OSS in English | 240 | 63.3% | 9.6% |
+| Japanese, before 2022-11-30 | 201 | 59.7% | 34.3% |
+| AI in English | 69 | 69.6% | 37.7% |
+| AI in Japanese | 38 | 86.8% | 44.7% |
+
+About 40% of the READMEs written by people have no code block, and the AI READMEs show an example earlier. As a check, it would fire on many human READMEs and pass the AI documents. The candidate is therefore recorded under `[rejected]` in `corpus/baselines.toml` and is not made a rule. For the `readme` type, `plot` and `brief` present the sections in the order of what it is, installation, and usage, and ask for one working example under usage. This guidance does not change.
+
+**Popularity and writing.** The Qiita articles were compared in tiers of fewer than 3 stocks, 50 to 200 stocks, and more than 500 stocks. To remove the effect of length, only articles with 1,500 to 6,000 characters of prose were compared, with `research/corpus/popularity_features.py`.
+
+| Feature | Fewer than 3 | 50 to 200 | More than 500 |
+|---|---|---|---|
+| Median characters of prose (all articles) | 1,630 | 4,138 | 4,762 |
+| Headings per 1,000 characters | 2.47 | 3.01 | 3.31 |
+| Articles with a table | 13.1% | 16.5% | 17.9% |
+| Articles with a lead | 55.0% | 58.6% | 60.3% |
+| Median characters in a sentence | 46 | 46 | 43 |
+| Median characters in a paragraph | 66 | 70 | 65 |
+
+Popular articles are about three times as long, and their headings are denser. The lengths of sentences and paragraphs do not differ. The presence of a closing section or of a code block did not follow the order of popularity.
+
+The same comparison was made for READMEs. For repositories with fewer than 10 stars, 10 to 99 stars, and 100 stars or more, the median characters of prose are 1,528, 2,115, and 2,745, and the links per 1,000 characters are 2.51, 4.21, and 5.72. In contrast, the READMEs that have a code block within the first 30 lines are 39.4%, 39.3%, and 14.6%, so popular READMEs have one less often. The README tiers hold only 41 to 89 documents, so this is read as a tendency only.
+
+Popularity also depends on the subject and on how well known the author is. The differences in length and heading density do not show that writing differently, for example with more headings, makes a document popular. No rule is therefore derived from this result.
+
+### Consequences
+
+Japanese documents get fewer findings from `ja.mattr100`, `ja.prose_ratio`, `ja.list_ratio`, and `ja.demonstrative_per_1k`. Detection on AI documents also falls: from 69.3% to 50.0% for `ja.mattr100`, and from 39.3% to 25.3% for `ja.demonstrative_per_1k`.
+
+The checks on the documents of this repository do not change.
+
+This decision completes T61 to T63 in `TASKS.md`. The remaining work is listed as T64 and T65.
+
+The fetched documents are not redistributed. Their sources are recorded in `provenance.tsv` on each fetch.

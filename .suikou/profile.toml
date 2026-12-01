@@ -22,16 +22,12 @@
 #
 #   suikou baseline CLAUDE.md README.md docs/content/ja/*.md --lang ja
 #
-# `ja.list_ratio` と `ja.prose_ratio` は上書きしない。
-# 実測は 0.167（既定 0.25）と 0.870（既定 0.75）で、どちらも一度も発火していない。
-# 発火していない指標を緩めると、根拠の無い緩和になる。
-#
-# `ja.demonstrative_per_1k` も上書きしない。
-# この指標は較正に向かない。2026-11-24 時点の文書では境界が値域の外に出て
-# `baseline` が較正を断った。指示詞を補ったあとは較正できるが、
-# 既定の値を保ち、下回っていた文書の側を直す方針を採る。既定は D-71 で 4.5 から 2.5 に変更した。
-# neon の書き直しはこの指標を人間ネイティブの範囲 5.69–6.47 に改善しており、
-# 文書を直す方向が採用した文体に反しない。
+# `ja.list_ratio`、`ja.prose_ratio`、`ja.demonstrative_per_1k` は、D-74 より前の既定の値
+# （0.25、0.75、2.5）を保つ。D-74 は利用者の文書に対する既定を 0.35、0.65、1.5 に緩めた。
+# このリポジトリの文書は以前の値を満たしており（実測は 0.167 と 0.870）、
+# `skills/ja-style/SKILL.md` の「満たす値」もその値を基準にしている。
+# 満たしている基準を緩めると、根拠の無い緩和になる。
+# `ja.mattr100` は下の 0.64 のままであり、D-74 の既定 0.62 より緩い。
 
 reason = """
 neon の文体（7d07fc5）をこのリポジトリの文書の基準として採用した。
@@ -64,6 +60,16 @@ value = 0.64
 # この文体を通す閾値は AI の範囲を超える。検出力は落ちる。severity は info のまま。
 [thresholds."ja.kango_ratio"]
 value = 0.59
+
+# D-74 より前の既定の値を保つ。理由は冒頭に書いた。
+[thresholds."ja.list_ratio"]
+value = 0.25
+
+[thresholds."ja.prose_ratio"]
+value = 0.75
+
+[thresholds."ja.demonstrative_per_1k"]
+value = 2.5
 
 # 決定の記録を束ねた文書の調整。`docs/content/en/decisions.md` の実測は 0.733 で、
 # 既定の 0.71 を超える。この文書は `log` タイプだが、中身は決定の記録の束である。

@@ -219,6 +219,7 @@ mod override_tests {
 
     // コラムは気軽な記事であり、章タイトルの形と和語の文体を問わない。
     // Qiita の記事 2,158 件で、どちらも基準の 10% を大きく超えて発火する。
+    // 語彙の多様性だけを既定より緩める。ほかの指標は既定の値で足りる。
     #[test]
     fn the_column_doctype_silences_the_heading_form_and_the_register_rule() {
         for p in ["oss", "service"] {
@@ -231,9 +232,28 @@ mod override_tests {
                 );
             }
             assert_eq!(adjusted.thresholds["ja.mattr100"].value, 0.66);
-            assert_eq!(adjusted.thresholds["ja.demonstrative_per_1k"].value, 2.0);
-            assert_eq!(adjusted.thresholds["ja.list_ratio"].value, 0.35);
-            assert_eq!(adjusted.thresholds["ja.prose_ratio"].value, 0.65);
+            assert_eq!(adjusted.thresholds["en.mattr100"].value, 0.76);
+            for metric in ["ja.demonstrative_per_1k", "ja.list_ratio", "ja.prose_ratio"] {
+                assert_eq!(
+                    adjusted.thresholds[metric].value, profile.thresholds[metric].value,
+                    "{p}: {metric} が既定と違う"
+                );
+            }
+        }
+    }
+
+    // 日本語の既定の閾値は、2022-11-30 より前の教材 166 件と製品の文書 151 件の分布から決めた。
+    #[test]
+    fn the_japanese_defaults_follow_the_pre_llm_documents() {
+        for p in ["oss", "service"] {
+            let profile = Profile::builtin(p).unwrap();
+            assert_eq!(profile.thresholds["ja.mattr100"].value, 0.62, "{p}");
+            assert_eq!(
+                profile.thresholds["ja.demonstrative_per_1k"].value, 1.5,
+                "{p}"
+            );
+            assert_eq!(profile.thresholds["ja.prose_ratio"].value, 0.65, "{p}");
+            assert_eq!(profile.thresholds["ja.list_ratio"].value, 0.35, "{p}");
         }
     }
 

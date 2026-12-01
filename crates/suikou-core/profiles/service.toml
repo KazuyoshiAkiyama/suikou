@@ -1,14 +1,26 @@
 name = "service"
 
-# 頑健な指標。ジャンルが変わっても人間帯と重ならない。
+# 日本語の `ja.mattr100`、`ja.prose_ratio`、`ja.list_ratio`、`ja.demonstrative_per_1k` の値は、
+# 2022-11-30 より前に書かれた教材 166 件と製品の文書 151 件（合わせて 145 リポジトリ）の分布から決めた。
+# 以前の値は、この文書の 25% から 44% で発火していた。変更後の発火率は次のとおりである。
+#
+# | 指標 | 以前 | 変更後 | 教材 | 製品の文書 | AI の文書 |
+# |---|---|---|---|---|---|
+# | `ja.mattr100` | 0.60 | 0.62 | 18.1% | 15.9% | 50.0% |
+# | `ja.prose_ratio` | 0.75 | 0.65 | 22.9% | 33.1% | 78.0% |
+# | `ja.list_ratio` | 0.25 | 0.35 | 21.1% | 31.1% | 49.3% |
+# | `ja.demonstrative_per_1k` | 2.5 | 1.5 | 19.7% | 20.9% | 36.9% |
+#
+# `ja.prose_ratio` と `ja.list_ratio` は、人間の文書の分布が広く、どの値でも 10% から 15% に収まらない。
+# `ja.demonstrative_per_1k` の発火率は、字数の下限を超えた文書に対する割合である。経緯は D-74 にある。
 [thresholds."ja.mattr100"]
-value = 0.60
+value = 0.62
 direction = "above"
 severity = "warning"
 guidance = "同じ対象は同じ語で呼ぶ。言い換えを止める"
 
 [thresholds."ja.prose_ratio"]
-value = 0.75
+value = 0.65
 direction = "below"
 severity = "warning"
 guidance = "箇条書きに分解した内容を地の文に戻す"
@@ -31,17 +43,16 @@ direction = "above"
 severity = "warning"
 guidance = "連用中止を減らす。文を分割した場合は、従属節か関係を示す単語で文と文の関係を補う"
 
-# 文書ごとの値の分布から決めた。人間の文書 668 件（書き下ろし 200、翻訳 468）の発火率は 10.9%、
-# AI の文書 103 件の発火率は 57.3% である。以前の 4.5 は、人間の文書の 34.7% で発火していた。
-# 経緯は D-71 にある。
+# D-71 は 4.5 を 2.5 に変更した。そのときの書き下ろしのコーパスは 13 リポジトリに偏っており、
+# より広いコーパスでは 2.5 が人間の文書の 33.0% から 35.2% で発火した。D-74 で 1.5 に変更した。
 [thresholds."ja.demonstrative_per_1k"]
-value = 2.5
+value = 1.5
 direction = "below"
 severity = "warning"
 guidance = "段落間の接続に指示詞を使い、名詞の再掲を減らす"
 
 [thresholds."ja.list_ratio"]
-value = 0.25
+value = 0.35
 direction = "above"
 severity = "warning"
 guidance = "箇条書きを地の文に戻す"
@@ -217,10 +228,7 @@ rules = ["structure/heading-form"]
 #
 # | 指標と規則 | 既定での Qiita の発火率 | 調整 | 調整後の Qiita | 調整後の Zenn | 同じ値での AI の文書 |
 # |---|---|---|---|---|---|
-# | `ja.mattr100` | 67.8% | 0.66 | 10.6% | 5.1% | 18.0% |
-# | `ja.demonstrative_per_1k` | 18.0% | 2.0 | 12.7% | 11.3% | 36.0% |
-# | `ja.list_ratio` | 21.2% | 0.35 | 13.4% | 9.7% | 49.3% |
-# | `ja.prose_ratio` | 18.0% | 0.65 | 12.9% | 10.3% | 78.0% |
+# | `ja.mattr100` | 48.4% | 0.66 | 10.6% | 5.1% | 18.0% |
 # | `structure/heading-form` | 30.6% | 当てない | | | |
 # | `register/rare-wago` | 73.9% | 当てない | | | |
 #
@@ -228,9 +236,15 @@ rules = ["structure/heading-form"]
 # AI の文書の発火率が 3.3% になり、検出力が残らない。
 # `ja.mattr100` は 0.66 でも人間と AI の差が小さい。気軽な記事は話題ごとに語彙が変わり、
 # この指標では AI の文書と分布が重なる。
-# AI の文書の列は、技術文書として生成した 150 件の値である。コラムとして生成した文書は計測していない。
+# AI の文書の列は、技術文書として生成した 150 件の値である。
 # `register/rare-wago` は、専門的な技術文書で使われない和語を指摘する規則であり、
 # 気軽な記事の文体には成り立たない。経緯は D-73 にある。
+# `ja.demonstrative_per_1k`、`ja.list_ratio`、`ja.prose_ratio` は調整しない。
+# D-74 で既定の値を変更し、既定の値が D-73 で選んだ値と同じか、それより緩くなったためである。
+#
+# 英語は、2022-11-30 より前のブログの記事 240 件（59 リポジトリ）から決めた。
+# 既定の閾値では `en.mattr100` が 49.6% で発火する。0.76 での発火率は、人間の記事が 8.8%、
+# AI の文書 200 件が 45.0% である。AI の文書は技術文書として書かれたものである。経緯は D-74 にある。
 [doctype.column]
 reason = "気軽な記事。話題ごとに語彙が変わり、章タイトルと文体が自由である。Qiita の記事 2,158 件の実測から導いた"
 rules = ["structure/heading-form", "register/rare-wago"]
@@ -238,11 +252,5 @@ rules = ["structure/heading-form", "register/rare-wago"]
 [doctype.column.thresholds."ja.mattr100"]
 value = 0.66
 
-[doctype.column.thresholds."ja.demonstrative_per_1k"]
-value = 2.0
-
-[doctype.column.thresholds."ja.list_ratio"]
-value = 0.35
-
-[doctype.column.thresholds."ja.prose_ratio"]
-value = 0.65
+[doctype.column.thresholds."en.mattr100"]
+value = 0.76
