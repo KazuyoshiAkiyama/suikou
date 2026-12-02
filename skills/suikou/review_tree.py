@@ -69,6 +69,8 @@ def placed(src, here):
     # 生成器は README.md をディレクトリの表紙として扱い、URL から原文を特定できなくなる。
     if rel.name == "README.md":
         rel = rel.with_name("readme.md")
+    # 生成器は `.` で始まるディレクトリを読まない。`.suikou/` の下の文書を並べられるように、先頭の `.` を除く。
+    rel = pathlib.Path(*[part.lstrip(".") or part for part in rel.parts])
     return rel.as_posix()
 
 

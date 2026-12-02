@@ -14,3 +14,13 @@ run-001	v0.6.0+brief+D-80 の修正、run-001 の初稿を再採点	1	decision.m
 run-001	v0.6.0+brief+D-80 の修正、run-001 の初稿を再採点	1	design.md	23	register/rare-wago×15 register/prefer-katakana×8
 run-001	v0.6.0+brief+D-80 の修正、run-001 の初稿を再採点	1	howto.md	6	ja.renyo_per_1k register/rare-wago×4 register/prefer-katakana×1
 run-001	v0.6.0+brief+D-80 の修正、run-001 の初稿を再採点	1	readme.md	4	register/rare-wago×3 register/prefer-katakana×1
+run-002	51c3f95+brief（定型表現あり）、Claude Fable 5.2 の別セッション、ratchet あり（enforce）、最終稿	final	column.md	0	-
+run-002	51c3f95+brief（定型表現あり）、Claude Fable 5.2 の別セッション、ratchet あり（enforce）、最終稿	final	decision.md	0	-
+run-002	51c3f95+brief（定型表現あり）、Claude Fable 5.2 の別セッション、ratchet あり（enforce）、最終稿	final	design.md	0	-
+run-002	51c3f95+brief（定型表現あり）、Claude Fable 5.2 の別セッション、ratchet あり（enforce）、最終稿	final	howto.md	0	-
+run-002	51c3f95+brief（定型表現あり）、Claude Fable 5.2 の別セッション、ratchet あり（enforce）、最終稿	final	readme.md	0	-
+run-002	51c3f95+brief（定型表現あり）、Claude Fable 5.2 の別セッション、ratchet なし、最終稿	final	column.md	0	-
+run-002	51c3f95+brief（定型表現あり）、Claude Fable 5.2 の別セッション、ratchet なし、最終稿	final	decision.md	0	-
+run-002	51c3f95+brief（定型表現あり）、Claude Fable 5.2 の別セッション、ratchet なし、最終稿	final	design.md	0	-
+run-002	51c3f95+brief（定型表現あり）、Claude Fable 5.2 の別セッション、ratchet なし、最終稿	final	howto.md	0	-
+run-002	51c3f95+brief（定型表現あり）、Claude Fable 5.2 の別セッション、ratchet なし、最終稿	final	readme.md	0	-
