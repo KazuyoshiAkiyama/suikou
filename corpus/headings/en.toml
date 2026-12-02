@@ -1,0 +1,641 @@
+# research/phrases/headings.py が出力した。手で編集しない。
+# kind は、heading が見出し、title がタイトルである。`_tail` は末尾の形、`_head` は先頭の形である。
+# `〜`（英語は `…`）は、具体的な語句を置き換えた箇所である。英語は小文字にそろえている。
+# share.<タイプ> は、そのドキュメントタイプの所有者のうち、この形を使う所有者の割合である。
+# 所有者の数: readme 143、howto 75、design 235、overview 206、column 57
+
+[[heading]]
+kind = "heading"
+text = "motivation"
+share.design = 0.830
+share.overview = 0.024
+
+[[heading]]
+kind = "heading"
+text = "drawbacks"
+share.design = 0.532
+
+[[heading]]
+kind = "heading"
+text = "prerequisites"
+share.howto = 0.480
+
+[[heading]]
+kind = "heading"
+text = "unresolved questions"
+share.design = 0.451
+
+[[heading]]
+kind = "heading"
+text = "before you begin"
+share.howto = 0.413
+
+[[heading]]
+kind = "heading"
+text = "rationale and alternatives"
+share.design = 0.383
+
+[[heading]]
+kind = "heading"
+text = "prior art"
+share.design = 0.366
+
+[[heading]]
+kind = "heading"
+text = "license"
+share.readme = 0.364
+share.overview = 0.044
+
+[[heading]]
+kind = "heading"
+text = "guide-level explanation"
+share.design = 0.357
+
+[[heading]]
+kind = "heading"
+text = "steps"
+share.howto = 0.347
+
+[[heading]]
+kind = "heading"
+text = "reference-level explanation"
+share.design = 0.336
+
+[[heading]]
+kind = "heading"
+text = "contributing"
+share.readme = 0.336
+
+[[heading]]
+kind = "heading"
+text = "future possibilities"
+share.design = 0.311
+
+[[heading]]
+kind = "heading"
+text = "summary"
+share.design = 0.289
+
+[[heading]]
+kind = "heading"
+text = "goal"
+share.howto = 0.227
+
+[[heading]]
+kind = "heading"
+text = "alternatives"
+share.design = 0.221
+
+[[heading]]
+kind = "heading"
+text = "documentation"
+share.readme = 0.210
+share.overview = 0.029
+
+[[heading]]
+kind = "heading"
+text = "goals"
+share.design = 0.196
+
+[[heading]]
+kind = "heading"
+text = "features"
+share.readme = 0.168
+share.overview = 0.073
+
+[[heading]]
+kind = "heading"
+text = "procedure"
+share.howto = 0.160
+
+[[heading]]
+kind = "heading"
+text = "non-goals"
+share.design = 0.145
+
+[[heading]]
+kind = "heading"
+text = "detailed design"
+share.design = 0.140
+
+[[heading]]
+kind = "heading"
+text = "conclusion"
+share.column = 0.140
+
+[[heading]]
+kind = "heading"
+text = "design overview"
+share.design = 0.136
+
+[[heading]]
+kind = "heading"
+text = "proposal"
+share.design = 0.136
+
+[[heading]]
+kind = "heading"
+text = "installation"
+share.readme = 0.133
+share.overview = 0.024
+
+[[heading]]
+kind = "heading"
+text = "alternatives considered"
+share.design = 0.123
+
+[[heading]]
+kind = "heading"
+text = "background"
+share.design = 0.102
+
+[[heading]]
+kind = "heading"
+text = "getting started"
+share.readme = 0.098
+share.overview = 0.034
+
+[[heading]]
+kind = "heading"
+text = "introduction"
+share.design = 0.055
+share.overview = 0.092
+share.column = 0.088
+
+[[heading]]
+kind = "heading"
+text = "implementation"
+share.design = 0.081
+
+[[heading]]
+kind = "heading"
+text = "define a peers list"
+share.howto = 0.080
+
+[[heading]]
+kind = "heading"
+text = "load the required plugins"
+share.howto = 0.080
+
+[[heading]]
+kind = "heading"
+text = "register your account as a producer"
+share.howto = 0.080
+
+[[heading]]
+kind = "heading"
+text = "set producer name"
+share.howto = 0.080
+
+[[heading]]
+kind = "heading"
+text = "set the producer's signature-provider"
+share.howto = 0.080
+
+[[heading]]
+kind = "heading"
+text = "using a key:"
+share.howto = 0.080
+
+[[heading]]
+kind = "heading"
+text = "using keosd:"
+share.howto = 0.080
+
+[[heading]]
+kind = "heading"
+text = "sponsors"
+share.readme = 0.077
+
+[[heading]]
+kind = "heading"
+text = "abstract"
+share.design = 0.077
+
+[[heading]]
+kind = "heading"
+text = "design"
+share.design = 0.077
+share.overview = 0.024
+
+[[heading]]
+kind = "heading"
+text = "rationale"
+share.design = 0.077
+
+[[heading]]
+kind = "heading"
+text = "configuration"
+share.readme = 0.070
+share.design = 0.021
+
+[[heading]]
+kind = "heading"
+text = "table of contents"
+share.readme = 0.070
+share.design = 0.047
+
+[[heading]]
+kind = "heading"
+text = "references"
+share.design = 0.068
+
+[[heading]]
+kind = "heading"
+text = "risks and mitigations"
+share.design = 0.068
+
+[[heading]]
+kind = "heading"
+text = "enable one or more available plugins"
+share.howto = 0.067
+
+[[heading]]
+kind = "heading"
+text = "set peers"
+share.howto = 0.067
+
+[[heading]]
+kind = "heading"
+text = "examples"
+share.design = 0.064
+share.overview = 0.024
+
+[[heading]]
+kind = "heading"
+text = "specification"
+share.design = 0.064
+
+[[heading]]
+kind = "heading"
+text = "testing"
+share.readme = 0.063
+
+[[heading]]
+kind = "heading"
+text = "usage"
+share.readme = 0.063
+
+[[heading]]
+kind = "heading"
+text = "development"
+share.readme = 0.056
+
+[[heading]]
+kind = "heading"
+text = "download"
+share.readme = 0.056
+
+[[heading]]
+kind = "heading"
+text = "install"
+share.readme = 0.056
+
+[[heading]]
+kind = "heading"
+text = "requirements"
+share.readme = 0.056
+share.design = 0.047
+
+[[heading]]
+kind = "heading"
+text = "security"
+share.readme = 0.056
+share.design = 0.030
+
+[[heading]]
+kind = "heading"
+text = "user stories"
+share.design = 0.055
+
+[[heading]]
+kind = "heading"
+text = "backwards compatibility"
+share.design = 0.051
+
+[[heading]]
+kind = "heading"
+text = "copyright"
+share.design = 0.051
+
+[[heading]]
+kind = "heading"
+text = "kubelet"
+share.design = 0.051
+
+[[heading]]
+kind = "heading"
+text = "names"
+share.design = 0.051
+
+[[heading]]
+kind = "heading_head"
+text = "the …"
+share.readme = 0.056
+share.design = 0.106
+share.overview = 0.078
+share.column = 0.316
+
+[[heading]]
+kind = "heading_head"
+text = "what …"
+share.readme = 0.077
+share.design = 0.081
+share.overview = 0.194
+share.column = 0.228
+
+[[heading]]
+kind = "heading_head"
+text = "verify …"
+share.howto = 0.173
+
+[[heading]]
+kind = "heading_head"
+text = "what is …"
+share.readme = 0.042
+share.design = 0.021
+share.overview = 0.170
+share.column = 0.140
+
+[[heading]]
+kind = "heading_head"
+text = "how …"
+share.readme = 0.161
+share.design = 0.060
+share.overview = 0.073
+
+[[heading]]
+kind = "heading_head"
+text = "a …"
+share.column = 0.158
+
+[[heading]]
+kind = "heading_head"
+text = "create …"
+share.howto = 0.147
+
+[[heading]]
+kind = "heading_head"
+text = "what's …"
+share.column = 0.140
+
+[[heading]]
+kind = "heading_head"
+text = "creating …"
+share.column = 0.123
+
+[[heading]]
+kind = "heading_head"
+text = "new …"
+share.design = 0.077
+share.column = 0.123
+
+[[heading]]
+kind = "heading_head"
+text = "why …"
+share.readme = 0.056
+share.design = 0.064
+share.overview = 0.068
+share.column = 0.123
+
+[[heading]]
+kind = "heading_head"
+text = "steps to …"
+share.howto = 0.120
+
+[[heading]]
+kind = "heading_head"
+text = "steps …"
+share.howto = 0.120
+
+[[heading]]
+kind = "heading_head"
+text = "getting …"
+share.readme = 0.042
+share.overview = 0.034
+share.column = 0.105
+
+[[heading]]
+kind = "heading_head"
+text = "design …"
+share.design = 0.102
+
+[[heading]]
+kind = "heading_head"
+text = "creating a …"
+share.column = 0.088
+
+[[heading]]
+kind = "heading_head"
+text = "in …"
+share.column = 0.088
+
+[[heading]]
+kind = "heading_head"
+text = "using …"
+share.readme = 0.077
+share.design = 0.030
+share.overview = 0.039
+share.column = 0.088
+
+[[heading]]
+kind = "heading_head"
+text = "build …"
+share.readme = 0.084
+
+[[heading]]
+kind = "heading_head"
+text = "create a …"
+share.howto = 0.080
+
+[[heading]]
+kind = "heading_head"
+text = "set …"
+share.howto = 0.080
+
+[[heading]]
+kind = "heading_head"
+text = "how to …"
+share.readme = 0.077
+share.design = 0.021
+
+[[heading]]
+kind = "heading_head"
+text = "install …"
+share.readme = 0.077
+share.howto = 0.067
+
+[[heading]]
+kind = "heading_head"
+text = "other …"
+share.readme = 0.077
+share.design = 0.030
+
+[[heading]]
+kind = "heading_head"
+text = "setup …"
+share.howto = 0.067
+
+[[heading]]
+kind = "heading_head"
+text = "data …"
+share.readme = 0.056
+share.design = 0.026
+share.overview = 0.024
+
+[[heading]]
+kind = "heading_tail"
+text = "… up"
+share.column = 0.123
+
+[[heading]]
+kind = "heading_tail"
+text = "… data"
+share.design = 0.021
+share.column = 0.088
+
+[[heading]]
+kind = "heading_tail"
+text = "… types"
+share.design = 0.064
+share.overview = 0.049
+share.column = 0.088
+
+[[heading]]
+kind = "heading_tail"
+text = "… updates"
+share.column = 0.088
+
+[[heading]]
+kind = "heading_tail"
+text = "… cluster"
+share.howto = 0.080
+
+[[heading]]
+kind = "heading_tail"
+text = "… code"
+share.readme = 0.035
+share.design = 0.051
+
+[[heading]]
+kind = "heading_tail"
+text = "… changes"
+share.design = 0.068
+
+[[heading]]
+kind = "heading_tail"
+text = "… tests"
+share.howto = 0.067
+
+[[heading]]
+kind = "heading_tail"
+text = "… api"
+share.design = 0.064
+
+[[heading]]
+kind = "heading_tail"
+text = "… development"
+share.readme = 0.063
+
+[[heading]]
+kind = "heading_tail"
+text = "… documentation"
+share.readme = 0.063
+
+[[heading]]
+kind = "heading_tail"
+text = "… source"
+share.readme = 0.063
+
+[[heading]]
+kind = "heading_tail"
+text = "… tools"
+share.readme = 0.063
+
+[[heading]]
+kind = "heading_tail"
+text = "… features"
+share.readme = 0.042
+share.design = 0.055
+share.overview = 0.044
+
+[[heading]]
+kind = "heading_tail"
+text = "… overview"
+share.design = 0.055
+
+[[heading]]
+kind = "heading_tail"
+text = "… type"
+share.design = 0.051
+
+[[heading]]
+kind = "title"
+text = "summary"
+share.design = 0.345
+
+[[heading]]
+kind = "title"
+text = "introduction"
+share.overview = 0.252
+
+[[heading]]
+kind = "title"
+text = "overview"
+share.overview = 0.150
+
+[[heading]]
+kind = "title"
+text = "cluster test framework"
+share.design = 0.047
+
+[[heading]]
+kind = "title"
+text = "service accounts"
+share.design = 0.043
+
+[[heading]]
+kind = "title"
+text = "transparent contract standard"
+share.design = 0.021
+
+[[heading]]
+kind = "title_head"
+text = "how …"
+share.column = 0.105
+
+[[heading]]
+kind = "title_head"
+text = "the …"
+share.readme = 0.035
+share.column = 0.088
+
+[[heading]]
+kind = "title_head"
+text = "awesome …"
+share.readme = 0.042
+
+[[heading]]
+kind = "title_head"
+text = "what is …"
+share.overview = 0.029
+
+[[heading]]
+kind = "title_head"
+text = "what …"
+share.overview = 0.029
+
+[[heading]]
+kind = "title_head"
+text = "introduction …"
+share.overview = 0.024
+
+[[heading]]
+kind = "title_tail"
+text = "… overview"
+share.overview = 0.063
+
+[[heading]]
+kind = "title_tail"
+text = "… introduction"
+share.overview = 0.044

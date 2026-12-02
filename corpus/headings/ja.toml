@@ -1,0 +1,860 @@
+# research/phrases/headings.py が出力した。手で編集しない。
+# kind は、heading が見出し、title がタイトルである。`_tail` は末尾の形、`_head` は先頭の形である。
+# `〜`（英語は `…`）は、具体的な語句を置き換えた箇所である。英語は小文字にそろえている。
+# share.<タイプ> は、そのドキュメントタイプの所有者のうち、この形を使う所有者の割合である。
+# 所有者の数: readme 45、howto 26、design 40、overview 71、column 2396、tutorial 28
+
+[[heading]]
+kind = "heading"
+text = "手順"
+share.howto = 0.577
+share.column = 0.011
+
+[[heading]]
+kind = "heading"
+text = "事前準備"
+share.howto = 0.385
+share.column = 0.010
+
+[[heading]]
+kind = "heading"
+text = "前提条件"
+share.howto = 0.385
+share.column = 0.006
+
+[[heading]]
+kind = "heading"
+text = "ライセンス"
+share.readme = 0.356
+share.column = 0.002
+
+[[heading]]
+kind = "heading"
+text = "概要"
+share.readme = 0.356
+share.design = 0.225
+share.column = 0.060
+share.tutorial = 0.179
+
+[[heading]]
+kind = "heading"
+text = "はじめに"
+share.column = 0.228
+share.tutorial = 0.321
+
+[[heading]]
+kind = "heading"
+text = "インストール"
+share.readme = 0.311
+share.column = 0.026
+
+[[heading]]
+kind = "heading"
+text = "使い方"
+share.readme = 0.267
+share.column = 0.020
+
+[[heading]]
+kind = "heading"
+text = "まとめ"
+share.column = 0.225
+share.tutorial = 0.250
+
+[[heading]]
+kind = "heading"
+text = "その他"
+share.design = 0.125
+share.column = 0.052
+share.tutorial = 0.214
+
+[[heading]]
+kind = "heading"
+text = "確認"
+share.howto = 0.192
+share.column = 0.004
+
+[[heading]]
+kind = "heading"
+text = "コメント"
+share.column = 0.005
+share.tutorial = 0.179
+
+[[heading]]
+kind = "heading"
+text = "ヒント"
+share.tutorial = 0.179
+
+[[heading]]
+kind = "heading"
+text = "目次"
+share.column = 0.021
+share.tutorial = 0.179
+
+[[heading]]
+kind = "heading"
+text = "課題"
+share.column = 0.003
+share.tutorial = 0.179
+
+[[heading]]
+kind = "heading"
+text = "セットアップ"
+share.readme = 0.156
+share.column = 0.007
+
+[[heading]]
+kind = "heading"
+text = "参考"
+share.column = 0.080
+
+[[heading]]
+kind = "heading"
+text = "目的"
+share.readme = 0.111
+share.column = 0.007
+
+[[heading]]
+kind = "heading"
+text = "利用方法"
+share.readme = 0.133
+
+[[heading]]
+kind = "heading"
+text = "注意事項"
+share.readme = 0.111
+share.column = 0.006
+
+[[heading]]
+kind = "heading"
+text = "環境"
+share.readme = 0.111
+share.column = 0.025
+
+[[heading]]
+kind = "heading"
+text = "開発"
+share.readme = 0.111
+share.column = 0.003
+
+[[heading]]
+kind = "heading"
+text = "config.h ファイル"
+share.overview = 0.085
+
+[[heading]]
+kind = "heading"
+text = "キーボードプロジェクトの構造"
+share.overview = 0.085
+
+[[heading]]
+kind = "heading"
+text = "キーマップ構造"
+share.overview = 0.085
+
+[[heading]]
+kind = "heading"
+text = "ユーザスペースの構造"
+share.overview = 0.085
+
+[[heading]]
+kind = "heading"
+text = "基本的な QMK の構造"
+share.overview = 0.085
+
+[[heading]]
+kind = "heading"
+text = "おわりに"
+share.column = 0.074
+
+[[heading]]
+kind = "heading"
+text = "最後に"
+share.column = 0.069
+
+[[heading]]
+kind = "heading_head"
+text = "その〜"
+share.readme = 0.156
+share.design = 0.175
+share.column = 0.078
+share.tutorial = 0.393
+
+[[heading]]
+kind = "heading_head"
+text = "この〜"
+share.readme = 0.200
+share.column = 0.050
+share.tutorial = 0.321
+
+[[heading]]
+kind = "heading_head"
+text = "なぜ〜"
+share.column = 0.038
+share.tutorial = 0.179
+
+[[heading]]
+kind = "heading_tail"
+text = "〜について"
+share.readme = 0.533
+share.design = 0.250
+share.overview = 0.127
+share.column = 0.118
+share.tutorial = 0.643
+
+[[heading]]
+kind = "heading_tail"
+text = "〜する"
+share.readme = 0.289
+share.howto = 0.500
+share.design = 0.275
+share.overview = 0.127
+share.column = 0.273
+share.tutorial = 0.571
+
+[[heading]]
+kind = "heading_tail"
+text = "〜方法"
+share.readme = 0.556
+share.design = 0.275
+share.overview = 0.085
+share.column = 0.091
+share.tutorial = 0.393
+
+[[heading]]
+kind = "heading_tail"
+text = "〜とは"
+share.overview = 0.225
+share.column = 0.133
+share.tutorial = 0.393
+
+[[heading]]
+kind = "heading_tail"
+text = "〜作成"
+share.howto = 0.385
+share.overview = 0.070
+share.column = 0.094
+
+[[heading]]
+kind = "heading_tail"
+text = "〜の作成"
+share.readme = 0.111
+share.howto = 0.269
+share.column = 0.058
+share.tutorial = 0.357
+
+[[heading]]
+kind = "heading_tail"
+text = "〜設計"
+share.design = 0.325
+share.column = 0.020
+
+[[heading]]
+kind = "heading_tail"
+text = "〜こと"
+share.design = 0.125
+share.overview = 0.070
+share.column = 0.098
+share.tutorial = 0.321
+
+[[heading]]
+kind = "heading_tail"
+text = "〜ない"
+share.column = 0.102
+share.tutorial = 0.321
+
+[[heading]]
+kind = "heading_tail"
+text = "〜場合"
+share.readme = 0.222
+share.column = 0.069
+share.tutorial = 0.321
+
+[[heading]]
+kind = "heading_tail"
+text = "〜設定"
+share.readme = 0.289
+share.howto = 0.269
+share.column = 0.086
+
+[[heading]]
+kind = "heading_tail"
+text = "〜てみる"
+share.column = 0.065
+share.tutorial = 0.286
+
+[[heading]]
+kind = "heading_tail"
+text = "〜処理"
+share.column = 0.031
+share.tutorial = 0.286
+
+[[heading]]
+kind = "heading_tail"
+text = "〜取得"
+share.column = 0.035
+share.tutorial = 0.286
+
+[[heading]]
+kind = "heading_tail"
+text = "〜定義"
+share.design = 0.150
+share.column = 0.021
+share.tutorial = 0.286
+
+[[heading]]
+kind = "heading_tail"
+text = "〜準備"
+share.readme = 0.178
+share.column = 0.027
+share.tutorial = 0.286
+
+[[heading]]
+kind = "heading_tail"
+text = "〜てみよう"
+share.column = 0.017
+share.tutorial = 0.250
+
+[[heading]]
+kind = "heading_tail"
+text = "〜の例"
+share.column = 0.020
+share.tutorial = 0.250
+
+[[heading]]
+kind = "heading_tail"
+text = "〜変更"
+share.column = 0.026
+share.tutorial = 0.250
+
+[[heading]]
+kind = "heading_tail"
+text = "〜指定"
+share.column = 0.014
+share.tutorial = 0.250
+
+[[heading]]
+kind = "heading_tail"
+text = "〜表示"
+share.column = 0.027
+share.tutorial = 0.250
+
+[[heading]]
+kind = "heading_tail"
+text = "〜課題"
+share.column = 0.007
+share.tutorial = 0.250
+
+[[heading]]
+kind = "heading_tail"
+text = "〜込み"
+share.column = 0.019
+share.tutorial = 0.250
+
+[[heading]]
+kind = "heading_tail"
+text = "〜確認"
+share.readme = 0.133
+share.howto = 0.231
+share.column = 0.054
+
+[[heading]]
+kind = "heading_tail"
+text = "〜環境"
+share.readme = 0.222
+share.column = 0.025
+share.tutorial = 0.214
+
+[[heading]]
+kind = "heading_tail"
+text = "〜してみる"
+share.column = 0.032
+share.tutorial = 0.214
+
+[[heading]]
+kind = "heading_tail"
+text = "〜にする"
+share.column = 0.056
+share.tutorial = 0.214
+
+[[heading]]
+kind = "heading_tail"
+text = "〜のか"
+share.readme = 0.133
+share.column = 0.059
+share.tutorial = 0.214
+
+[[heading]]
+kind = "heading_tail"
+text = "〜の削除"
+share.column = 0.018
+share.tutorial = 0.214
+
+[[heading]]
+kind = "heading_tail"
+text = "〜の取得"
+share.column = 0.015
+share.tutorial = 0.214
+
+[[heading]]
+kind = "heading_tail"
+text = "〜の基本"
+share.column = 0.011
+share.tutorial = 0.214
+
+[[heading]]
+kind = "heading_tail"
+text = "〜の実行"
+share.readme = 0.111
+share.column = 0.013
+share.tutorial = 0.214
+
+[[heading]]
+kind = "heading_tail"
+text = "〜の確認"
+share.column = 0.021
+share.tutorial = 0.214
+
+[[heading]]
+kind = "heading_tail"
+text = "〜の設定"
+share.readme = 0.178
+share.column = 0.054
+share.tutorial = 0.214
+
+[[heading]]
+kind = "heading_tail"
+text = "〜の関係"
+share.column = 0.006
+share.tutorial = 0.214
+
+[[heading]]
+kind = "heading_tail"
+text = "〜は？"
+share.column = 0.058
+share.tutorial = 0.214
+
+[[heading]]
+kind = "heading_tail"
+text = "〜めに"
+share.column = 0.014
+share.tutorial = 0.214
+
+[[heading]]
+kind = "heading_tail"
+text = "〜める"
+share.column = 0.045
+share.tutorial = 0.214
+
+[[heading]]
+kind = "heading_tail"
+text = "〜を作る"
+share.column = 0.037
+share.tutorial = 0.214
+
+[[heading]]
+kind = "heading_tail"
+text = "〜を使う"
+share.column = 0.046
+share.tutorial = 0.214
+
+[[heading]]
+kind = "heading_tail"
+text = "〜メソッド"
+share.column = 0.010
+share.tutorial = 0.214
+
+[[heading]]
+kind = "heading_tail"
+text = "〜事項"
+share.readme = 0.178
+share.column = 0.010
+share.tutorial = 0.214
+
+[[heading]]
+kind = "heading_tail"
+text = "〜仕様"
+share.column = 0.003
+share.tutorial = 0.214
+
+[[heading]]
+kind = "heading_tail"
+text = "〜分け"
+share.column = 0.007
+share.tutorial = 0.214
+
+[[heading]]
+kind = "heading_tail"
+text = "〜利用"
+share.column = 0.013
+share.tutorial = 0.214
+
+[[heading]]
+kind = "heading_tail"
+text = "〜利用する"
+share.tutorial = 0.214
+
+[[heading]]
+kind = "heading_tail"
+text = "〜問題"
+share.column = 0.022
+share.tutorial = 0.214
+
+[[heading]]
+kind = "heading_tail"
+text = "〜書き方"
+share.column = 0.012
+share.tutorial = 0.214
+
+[[heading]]
+kind = "heading_tail"
+text = "〜構成"
+share.readme = 0.156
+share.design = 0.150
+share.column = 0.028
+share.tutorial = 0.214
+
+[[heading]]
+kind = "heading_tail"
+text = "〜構文"
+share.column = 0.006
+share.tutorial = 0.214
+
+[[heading]]
+kind = "heading_tail"
+text = "〜構造"
+share.overview = 0.085
+share.column = 0.019
+share.tutorial = 0.214
+
+[[heading]]
+kind = "heading_tail"
+text = "〜要素"
+share.column = 0.010
+share.tutorial = 0.214
+
+[[heading]]
+kind = "heading_tail"
+text = "〜もの"
+share.readme = 0.200
+share.column = 0.043
+
+[[heading]]
+kind = "heading_tail"
+text = "〜インストール"
+share.howto = 0.192
+share.column = 0.055
+
+[[heading]]
+kind = "heading_tail"
+text = "〜 とは"
+share.overview = 0.113
+share.column = 0.028
+share.tutorial = 0.179
+
+[[heading]]
+kind = "heading_tail"
+text = "〜してみよう"
+share.column = 0.007
+share.tutorial = 0.179
+
+[[heading]]
+kind = "heading_tail"
+text = "〜つける"
+share.column = 0.016
+share.tutorial = 0.179
+
+[[heading]]
+kind = "heading_tail"
+text = "〜のインストール"
+share.readme = 0.133
+share.column = 0.040
+share.tutorial = 0.179
+
+[[heading]]
+kind = "heading_tail"
+text = "〜の変更"
+share.column = 0.018
+share.tutorial = 0.179
+
+[[heading]]
+kind = "heading_tail"
+text = "〜の定義"
+share.column = 0.011
+share.tutorial = 0.179
+
+[[heading]]
+kind = "heading_tail"
+text = "〜の実装"
+share.column = 0.019
+share.tutorial = 0.179
+
+[[heading]]
+kind = "heading_tail"
+text = "〜の扱い"
+share.column = 0.005
+share.tutorial = 0.179
+
+[[heading]]
+kind = "heading_tail"
+text = "〜の指定"
+share.column = 0.004
+share.tutorial = 0.179
+
+[[heading]]
+kind = "heading_tail"
+text = "〜の流れ"
+share.column = 0.018
+share.tutorial = 0.179
+
+[[heading]]
+kind = "heading_tail"
+text = "〜の準備"
+share.readme = 0.133
+share.design = 0.125
+share.column = 0.013
+share.tutorial = 0.179
+
+[[heading]]
+kind = "heading_tail"
+text = "〜の種類"
+share.column = 0.013
+share.tutorial = 0.179
+
+[[heading]]
+kind = "heading_tail"
+text = "〜の表示"
+share.column = 0.009
+share.tutorial = 0.179
+
+[[heading]]
+kind = "heading_tail"
+text = "〜ること"
+share.column = 0.038
+share.tutorial = 0.179
+
+[[heading]]
+kind = "heading_tail"
+text = "〜呼び出し"
+share.column = 0.002
+share.tutorial = 0.179
+
+[[heading]]
+kind = "heading_tail"
+text = "〜操作"
+share.column = 0.027
+share.tutorial = 0.179
+
+[[heading]]
+kind = "heading_tail"
+text = "〜概要"
+share.design = 0.150
+share.column = 0.026
+share.tutorial = 0.179
+
+[[heading]]
+kind = "heading_tail"
+text = "〜機能"
+share.readme = 0.111
+share.column = 0.026
+share.tutorial = 0.179
+
+[[heading]]
+kind = "heading_tail"
+text = "〜比較"
+share.column = 0.021
+share.tutorial = 0.179
+
+[[heading]]
+kind = "heading_tail"
+text = "〜状態"
+share.column = 0.003
+share.tutorial = 0.179
+
+[[heading]]
+kind = "heading_tail"
+text = "〜資料"
+share.column = 0.010
+share.tutorial = 0.179
+
+[[heading]]
+kind = "heading_tail"
+text = "〜関数"
+share.column = 0.023
+share.tutorial = 0.179
+
+[[heading]]
+kind = "heading_tail"
+text = "〜実行"
+share.readme = 0.178
+share.column = 0.032
+
+[[heading]]
+kind = "heading_tail"
+text = "〜管理"
+share.design = 0.175
+share.column = 0.028
+
+[[heading]]
+kind = "heading_tail"
+text = "〜起動"
+share.readme = 0.156
+share.column = 0.023
+
+[[heading]]
+kind = "heading_tail"
+text = "〜か？"
+share.design = 0.150
+share.column = 0.054
+
+[[heading]]
+kind = "heading_tail"
+text = "〜内容"
+share.design = 0.150
+share.column = 0.016
+
+[[heading]]
+kind = "heading_tail"
+text = "〜える"
+share.column = 0.054
+
+[[heading]]
+kind = "heading_tail"
+text = "〜の利用"
+share.readme = 0.111
+share.column = 0.009
+
+[[heading]]
+kind = "heading_tail"
+text = "〜の場合"
+share.readme = 0.111
+share.column = 0.028
+
+[[heading]]
+kind = "heading_tail"
+text = "〜手順"
+share.readme = 0.133
+share.design = 0.125
+share.column = 0.018
+
+[[heading]]
+kind = "heading_tail"
+text = "〜構築"
+share.readme = 0.133
+share.column = 0.025
+
+[[heading]]
+kind = "heading_tail"
+text = "〜用方法"
+share.readme = 0.133
+share.column = 0.004
+
+[[heading]]
+kind = "heading_tail"
+text = "〜たい"
+share.readme = 0.111
+share.column = 0.048
+
+[[heading]]
+kind = "heading_tail"
+text = "〜バージョン"
+share.readme = 0.111
+share.column = 0.008
+
+[[heading]]
+kind = "heading_tail"
+text = "〜一覧"
+share.readme = 0.111
+share.column = 0.025
+
+[[heading]]
+kind = "heading_tail"
+text = "〜実行方法"
+share.readme = 0.111
+
+[[heading]]
+kind = "title"
+text = "はじめに"
+share.overview = 0.197
+
+[[heading]]
+kind = "title_head"
+text = "【〜】〜"
+share.column = 0.040
+
+[[heading]]
+kind = "title_tail"
+text = "〜とは"
+share.column = 0.003
+share.tutorial = 0.179
+
+[[heading]]
+kind = "title_tail"
+text = "〜について"
+share.column = 0.010
+share.tutorial = 0.179
+
+[[heading]]
+kind = "title_tail"
+text = "〜する"
+share.column = 0.058
+
+[[heading]]
+kind = "title_tail"
+text = "〜設計"
+share.design = 0.125
+share.column = 0.002
+
+[[heading]]
+kind = "title_tail"
+text = "〜方法"
+share.column = 0.019
+
+[[heading]]
+kind = "title_tail"
+text = "〜まとめ"
+share.column = 0.055
+
+[[heading]]
+kind = "title_tail"
+text = "〜入門"
+share.column = 0.018
+
+[[heading]]
+kind = "title_tail"
+text = "〜てみた"
+share.column = 0.031
+
+[[heading]]
+kind = "title_tail"
+text = "〜こと"
+share.column = 0.022
+
+[[heading]]
+kind = "title_tail"
+text = "〜た話"
+share.column = 0.018
+
+[[heading]]
+kind = "title_tail"
+text = "〜てみる"
+share.column = 0.017
+
+[[heading]]
+kind = "title_tail"
+text = "〜してみた"
+share.column = 0.012
+
+[[heading]]
+kind = "title_tail"
+text = "〜る方法"
+share.column = 0.011
+
+[[heading]]
+kind = "title_tail"
+text = "〜した"
+share.column = 0.011
+
+[[heading]]
+kind = "title_tail"
+text = "〜のか"
+share.column = 0.010
