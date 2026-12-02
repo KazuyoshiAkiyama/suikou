@@ -256,6 +256,134 @@ effect = "利点だけでなく難点も書かれるため、読者は記事を�
 doctypes = ["column"]
 measured = ["head:ただ、"]
 
+[[ja]]
+function = "目的を先に示してから、行うことを示す"
+text = "〜するために、〜します。"
+example = "検査の時間を短縮するために、変更のあったファイルだけを対象にします。"
+effect = "読者は、その操作を何のために行うのかを理解してから読める。"
+doctypes = ["common"]
+measured = ["link:〜するために、", "end:〜します。"]
+
+[[ja]]
+function = "あるものに必要な前提を示す"
+text = "〜には、〜が必要です。"
+example = "辞書を含むビルドには、4 GB 以上のメモリが必要です。"
+effect = "読者は、作業を始める前に不足しているものを確認できる。"
+doctypes = ["common"]
+measured = ["link:〜には、", "tail:が必要です"]
+
+[[ja]]
+function = "前の文の内容を、理由か意味で説明する"
+text = "これは、〜"
+example = "初回の実行だけは数分を要します。これは、辞書をダウンロードするためです。"
+effect = "読者が疑問を持つ箇所の直後に、その答えを置ける。"
+doctypes = ["common"]
+measured = ["head:これは、"]
+
+[[ja]]
+function = "手順か説明が次の段階へ進むことを知らせる"
+text = "次に、〜"
+example = "次に、作成した設定ファイルを検査の対象に指定します。"
+effect = "読者は、前の段階が終わったことと、次の段階が始まることを区別できる。"
+doctypes = ["common"]
+measured = ["head:次に、"]
+
+[[ja]]
+function = "前の文から予想される内容と、逆の内容を示す"
+text = "しかし、〜"
+example = "この方法は設定が不要です。しかし、ファイルの数が増えると処理の時間が延びます。"
+effect = "読者は、前の文だけで判断してはならないと分かる。"
+doctypes = ["common"]
+measured = ["head:しかし、"]
+
+[[ja]]
+function = "操作の後に、可能になることを示す"
+text = "〜ようになります。"
+example = "この設定を有効にすると、警告の一覧を JSON で取得できるようになります。"
+effect = "読者は、変更の前と後で何が変わるのかを把握できる。"
+doctypes = ["common"]
+measured = ["tail:ようになります"]
+
+[[ja]]
+function = "常にではないが、発生する事象を知らせる"
+text = "〜することがあります。"
+example = "入力が大きいと、処理の途中でメモリが不足することがあります。"
+effect = "読者は、その事象に遭遇しても原因を推測できる。"
+doctypes = ["common"]
+measured = ["tail:ことがあります"]
+
+[[ja]]
+function = "読者に、自分で試すことを促す"
+text = "〜してみましょう。"
+example = "同じ文書を、ドキュメントタイプを変えて検査してみましょう。"
+effect = "説明を読むだけでなく手を動かすため、読者の理解が定着する。"
+doctypes = ["common"]
+measured = ["end:〜してみましょう。"]
+
+[[ja]]
+function = "これから説明する内容を予告する"
+text = "〜していきます。"
+example = "ここからは、閾値を文書に合わせて調整していきます。"
+effect = "読者は、続く説明の範囲を先に把握できる。"
+doctypes = ["common"]
+measured = ["end:〜していきます。"]
+
+[[ja]]
+function = "出力か結果の例を導入する"
+text = "〜のようになります。"
+example = "実行した結果は、次のようになります。"
+effect = "読者は、自分の結果を例と照合できる。"
+doctypes = ["readme"]
+measured = ["tail:のようになります"]
+
+[[ja]]
+function = "前提とする環境か読者を示す"
+text = "〜を想定しています。"
+example = "この手順は、Linux と macOS での利用を想定しています。"
+effect = "前提が合わない読者は、手順を始める前にそのことに気づける。"
+doctypes = ["readme"]
+measured = ["tail:を想定しています"]
+
+[[ja]]
+function = "行わないことを示して、別の方法を続ける"
+text = "〜せず、〜"
+example = "設定ファイルを直接は編集せず、`config set` で値を変更します。"
+effect = "読者が選びやすい誤った方法を、正しい方法と同じ文で排除できる。"
+doctypes = ["readme"]
+measured = ["link:〜せず、"]
+
+[[ja]]
+function = "仕様としての動作を説明する"
+text = "〜になっています。"
+example = "既定では、警告があっても終了コードは 0 になっています。"
+effect = "偶然の動作ではなく、意図した仕様であることが伝わる。"
+doctypes = ["readme"]
+measured = ["tail:になっています"]
+
+[[ja]]
+function = "後の手順のために、先に準備することを示す"
+text = "〜しておきます。"
+example = "後の手順で使用するため、表示されたトークンを記録しておきます。"
+effect = "読者は、その時点では目的の分からない操作を省略しなくなる。"
+doctypes = ["howto"]
+measured = ["tail:しておきます"]
+
+[[ja]]
+function = "文書が扱う範囲を示す"
+text = "〜について説明します。"
+example = "このページでは、プロファイルの構成と、閾値を変更する方法について説明します。"
+effect = "読者は、探している内容がこの文書にあるかを最初に判断できる。"
+doctypes = ["overview"]
+measured = ["tail:について説明します"]
+
+[[ja]]
+function = "条件が成り立つ場合に得られる結果を示す"
+text = "〜すれば、〜"
+example = "プロファイルを共有すれば、全員が同じ基準で文書を検査できます。"
+effect = "読者は、結果を得るために満たす条件を把握できる。"
+doctypes = ["overview", "column"]
+measured = ["link:〜すれば、"]
+
 # ---- English ----
 
 [[en]]
@@ -425,3 +553,99 @@ example = "Now that we have a failing test, we can change the code."
 effect = "The reader is reminded of the state reached and sees why the next step follows."
 doctypes = ["column"]
 measured = ["link:Now that we …,"]
+
+[[en]]
+function = "State a requirement on a thing, without naming who acts"
+text = "… must be …."
+example = "The configuration file must be readable by the user that runs the service."
+effect = "The reader sees a hard requirement and can tell it apart from a recommendation."
+doctypes = ["common"]
+measured = ["end:… must be …."]
+
+[[en]]
+function = "Recommend something that is not required"
+text = "You should …"
+example = "You should pin the version in production so that an upgrade is a deliberate step."
+effect = "The reader can tell a recommendation from a requirement."
+doctypes = ["common"]
+measured = ["head:you should"]
+
+[[en]]
+function = "Tell the reader that something is allowed but optional"
+text = "You may …"
+example = "You may omit the profile, in which case the built-in thresholds apply."
+effect = "The reader learns that skipping the step is safe and what happens then."
+doctypes = ["common"]
+measured = ["head:you may"]
+
+[[en]]
+function = "Introduce an example, a list, or a table that follows"
+text = "The following …"
+example = "The following example checks every document under `docs/` and prints only the errors."
+effect = "The lead-in stands on its own, so the reader knows what the block is before reading it."
+doctypes = ["common"]
+measured = ["head:the following"]
+
+[[en]]
+function = "Mark the last item of a sequence"
+text = "Finally, …"
+example = "Finally, commit the generated file so that the next run starts from it."
+effect = "The reader knows the sequence ends here and no step was missed."
+doctypes = ["common"]
+measured = ["head:finally,"]
+
+[[en]]
+function = "Give the next action in a sequence"
+text = "Then, …"
+example = "Then, open the report and confirm that it lists no warning."
+effect = "The order of the actions is explicit, so the reader does not reorder them."
+doctypes = ["common"]
+measured = ["head:then,"]
+
+[[en]]
+function = "Name the tool or option for a task"
+text = "You can use … to …."
+example = "You can use `--only` to limit the check to one rule."
+effect = "The reader connects a task to the option that performs it."
+doctypes = ["readme", "howto", "overview"]
+measured = ["head:you can use"]
+
+[[en]]
+function = "Address the readers who have a particular goal"
+text = "If you want to …, …"
+example = "If you want to keep the old thresholds, copy them into your profile before upgrading."
+effect = "Readers without that goal can skip the sentence."
+doctypes = ["readme", "overview", "column"]
+measured = ["head:if you want to"]
+
+[[en]]
+function = "Say what an action makes possible"
+text = "This allows …"
+example = "Each rule reports its own name. This allows a profile to silence one rule without touching the others."
+effect = "The reader learns why the fact before matters."
+doctypes = ["design", "overview", "column"]
+measured = ["head:this allows"]
+
+[[en]]
+function = "Add a point of the same kind as the one before"
+text = "In addition, …"
+example = "The profile sets the thresholds. In addition, it lists the rules that do not apply."
+effect = "The reader knows the sentence continues the same line and does not start a new one."
+doctypes = ["design", "overview", "column"]
+measured = ["head:in addition,"]
+
+[[en]]
+function = "Narrow a general statement to the case that matters"
+text = "In particular, …"
+example = "Lexical metrics read the whole body. In particular, they include the text of list items."
+effect = "The reader's attention goes to the case that is most likely to be overlooked."
+doctypes = ["design", "column"]
+measured = ["head:in particular,"]
+
+[[en]]
+function = "Contrast what is done with what is not"
+text = "Instead of …, …"
+example = "Instead of guessing a version, check that it exists on the registry before pinning it."
+effect = "The rejected way and the chosen way sit in one sentence, so the contrast is plain."
+doctypes = ["design", "overview", "column"]
+measured = ["head:instead of"]

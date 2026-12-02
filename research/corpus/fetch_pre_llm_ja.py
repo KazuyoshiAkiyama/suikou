@@ -11,7 +11,7 @@ D-44 は、GitHub から集めた日本語の文書を較正に使わないと�
 
 候補はコード検索で集める。決定の記録は `adr` や `decisions` を経路に持つファイル、
 設計文書は `design` や `rfcs` を経路に持つファイルを対象にする。定義済みの節を2つ以上持つ
-手順書と、入口の文書も同じ方法で集める。種類の名前が `_en` で終わるものは英語の文書である。
+手順書と、入口の文書と、設計文書に特有の節を持つ文書も同じ方法で集める。種類の名前が `_en` で終わるものは英語の文書である。
 
 文書の条件は fetch_ai_docs_ja.py と同じにする。
 - 仮名が 300 字以上あること。漢字が仮名の 10 倍を超えるものは中国語とみなして除く。
@@ -25,7 +25,7 @@ D-44 は、GitHub から集めた日本語の文書を較正に使わないと�
 同じディレクトリの provenance.tsv に、リポジトリ、経路、コミット、日付、許諾を記録する。
 取得した文書は再配布しない。
 
-使い方: python3 -I fetch_pre_llm_ja.py <出力先> [adr|adr_commits|design|howto_sections_ja|howto_sections_en|overview_ja|overview_en ...]
+使い方: python3 -I fetch_pre_llm_ja.py <出力先> [adr|adr_commits|design|design_sections_ja|design_sections_en|howto_sections_ja|howto_sections_en|overview_ja|overview_en ...]
 """
 
 import base64
@@ -61,6 +61,42 @@ QUERIES = {
         '"背景" "代替案" extension:md',
         '"方式設計" extension:md',
         '"設計書" "目的" path:doc extension:md',
+    ],
+    # 設計文書に特有の節を持つ文書。経路ではなく見出しで探す。設計文書の書き方の例を取り出すために集める。
+    # `design` の検索は経路に頼るため、日記や法令のように設計文書でない文書が混ざった。
+    "design_sections_ja": [
+        '"## 設計方針" extension:md',
+        '"## 代替案" extension:md',
+        '"## 詳細設計" extension:md',
+        '"## 概要設計" extension:md',
+        '"## 内部設計" extension:md',
+        '"## 設計思想" extension:md',
+        '"## 設計判断" extension:md',
+        '"## 非機能要件" "## 設計" extension:md',
+        '"## アーキテクチャ" "## 設計" extension:md',
+        '"## ゴール" "## 非ゴール" extension:md',
+        '"## 背景" "## 設計" extension:md',
+        '"## 背景" "## 提案" extension:md',
+        '"## 課題" "## 方針" extension:md',
+        '"## 要件" "## 設計" extension:md',
+        '"## データ構造" "## 処理" extension:md',
+        '"## モジュール構成" extension:md',
+        '"## 処理概要" extension:md',
+        '"## 制約" "## 方針" extension:md',
+        '"## 検討事項" "設計" extension:md',
+        '"Design Doc" "## 背景" extension:md',
+    ],
+    "design_sections_en": [
+        '"## Goals" "## Non-Goals" "## Design" extension:md',
+        '"## Motivation" "## Alternatives considered" extension:md',
+        '"## Background" "## Proposal" "## Alternatives" extension:md',
+        '"## Detailed design" "## Drawbacks" extension:md',
+        '"## Design" "## Alternatives Considered" extension:md',
+        '"## Proposed design" extension:md',
+        '"## Design overview" "## Motivation" extension:md',
+        '"## Problem statement" "## Proposed solution" extension:md',
+        '"## Rationale" "## Design" "## Motivation" extension:md',
+        '"## Non-goals" "## Proposal" extension:md',
     ],
     # 定義済みの節を2つ以上持つ手順書。節の順序の規則を計測するために集める。
     "howto_sections_ja": [
@@ -187,7 +223,22 @@ def content_at(full, path, sha):
         return None
 
 
+DESIGN_HEADING_JA = re.compile(r"設計|方針|代替案|背景|目的|要件|仕様|アーキテクチャ|構成|課題|検討|ゴール|制約|前提|提案|概要|処理|データ構造|インターフェース")
+DESIGN_HEADING_EN = re.compile(r"design|motivation|goal|alternative|background|proposal|rationale|drawback|overview|problem|solution|requirement|architecture", re.I)
+DESIGN_HEADINGS_MIN = 3
+
+
+def design_headings(src, pattern):
+    body = re.sub(r"```.*?```", "", src, flags=re.S)
+    return sum(1 for h in re.findall(r"^#{1,4}\s+(.+)$", body, flags=re.M) if pattern.search(h))
+
+
 def acceptable(src, kind):
+    # 設計文書に特有の節が少ない文書は、設計文書ではない。
+    if kind == "design_sections_ja" and design_headings(src, DESIGN_HEADING_JA) < DESIGN_HEADINGS_MIN:
+        return False
+    if kind == "design_sections_en" and design_headings(src, DESIGN_HEADING_EN) < DESIGN_HEADINGS_MIN:
+        return False
     kana = len(KANA.findall(src))
     han = len(HAN.findall(src))
     prose = len(re.sub(r"\s", "", re.sub(r"```.*?```", "", src, flags=re.S)))
