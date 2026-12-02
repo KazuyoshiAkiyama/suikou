@@ -48,29 +48,6 @@ cargo build --release -p suikou-cli --features lindera-unidic
 
 lindera を更新した際は、`LinderaMorphology::verify_schema` による検証を必ず実行する。この処理では既知の例文を解析し、品詞・語種・活用形が所定の位置から取得できることを確認する。不整合を検出した場合は、修正対象の定数を明示して異常終了する。検知されないまま誤った値を返すよりも、異常終了させる方が安全であるためである。
 
-## ratchet による指示の強制（任意）
-
-`CLAUDE.md` の指示のうち機械で確認できるものは、[ratchet](https://github.com/itsthecsguy/ratchet) の規則として `.ratchet/checks.yaml` に置いている。ratchet は必須の依存ではない。インストールしている開発者だけが、次のコマンドでエージェントのフックを有効にする。
-
-```sh
-ratchet sync             # 使っているエージェントのフックへ規則を配線する
-ratchet test             # 規則に添えた例で、規則そのものを確認する
-ratchet check --staged   # ステージした変更を規則で検査する
-```
-
-規則は次のとおりである。文体と構成の指示は suikou 自身が検査するため、ratchet の規則にはしない。
-
-| 規則 | 内容 | 水準 |
-|---|---|---|
-| `lindera-only-in-tokenizer` | `tokenizer.rs` の外で `lindera::` を呼ぶ行を拒否する | enforce |
-| `pin-exact-versions` | `Cargo.toml` で `=` を付けずに書いた依存のバージョンを拒否する | enforce |
-| `tests-fresh` | `crates/` を変更した後に `cargo test --all` を実行していない場合に知らせる | warn |
-| `docs-pass` | 文書を変更して終える場合に `suikou check --fail-on warning` を実行して、不合格なら指摘とともに知らせる | warn |
-
-`docs-pass` は、終了時に検査そのものを実行する。エージェントが検査を実行したかどうかには依存しない。`target/release/suikou` があればそれを使い、無ければ PATH の `suikou` を使う。全文書の検査は約 0.5 秒で終わる。経緯は[決定の記録](decisions.md)の D-81 にある。
-
-ratchet の v0.1.2 で動作を確認した。経緯は[決定の記録](decisions.md)の D-78 にある。
-
 ## 形態素解析の扱い
 
 形態素解析器はバージョンによって挙動が変化するため、依存範囲を局所化している。バージョンに依存する実装は `crates/suikou-core/src/tokenizer.rs` 内の `LinderaMorphology` に限定し、その他のモジュールはすべて `Morphology` トレイト経由で形態素解析を利用する。テスト実行時は `FakeMorphology` を使用するため、辞書を組み込まない環境でも動作確認が可能である。

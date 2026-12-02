@@ -3220,3 +3220,38 @@ The chosen phrases cover `readme`, `howto`, `design`, and `column` in Japanese, 
 The output of `suikou brief --doctype <type>` gains a chapter of phrases. `brief` over MCP returns the same output.
 
 This decision completes T66 in `TASKS.md`.
+
+## D-83 ratchet is not adopted
+
+### Context
+
+D-78 adopted ratchet as an optional tool, and D-81 changed the rule for documents so that it runs the check itself. To decide whether to keep it, the documents of the same subject were written from scratch with ratchet enabled and with it disabled, and the results were compared.
+
+### Decision
+
+ratchet is not adopted. `.ratchet/checks.yaml` and the chapter on ratchet in the development page are removed. This decision withdraws the decisions of D-78 and D-81 about ratchet.
+
+`suikou check --fail-on warning` (D-79) stays, because it does not depend on ratchet.
+
+### Rationale
+
+The five documents of the exercise subject (D-79) were written by separate sessions that had no earlier context. Both got the same instructions: read `brief` before writing, and revise until `suikou check --fail-on warning` shows no error and no warning. The only difference was the ratchet rule. With ratchet enabled, an attempt to finish while a document fails the check is refused.
+
+| Item | With ratchet | Without ratchet |
+|---|---|---|
+| Errors and warnings in the final drafts | 0 | 0 |
+| Runs of `suikou check` | 6 | 7 |
+| Times ratchet refused the end of the session | 0 | Not applicable |
+| Time taken | 145 seconds | 190 seconds |
+
+Both sessions followed the instructions, repeated the check themselves, and finished only after it passed. ratchet never had to intervene. When the instructions already give the checking procedure, therefore, the ratchet rule did not change the result.
+
+The user read both sets of documents and found the set written without ratchet more natural. ratchet did not intervene even once, so one run of each cannot show whether that difference comes from ratchet. No effect that would justify keeping it was found, however.
+
+In the estimate of D-78, too, the rules that check added lines had no violation in the past 178 commits. There is no reason to maintain a tool whose effect cannot be confirmed while its format is not yet stable, for example through the changes between its first releases.
+
+### Consequences
+
+This repository does not depend on ratchet. The pull request submitted to ratchet (D-81) is a fix for other users of ratchet and is not affected by this decision.
+
+The results of the second run of the exercise are recorded in `research/exercise/results.tsv`.

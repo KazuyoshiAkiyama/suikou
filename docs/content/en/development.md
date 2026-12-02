@@ -48,29 +48,6 @@ The version of lindera needs the most care. The API of lindera and the order of 
 
 After you update lindera, run `LinderaMorphology::verify_schema`. The check analyzes a known sentence and confirms that the part of speech, the word origin, and the inflected form are read from the expected fields. When a field does not match, the check names the constant to fix and exits with an error, because exiting is safer than returning wrong values without an error.
 
-## Enforcing instructions with ratchet (optional)
-
-The instructions in `CLAUDE.md` that a machine can verify are kept as [ratchet](https://github.com/itsthecsguy/ratchet) rules in `.ratchet/checks.yaml`. ratchet is not a required dependency. Only a developer who has it installed enables the agent hooks, with the following commands.
-
-```sh
-ratchet sync             # wire the rules into the hooks of the agents in use
-ratchet test             # verify the rules themselves against their examples
-ratchet check --staged   # check the staged changes against the rules
-```
-
-The rules are as follows. Instructions about style and structure are checked by suikou itself, so they are not made ratchet rules.
-
-| Rule | What it does | Level |
-|---|---|---|
-| `lindera-only-in-tokenizer` | Rejects a line that calls `lindera::` outside `tokenizer.rs` | enforce |
-| `pin-exact-versions` | Rejects a dependency version in `Cargo.toml` written without `=` | enforce |
-| `tests-fresh` | Reports when `cargo test --all` has not been run after `crates/` changed | warn |
-| `docs-pass` | When a session ends with a changed document, runs `suikou check --fail-on warning` and reports the findings if it fails | warn |
-
-`docs-pass` runs the check itself at the end, so it does not depend on whether the agent ran the check. It uses `target/release/suikou` when that file exists and the `suikou` on PATH otherwise. Checking every document takes about 0.5 seconds. [D-81 in the decision record](decisions.md) has the background.
-
-The behaviour was confirmed with ratchet v0.1.2. [D-78 in the decision record](decisions.md) has the background.
-
 ## Tokenizer isolation
 
 The behavior of the tokenizer changes between versions, so the dependency on the tokenizer is kept in one place. The code that depends on the version is only in `LinderaMorphology` in `crates/suikou-core/src/tokenizer.rs`, and every other module uses the tokenizer through the `Morphology` trait. The tests use `FakeMorphology`, so the tests run without the dictionary.
