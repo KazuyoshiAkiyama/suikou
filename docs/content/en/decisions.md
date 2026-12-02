@@ -3169,3 +3169,5 @@ The chapter on limits in the guide says a check by a command is not run, but tha
 For a developer who ran `ratchet sync`, `suikou check` runs whenever a session ends with a changed document.
 
 The proposals to ratchet change. Recognition of Japanese instructions is not proposed, because another user has already opened a pull request for it. The candidates are matching the options a rule requires wherever they stand, and fixing the outdated text in the guide.
+
+The first was submitted on 2026-12-02 as [pull request #9](https://github.com/itsthecsguy/ratchet/pull/9). The second was offered in the description of the same pull request. This completes T69 in `TASKS.md`.
