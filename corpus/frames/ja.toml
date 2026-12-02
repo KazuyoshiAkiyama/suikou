@@ -1,0 +1,2233 @@
+# research/phrases/frames_ja.py が出力した。手で編集しない。
+# `〜` は、具体的な語句を置き換えた箇所である。
+# kind は、sentence が文の全体の型、link が文末でない節（つなぎ方）、end が最後の節（文末）である。
+# share.<タイプ> は、そのドキュメントタイプの所有者のうち、この型を使う所有者の割合である。
+# 所有者の数: readme 43、howto 25、design 22、overview 65、column 2302、tutorial 28
+
+[[frame]]
+kind = "end"
+text = "〜します。"
+share.readme = 0.907
+share.howto = 0.880
+share.design = 0.500
+share.overview = 0.600
+share.column = 0.760
+share.tutorial = 0.964
+
+[[frame]]
+kind = "end"
+text = "〜です。"
+share.readme = 0.791
+share.howto = 0.640
+share.design = 0.455
+share.overview = 0.677
+share.column = 0.742
+share.tutorial = 0.929
+
+[[frame]]
+kind = "end"
+text = "〜してください。"
+share.readme = 0.651
+share.howto = 0.640
+share.design = 0.364
+share.overview = 0.323
+share.column = 0.239
+share.tutorial = 0.821
+
+[[frame]]
+kind = "end"
+text = "〜（体言止め）。"
+share.readme = 0.581
+share.howto = 0.320
+share.design = 0.591
+share.overview = 0.446
+share.column = 0.565
+share.tutorial = 0.786
+
+[[frame]]
+kind = "end"
+text = "〜しています。"
+share.readme = 0.721
+share.howto = 0.360
+share.design = 0.364
+share.overview = 0.385
+share.column = 0.480
+share.tutorial = 0.643
+
+[[frame]]
+kind = "end"
+text = "〜されます。"
+share.readme = 0.581
+share.howto = 0.480
+share.design = 0.364
+share.overview = 0.477
+share.column = 0.364
+share.tutorial = 0.679
+
+[[frame]]
+kind = "end"
+text = "〜しません。"
+share.readme = 0.326
+share.howto = 0.200
+share.overview = 0.262
+share.column = 0.354
+share.tutorial = 0.679
+
+[[frame]]
+kind = "end"
+text = "〜する。"
+share.readme = 0.279
+share.howto = 0.320
+share.design = 0.591
+share.overview = 0.231
+share.column = 0.340
+share.tutorial = 0.643
+
+[[frame]]
+kind = "end"
+text = "〜する必要があります。"
+share.readme = 0.233
+share.howto = 0.200
+share.design = 0.273
+share.overview = 0.292
+share.column = 0.149
+share.tutorial = 0.607
+
+[[frame]]
+kind = "end"
+text = "〜になります。"
+share.readme = 0.302
+share.howto = 0.280
+share.design = 0.273
+share.overview = 0.185
+share.column = 0.370
+share.tutorial = 0.607
+
+[[frame]]
+kind = "end"
+text = "〜があります。"
+share.readme = 0.279
+share.design = 0.318
+share.overview = 0.338
+share.column = 0.283
+share.tutorial = 0.571
+
+[[frame]]
+kind = "end"
+text = "〜できます。"
+share.readme = 0.488
+share.howto = 0.240
+share.design = 0.273
+share.overview = 0.308
+share.column = 0.296
+share.tutorial = 0.571
+
+[[frame]]
+kind = "end"
+text = "〜することができます。"
+share.readme = 0.442
+share.howto = 0.240
+share.design = 0.273
+share.overview = 0.354
+share.column = 0.278
+share.tutorial = 0.536
+
+[[frame]]
+kind = "end"
+text = "〜ください。"
+share.readme = 0.535
+share.overview = 0.138
+share.column = 0.161
+share.tutorial = 0.464
+
+[[frame]]
+kind = "end"
+text = "〜されています。"
+share.readme = 0.395
+share.howto = 0.200
+share.overview = 0.308
+share.column = 0.248
+share.tutorial = 0.500
+
+[[frame]]
+kind = "end"
+text = "〜しない。"
+share.readme = 0.140
+share.design = 0.227
+share.column = 0.138
+share.tutorial = 0.464
+
+[[frame]]
+kind = "end"
+text = "〜しました。"
+share.readme = 0.163
+share.howto = 0.280
+share.design = 0.227
+share.overview = 0.123
+share.column = 0.427
+share.tutorial = 0.464
+
+[[frame]]
+kind = "end"
+text = "〜いです。"
+share.readme = 0.163
+share.overview = 0.108
+share.column = 0.262
+share.tutorial = 0.429
+
+[[frame]]
+kind = "end"
+text = "〜していきます。"
+share.readme = 0.209
+share.howto = 0.200
+share.overview = 0.108
+share.column = 0.197
+share.tutorial = 0.429
+
+[[frame]]
+kind = "end"
+text = "〜にします。"
+share.readme = 0.140
+share.column = 0.103
+share.tutorial = 0.429
+
+[[frame]]
+kind = "end"
+text = "〜される。"
+share.readme = 0.116
+share.design = 0.318
+share.overview = 0.108
+share.column = 0.126
+share.tutorial = 0.393
+
+[[frame]]
+kind = "end"
+text = "〜している。"
+share.design = 0.273
+share.column = 0.104
+share.tutorial = 0.393
+
+[[frame]]
+kind = "end"
+text = "〜してみましょう。"
+share.readme = 0.140
+share.overview = 0.077
+share.column = 0.163
+share.tutorial = 0.393
+
+[[frame]]
+kind = "end"
+text = "〜しましょう。"
+share.readme = 0.140
+share.howto = 0.200
+share.design = 0.227
+share.overview = 0.077
+share.column = 0.227
+share.tutorial = 0.393
+
+[[frame]]
+kind = "end"
+text = "〜となります。"
+share.readme = 0.140
+share.column = 0.090
+share.tutorial = 0.393
+
+[[frame]]
+kind = "end"
+text = "〜もあります。"
+share.overview = 0.077
+share.column = 0.078
+share.tutorial = 0.393
+
+[[frame]]
+kind = "end"
+text = "〜い。"
+share.readme = 0.116
+share.column = 0.200
+share.tutorial = 0.357
+
+[[frame]]
+kind = "end"
+text = "〜されている。"
+share.column = 0.064
+share.tutorial = 0.357
+
+[[frame]]
+kind = "end"
+text = "〜していきましょう。"
+share.column = 0.076
+share.tutorial = 0.357
+
+[[frame]]
+kind = "end"
+text = "〜してみてください。"
+share.readme = 0.116
+share.howto = 0.200
+share.column = 0.125
+share.tutorial = 0.357
+
+[[frame]]
+kind = "end"
+text = "〜してみます。"
+share.column = 0.137
+share.tutorial = 0.357
+
+[[frame]]
+kind = "end"
+text = "〜するものです。"
+share.column = 0.053
+share.tutorial = 0.357
+
+[[frame]]
+kind = "end"
+text = "〜にしています。"
+share.column = 0.052
+share.tutorial = 0.357
+
+[[frame]]
+kind = "end"
+text = "〜にしてください。"
+share.readme = 0.209
+share.column = 0.039
+share.tutorial = 0.357
+
+[[frame]]
+kind = "end"
+text = "〜していません。"
+share.readme = 0.209
+share.column = 0.048
+share.tutorial = 0.321
+
+[[frame]]
+kind = "end"
+text = "〜できる。"
+share.column = 0.093
+share.tutorial = 0.321
+
+[[frame]]
+kind = "end"
+text = "〜にする。"
+share.column = 0.040
+share.tutorial = 0.321
+
+[[frame]]
+kind = "end"
+text = "〜をします。"
+share.column = 0.047
+share.tutorial = 0.321
+
+[[frame]]
+kind = "end"
+text = "〜いでしょう。"
+share.overview = 0.077
+share.column = 0.105
+share.tutorial = 0.286
+
+[[frame]]
+kind = "end"
+text = "〜が必要です。"
+share.readme = 0.116
+share.howto = 0.240
+share.column = 0.085
+share.tutorial = 0.286
+
+[[frame]]
+kind = "end"
+text = "〜したものです。"
+share.column = 0.039
+share.tutorial = 0.286
+
+[[frame]]
+kind = "end"
+text = "〜すること。"
+share.design = 0.273
+share.column = 0.043
+share.tutorial = 0.286
+
+[[frame]]
+kind = "end"
+text = "〜である。"
+share.column = 0.070
+share.tutorial = 0.286
+
+[[frame]]
+kind = "end"
+text = "〜させる。"
+share.design = 0.273
+share.column = 0.021
+
+[[frame]]
+kind = "end"
+text = "〜あります。"
+share.overview = 0.108
+share.column = 0.097
+share.tutorial = 0.250
+
+[[frame]]
+kind = "end"
+text = "〜ありません。"
+share.column = 0.064
+share.tutorial = 0.250
+
+[[frame]]
+kind = "end"
+text = "〜がある。"
+share.column = 0.074
+share.tutorial = 0.250
+
+[[frame]]
+kind = "end"
+text = "〜くなります。"
+share.column = 0.053
+share.tutorial = 0.250
+
+[[frame]]
+kind = "end"
+text = "〜されました。"
+share.column = 0.077
+share.tutorial = 0.250
+
+[[frame]]
+kind = "end"
+text = "〜されません。"
+share.readme = 0.116
+share.column = 0.055
+share.tutorial = 0.250
+
+[[frame]]
+kind = "end"
+text = "〜しておきましょう。"
+share.column = 0.053
+share.tutorial = 0.250
+
+[[frame]]
+kind = "end"
+text = "〜しておきます。"
+share.howto = 0.240
+share.column = 0.128
+share.tutorial = 0.250
+
+[[frame]]
+kind = "end"
+text = "〜することがあります。"
+share.column = 0.022
+share.tutorial = 0.250
+
+[[frame]]
+kind = "end"
+text = "〜することができる。"
+share.overview = 0.077
+share.column = 0.064
+share.tutorial = 0.250
+
+[[frame]]
+kind = "end"
+text = "〜する必要がある。"
+share.column = 0.041
+share.tutorial = 0.250
+
+[[frame]]
+kind = "end"
+text = "〜できません。"
+share.column = 0.050
+share.tutorial = 0.250
+
+[[frame]]
+kind = "end"
+text = "〜でした。"
+share.howto = 0.200
+share.column = 0.132
+share.tutorial = 0.250
+
+[[frame]]
+kind = "end"
+text = "〜とする。"
+share.column = 0.009
+share.tutorial = 0.250
+
+[[frame]]
+kind = "end"
+text = "〜となる。"
+share.column = 0.024
+share.tutorial = 0.250
+
+[[frame]]
+kind = "end"
+text = "〜にしましょう。"
+share.column = 0.046
+share.tutorial = 0.250
+
+[[frame]]
+kind = "end"
+text = "〜になっています。"
+share.readme = 0.233
+share.column = 0.125
+share.tutorial = 0.250
+
+[[frame]]
+kind = "end"
+text = "〜になる。"
+share.design = 0.227
+share.column = 0.089
+share.tutorial = 0.250
+
+[[frame]]
+kind = "end"
+text = "〜はありません。"
+share.column = 0.051
+share.tutorial = 0.250
+
+[[frame]]
+kind = "end"
+text = "〜させます。"
+share.column = 0.041
+share.tutorial = 0.214
+
+[[frame]]
+kind = "end"
+text = "〜してしまいます。"
+share.column = 0.075
+share.tutorial = 0.214
+
+[[frame]]
+kind = "end"
+text = "〜してみよう。"
+share.column = 0.021
+share.tutorial = 0.214
+
+[[frame]]
+kind = "end"
+text = "〜することです。"
+share.overview = 0.077
+share.column = 0.126
+share.tutorial = 0.214
+
+[[frame]]
+kind = "end"
+text = "〜することになります。"
+share.readme = 0.116
+share.column = 0.069
+share.tutorial = 0.214
+
+[[frame]]
+kind = "end"
+text = "〜することもできます。"
+share.readme = 0.186
+share.column = 0.071
+share.tutorial = 0.214
+
+[[frame]]
+kind = "end"
+text = "〜ですね。"
+share.column = 0.146
+share.tutorial = 0.214
+
+[[frame]]
+kind = "end"
+text = "〜ではありません。"
+share.column = 0.069
+share.tutorial = 0.214
+
+[[frame]]
+kind = "end"
+text = "〜とします。"
+share.readme = 0.140
+share.column = 0.027
+share.tutorial = 0.214
+
+[[frame]]
+kind = "end"
+text = "〜がありません。"
+share.column = 0.032
+share.tutorial = 0.179
+
+[[frame]]
+kind = "end"
+text = "〜ができます。"
+share.column = 0.070
+share.tutorial = 0.179
+
+[[frame]]
+kind = "end"
+text = "〜が必要となります。"
+share.column = 0.009
+share.tutorial = 0.179
+
+[[frame]]
+kind = "end"
+text = "〜が必要になります。"
+share.column = 0.027
+share.tutorial = 0.179
+
+[[frame]]
+kind = "end"
+text = "〜しておいてください。"
+share.column = 0.017
+share.tutorial = 0.179
+
+[[frame]]
+kind = "end"
+text = "〜してくれる。"
+share.column = 0.030
+share.tutorial = 0.179
+
+[[frame]]
+kind = "end"
+text = "〜してみる。"
+share.column = 0.034
+share.tutorial = 0.179
+
+[[frame]]
+kind = "end"
+text = "〜して下さい。"
+share.column = 0.033
+share.tutorial = 0.179
+
+[[frame]]
+kind = "end"
+text = "〜することもできる。"
+share.column = 0.010
+share.tutorial = 0.179
+
+[[frame]]
+kind = "end"
+text = "〜するでしょう。"
+share.column = 0.050
+share.tutorial = 0.179
+
+[[frame]]
+kind = "end"
+text = "〜する必要はありません。"
+share.column = 0.034
+share.tutorial = 0.179
+
+[[frame]]
+kind = "end"
+text = "〜ではない。"
+share.column = 0.025
+share.tutorial = 0.179
+
+[[frame]]
+kind = "end"
+text = "〜なります。"
+share.column = 0.054
+share.tutorial = 0.179
+
+[[frame]]
+kind = "end"
+text = "〜になりました。"
+share.column = 0.119
+share.tutorial = 0.179
+
+[[frame]]
+kind = "end"
+text = "〜をしています。"
+share.column = 0.026
+share.tutorial = 0.179
+
+[[frame]]
+kind = "end"
+text = "〜してあります。"
+share.readme = 0.116
+share.column = 0.033
+
+[[frame]]
+kind = "end"
+text = "〜していました。"
+share.column = 0.083
+
+[[frame]]
+kind = "end"
+text = "〜してみました。"
+share.column = 0.119
+
+[[frame]]
+kind = "end"
+text = "〜した。"
+share.readme = 0.116
+share.column = 0.080
+
+[[frame]]
+kind = "end"
+text = "〜してくれます。"
+share.column = 0.085
+
+[[frame]]
+kind = "link"
+text = "〜し、"
+share.readme = 0.651
+share.howto = 0.600
+share.design = 0.727
+share.overview = 0.523
+share.column = 0.500
+share.tutorial = 0.929
+
+[[frame]]
+kind = "link"
+text = "〜は、"
+share.readme = 0.674
+share.howto = 0.560
+share.design = 0.636
+share.overview = 0.615
+share.column = 0.492
+share.tutorial = 0.893
+
+[[frame]]
+kind = "link"
+text = "〜して、"
+share.readme = 0.581
+share.howto = 0.480
+share.design = 0.682
+share.overview = 0.400
+share.column = 0.498
+share.tutorial = 0.857
+
+[[frame]]
+kind = "link"
+text = "〜に、"
+share.readme = 0.419
+share.howto = 0.400
+share.design = 0.545
+share.overview = 0.369
+share.column = 0.413
+share.tutorial = 0.821
+
+[[frame]]
+kind = "link"
+text = "〜で、"
+share.readme = 0.372
+share.howto = 0.400
+share.design = 0.364
+share.overview = 0.338
+share.column = 0.411
+share.tutorial = 0.786
+
+[[frame]]
+kind = "link"
+text = "〜では、"
+share.readme = 0.279
+share.howto = 0.320
+share.design = 0.409
+share.overview = 0.277
+share.column = 0.263
+share.tutorial = 0.714
+
+[[frame]]
+kind = "link"
+text = "〜することで、"
+share.readme = 0.233
+share.design = 0.364
+share.overview = 0.092
+share.column = 0.214
+share.tutorial = 0.679
+
+[[frame]]
+kind = "link"
+text = "〜すると、"
+share.readme = 0.465
+share.howto = 0.240
+share.design = 0.409
+share.overview = 0.200
+share.column = 0.356
+share.tutorial = 0.679
+
+[[frame]]
+kind = "link"
+text = "〜として、"
+share.howto = 0.200
+share.design = 0.273
+share.overview = 0.108
+share.column = 0.145
+share.tutorial = 0.679
+
+[[frame]]
+kind = "link"
+text = "また、"
+share.readme = 0.442
+share.design = 0.545
+share.overview = 0.277
+share.column = 0.329
+share.tutorial = 0.679
+
+[[frame]]
+kind = "link"
+text = "〜ですが、"
+share.readme = 0.186
+share.overview = 0.123
+share.column = 0.261
+share.tutorial = 0.607
+
+[[frame]]
+kind = "link"
+text = "〜には、"
+share.readme = 0.349
+share.howto = 0.320
+share.overview = 0.200
+share.column = 0.159
+share.tutorial = 0.571
+
+[[frame]]
+kind = "link"
+text = "〜され、"
+share.readme = 0.186
+share.overview = 0.154
+share.column = 0.119
+share.tutorial = 0.536
+
+[[frame]]
+kind = "link"
+text = "〜しては、"
+share.readme = 0.186
+share.design = 0.318
+share.overview = 0.138
+share.column = 0.117
+share.tutorial = 0.536
+
+[[frame]]
+kind = "link"
+text = "〜を、"
+share.readme = 0.186
+share.overview = 0.092
+share.column = 0.107
+share.tutorial = 0.536
+
+[[frame]]
+kind = "link"
+text = "ただし、"
+share.readme = 0.163
+share.design = 0.273
+share.overview = 0.092
+share.column = 0.118
+share.tutorial = 0.536
+
+[[frame]]
+kind = "link"
+text = "〜する、"
+share.design = 0.227
+share.column = 0.136
+share.tutorial = 0.500
+
+[[frame]]
+kind = "link"
+text = "〜と、"
+share.readme = 0.163
+share.design = 0.227
+share.column = 0.103
+share.tutorial = 0.500
+
+[[frame]]
+kind = "link"
+text = "〜するため、"
+share.readme = 0.209
+share.design = 0.227
+share.overview = 0.092
+share.column = 0.083
+share.tutorial = 0.464
+
+[[frame]]
+kind = "link"
+text = "〜する場合は、"
+share.readme = 0.163
+share.column = 0.059
+share.tutorial = 0.464
+
+[[frame]]
+kind = "link"
+text = "そのため、"
+share.readme = 0.186
+share.design = 0.227
+share.overview = 0.138
+share.column = 0.110
+share.tutorial = 0.464
+
+[[frame]]
+kind = "link"
+text = "〜されるので、"
+share.readme = 0.140
+share.column = 0.058
+share.tutorial = 0.429
+
+[[frame]]
+kind = "link"
+text = "〜していますが、"
+share.readme = 0.116
+share.column = 0.076
+share.tutorial = 0.429
+
+[[frame]]
+kind = "link"
+text = "〜するためには、"
+share.column = 0.043
+share.tutorial = 0.429
+
+[[frame]]
+kind = "link"
+text = "〜すれば、"
+share.overview = 0.108
+share.column = 0.156
+share.tutorial = 0.429
+
+[[frame]]
+kind = "link"
+text = "〜なので、"
+share.column = 0.220
+share.tutorial = 0.429
+
+[[frame]]
+kind = "link"
+text = "〜しても、"
+share.column = 0.094
+share.tutorial = 0.393
+
+[[frame]]
+kind = "link"
+text = "〜しますが、"
+share.overview = 0.108
+share.column = 0.210
+share.tutorial = 0.393
+
+[[frame]]
+kind = "link"
+text = "〜するために、"
+share.readme = 0.163
+share.howto = 0.200
+share.column = 0.076
+share.tutorial = 0.393
+
+[[frame]]
+kind = "link"
+text = "〜するので、"
+share.column = 0.154
+share.tutorial = 0.393
+
+[[frame]]
+kind = "link"
+text = "〜する場合、"
+share.readme = 0.116
+share.design = 0.273
+share.column = 0.052
+share.tutorial = 0.393
+
+[[frame]]
+kind = "link"
+text = "〜せず、"
+share.readme = 0.116
+share.column = 0.094
+share.tutorial = 0.393
+
+[[frame]]
+kind = "link"
+text = "〜や、"
+share.readme = 0.140
+share.column = 0.094
+share.tutorial = 0.393
+
+[[frame]]
+kind = "link"
+text = "しかし、"
+share.overview = 0.092
+share.column = 0.187
+share.tutorial = 0.393
+
+[[frame]]
+kind = "link"
+text = "〜するには、"
+share.readme = 0.186
+share.column = 0.070
+share.tutorial = 0.357
+
+[[frame]]
+kind = "link"
+text = "〜でも、"
+share.column = 0.067
+share.tutorial = 0.357
+
+[[frame]]
+kind = "link"
+text = "〜とは、"
+share.overview = 0.092
+share.column = 0.076
+share.tutorial = 0.357
+
+[[frame]]
+kind = "link"
+text = "〜など、"
+share.design = 0.273
+share.column = 0.049
+share.tutorial = 0.357
+
+[[frame]]
+kind = "link"
+text = "なお、"
+share.readme = 0.186
+share.column = 0.079
+share.tutorial = 0.357
+
+[[frame]]
+kind = "link"
+text = "〜が、"
+share.readme = 0.140
+share.overview = 0.077
+share.column = 0.130
+share.tutorial = 0.321
+
+[[frame]]
+kind = "link"
+text = "〜く、"
+share.overview = 0.077
+share.column = 0.109
+share.tutorial = 0.321
+
+[[frame]]
+kind = "link"
+text = "〜されており、"
+share.column = 0.055
+share.tutorial = 0.321
+
+[[frame]]
+kind = "link"
+text = "〜したら、"
+share.readme = 0.140
+share.howto = 0.280
+share.design = 0.227
+share.column = 0.091
+share.tutorial = 0.321
+
+[[frame]]
+kind = "link"
+text = "〜したり、"
+share.readme = 0.163
+share.column = 0.109
+share.tutorial = 0.321
+
+[[frame]]
+kind = "link"
+text = "〜しているため、"
+share.column = 0.038
+share.tutorial = 0.321
+
+[[frame]]
+kind = "link"
+text = "〜しており、"
+share.column = 0.068
+share.tutorial = 0.321
+
+[[frame]]
+kind = "link"
+text = "〜であり、"
+share.overview = 0.092
+share.column = 0.085
+share.tutorial = 0.321
+
+[[frame]]
+kind = "link"
+text = "さらに、"
+share.column = 0.037
+share.tutorial = 0.321
+
+[[frame]]
+kind = "link"
+text = "そして、"
+share.design = 0.273
+share.column = 0.106
+share.tutorial = 0.321
+
+[[frame]]
+kind = "link"
+text = "〜いため、"
+share.column = 0.024
+share.tutorial = 0.286
+
+[[frame]]
+kind = "link"
+text = "〜から、"
+share.readme = 0.140
+share.column = 0.083
+share.tutorial = 0.286
+
+[[frame]]
+kind = "link"
+text = "〜があり、"
+share.column = 0.069
+share.tutorial = 0.286
+
+[[frame]]
+kind = "link"
+text = "〜した場合、"
+share.readme = 0.116
+share.column = 0.053
+share.tutorial = 0.286
+
+[[frame]]
+kind = "link"
+text = "〜しているので、"
+share.column = 0.087
+share.tutorial = 0.286
+
+[[frame]]
+kind = "link"
+text = "〜してみると、"
+share.column = 0.046
+share.tutorial = 0.286
+
+[[frame]]
+kind = "link"
+text = "〜するか、"
+share.column = 0.052
+share.tutorial = 0.286
+
+[[frame]]
+kind = "link"
+text = "〜することができ、"
+share.column = 0.025
+share.tutorial = 0.286
+
+[[frame]]
+kind = "link"
+text = "〜ではなく、"
+share.readme = 0.116
+share.column = 0.076
+share.tutorial = 0.286
+
+[[frame]]
+kind = "link"
+text = "〜としては、"
+share.overview = 0.092
+share.column = 0.071
+share.tutorial = 0.286
+
+[[frame]]
+kind = "link"
+text = "〜となり、"
+share.column = 0.019
+share.tutorial = 0.286
+
+[[frame]]
+kind = "link"
+text = "〜の場合、"
+share.column = 0.079
+share.tutorial = 0.286
+
+[[frame]]
+kind = "link"
+text = "〜も、"
+share.column = 0.067
+share.tutorial = 0.286
+
+[[frame]]
+kind = "link"
+text = "これは、"
+share.readme = 0.116
+share.design = 0.227
+share.overview = 0.138
+share.column = 0.081
+share.tutorial = 0.286
+
+[[frame]]
+kind = "link"
+text = "では、"
+share.readme = 0.116
+share.column = 0.065
+share.tutorial = 0.286
+
+[[frame]]
+kind = "link"
+text = "〜されず、"
+share.column = 0.013
+share.tutorial = 0.250
+
+[[frame]]
+kind = "link"
+text = "〜されるため、"
+share.column = 0.029
+share.tutorial = 0.250
+
+[[frame]]
+kind = "link"
+text = "〜したい場合は、"
+share.overview = 0.077
+share.column = 0.029
+share.tutorial = 0.250
+
+[[frame]]
+kind = "link"
+text = "〜した場合は、"
+share.column = 0.022
+share.tutorial = 0.250
+
+[[frame]]
+kind = "link"
+text = "〜しないので、"
+share.column = 0.057
+share.tutorial = 0.250
+
+[[frame]]
+kind = "link"
+text = "〜しますので、"
+share.column = 0.040
+share.tutorial = 0.250
+
+[[frame]]
+kind = "link"
+text = "〜するのは、"
+share.column = 0.070
+share.tutorial = 0.250
+
+[[frame]]
+kind = "link"
+text = "〜する際には、"
+share.column = 0.012
+share.tutorial = 0.250
+
+[[frame]]
+kind = "link"
+text = "〜する際は、"
+share.column = 0.014
+share.tutorial = 0.250
+
+[[frame]]
+kind = "link"
+text = "〜な、"
+share.column = 0.026
+share.tutorial = 0.250
+
+[[frame]]
+kind = "link"
+text = "〜にすることで、"
+share.column = 0.013
+share.tutorial = 0.250
+
+[[frame]]
+kind = "link"
+text = "〜の場合は、"
+share.column = 0.030
+share.tutorial = 0.250
+
+[[frame]]
+kind = "link"
+text = "この場合、"
+share.column = 0.030
+share.tutorial = 0.250
+
+[[frame]]
+kind = "link"
+text = "は、"
+share.readme = 0.116
+share.column = 0.024
+share.tutorial = 0.250
+
+[[frame]]
+kind = "link"
+text = "一方、"
+share.column = 0.026
+share.tutorial = 0.250
+
+[[frame]]
+kind = "link"
+text = "〜がありますが、"
+share.column = 0.036
+share.tutorial = 0.214
+
+[[frame]]
+kind = "link"
+text = "〜があるため、"
+share.column = 0.013
+share.tutorial = 0.214
+
+[[frame]]
+kind = "link"
+text = "〜したい場合、"
+share.column = 0.013
+share.tutorial = 0.214
+
+[[frame]]
+kind = "link"
+text = "〜した後、"
+share.column = 0.017
+share.tutorial = 0.214
+
+[[frame]]
+kind = "link"
+text = "〜していないので、"
+share.column = 0.012
+share.tutorial = 0.214
+
+[[frame]]
+kind = "link"
+text = "〜しながら、"
+share.column = 0.022
+share.tutorial = 0.214
+
+[[frame]]
+kind = "link"
+text = "〜するときは、"
+share.column = 0.023
+share.tutorial = 0.214
+
+[[frame]]
+kind = "link"
+text = "〜するなど、"
+share.column = 0.010
+share.tutorial = 0.214
+
+[[frame]]
+kind = "link"
+text = "〜になり、"
+share.column = 0.057
+share.tutorial = 0.214
+
+[[frame]]
+kind = "link"
+text = "〜のため、"
+share.column = 0.024
+share.tutorial = 0.214
+
+[[frame]]
+kind = "link"
+text = "このとき、"
+share.column = 0.024
+share.tutorial = 0.214
+
+[[frame]]
+kind = "link"
+text = "さて、"
+share.column = 0.071
+share.tutorial = 0.214
+
+[[frame]]
+kind = "link"
+text = "すると、"
+share.column = 0.034
+share.tutorial = 0.214
+
+[[frame]]
+kind = "link"
+text = "〜にして、"
+share.column = 0.033
+share.tutorial = 0.179
+
+[[frame]]
+kind = "link"
+text = "〜かは、"
+share.column = 0.004
+share.tutorial = 0.179
+
+[[frame]]
+kind = "link"
+text = "〜があると、"
+share.column = 0.013
+share.tutorial = 0.179
+
+[[frame]]
+kind = "link"
+text = "〜があれば、"
+share.column = 0.030
+share.tutorial = 0.179
+
+[[frame]]
+kind = "link"
+text = "〜ができたので、"
+share.column = 0.003
+share.tutorial = 0.179
+
+[[frame]]
+kind = "link"
+text = "〜されないので、"
+share.column = 0.009
+share.tutorial = 0.179
+
+[[frame]]
+kind = "link"
+text = "〜されますが、"
+share.column = 0.041
+share.tutorial = 0.179
+
+[[frame]]
+kind = "link"
+text = "〜したとき、"
+share.column = 0.015
+share.tutorial = 0.179
+
+[[frame]]
+kind = "link"
+text = "〜したところで、"
+share.column = 0.013
+share.tutorial = 0.179
+
+[[frame]]
+kind = "link"
+text = "〜したので、"
+share.column = 0.056
+share.tutorial = 0.179
+
+[[frame]]
+kind = "link"
+text = "〜していないため、"
+share.column = 0.008
+share.tutorial = 0.179
+
+[[frame]]
+kind = "link"
+text = "〜していると、"
+share.column = 0.030
+share.tutorial = 0.179
+
+[[frame]]
+kind = "link"
+text = "〜している場合、"
+share.column = 0.017
+share.tutorial = 0.179
+
+[[frame]]
+kind = "link"
+text = "〜してくるので、"
+share.column = 0.012
+share.tutorial = 0.179
+
+[[frame]]
+kind = "link"
+text = "〜しないため、"
+share.readme = 0.116
+share.column = 0.019
+share.tutorial = 0.179
+
+[[frame]]
+kind = "link"
+text = "〜することは、"
+share.overview = 0.092
+share.column = 0.048
+share.tutorial = 0.179
+
+[[frame]]
+kind = "link"
+text = "〜するだけでなく、"
+share.column = 0.010
+share.tutorial = 0.179
+
+[[frame]]
+kind = "link"
+text = "〜するだけではなく、"
+share.column = 0.003
+share.tutorial = 0.179
+
+[[frame]]
+kind = "link"
+text = "〜するとき、"
+share.column = 0.017
+share.tutorial = 0.179
+
+[[frame]]
+kind = "link"
+text = "〜する前に、"
+share.column = 0.031
+share.tutorial = 0.179
+
+[[frame]]
+kind = "link"
+text = "〜する際に、"
+share.column = 0.013
+share.tutorial = 0.179
+
+[[frame]]
+kind = "link"
+text = "〜であっても、"
+share.column = 0.011
+share.tutorial = 0.179
+
+[[frame]]
+kind = "link"
+text = "〜であれば、"
+share.column = 0.065
+share.tutorial = 0.179
+
+[[frame]]
+kind = "link"
+text = "〜でき、"
+share.column = 0.028
+share.tutorial = 0.179
+
+[[frame]]
+kind = "link"
+text = "〜できるので、"
+share.column = 0.030
+share.tutorial = 0.179
+
+[[frame]]
+kind = "link"
+text = "〜なら、"
+share.column = 0.052
+share.tutorial = 0.179
+
+[[frame]]
+kind = "link"
+text = "〜にし、"
+share.column = 0.019
+share.tutorial = 0.179
+
+[[frame]]
+kind = "link"
+text = "〜にも、"
+share.column = 0.029
+share.tutorial = 0.179
+
+[[frame]]
+kind = "link"
+text = "〜のために、"
+share.column = 0.018
+share.tutorial = 0.179
+
+[[frame]]
+kind = "link"
+text = "〜をすると、"
+share.column = 0.016
+share.tutorial = 0.179
+
+[[frame]]
+kind = "link"
+text = "ここで、"
+share.column = 0.035
+share.tutorial = 0.179
+
+[[frame]]
+kind = "link"
+text = "ここでは、"
+share.column = 0.041
+share.tutorial = 0.179
+
+[[frame]]
+kind = "link"
+text = "この、"
+share.column = 0.003
+share.tutorial = 0.179
+
+[[frame]]
+kind = "link"
+text = "このため、"
+share.column = 0.010
+share.tutorial = 0.179
+
+[[frame]]
+kind = "link"
+text = "これで、"
+share.column = 0.031
+share.tutorial = 0.179
+
+[[frame]]
+kind = "link"
+text = "そこで、"
+share.column = 0.077
+share.tutorial = 0.179
+
+[[frame]]
+kind = "link"
+text = "で、"
+share.column = 0.026
+share.tutorial = 0.179
+
+[[frame]]
+kind = "link"
+text = "なので、"
+share.column = 0.078
+share.tutorial = 0.179
+
+[[frame]]
+kind = "link"
+text = "〜しましたが、"
+share.column = 0.083
+
+[[frame]]
+kind = "link"
+text = "〜しませんが、"
+share.column = 0.111
+
+[[frame]]
+kind = "link"
+text = "〜いので、"
+share.column = 0.082
+
+[[frame]]
+kind = "link"
+text = "ただ、"
+share.overview = 0.077
+share.column = 0.105
+
+[[frame]]
+kind = "sentence"
+text = "〜します。"
+share.readme = 0.791
+share.howto = 0.800
+share.design = 0.500
+share.overview = 0.415
+share.column = 0.664
+share.tutorial = 0.929
+
+[[frame]]
+kind = "sentence"
+text = "〜です。"
+share.readme = 0.721
+share.howto = 0.600
+share.design = 0.409
+share.overview = 0.385
+share.column = 0.649
+share.tutorial = 0.893
+
+[[frame]]
+kind = "sentence"
+text = "〜（体言止め）。"
+share.readme = 0.395
+share.howto = 0.280
+share.design = 0.500
+share.overview = 0.415
+share.column = 0.476
+share.tutorial = 0.786
+
+[[frame]]
+kind = "sentence"
+text = "〜しています。"
+share.readme = 0.628
+share.overview = 0.185
+share.column = 0.321
+share.tutorial = 0.500
+
+[[frame]]
+kind = "sentence"
+text = "〜してください。"
+share.readme = 0.535
+share.howto = 0.400
+share.design = 0.227
+share.overview = 0.231
+share.column = 0.175
+share.tutorial = 0.607
+
+[[frame]]
+kind = "sentence"
+text = "〜する。"
+share.readme = 0.279
+share.design = 0.545
+share.overview = 0.123
+share.column = 0.269
+share.tutorial = 0.607
+
+[[frame]]
+kind = "sentence"
+text = "〜は、〜です。"
+share.readme = 0.186
+share.design = 0.227
+share.overview = 0.169
+share.column = 0.130
+share.tutorial = 0.607
+
+[[frame]]
+kind = "sentence"
+text = "〜されます。"
+share.readme = 0.349
+share.howto = 0.440
+share.design = 0.227
+share.overview = 0.169
+share.column = 0.223
+share.tutorial = 0.571
+
+[[frame]]
+kind = "sentence"
+text = "〜しません。"
+share.readme = 0.256
+share.overview = 0.077
+share.column = 0.204
+share.tutorial = 0.571
+
+[[frame]]
+kind = "sentence"
+text = "〜し、〜します。"
+share.readme = 0.233
+share.howto = 0.320
+share.overview = 0.138
+share.column = 0.129
+share.tutorial = 0.464
+
+[[frame]]
+kind = "sentence"
+text = "〜は、〜します。"
+share.readme = 0.163
+share.howto = 0.240
+share.overview = 0.108
+share.column = 0.119
+share.tutorial = 0.464
+
+[[frame]]
+kind = "sentence"
+text = "〜されています。"
+share.readme = 0.326
+share.overview = 0.215
+share.column = 0.153
+share.tutorial = 0.429
+
+[[frame]]
+kind = "sentence"
+text = "〜があります。"
+share.readme = 0.140
+share.overview = 0.154
+share.column = 0.167
+share.tutorial = 0.393
+
+[[frame]]
+kind = "sentence"
+text = "〜して、〜します。"
+share.readme = 0.209
+share.howto = 0.280
+share.column = 0.105
+share.tutorial = 0.393
+
+[[frame]]
+kind = "sentence"
+text = "〜できます。"
+share.readme = 0.302
+share.design = 0.227
+share.overview = 0.185
+share.column = 0.175
+share.tutorial = 0.393
+
+[[frame]]
+kind = "sentence"
+text = "〜ください。"
+share.readme = 0.372
+share.overview = 0.077
+share.column = 0.111
+share.tutorial = 0.357
+
+[[frame]]
+kind = "sentence"
+text = "〜し、〜する。"
+share.design = 0.364
+share.column = 0.042
+share.tutorial = 0.286
+
+[[frame]]
+kind = "sentence"
+text = "〜していきます。"
+share.readme = 0.140
+share.column = 0.121
+share.tutorial = 0.357
+
+[[frame]]
+kind = "sentence"
+text = "〜に、〜します。"
+share.readme = 0.163
+share.howto = 0.280
+share.overview = 0.077
+share.column = 0.082
+share.tutorial = 0.357
+
+[[frame]]
+kind = "sentence"
+text = "〜になります。"
+share.readme = 0.209
+share.overview = 0.092
+share.column = 0.222
+share.tutorial = 0.357
+
+[[frame]]
+kind = "sentence"
+text = "〜される。"
+share.design = 0.318
+share.column = 0.081
+share.tutorial = 0.321
+
+[[frame]]
+kind = "sentence"
+text = "〜してみましょう。"
+share.readme = 0.116
+share.column = 0.122
+share.tutorial = 0.321
+
+[[frame]]
+kind = "sentence"
+text = "〜しない。"
+share.column = 0.086
+share.tutorial = 0.321
+
+[[frame]]
+kind = "sentence"
+text = "〜しました。"
+share.howto = 0.240
+share.column = 0.290
+share.tutorial = 0.321
+
+[[frame]]
+kind = "sentence"
+text = "〜することで、〜します。"
+share.column = 0.022
+share.tutorial = 0.321
+
+[[frame]]
+kind = "sentence"
+text = "〜は、〜する。"
+share.design = 0.227
+share.column = 0.026
+share.tutorial = 0.321
+
+[[frame]]
+kind = "sentence"
+text = "〜い。"
+share.column = 0.141
+share.tutorial = 0.286
+
+[[frame]]
+kind = "sentence"
+text = "〜されている。"
+share.column = 0.043
+share.tutorial = 0.286
+
+[[frame]]
+kind = "sentence"
+text = "〜し、〜です。"
+share.column = 0.045
+share.tutorial = 0.286
+
+[[frame]]
+kind = "sentence"
+text = "〜して、〜してください。"
+share.column = 0.009
+share.tutorial = 0.286
+
+[[frame]]
+kind = "sentence"
+text = "〜してみます。"
+share.column = 0.089
+share.tutorial = 0.286
+
+[[frame]]
+kind = "sentence"
+text = "〜しましょう。"
+share.readme = 0.140
+share.column = 0.162
+share.tutorial = 0.286
+
+[[frame]]
+kind = "sentence"
+text = "〜することができます。"
+share.readme = 0.256
+share.overview = 0.123
+share.column = 0.144
+share.tutorial = 0.286
+
+[[frame]]
+kind = "sentence"
+text = "〜する必要があります。"
+share.overview = 0.077
+share.column = 0.060
+share.tutorial = 0.286
+
+[[frame]]
+kind = "sentence"
+text = "〜で、〜します。"
+share.readme = 0.116
+share.howto = 0.240
+share.overview = 0.092
+share.column = 0.064
+share.tutorial = 0.286
+
+[[frame]]
+kind = "sentence"
+text = "〜で、〜です。"
+share.column = 0.055
+share.tutorial = 0.286
+
+[[frame]]
+kind = "sentence"
+text = "〜では、〜しています。"
+share.column = 0.032
+share.tutorial = 0.286
+
+[[frame]]
+kind = "sentence"
+text = "〜では、〜します。"
+share.readme = 0.116
+share.howto = 0.240
+share.column = 0.050
+share.tutorial = 0.286
+
+[[frame]]
+kind = "sentence"
+text = "〜にします。"
+share.column = 0.053
+share.tutorial = 0.286
+
+[[frame]]
+kind = "sentence"
+text = "〜は、〜しています。"
+share.column = 0.044
+share.tutorial = 0.286
+
+[[frame]]
+kind = "sentence"
+text = "〜して、〜する。"
+share.design = 0.227
+share.column = 0.030
+share.tutorial = 0.250
+
+[[frame]]
+kind = "sentence"
+text = "〜している。"
+share.column = 0.063
+share.tutorial = 0.250
+
+[[frame]]
+kind = "sentence"
+text = "〜してみてください。"
+share.column = 0.066
+share.tutorial = 0.250
+
+[[frame]]
+kind = "sentence"
+text = "〜しますが、〜します。"
+share.column = 0.033
+share.tutorial = 0.250
+
+[[frame]]
+kind = "sentence"
+text = "〜することで、〜することができます。"
+share.column = 0.023
+share.tutorial = 0.250
+
+[[frame]]
+kind = "sentence"
+text = "〜すると、〜になります。"
+share.column = 0.029
+share.tutorial = 0.250
+
+[[frame]]
+kind = "sentence"
+text = "〜である。"
+share.column = 0.044
+share.tutorial = 0.250
+
+[[frame]]
+kind = "sentence"
+text = "〜でした。"
+share.howto = 0.200
+share.column = 0.081
+share.tutorial = 0.250
+
+[[frame]]
+kind = "sentence"
+text = "〜となります。"
+share.readme = 0.116
+share.column = 0.046
+share.tutorial = 0.250
+
+[[frame]]
+kind = "sentence"
+text = "〜にしてください。"
+share.readme = 0.140
+share.column = 0.024
+share.tutorial = 0.250
+
+[[frame]]
+kind = "sentence"
+text = "〜には、〜します。"
+share.column = 0.024
+share.tutorial = 0.250
+
+[[frame]]
+kind = "sentence"
+text = "〜いでしょう。"
+share.column = 0.048
+share.tutorial = 0.214
+
+[[frame]]
+kind = "sentence"
+text = "〜いです。"
+share.column = 0.148
+share.tutorial = 0.214
+
+[[frame]]
+kind = "sentence"
+text = "〜されるので、〜します。"
+share.column = 0.005
+share.tutorial = 0.214
+
+[[frame]]
+kind = "sentence"
+text = "〜し、〜してください。"
+share.readme = 0.116
+share.column = 0.012
+share.tutorial = 0.214
+
+[[frame]]
+kind = "sentence"
+text = "〜していきましょう。"
+share.column = 0.045
+share.tutorial = 0.214
+
+[[frame]]
+kind = "sentence"
+text = "〜しては、〜してください。"
+share.column = 0.003
+share.tutorial = 0.214
+
+[[frame]]
+kind = "sentence"
+text = "〜すること。"
+share.column = 0.023
+share.tutorial = 0.214
+
+[[frame]]
+kind = "sentence"
+text = "〜するため、〜します。"
+share.column = 0.010
+share.tutorial = 0.214
+
+[[frame]]
+kind = "sentence"
+text = "〜する場合は、〜します。"
+share.column = 0.010
+share.tutorial = 0.214
+
+[[frame]]
+kind = "sentence"
+text = "〜できる。"
+share.column = 0.059
+share.tutorial = 0.214
+
+[[frame]]
+kind = "sentence"
+text = "〜ですが、〜します。"
+share.column = 0.050
+share.tutorial = 0.214
+
+[[frame]]
+kind = "sentence"
+text = "〜ですね。"
+share.column = 0.122
+share.tutorial = 0.214
+
+[[frame]]
+kind = "sentence"
+text = "〜とは、〜です。"
+share.column = 0.020
+share.tutorial = 0.214
+
+[[frame]]
+kind = "sentence"
+text = "〜にする。"
+share.column = 0.021
+share.tutorial = 0.214
+
+[[frame]]
+kind = "sentence"
+text = "〜になっています。"
+share.readme = 0.116
+share.column = 0.060
+share.tutorial = 0.214
+
+[[frame]]
+kind = "sentence"
+text = "〜あります。"
+share.column = 0.050
+share.tutorial = 0.179
+
+[[frame]]
+kind = "sentence"
+text = "〜ありません。"
+share.column = 0.032
+share.tutorial = 0.179
+
+[[frame]]
+kind = "sentence"
+text = "〜がある。"
+share.column = 0.045
+share.tutorial = 0.179
+
+[[frame]]
+kind = "sentence"
+text = "〜され、〜されます。"
+share.column = 0.016
+share.tutorial = 0.179
+
+[[frame]]
+kind = "sentence"
+text = "〜されました。"
+share.column = 0.041
+share.tutorial = 0.179
+
+[[frame]]
+kind = "sentence"
+text = "〜し、〜されます。"
+share.column = 0.019
+share.tutorial = 0.179
+
+[[frame]]
+kind = "sentence"
+text = "〜し、〜している。"
+share.column = 0.007
+share.tutorial = 0.179
+
+[[frame]]
+kind = "sentence"
+text = "〜し、〜することができます。"
+share.column = 0.013
+share.tutorial = 0.179
+
+[[frame]]
+kind = "sentence"
+text = "〜して、〜しましょう。"
+share.column = 0.015
+share.tutorial = 0.179
+
+[[frame]]
+kind = "sentence"
+text = "〜して、〜することができます。"
+share.column = 0.015
+share.tutorial = 0.179
+
+[[frame]]
+kind = "sentence"
+text = "〜して、〜です。"
+share.overview = 0.092
+share.column = 0.054
+share.tutorial = 0.179
+
+[[frame]]
+kind = "sentence"
+text = "〜してみよう。"
+share.column = 0.013
+share.tutorial = 0.179
+
+[[frame]]
+kind = "sentence"
+text = "〜してみる。"
+share.column = 0.022
+share.tutorial = 0.179
+
+[[frame]]
+kind = "sentence"
+text = "〜することができる。"
+share.overview = 0.077
+share.column = 0.032
+share.tutorial = 0.179
+
+[[frame]]
+kind = "sentence"
+text = "〜することで、〜されます。"
+share.column = 0.006
+share.tutorial = 0.179
+
+[[frame]]
+kind = "sentence"
+text = "〜することで、〜できます。"
+share.column = 0.012
+share.tutorial = 0.179
+
+[[frame]]
+kind = "sentence"
+text = "〜すると、〜されます。"
+share.column = 0.046
+share.tutorial = 0.179
+
+[[frame]]
+kind = "sentence"
+text = "〜するものです。"
+share.column = 0.023
+share.tutorial = 0.179
+
+[[frame]]
+kind = "sentence"
+text = "〜で、〜されます。"
+share.column = 0.013
+share.tutorial = 0.179
+
+[[frame]]
+kind = "sentence"
+text = "〜では、〜する。"
+share.column = 0.009
+share.tutorial = 0.179
+
+[[frame]]
+kind = "sentence"
+text = "〜に、〜があります。"
+share.column = 0.010
+share.tutorial = 0.179
+
+[[frame]]
+kind = "sentence"
+text = "〜に、〜されます。"
+share.column = 0.013
+share.tutorial = 0.179
+
+[[frame]]
+kind = "sentence"
+text = "〜にしています。"
+share.column = 0.020
+share.tutorial = 0.179
+
+[[frame]]
+kind = "sentence"
+text = "〜になる。"
+share.column = 0.053
+share.tutorial = 0.179
+
+[[frame]]
+kind = "sentence"
+text = "〜は、〜されています。"
+share.column = 0.017
+share.tutorial = 0.179
+
+[[frame]]
+kind = "sentence"
+text = "〜は、〜されます。"
+share.readme = 0.140
+share.column = 0.028
+share.tutorial = 0.179
+
+[[frame]]
+kind = "sentence"
+text = "〜は、〜するものです。"
+share.column = 0.005
+share.tutorial = 0.179
+
+[[frame]]
+kind = "sentence"
+text = "〜はありません。"
+share.column = 0.030
+share.tutorial = 0.179
+
+[[frame]]
+kind = "sentence"
+text = "そして、〜します。"
+share.column = 0.023
+share.tutorial = 0.179
+
+[[frame]]
+kind = "sentence"
+text = "そのため、〜します。"
+share.column = 0.013
+share.tutorial = 0.179
+
+[[frame]]
+kind = "sentence"
+text = "また、〜してください。"
+share.column = 0.003
+share.tutorial = 0.179
+
+[[frame]]
+kind = "sentence"
+text = "〜していません。"
+share.readme = 0.116
+share.column = 0.017
+
+[[frame]]
+kind = "sentence"
+text = "〜することもできます。"
+share.readme = 0.116
+share.column = 0.033
+
+[[frame]]
+kind = "sentence"
+text = "〜する場合は、〜してください。"
+share.readme = 0.140
+
+[[frame]]
+kind = "sentence"
+text = "〜は、〜になります。"
+share.readme = 0.116
+share.column = 0.017

@@ -3295,3 +3295,57 @@ The ADRs were not confirmed. The practice of writing decision records spread at 
 ### Consequences
 
 No threshold or rule changes. In the list of English set phrases (`corpus/phrases/en.toml`), the entries for `readme` and `design` came from corpora whose time was not confirmed. They are rebuilt in the collection of sentence frames.
+
+## D-85 The list of set phrases becomes writing samples that carry a function, an example, and an effect
+
+### Context
+
+D-82 printed sentence endings and sentence openings from `brief`. The user reviewed them and found that they could not be used in that form. A string such as `を実行してください` ("run ...") shows what a document says and does not show how a sentence is built. The user asked for writing samples to draw on when drafting a sentence and when revising one. Each sample is to state what the wording does and what effect it is expected to have. Common set phrases are in scope as well.
+
+### Decision
+
+`brief` prints writing samples in place of the list of endings and openings. A sample has the fields below.
+
+| Field | Content | Source |
+|---|---|---|
+| Function | The role the sentence plays | An explanation written by the authors |
+| Sentence pattern or set phrase | A skeleton in which `〜` (`…` in English) replaces the specific words | The measured lists |
+| Example | A sentence that uses the pattern | A sentence written for the sample |
+| Effect | What the wording gives the reader | An explanation written by the authors |
+
+A pattern or a phrase is used only when it is in a measured list. The measured lists are of two kinds.
+
+- Sentence patterns (`corpus/frames/`) split a sentence into clauses and keep only the function words that end each clause. `research/phrases/frames_ja.py` extracts the Japanese ones and `research/phrases/frames_en.py` the English ones.
+- Set phrases (`corpus/phrases/`) are the strings at the end and at the start of a sentence. The scripts of D-82 extract them.
+
+Both lists no longer keep only the items that mark one document type. They record the share of owners for each document type.
+
+Measurement decides which document types a sample is shown for. A sample can be shown for a document type only when its patterns and phrases were measured in the corpus of that type. Patterns and phrases used in four or more of the measured corpora are shown for every document type. No sample is shown for `notice`.
+
+`brief` shows up to 12 samples, and `--detail detailed` shows all of them.
+
+### Rationale
+
+Counting only whole-sentence patterns left too few owners in the corpora with few authors, because a pattern splits into as many variants as there are combinations of clauses. The clauses that do not end a sentence (the links) and the last clause (the ending) are therefore counted separately. The table gives Japanese examples. Each value is the share of owners who use the pattern.
+
+| Pattern | README | How-to | Design | Overview | Column | Teaching material |
+|---|---|---|---|---|---|---|
+| `〜すると、` (when ...) | 46% | 24% | 41% | 20% | 36% | 68% |
+| `〜することで、` (by doing ...) | 23% | none | 36% | 9% | 21% | 68% |
+| `〜するため、` (because ...) | 21% | none | 23% | 9% | 8% | 46% |
+| `〜する場合は、` (if ...) | 16% | none | none | none | 6% | 46% |
+| `〜するには、` (to ...) | 19% | none | none | none | 7% | 36% |
+
+"none" means that fewer than five owners used the pattern. The numbers of owners are 43 for READMEs, 25 for how-to guides, 22 for design documents, 65 for overviews, 2,302 for columns, and 28 for teaching material.
+
+D-82 kept only the phrases used at least 1.5 times as often as in the other document types. That condition removes a phrase such as `を参照してください` ("see ..."), which every document type uses. A widely used phrase serves better as a writing sample. The condition was therefore dropped.
+
+The English lists were extracted again from corpora limited to content before 2022-11-30, following D-84. The period of the ADRs could not be confirmed, so English has no sample specific to `decision`. Japanese has none for `decision` either, because it has no corpus. Both are shown the common samples.
+
+### Consequences
+
+The section "Phrases common in this document type" of `brief --doctype <type>` becomes "Sentence patterns to draw on". The format of `crates/suikou-core/data/phrases.toml` changes.
+
+The function and the effect are not results of measurement. Measurement confirms that people use a pattern, and it does not confirm the effect the pattern has on a reader. The tests confirm that every bundled pattern and phrase is in a measured list and that the example of a set phrase contains that phrase.
+
+The extraction of patterns has limits. The Japanese extraction stands every verb in with `する`, and does not tell apart words whose forms coincide, such as the potential and the passive. The English extraction uses no morphological analysis and takes the skeleton from word lists, so an imperative is recognized only for the verbs on the list.

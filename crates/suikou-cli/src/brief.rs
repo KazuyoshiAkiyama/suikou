@@ -29,7 +29,7 @@ pub struct Options {
 
 /// `--detail` の水準。
 ///
-/// 短い指示には出力を縮める働きがあるため、既定は balanced とする。
+/// 短い指示には出力を縮める役割があるため、既定は balanced とする。
 /// concise はさらに切り詰め、detailed は規則ごとに根拠まで書く。
 /// どの水準でも M6 の禁止語一覧だけは省略しない。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -78,8 +78,13 @@ pub fn run(opts: Options) -> Result<String> {
         out.push_str(&render_structure(dt, lang));
         out.push('\n');
         let name = opts.doctype.as_deref().unwrap_or_default();
-        if let Some(p) = suikou_core::phrases::for_doctype(lang, name) {
-            out.push_str(&render_phrases(p, lang));
+        let samples = suikou_core::phrases::for_doctype(lang, name);
+        if !samples.is_empty() {
+            let limit = match detail {
+                Detail::Detailed => usize::MAX,
+                _ => MAX_SAMPLES,
+            };
+            out.push_str(&render_samples(&samples, lang, limit));
             out.push('\n');
         }
     }
@@ -87,62 +92,46 @@ pub fn run(opts: Options) -> Result<String> {
     Ok(out)
 }
 
-/// そのドキュメントタイプで人間が実際に使う表現。
+/// 1つのドキュメントタイプに示す書き方の例の上限。出力のトークン量を抑える。
+/// `--detail detailed` では上限を設けず、すべての例を示す。
+const MAX_SAMPLES: usize = 12;
+
+/// 書き方の例。人間の文書でよく使われる文の型と慣用の表現に、役割と例文と効果を添えて示す。
 ///
-/// 禁止の一覧は避ける形を示すが、書く形は示さない。表現は例であり、使うことを求めない。
-/// 表現の出所と選ぶ基準は `suikou_core::phrases` にある。
-fn render_phrases(p: &suikou_core::phrases::Phrases, lang: Lang) -> String {
+/// 禁止の一覧は避ける形を示すが、書く形は示さない。例は使うことを求めるものではない。
+/// 型と表現の出所と、選ぶ基準は `suikou_core::phrases` にある。
+fn render_samples(samples: &[&suikou_core::phrases::Sample], lang: Lang, limit: usize) -> String {
     let mut out = String::new();
-    match lang {
-        Lang::Ja => {
-            out.push_str(
-                "# このドキュメントタイプでよく使われる表現\n\n\
-                 人間が書いたこのドキュメントタイプの文書に、ほかのドキュメントタイプより多く現れる表現である。\
-                 書く形の例として示す。当てはまる箇所でだけ使い、文体（です・ます、である）は文書に合わせる。\n\n",
-            );
-            if !p.endings.is_empty() {
-                let list: Vec<String> = p.endings.iter().map(|e| format!("〜{e}")).collect();
-                out.push_str(&format!("- 文末: {}\n", list.join("、")));
-            }
-            if !p.openings.is_empty() {
-                let list: Vec<String> = p.openings.iter().map(|o| format!("{o}〜")).collect();
-                out.push_str(&format!("- 文頭: {}\n", list.join(" ")));
-            }
-        }
-        Lang::En => {
-            out.push_str(
-                "# Phrases common in this document type\n\n\
-                 These sentence openings appear more often in documents of this type written by \
-                 people than in other types. They are examples of the form to write. Use one only \
-                 where it fits.\n\n",
-            );
-            let list: Vec<String> = p
-                .openings
-                .iter()
-                .map(|o| format!("{} …", sentence_case(o)))
-                .collect();
-            out.push_str(&format!("- {}\n", list.join(" / ")));
-        }
+    let (heading, intro, example, effect) = match lang {
+        Lang::Ja => (
+            "# 書き方の例",
+            "人間が書いた技術文書でよく使われる文の型と表現である。`〜` に具体的な語句が入る。\
+             文を書くときと手直しするときに、その文に持たせたい役割から選ぶ。\
+             当てはまる箇所でだけ使い、文体（です・ます、である）は文書に合わせる。",
+            "例",
+            "効果",
+        ),
+        Lang::En => (
+            "# Sentence patterns to draw on",
+            "These sentence patterns and set phrases are common in technical documents written by \
+             people. `…` stands for the specific words. When writing or revising a sentence, pick \
+             by what the sentence has to do. Use one only where it fits.",
+            "Example",
+            "Effect",
+        ),
+    };
+    out.push_str(&format!("{heading}\n\n{intro}\n\n"));
+    for s in samples.iter().take(limit) {
+        let text = match lang {
+            Lang::Ja => format!("「{}」", s.text),
+            Lang::En => format!("\"{}\"", s.text),
+        };
+        out.push_str(&format!(
+            "- {}: {text}\n  {example}: {}\n  {effect}: {}\n",
+            s.function, s.example, s.effect
+        ));
     }
     out
-}
-
-/// 一覧は小文字で持つ。文頭の形にして示す。
-fn sentence_case(phrase: &str) -> String {
-    let fixed: Vec<String> = phrase
-        .split(' ')
-        .map(|w| match w {
-            "i" => "I".to_string(),
-            "i'm" => "I'm".to_string(),
-            other => other.to_string(),
-        })
-        .collect();
-    let joined = fixed.join(" ");
-    let mut chars = joined.chars();
-    match chars.next() {
-        Some(first) => first.to_uppercase().collect::<String>() + chars.as_str(),
-        None => joined,
-    }
 }
 
 fn lookup_doctype(name: &str) -> Result<&'static DocType> {
@@ -913,32 +902,44 @@ mod tests {
         );
     }
 
-    // 禁止だけでなく、そのドキュメントタイプで人間が実際に使う表現を示す。
+    // 禁止だけでなく、書く形を、役割と例文と効果を添えて示す。
     #[test]
-    fn the_brief_lists_the_phrases_of_the_doctype() {
+    fn the_brief_shows_writing_samples_for_the_doctype() {
         let opts = |lang: &str, dt: Option<&str>| Options {
             profile: "oss".to_string(),
             lang: lang.to_string(),
             detail: "balanced".to_string(),
             doctype: dt.map(str::to_string),
         };
-        let ja = run(opts("ja", Some("howto"))).unwrap();
+        let ja = run(opts("ja", Some("readme"))).unwrap();
+        assert!(ja.contains("# 書き方の例"), "{ja}");
         assert!(
-            ja.contains("# このドキュメントタイプでよく使われる表現"),
+            ja.contains("- 当てはまる読者だけに向けて指示する: 「〜する場合は、〜してください。」"),
             "{ja}"
         );
-        assert!(ja.contains("〜を選択します"), "{ja}");
-        let en = run(opts("en", Some("decision"))).unwrap();
+        assert!(ja.contains("  例: プロキシを経由する場合は、"), "{ja}");
+        assert!(ja.contains("  効果: 条件が文頭にあるため、"), "{ja}");
+        // そのドキュメントタイプに固有の例を、共通の例より先に示す。
+        let own = ja.find("〜する場合は、〜してください。").unwrap();
+        let common = ja.find("「そのため、〜」").unwrap();
+        assert!(own < common, "{ja}");
+        let en = run(opts("en", Some("design"))).unwrap();
+        assert!(en.contains("# Sentence patterns to draw on"), "{en}");
+        assert!(en.contains("\"We could …\""), "{en}");
+        assert!(en.contains("  Example: We could store"), "{en}");
+        // 出力の量を抑えるため、例の数に上限がある。
+        assert_eq!(ja.matches("\n  例: ").count(), MAX_SAMPLES, "{ja}");
+        let mut detailed = opts("ja", Some("readme"));
+        detailed.detail = "detailed".to_string();
         assert!(
-            en.contains("# Phrases common in this document type"),
-            "{en}"
+            run(detailed).unwrap().matches("\n  例: ").count() > MAX_SAMPLES,
+            "詳細な出力は、すべての例を示す"
         );
-        assert!(en.contains("We will …"), "{en}");
-        // 表現を持たないドキュメントタイプと、ドキュメントタイプの指定が無い場合は出さない。
+        // 例を示さないドキュメントタイプと、ドキュメントタイプの指定が無い場合は出さない。
         assert!(!run(opts("ja", Some("notice")))
             .unwrap()
-            .contains("よく使われる表現"));
-        assert!(!run(opts("ja", None)).unwrap().contains("よく使われる表現"));
+            .contains("書き方の例"));
+        assert!(!run(opts("ja", None)).unwrap().contains("書き方の例"));
     }
 
     #[test]

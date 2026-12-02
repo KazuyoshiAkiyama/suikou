@@ -1,34 +1,48 @@
-//! ドキュメントタイプごとの、人間の文書でよく使われる表現。
+//! 書き方の例。人間の文書でよく使われる文の型と慣用の表現に、役割と例文と効果を添えたものである。
 //!
-//! `suikou brief` が、禁止の一覧と並べて「書くべき形」の例として示す。
-//! 表現は `corpus/phrases/` の一覧から選んだものである。一覧は、2022-11-30 より前の人間の文書から
-//! `research/phrases/extract_ja.py` と `research/phrases/extract_en.py` が取り出す。
-//! 選ぶ基準は `data/phrases.toml` の先頭に書いてある。経緯は D-82 にある。
+//! `suikou brief` が、禁止の一覧と並べて「書くべき形」の例として示す。一から文を書くときと、
+//! 書いた文を手直しするときに使う。
+//!
+//! 型と表現は、2022-11-30 より前の人間の文書から計測した一覧に載っているものだけを使う。
+//! 文の型は `corpus/frames/`、慣用の表現は `corpus/phrases/` にある。役割と例文と効果は、
+//! 計測ではなく著者が書いた説明である。選ぶ基準は `data/phrases.toml` の先頭に、経緯は D-85 にある。
 
-use std::collections::HashMap;
 use std::sync::OnceLock;
 
 use serde::Deserialize;
 
 use crate::lang::Lang;
 
-/// 1つのドキュメントタイプの表現。
-#[derive(Debug, Clone, Default, Deserialize)]
-pub struct Phrases {
-    /// 文末の表現。日本語だけが持つ。
-    #[serde(default)]
-    pub endings: Vec<String>,
-    /// 文頭の表現。
-    #[serde(default)]
-    pub openings: Vec<String>,
+/// どのドキュメントタイプにも示す例が `doctypes` に持つ名前。
+pub const COMMON: &str = "common";
+
+/// 1つの書き方の例。
+#[derive(Debug, Clone, Deserialize)]
+pub struct Sample {
+    /// その文が果たす役割。
+    pub function: String,
+    /// 文の型か、慣用の表現。具体的な語句は `〜`（英語は `…`）で表す。
+    pub text: String,
+    /// 型を使った例文。コーパスの文ではなく、この例のために書いた文である。
+    pub example: String,
+    /// その書き方が読者にもたらす効果。
+    pub effect: String,
+    /// 示すドキュメントタイプ。`common` は、どのドキュメントタイプにも示す。
+    pub doctypes: Vec<String>,
+    /// 根拠となる計測の項目。`種別:文字列` の形で、種別は `corpus/frames/` の
+    /// `sentence`、`link`、`end` か、`corpus/phrases/` の `tail`、`head` である。
+    pub measured: Vec<String>,
 }
 
 #[derive(Debug, Deserialize)]
 struct Raw {
+    /// 例を示さないドキュメントタイプ。
     #[serde(default)]
-    ja: HashMap<String, Phrases>,
+    skip: Vec<String>,
     #[serde(default)]
-    en: HashMap<String, Phrases>,
+    ja: Vec<Sample>,
+    #[serde(default)]
+    en: Vec<Sample>,
 }
 
 fn table() -> &'static Raw {
@@ -39,78 +53,141 @@ fn table() -> &'static Raw {
     })
 }
 
-/// そのドキュメントタイプの表現。持たないドキュメントタイプでは `None` を返す。
-pub fn for_doctype(lang: Lang, doctype: &str) -> Option<&'static Phrases> {
+/// そのドキュメントタイプに示す例。そのドキュメントタイプに固有の例を先に、共通の例を後に返す。
+pub fn for_doctype(lang: Lang, doctype: &str) -> Vec<&'static Sample> {
     let t = table();
-    match lang {
-        Lang::Ja => t.ja.get(doctype),
-        Lang::En => t.en.get(doctype),
+    if t.skip.iter().any(|s| s == doctype) {
+        return Vec::new();
     }
+    let all = match lang {
+        Lang::Ja => &t.ja,
+        Lang::En => &t.en,
+    };
+    let has = |s: &Sample, name: &str| s.doctypes.iter().any(|d| d == name);
+    let own = all.iter().filter(|s| has(s, doctype));
+    let common = all.iter().filter(|s| !has(s, doctype) && has(s, COMMON));
+    own.chain(common).collect()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::collections::HashMap;
 
-    /// 計測した一覧の、そのドキュメントタイプと種別の表現。
-    fn measured(file: &str, doctype: &str, kind: &str) -> Vec<String> {
-        let path = format!("{}/../../corpus/phrases/{file}", env!("CARGO_MANIFEST_DIR"));
-        let src = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e}"));
-        let mut out = Vec::new();
-        for block in src.split("[[phrase]]").skip(1) {
-            let field = |name: &str| {
-                block
+    /// 共通の例は、計測したコーパスのうち、これ以上の数で使われている型に限る。
+    const COMMON_MIN: usize = 4;
+
+    /// 計測した一覧。`種別:文字列` から、その項目が計測されたドキュメントタイプの名前を引く。
+    fn measured(lang: &str) -> HashMap<String, Vec<String>> {
+        let mut out = HashMap::new();
+        for (dir, mark) in [("frames", "[[frame]]"), ("phrases", "[[phrase]]")] {
+            let path = format!(
+                "{}/../../corpus/{dir}/{lang}.toml",
+                env!("CARGO_MANIFEST_DIR")
+            );
+            let src = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e}"));
+            for block in src.split(mark).skip(1) {
+                let field = |name: &str| {
+                    block
+                        .lines()
+                        .find_map(|l| l.strip_prefix(&format!("{name} = \"")))
+                        .map(|v| v.trim_end_matches('"').to_string())
+                        .unwrap_or_default()
+                };
+                let types: Vec<String> = block
                     .lines()
-                    .find_map(|l| l.strip_prefix(&format!("{name} = \"")))
-                    .map(|v| v.trim_end_matches('"').to_string())
-                    .unwrap_or_default()
-            };
-            if field("doctype") == doctype && field("kind") == kind {
-                out.push(field("text"));
+                    .filter_map(|l| l.strip_prefix("share."))
+                    .filter_map(|l| l.split(' ').next())
+                    .map(str::to_string)
+                    .collect();
+                out.insert(format!("{}:{}", field("kind"), field("text")), types);
             }
         }
         out
     }
 
-    // 直感で表現を足さない。同梱する表現は、すべて計測した一覧に載っている。
+    // 直感で型を足さない。同梱する例の型と表現は、すべて計測した一覧に載っており、
+    // 示すドキュメントタイプのコーパスで使われている。
     #[test]
-    fn every_bundled_phrase_comes_from_the_measured_list() {
+    fn every_bundled_sample_rests_on_a_measured_item() {
         let t = table();
-        for (doctype, p) in &t.ja {
-            let tails = measured("ja.toml", doctype, "tail");
-            let heads = measured("ja.toml", doctype, "head");
-            for e in &p.endings {
+        for (lang, samples) in [("ja", &t.ja), ("en", &t.en)] {
+            let list = measured(lang);
+            for s in samples {
                 assert!(
-                    tails.contains(e),
-                    "ja/{doctype}: 文末の表現 {e} が一覧に無い"
+                    !s.measured.is_empty(),
+                    "{lang}/{}: 計測の項目が無い",
+                    s.text
                 );
-            }
-            for o in &p.openings {
                 assert!(
-                    heads.contains(o),
-                    "ja/{doctype}: 文頭の表現 {o} が一覧に無い"
+                    !s.doctypes.is_empty(),
+                    "{lang}/{}: ドキュメントタイプが無い",
+                    s.text
                 );
+                for key in &s.measured {
+                    let types = list
+                        .get(key)
+                        .unwrap_or_else(|| panic!("{lang}/{}: {key} が計測した一覧に無い", s.text));
+                    for d in &s.doctypes {
+                        if d == COMMON {
+                            assert!(
+                                types.len() >= COMMON_MIN,
+                                "{lang}/{}: {key} は {} 個のコーパスでしか計測されていない",
+                                s.text,
+                                types.len()
+                            );
+                        } else {
+                            assert!(
+                                types.contains(d),
+                                "{lang}/{}: {key} は {d} のコーパスで計測されていない",
+                                s.text
+                            );
+                        }
+                    }
+                }
             }
         }
-        for (doctype, p) in &t.en {
-            let heads = measured("en.toml", doctype, "head");
-            assert!(
-                p.endings.is_empty(),
-                "en/{doctype}: 英語は文末の表現を持たない"
-            );
-            for o in &p.openings {
-                assert!(
-                    heads.contains(o),
-                    "en/{doctype}: 文頭の表現 {o} が一覧に無い"
-                );
+    }
+
+    // 慣用の表現は、例文がその表現を実際に使っている。
+    #[test]
+    fn an_example_uses_the_idiom_it_illustrates() {
+        let t = table();
+        for (lang, samples) in [("ja", &t.ja), ("en", &t.en)] {
+            for s in samples {
+                for key in &s.measured {
+                    let Some((kind, text)) = key.split_once(':') else {
+                        panic!("{lang}/{}: {key} の形が違う", s.text);
+                    };
+                    if kind == "tail" || kind == "head" {
+                        assert!(
+                            s.example.to_lowercase().contains(&text.to_lowercase()),
+                            "{lang}/{}: 例文が {text} を使っていない",
+                            s.text
+                        );
+                    }
+                }
             }
         }
     }
 
     #[test]
-    fn a_doctype_without_phrases_returns_nothing() {
-        assert!(for_doctype(Lang::Ja, "notice").is_none());
-        assert!(for_doctype(Lang::Ja, "howto").is_some());
-        assert!(for_doctype(Lang::En, "decision").is_some());
+    fn the_samples_of_a_doctype_come_before_the_common_ones() {
+        let list = for_doctype(Lang::Ja, "readme");
+        let first_common = list
+            .iter()
+            .position(|s| !s.doctypes.iter().any(|d| d == "readme"))
+            .expect("共通の例がある");
+        assert!(first_common > 0, "README に固有の例がある");
+        assert!(list[first_common..]
+            .iter()
+            .all(|s| !s.doctypes.iter().any(|d| d == "readme")));
+    }
+
+    #[test]
+    fn a_skipped_doctype_has_no_samples() {
+        assert!(for_doctype(Lang::Ja, "notice").is_empty());
+        assert!(!for_doctype(Lang::Ja, "decision").is_empty());
+        assert!(!for_doctype(Lang::En, "howto").is_empty());
     }
 }

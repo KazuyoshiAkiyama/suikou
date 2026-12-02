@@ -18,8 +18,8 @@
    所有者の数と文の種類の数の小さい方を使う。
 4. ドキュメントタイプごとに、所有者の SHARE_MIN 以上かつ OWNERS_MIN 人以上が使う候補を残す。
 5. 1語伸ばしても所有者の数がほとんど減らない候補は、長い候補の一部として除外する。
-6. 特徴の強さ（lift）は、そのドキュメントタイプでの所有者の割合を、ほかのドキュメントタイプ
-   全体での割合で割った値で表す。LIFT_MIN 以上の候補を、lift の大きい順に出力する。
+6. いずれかのドキュメントタイプで条件を満たした候補を、ドキュメントタイプごとの所有者の割合と
+   ともに出力する。ドキュメントタイプに特徴的な候補だけを選ぶことはしない。
 
 個別の文書の文を写すことを避けるため、候補は HEAD_MAX 語までとし、
 複数の所有者に共通する表現だけを出力する。
@@ -36,9 +36,7 @@ import sys
 HEAD_MAX = 4
 SHARE_MIN = 0.05
 OWNERS_MIN = 5
-LIFT_MIN = 1.5
 ABSORB = 0.85
-TOP = 30
 FENCE = re.compile(r"^\s{0,3}(```|~~~)")
 SKIP_LINE = re.compile(r"^\s*(#|\||>|!\[|<|:::|---|\[\^)")
 LIST = re.compile(r"^\s*([-*+]|\d+[.)])\s+")
@@ -158,29 +156,36 @@ def main(argv):
     for arg in argv[1:]:
         label, _, dirs = arg.partition("=")
         groups[label] = collect(dirs.split(","))
-    lines = ["# research/phrases/extract_en.py が出力した。手で編集しない。",
-             "# share は、そのドキュメントタイプの所有者のうち、この表現を使う所有者の割合である。",
-             "# lift は share を、ほかのドキュメントタイプ全体での割合で割った値である。",
-             "# owners は、この表現を使う所有者の数である。", ""]
-    for label, (owners_all, users, longer) in groups.items():
+        print(f"{label}: 所有者 {len(groups[label][0])}", file=sys.stderr)
+
+    def count(label, key):
+        owners_all, users, longer = groups[label]
+        n = len(users.get(key, ()))
+        if max((len(users[t]) for t in longer.get(key, ())), default=0) >= n * ABSORB:
+            return 0
+        return n
+
+    keys = set()
+    for label, (owners_all, users, _) in groups.items():
         total = len(owners_all)
-        rest_total = sum(len(o) for other, (o, _, _) in groups.items() if other != label)
-        kept = []
-        for text, who in users.items():
-            n = len(who)
-            if n < OWNERS_MIN or n / total < SHARE_MIN:
-                continue
-            if max((len(users[t]) for t in longer.get(text, ())), default=0) >= n * ABSORB:
-                continue
-            rest = sum(len(u.get(text, ())) for other, (_, u, _) in groups.items() if other != label)
-            lift = (n / total) / max(rest / max(rest_total, 1), 0.5 / max(rest_total, 1))
-            if lift >= LIFT_MIN:
-                kept.append((text, n / total, lift, n))
-        for text, share, lift, n in sorted(kept, key=lambda k: (-k[2], -k[1]))[:TOP]:
-            lines += ["[[phrase]]", f'doctype = "{label}"', 'kind = "head"', f'text = "{text}"',
-                      f"share = {share:.3f}", f"lift = {lift:.2f}", f"owners = {n}", ""]
-        print(f"{label}: 所有者 {total}、候補 {len(kept)} 件", file=sys.stderr)
+        keys |= {k for k in users if count(label, k) >= OWNERS_MIN and count(label, k) / total >= SHARE_MIN}
+
+    def best(key):
+        return max(len(g[1].get(key, ())) / len(g[0]) for g in groups.values())
+
+    lines = ["# research/phrases/extract_en.py が出力した。手で編集しない。",
+             "# 表現は、文頭の単語の並びである。",
+             "# share.<タイプ> は、そのドキュメントタイプの所有者のうち、この表現を使う所有者の割合である。",
+             "# 所有者の数: " + "、".join(f"{label} {len(g[0])}" for label, g in groups.items()), ""]
+    for key in sorted(keys, key=lambda k: (-best(k), k)):
+        lines += ["[[phrase]]", 'kind = "head"', f'text = "{key}"']
+        for label, (owners_all, users, _) in groups.items():
+            n = len(users.get(key, ()))
+            if n >= OWNERS_MIN:
+                lines.append(f"share.{label} = {n / len(owners_all):.3f}")
+        lines.append("")
     out_path.write_text("\n".join(lines), encoding="utf-8")
+    print(f"表現 {len(keys)} 件", file=sys.stderr)
 
 
 if __name__ == "__main__":

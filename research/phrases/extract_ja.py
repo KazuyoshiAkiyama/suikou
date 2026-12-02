@@ -18,8 +18,9 @@
    文書の数ではなく所有者の数で数えるのは、同じ著者の口癖と、複製された文書を1と数えるためである。
 4. ドキュメントタイプごとに、所有者の SHARE_MIN 以上かつ OWNERS_MIN 人以上が使う候補を残す。
 5. 形態素を1個前へ伸ばしても所有者の数がほとんど減らない候補は、長い候補の一部として除外する。
-6. 特徴の強さ（lift）は、そのドキュメントタイプでの所有者の割合を、ほかのドキュメントタイプ
-   全体での割合で割った値で表す。LIFT_MIN 以上の候補を、lift の大きい順に出力する。
+6. いずれかのドキュメントタイプで条件を満たした候補を、ドキュメントタイプごとの所有者の割合と
+   ともに出力する。ドキュメントタイプに特徴的な候補だけを選ぶことはしない。「を参照してください」の
+   ように、どのドキュメントタイプでも使われる慣用の表現が、書き方の例として役に立つためである。
 
 翻訳された文書は対象にしない。翻訳の文体を言い回しとして貯めないためである。
 経路に翻訳を示す語がある文書を除外する。フォークによる複製を1と数えるため、
@@ -43,10 +44,7 @@ BINARY = "target/release/examples/phrase_tails"
 TAIL_MAX = 7
 SHARE_MIN = 0.05
 OWNERS_MIN = 5
-LIFT_MIN = 1.5
 ABSORB = 0.85
-TOP_TAIL = 30
-TOP_HEAD = 15
 PREDICATE = {"動詞", "形容詞", "助動詞"}
 FIRST = {"名詞", "動詞", "形容詞", "形状詞", "接頭辞"}
 CASE = {"を", "が", "に", "で", "と", "は", "も", "へ", "から", "より", "の"}
@@ -126,33 +124,38 @@ def main(argv):
     for arg in argv[1:]:
         label, _, dirs = arg.partition("=")
         groups[label] = collect(dirs.split(","))
-    lines = ["# research/phrases/extract_ja.py が出力した。手で編集しない。",
-             "# share は、そのドキュメントタイプの所有者のうち、この表現を使う所有者の割合である。",
-             "# lift は share を、ほかのドキュメントタイプ全体での割合で割った値である。",
-             "# owners は、この表現を使う所有者の数である。", ""]
-    for label, (owners_all, users, parents) in groups.items():
+        print(f"{label}: 所有者 {len(groups[label][0])}", file=sys.stderr)
+
+    def count(label, key):
+        owners_all, users, parents = groups[label]
+        n = len(users.get(key, ()))
+        if key[0] == "tail":
+            longest = max((len(users.get(("tail", p), ())) for p in parents.get(key, ())), default=0)
+            if longest >= n * ABSORB:
+                return 0
+        return n
+
+    keys = set()
+    for label, (owners_all, users, _) in groups.items():
         total = len(owners_all)
-        rest_total = sum(len(o) for other, (o, _, _) in groups.items() if other != label)
-        kept = []
-        for (kind, text), who in users.items():
-            n = len(who)
-            if n < OWNERS_MIN or n / total < SHARE_MIN:
-                continue
-            if kind == "tail":
-                longest = max((len(users.get(("tail", p), ())) for p in parents.get((kind, text), ())), default=0)
-                if longest >= n * ABSORB:
-                    continue
-            rest = sum(len(u.get((kind, text), ())) for other, (_, u, _) in groups.items() if other != label)
-            lift = (n / total) / max(rest / max(rest_total, 1), 0.5 / max(rest_total, 1))
-            if lift >= LIFT_MIN:
-                kept.append((kind, text, n / total, lift, n))
-        for kind, top in (("tail", TOP_TAIL), ("head", TOP_HEAD)):
-            for _, text, share, lift, n in sorted((k for k in kept if k[0] == kind),
-                                                  key=lambda k: (-k[3], -k[2]))[:top]:
-                lines += ["[[phrase]]", f'doctype = "{label}"', f'kind = "{kind}"', f'text = "{text}"',
-                          f"share = {share:.3f}", f"lift = {lift:.2f}", f"owners = {n}", ""]
-        print(f"{label}: 所有者 {total}、候補 {len(kept)} 件", file=sys.stderr)
+        keys |= {k for k in users if count(label, k) >= OWNERS_MIN and count(label, k) / total >= SHARE_MIN}
+
+    def best(key):
+        return max(len(g[1].get(key, ())) / len(g[0]) for g in groups.values())
+
+    lines = ["# research/phrases/extract_ja.py が出力した。手で編集しない。",
+             "# kind は、tail が文末の表現、head が文頭から読点までの表現である。",
+             "# share.<タイプ> は、そのドキュメントタイプの所有者のうち、この表現を使う所有者の割合である。",
+             "# 所有者の数: " + "、".join(f"{label} {len(g[0])}" for label, g in groups.items()), ""]
+    for key in sorted(keys, key=lambda k: (k[0], -best(k), k)):
+        lines += ["[[phrase]]", f'kind = "{key[0]}"', f'text = "{key[1]}"']
+        for label, (owners_all, users, _) in groups.items():
+            n = len(users.get(key, ()))
+            if n >= OWNERS_MIN:
+                lines.append(f"share.{label} = {n / len(owners_all):.3f}")
+        lines.append("")
     out_path.write_text("\n".join(lines), encoding="utf-8")
+    print(f"表現 {len(keys)} 件", file=sys.stderr)
 
 
 if __name__ == "__main__":

@@ -105,6 +105,18 @@ Remove the words that only hold a sentence up, and keep the words that carry its
 
 Leave a phrase alone where the shorter form changes the meaning. Read each case; do not replace by pattern.
 
+## Drawing on sentence patterns
+
+When the build of a sentence is not settled, and when revising a sentence, look at the sentence patterns. Each pattern is one that people use often in technical documents, given with its function, an example, and its effect.
+
+```sh
+suikou brief --doctype howto --lang en --detail detailed
+```
+
+Decide first what the sentence has to do: state a condition, a purpose, a consequence, an example, or a pointer to the detail. Then pick the pattern with that function. For example, an instruction that applies to some readers only takes the form `If you …, …`.
+
+A pattern is not a requirement. Use one only where it fits, and do not repeat one pattern within a paragraph, because the repetition flattens the prose.
+
 ## Lists
 
 - Introduce every list with a sentence that stands on its own. Do not let the lead-in continue grammatically into the items.

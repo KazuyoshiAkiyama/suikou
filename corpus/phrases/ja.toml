@@ -1,1132 +1,3411 @@
 # research/phrases/extract_ja.py が出力した。手で編集しない。
-# share は、そのドキュメントタイプの所有者のうち、この表現を使う所有者の割合である。
-# lift は share を、ほかのドキュメントタイプ全体での割合で割った値である。
-# owners は、この表現を使う所有者の数である。
+# kind は、tail が文末の表現、head が文頭から読点までの表現である。
+# share.<タイプ> は、そのドキュメントタイプの所有者のうち、この表現を使う所有者の割合である。
+# 所有者の数: readme 43、howto 25、design 22、overview 66、column 2323、tutorial 28
 
 [[phrase]]
-doctype = "readme"
-kind = "tail"
-text = "サポートしていません"
-share = 0.140
-lift = 66.70
-owners = 6
-
-[[phrase]]
-doctype = "readme"
-kind = "tail"
-text = "配置してください"
-share = 0.140
-lift = 47.64
-owners = 6
-
-[[phrase]]
-doctype = "readme"
-kind = "tail"
-text = "修正してください"
-share = 0.116
-lift = 34.74
-owners = 5
-
-[[phrase]]
-doctype = "readme"
-kind = "tail"
-text = "を指定してください"
-share = 0.140
-lift = 25.65
-owners = 6
-
-[[phrase]]
-doctype = "readme"
-kind = "tail"
-text = "指定してください"
-share = 0.233
-lift = 24.17
-owners = 10
-
-[[phrase]]
-doctype = "readme"
-kind = "tail"
-text = "ご活用ください"
-share = 0.116
-lift = 23.16
-owners = 5
-
-[[phrase]]
-doctype = "readme"
-kind = "tail"
-text = "を実行してください"
-share = 0.279
-lift = 21.52
-owners = 12
-
-[[phrase]]
-doctype = "readme"
-kind = "tail"
-text = "を用意しています"
-share = 0.116
-lift = 21.38
-owners = 5
-
-[[phrase]]
-doctype = "readme"
-kind = "tail"
-text = "のコマンドを実行してください"
-share = 0.116
-lift = 19.85
-owners = 5
-
-[[phrase]]
-doctype = "readme"
-kind = "tail"
-text = "作成してください"
-share = 0.163
-lift = 19.45
-owners = 7
-
-[[phrase]]
-doctype = "readme"
-kind = "tail"
-text = "コマンドを実行してください"
-share = 0.140
-lift = 18.53
-owners = 6
-
-[[phrase]]
-doctype = "readme"
-kind = "tail"
-text = "をインストールしてください"
-share = 0.140
-lift = 18.53
-owners = 6
-
-[[phrase]]
-doctype = "readme"
-kind = "tail"
-text = "を利用してください"
-share = 0.116
-lift = 18.53
-owners = 5
-
-[[phrase]]
-doctype = "readme"
-kind = "tail"
-text = "ご利用ください"
-share = 0.163
-lift = 16.92
-owners = 7
-
-[[phrase]]
-doctype = "readme"
-kind = "tail"
-text = "用意しています"
-share = 0.163
-lift = 16.92
-owners = 7
-
-[[phrase]]
-doctype = "readme"
-kind = "tail"
-text = "インストールしてください"
-share = 0.233
-lift = 16.35
-owners = 10
-
-[[phrase]]
-doctype = "readme"
-kind = "tail"
-text = "を行ってください"
-share = 0.116
-lift = 16.35
-owners = 5
-
-[[phrase]]
-doctype = "readme"
-kind = "tail"
-text = "利用してください"
-share = 0.140
-lift = 13.34
-owners = 6
-
-[[phrase]]
-doctype = "readme"
-kind = "tail"
-text = "に配置します"
-share = 0.116
-lift = 13.23
-owners = 5
-
-[[phrase]]
-doctype = "readme"
-kind = "tail"
-text = "入力してください"
-share = 0.116
-lift = 12.08
-owners = 5
-
-[[phrase]]
-doctype = "readme"
-kind = "tail"
-text = "をご確認ください"
-share = 0.116
-lift = 11.58
-owners = 5
-
-[[phrase]]
-doctype = "readme"
-kind = "tail"
-text = "設定してください"
-share = 0.140
-lift = 11.50
-owners = 6
-
-[[phrase]]
-doctype = "readme"
-kind = "tail"
-text = "を推奨します"
-share = 0.186
-lift = 11.12
-owners = 8
-
-[[phrase]]
-doctype = "readme"
-kind = "tail"
-text = "しておいてください"
-share = 0.116
-lift = 10.29
-owners = 5
-
-[[phrase]]
-doctype = "readme"
-kind = "tail"
-text = "で指定します"
-share = 0.140
-lift = 10.11
-owners = 6
-
-[[phrase]]
-doctype = "readme"
-kind = "tail"
-text = "提供します"
-share = 0.209
-lift = 9.62
-owners = 9
-
-[[phrase]]
-doctype = "readme"
-kind = "tail"
-text = "を利用しています"
-share = 0.233
-lift = 9.42
-owners = 10
-
-[[phrase]]
-doctype = "readme"
-kind = "tail"
-text = "利用しています"
-share = 0.279
-lift = 8.66
-owners = 12
-
-[[phrase]]
-doctype = "readme"
-kind = "tail"
-text = "配置します"
-share = 0.140
-lift = 8.55
-owners = 6
-
-[[phrase]]
-doctype = "readme"
-kind = "tail"
-text = "を提供します"
-share = 0.163
-lift = 8.28
-owners = 7
-
-[[phrase]]
-doctype = "readme"
 kind = "head"
-text = "その後、"
-share = 0.140
-lift = 4.22
-owners = 6
+text = "また、"
+share.readme = 0.488
+share.howto = 0.320
+share.design = 0.545
+share.overview = 0.348
+share.column = 0.434
+share.tutorial = 0.750
 
 [[phrase]]
-doctype = "readme"
+kind = "head"
+text = "ただし、"
+share.readme = 0.209
+share.design = 0.364
+share.overview = 0.121
+share.column = 0.165
+share.tutorial = 0.714
+
+[[phrase]]
+kind = "head"
+text = "そのため、"
+share.readme = 0.209
+share.design = 0.227
+share.overview = 0.152
+share.column = 0.143
+share.tutorial = 0.643
+
+[[phrase]]
 kind = "head"
 text = "なお、"
-share = 0.302
-lift = 2.22
-owners = 13
+share.readme = 0.302
+share.overview = 0.091
+share.column = 0.130
+share.tutorial = 0.607
 
 [[phrase]]
-doctype = "readme"
 kind = "head"
-text = "次に、"
-share = 0.140
-lift = 2.21
-owners = 6
+text = "しかし、"
+share.readme = 0.163
+share.overview = 0.152
+share.column = 0.250
+share.tutorial = 0.536
 
 [[phrase]]
-doctype = "readme"
 kind = "head"
-text = "たとえば、"
-share = 0.116
-lift = 2.21
-owners = 5
+text = "例えば、"
+share.design = 0.318
+share.overview = 0.121
+share.column = 0.198
+share.tutorial = 0.500
 
 [[phrase]]
-doctype = "readme"
 kind = "head"
-text = "ここでは、"
-share = 0.116
-lift = 1.90
-owners = 5
+text = "これは、"
+share.readme = 0.140
+share.design = 0.227
+share.overview = 0.152
+share.column = 0.110
+share.tutorial = 0.393
 
 [[phrase]]
-doctype = "howto"
-kind = "tail"
-text = "削除してください"
-share = 0.200
-lift = 30.10
-owners = 5
-
-[[phrase]]
-doctype = "howto"
-kind = "tail"
-text = "ダウンロードします"
-share = 0.200
-lift = 12.04
-owners = 5
-
-[[phrase]]
-doctype = "howto"
-kind = "tail"
-text = "をクリックします"
-share = 0.240
-lift = 10.14
-owners = 6
-
-[[phrase]]
-doctype = "howto"
-kind = "tail"
-text = "を選択します"
-share = 0.360
-lift = 8.67
-owners = 9
-
-[[phrase]]
-doctype = "howto"
-kind = "tail"
-text = "を確認します"
-share = 0.280
-lift = 6.68
-owners = 7
-
-[[phrase]]
-doctype = "howto"
-kind = "tail"
-text = "起動します"
-share = 0.240
-lift = 6.64
-owners = 6
-
-[[phrase]]
-doctype = "howto"
-kind = "tail"
-text = "開きます"
-share = 0.200
-lift = 6.25
-owners = 5
-
-[[phrase]]
-doctype = "howto"
-kind = "tail"
-text = "確認します"
-share = 0.360
-lift = 6.02
-owners = 9
-
-[[phrase]]
-doctype = "howto"
-kind = "tail"
-text = "が表示されます"
-share = 0.400
-lift = 5.47
-owners = 10
-
-[[phrase]]
-doctype = "howto"
-kind = "tail"
-text = "を実行します"
-share = 0.360
-lift = 5.01
-owners = 9
-
-[[phrase]]
-doctype = "howto"
-kind = "tail"
-text = "を設定します"
-share = 0.200
-lift = 4.82
-owners = 5
-
-[[phrase]]
-doctype = "howto"
-kind = "tail"
-text = "設定します"
-share = 0.320
-lift = 4.79
-owners = 8
-
-[[phrase]]
-doctype = "howto"
-kind = "tail"
-text = "を作成します"
-share = 0.320
-lift = 3.41
-owners = 8
-
-[[phrase]]
-doctype = "howto"
-kind = "tail"
-text = "場合があります"
-share = 0.200
-lift = 3.28
-owners = 5
-
-[[phrase]]
-doctype = "howto"
-kind = "tail"
-text = "してください"
-share = 0.760
-lift = 3.01
-owners = 19
-
-[[phrase]]
-doctype = "howto"
-kind = "tail"
-text = "行います"
-share = 0.240
-lift = 2.13
-owners = 6
-
-[[phrase]]
-doctype = "howto"
-kind = "tail"
-text = "が必要です"
-share = 0.280
-lift = 1.98
-owners = 7
-
-[[phrase]]
-doctype = "howto"
-kind = "tail"
-text = "してみてください"
-share = 0.200
-lift = 1.98
-owners = 5
-
-[[phrase]]
-doctype = "howto"
-kind = "tail"
-text = "が可能です"
-share = 0.200
-lift = 1.97
-owners = 5
-
-[[phrase]]
-doctype = "howto"
-kind = "tail"
-text = "を行います"
-share = 0.200
-lift = 1.93
-owners = 5
-
-[[phrase]]
-doctype = "howto"
-kind = "tail"
-text = "しておきます"
-share = 0.200
-lift = 1.82
-owners = 5
-
-[[phrase]]
-doctype = "howto"
-kind = "tail"
-text = "する必要があります"
-share = 0.320
-lift = 1.80
-owners = 8
-
-[[phrase]]
-doctype = "howto"
-kind = "tail"
-text = "されます"
-share = 0.600
-lift = 1.65
-owners = 15
-
-[[phrase]]
-doctype = "howto"
-kind = "tail"
-text = "可能です"
-share = 0.320
-lift = 1.64
-owners = 8
-
-[[phrase]]
-doctype = "howto"
-kind = "tail"
-text = "必要があります"
-share = 0.440
-lift = 1.53
-owners = 11
-
-[[phrase]]
-doctype = "design"
-kind = "tail"
-text = "すること"
-share = 0.429
-lift = 11.78
-owners = 6
-
-[[phrase]]
-doctype = "design"
-kind = "tail"
-text = "を行う"
-share = 0.357
-lift = 8.39
-owners = 5
-
-[[phrase]]
-doctype = "design"
-kind = "tail"
-text = "される"
-share = 0.357
-lift = 2.88
-owners = 5
-
-[[phrase]]
-doctype = "design"
-kind = "tail"
-text = "がある"
-share = 0.357
-lift = 2.10
-owners = 5
-
-[[phrase]]
-doctype = "column"
-kind = "tail"
-text = "記事です"
-share = 0.070
-lift = 15.44
-owners = 163
-
-[[phrase]]
-doctype = "column"
-kind = "tail"
-text = "と思いました"
-share = 0.061
-lift = 13.45
-owners = 142
-
-[[phrase]]
-doctype = "column"
-kind = "tail"
-text = "書きました"
-share = 0.060
-lift = 13.26
-owners = 140
-
-[[phrase]]
-doctype = "column"
-kind = "tail"
-text = "にしました"
-share = 0.105
-lift = 11.60
-owners = 245
-
-[[phrase]]
-doctype = "column"
-kind = "tail"
-text = "気がします"
-share = 0.052
-lift = 11.36
-owners = 120
-
-[[phrase]]
-doctype = "column"
-kind = "tail"
-text = "良いと思います"
-share = 0.076
-lift = 8.33
-owners = 176
-
-[[phrase]]
-doctype = "column"
-kind = "tail"
-text = "おすすめです"
-share = 0.059
-lift = 6.44
-owners = 136
-
-[[phrase]]
-doctype = "column"
-kind = "tail"
-text = "ことにしました"
-share = 0.058
-lift = 6.39
-owners = 135
-
-[[phrase]]
-doctype = "column"
-kind = "tail"
-text = "になりました"
-share = 0.114
-lift = 6.27
-owners = 265
-
-[[phrase]]
-doctype = "column"
-kind = "tail"
-text = "いいと思います"
-share = 0.055
-lift = 6.01
-owners = 127
-
-[[phrase]]
-doctype = "column"
-kind = "tail"
-text = "と思っています"
-share = 0.092
-lift = 5.04
-owners = 213
-
-[[phrase]]
-doctype = "column"
-kind = "tail"
-text = "ないです"
-share = 0.072
-lift = 3.98
-owners = 168
-
-[[phrase]]
-doctype = "column"
-kind = "tail"
-text = "したいと思います"
-share = 0.071
-lift = 3.93
-owners = 166
-
-[[phrase]]
-doctype = "column"
-kind = "tail"
-text = "幸いです"
-share = 0.122
-lift = 3.35
-owners = 283
-
-[[phrase]]
-doctype = "column"
-kind = "tail"
-text = "嬉しいです"
-share = 0.061
-lift = 3.34
-owners = 141
-
-[[phrase]]
-doctype = "column"
-kind = "tail"
-text = "まとめました"
-share = 0.057
-lift = 3.13
-owners = 132
-
-[[phrase]]
-doctype = "column"
-kind = "tail"
-text = "のではないでしょうか"
-share = 0.079
-lift = 2.90
-owners = 184
-
-[[phrase]]
-doctype = "column"
-kind = "tail"
-text = "はないでしょうか"
-share = 0.090
-lift = 2.47
-owners = 209
-
-[[phrase]]
-doctype = "column"
-kind = "tail"
-text = "と思います"
-share = 0.567
-lift = 2.40
-owners = 1317
-
-[[phrase]]
-doctype = "column"
-kind = "tail"
-text = "ようです"
-share = 0.217
-lift = 2.39
-owners = 505
-
-[[phrase]]
-doctype = "column"
-kind = "tail"
-text = "なりました"
-share = 0.245
-lift = 2.25
-owners = 569
-
-[[phrase]]
-doctype = "column"
-kind = "tail"
-text = "してくれます"
-share = 0.114
-lift = 2.09
-owners = 265
-
-[[phrase]]
-doctype = "column"
-kind = "tail"
-text = "ところです"
-share = 0.057
-lift = 2.08
-owners = 132
-
-[[phrase]]
-doctype = "column"
-kind = "tail"
-text = "感じです"
-share = 0.093
-lift = 2.04
-owners = 215
-
-[[phrase]]
-doctype = "column"
-kind = "tail"
-text = "ようになりました"
-share = 0.111
-lift = 2.03
-owners = 257
-
-[[phrase]]
-doctype = "column"
-kind = "tail"
-text = "ありました"
-share = 0.128
-lift = 2.02
-owners = 298
-
-[[phrase]]
-doctype = "column"
-kind = "tail"
-text = "紹介します"
-share = 0.147
-lift = 1.79
-owners = 341
-
-[[phrase]]
-doctype = "column"
-kind = "tail"
-text = "してみました"
-share = 0.081
-lift = 1.78
-owners = 188
-
-[[phrase]]
-doctype = "column"
-kind = "tail"
-text = "考えています"
-share = 0.062
-lift = 1.72
-owners = 145
-
-[[phrase]]
-doctype = "column"
-kind = "tail"
-text = "ということです"
-share = 0.123
-lift = 1.69
-owners = 285
-
-[[phrase]]
-doctype = "column"
-kind = "head"
-text = "なので、"
-share = 0.102
-lift = 1.60
-owners = 237
-
-[[phrase]]
-doctype = "column"
-kind = "head"
-text = "ただ、"
-share = 0.156
-lift = 1.56
-owners = 362
-
-[[phrase]]
-doctype = "tutorial"
-kind = "tail"
-text = "について学びます"
-share = 0.214
-lift = 257.68
-owners = 6
-
-[[phrase]]
-doctype = "tutorial"
-kind = "tail"
-text = "実装してください"
-share = 0.179
-lift = 85.89
-owners = 5
-
-[[phrase]]
-doctype = "tutorial"
-kind = "tail"
-text = "を書いてみましょう"
-share = 0.214
-lift = 64.42
-owners = 6
-
-[[phrase]]
-doctype = "tutorial"
-kind = "tail"
-text = "ことが望ましい"
-share = 0.179
-lift = 61.35
-owners = 5
-
-[[phrase]]
-doctype = "tutorial"
-kind = "tail"
-text = "を利用してください"
-share = 0.286
-lift = 57.26
-owners = 8
-
-[[phrase]]
-doctype = "tutorial"
-kind = "tail"
-text = "するようにしてください"
-share = 0.250
-lift = 46.25
-owners = 7
-
-[[phrase]]
-doctype = "tutorial"
-kind = "tail"
-text = "を配置します"
-share = 0.179
-lift = 42.95
-owners = 5
-
-[[phrase]]
-doctype = "tutorial"
-kind = "tail"
-text = "としてください"
-share = 0.214
-lift = 36.81
-owners = 6
-
-[[phrase]]
-doctype = "tutorial"
-kind = "tail"
-text = "に配置します"
-share = 0.250
-lift = 31.64
-owners = 7
-
-[[phrase]]
-doctype = "tutorial"
-kind = "tail"
-text = "を記述する"
-share = 0.250
-lift = 31.64
-owners = 7
-
-[[phrase]]
-doctype = "tutorial"
-kind = "tail"
-text = "無視されます"
-share = 0.179
-lift = 30.68
-owners = 5
-
-[[phrase]]
-doctype = "tutorial"
-kind = "tail"
-text = "しないこと"
-share = 0.179
-lift = 30.68
-owners = 5
-
-[[phrase]]
-doctype = "tutorial"
-kind = "tail"
-text = "ことを想定しています"
-share = 0.179
-lift = 30.68
-owners = 5
-
-[[phrase]]
-doctype = "tutorial"
-kind = "tail"
-text = "を設定してください"
-share = 0.179
-lift = 30.68
-owners = 5
-
-[[phrase]]
-doctype = "tutorial"
-kind = "tail"
-text = "必要がなくなります"
-share = 0.179
-lift = 28.63
-owners = 5
-
-[[phrase]]
-doctype = "tutorial"
-kind = "tail"
-text = "実装する"
-share = 0.179
-lift = 28.63
-owners = 5
-
-[[phrase]]
-doctype = "tutorial"
-kind = "tail"
-text = "ことを確認してください"
-share = 0.214
-lift = 28.63
-owners = 6
-
-[[phrase]]
-doctype = "tutorial"
-kind = "tail"
-text = "することを推奨します"
-share = 0.179
-lift = 26.84
-owners = 5
-
-[[phrase]]
-doctype = "tutorial"
-kind = "tail"
-text = "表現する"
-share = 0.179
-lift = 26.84
-owners = 5
-
-[[phrase]]
-doctype = "tutorial"
-kind = "tail"
-text = "のように記述します"
-share = 0.250
-lift = 26.14
-owners = 7
-
-[[phrase]]
-doctype = "tutorial"
-kind = "tail"
-text = "することはありません"
-share = 0.179
-lift = 25.26
-owners = 5
-
-[[phrase]]
-doctype = "tutorial"
-kind = "tail"
-text = "も利用できます"
-share = 0.179
-lift = 23.86
-owners = 5
-
-[[phrase]]
-doctype = "tutorial"
-kind = "tail"
-text = "を作成しています"
-share = 0.214
-lift = 23.43
-owners = 6
-
-[[phrase]]
-doctype = "tutorial"
-kind = "tail"
-text = "を示す"
-share = 0.250
-lift = 23.12
-owners = 7
-
-[[phrase]]
-doctype = "tutorial"
-kind = "tail"
-text = "利用されています"
-share = 0.179
-lift = 22.60
-owners = 5
-
-[[phrase]]
-doctype = "tutorial"
-kind = "tail"
-text = "で行う"
-share = 0.179
-lift = 22.60
-owners = 5
-
-[[phrase]]
-doctype = "tutorial"
-kind = "tail"
-text = "ようにしてください"
-share = 0.357
-lift = 20.95
-owners = 10
-
-[[phrase]]
-doctype = "tutorial"
-kind = "tail"
-text = "する方法があります"
-share = 0.179
-lift = 20.45
-owners = 5
-
-[[phrase]]
-doctype = "tutorial"
-kind = "tail"
-text = "を用いる"
-share = 0.179
-lift = 20.45
-owners = 5
-
-[[phrase]]
-doctype = "tutorial"
-kind = "tail"
-text = "を紹介する"
-share = 0.179
-lift = 20.45
-owners = 5
-
-[[phrase]]
-doctype = "tutorial"
-kind = "head"
-text = "この、"
-share = 0.214
-lift = 36.81
-owners = 6
-
-[[phrase]]
-doctype = "tutorial"
-kind = "head"
-text = "そのためには、"
-share = 0.214
-lift = 32.21
-owners = 6
-
-[[phrase]]
-doctype = "tutorial"
-kind = "head"
-text = "その他、"
-share = 0.179
-lift = 19.52
-owners = 5
-
-[[phrase]]
-doctype = "tutorial"
-kind = "head"
-text = "以下は、"
-share = 0.214
-lift = 13.93
-owners = 6
-
-[[phrase]]
-doctype = "tutorial"
-kind = "head"
-text = "このため、"
-share = 0.179
-lift = 12.63
-owners = 5
-
-[[phrase]]
-doctype = "tutorial"
-kind = "head"
-text = "そうすると、"
-share = 0.179
-lift = 10.23
-owners = 5
-
-[[phrase]]
-doctype = "tutorial"
-kind = "head"
-text = "このとき、"
-share = 0.321
-lift = 8.78
-owners = 9
-
-[[phrase]]
-doctype = "tutorial"
-kind = "head"
-text = "この場合、"
-share = 0.321
-lift = 8.05
-owners = 9
-
-[[phrase]]
-doctype = "tutorial"
-kind = "head"
-text = "これにより、"
-share = 0.357
-lift = 7.22
-owners = 10
-
-[[phrase]]
-doctype = "tutorial"
-kind = "head"
-text = "具体的には、"
-share = 0.286
-lift = 7.16
-owners = 8
-
-[[phrase]]
-doctype = "tutorial"
-kind = "head"
-text = "今回は、"
-share = 0.321
-lift = 6.96
-owners = 9
-
-[[phrase]]
-doctype = "tutorial"
-kind = "head"
-text = "このように、"
-share = 0.357
-lift = 6.61
-owners = 10
-
-[[phrase]]
-doctype = "tutorial"
-kind = "head"
-text = "たとえば、"
-share = 0.321
-lift = 6.34
-owners = 9
-
-[[phrase]]
-doctype = "tutorial"
 kind = "head"
 text = "さらに、"
-share = 0.393
-lift = 6.26
-owners = 11
+share.column = 0.062
+share.tutorial = 0.393
 
 [[phrase]]
-doctype = "tutorial"
+kind = "head"
+text = "そして、"
+share.readme = 0.186
+share.design = 0.273
+share.column = 0.138
+share.tutorial = 0.393
+
+[[phrase]]
+kind = "head"
+text = "このように、"
+share.column = 0.054
+share.tutorial = 0.357
+
+[[phrase]]
+kind = "head"
+text = "これにより、"
+share.column = 0.048
+share.tutorial = 0.357
+
+[[phrase]]
+kind = "head"
+text = "つまり、"
+share.overview = 0.106
+share.column = 0.156
+share.tutorial = 0.357
+
+[[phrase]]
+kind = "head"
+text = "まず、"
+share.overview = 0.091
+share.column = 0.108
+share.tutorial = 0.357
+
+[[phrase]]
+kind = "head"
+text = "このとき、"
+share.column = 0.037
+share.tutorial = 0.321
+
+[[phrase]]
+kind = "head"
+text = "この場合、"
+share.column = 0.039
+share.tutorial = 0.321
+
+[[phrase]]
+kind = "head"
+text = "たとえば、"
+share.readme = 0.116
+share.overview = 0.091
+share.column = 0.049
+share.tutorial = 0.321
+
+[[phrase]]
+kind = "head"
+text = "今回は、"
+share.column = 0.045
+share.tutorial = 0.321
+
+[[phrase]]
+kind = "head"
+text = "ここで、"
+share.column = 0.056
+share.tutorial = 0.286
+
+[[phrase]]
+kind = "head"
+text = "一方、"
+share.column = 0.046
+share.tutorial = 0.286
+
+[[phrase]]
+kind = "head"
+text = "具体的には、"
+share.column = 0.040
+share.tutorial = 0.286
+
+[[phrase]]
+kind = "head"
+text = "次に、"
+share.readme = 0.140
+share.overview = 0.106
+share.column = 0.060
+share.tutorial = 0.286
+
+[[phrase]]
+kind = "head"
+text = "ここでは、"
+share.readme = 0.116
+share.column = 0.058
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "head"
+text = "これで、"
+share.column = 0.042
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "head"
+text = "さて、"
+share.column = 0.102
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "head"
+text = "すると、"
+share.column = 0.043
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "head"
+text = "そこで、"
+share.readme = 0.163
+share.column = 0.115
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "head"
+text = "まずは、"
+share.column = 0.048
+share.tutorial = 0.250
+
+[[phrase]]
 kind = "head"
 text = "最後に、"
-share = 0.250
-lift = 6.20
-owners = 7
+share.column = 0.039
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "head"
+text = "この、"
+share.column = 0.006
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "head"
+text = "そのためには、"
+share.column = 0.006
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "head"
+text = "ただ、"
+share.readme = 0.116
+share.overview = 0.076
+share.column = 0.156
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "head"
+text = "ちなみに、"
+share.column = 0.096
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "head"
+text = "もし、"
+share.column = 0.040
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "head"
+text = "もちろん、"
+share.column = 0.057
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "head"
+text = "一方で、"
+share.column = 0.043
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "head"
+text = "以下は、"
+share.column = 0.015
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "head"
+text = "特に、"
+share.column = 0.039
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "head"
+text = "このため、"
+share.column = 0.014
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "head"
+text = "そうすると、"
+share.column = 0.018
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "head"
+text = "その他、"
+share.column = 0.009
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "head"
+text = "それでは、"
+share.column = 0.029
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "head"
+text = "なので、"
+share.column = 0.102
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "head"
+text = "その後、"
+share.readme = 0.140
+share.column = 0.031
+
+[[phrase]]
+kind = "head"
+text = "このページでは、"
+share.overview = 0.121
+
+[[phrase]]
+kind = "head"
+text = "その中には、"
+share.overview = 0.106
+
+[[phrase]]
+kind = "head"
+text = "フォルダ、"
+share.overview = 0.091
+
+[[phrase]]
+kind = "tail"
+text = "します"
+share.readme = 0.860
+share.howto = 0.920
+share.design = 0.545
+share.overview = 0.667
+share.column = 0.709
+share.tutorial = 0.964
+
+[[phrase]]
+kind = "tail"
+text = "しています"
+share.readme = 0.767
+share.howto = 0.400
+share.design = 0.364
+share.overview = 0.424
+share.column = 0.476
+share.tutorial = 0.893
+
+[[phrase]]
+kind = "tail"
+text = "あります"
+share.readme = 0.744
+share.howto = 0.600
+share.design = 0.591
+share.overview = 0.576
+share.column = 0.597
+share.tutorial = 0.857
+
+[[phrase]]
+kind = "tail"
+text = "があります"
+share.readme = 0.721
+share.howto = 0.520
+share.design = 0.500
+share.overview = 0.545
+share.column = 0.539
+share.tutorial = 0.857
+
+[[phrase]]
+kind = "tail"
+text = "できます"
+share.readme = 0.791
+share.howto = 0.440
+share.design = 0.455
+share.overview = 0.576
+share.column = 0.567
+share.tutorial = 0.821
+
+[[phrase]]
+kind = "tail"
+text = "してください"
+share.readme = 0.791
+share.howto = 0.760
+share.design = 0.364
+share.overview = 0.318
+share.column = 0.236
+share.tutorial = 0.786
+
+[[phrase]]
+kind = "tail"
+text = "されます"
+share.readme = 0.628
+share.howto = 0.600
+share.design = 0.409
+share.overview = 0.394
+share.column = 0.355
+share.tutorial = 0.786
+
+[[phrase]]
+kind = "tail"
+text = "ありません"
+share.readme = 0.349
+share.howto = 0.280
+share.design = 0.318
+share.overview = 0.182
+share.column = 0.344
+share.tutorial = 0.750
+
+[[phrase]]
+kind = "tail"
+text = "なります"
+share.readme = 0.651
+share.howto = 0.480
+share.design = 0.409
+share.overview = 0.348
+share.column = 0.577
+share.tutorial = 0.750
+
+[[phrase]]
+kind = "tail"
+text = "必要があります"
+share.readme = 0.419
+share.howto = 0.440
+share.design = 0.364
+share.overview = 0.288
+share.column = 0.280
+share.tutorial = 0.750
+
+[[phrase]]
+kind = "tail"
+text = "ことができます"
+share.readme = 0.628
+share.howto = 0.280
+share.design = 0.318
+share.overview = 0.439
+share.column = 0.391
+share.tutorial = 0.643
+
+[[phrase]]
+kind = "tail"
+text = "されています"
+share.readme = 0.465
+share.howto = 0.280
+share.overview = 0.364
+share.column = 0.285
+share.tutorial = 0.643
+
+[[phrase]]
+kind = "tail"
+text = "する必要があります"
+share.readme = 0.302
+share.howto = 0.320
+share.design = 0.273
+share.overview = 0.273
+share.column = 0.169
+share.tutorial = 0.643
+
+[[phrase]]
+kind = "tail"
+text = "になります"
+share.readme = 0.419
+share.design = 0.227
+share.overview = 0.227
+share.column = 0.420
+share.tutorial = 0.643
+
+[[phrase]]
+kind = "tail"
+text = "はありません"
+share.readme = 0.279
+share.overview = 0.121
+share.column = 0.252
+share.tutorial = 0.607
+
+[[phrase]]
+kind = "tail"
+text = "ものです"
+share.readme = 0.372
+share.design = 0.227
+share.overview = 0.152
+share.column = 0.251
+share.tutorial = 0.607
+
+[[phrase]]
+kind = "tail"
+text = "を行います"
+share.readme = 0.279
+share.howto = 0.200
+share.column = 0.095
+share.tutorial = 0.607
+
+[[phrase]]
+kind = "tail"
+text = "行います"
+share.readme = 0.279
+share.howto = 0.240
+share.column = 0.104
+share.tutorial = 0.607
+
+[[phrase]]
+kind = "tail"
+text = "とします"
+share.readme = 0.256
+share.design = 0.227
+share.overview = 0.091
+share.column = 0.142
+share.tutorial = 0.571
+
+[[phrase]]
+kind = "tail"
+text = "可能です"
+share.readme = 0.326
+share.howto = 0.320
+share.design = 0.227
+share.overview = 0.197
+share.column = 0.188
+share.tutorial = 0.571
+
+[[phrase]]
+kind = "tail"
+text = "と思います"
+share.readme = 0.186
+share.overview = 0.288
+share.column = 0.567
+share.tutorial = 0.429
+
+[[phrase]]
+kind = "tail"
+text = "することができます"
+share.readme = 0.395
+share.howto = 0.200
+share.overview = 0.227
+share.column = 0.251
+share.tutorial = 0.536
+
+[[phrase]]
+kind = "tail"
+text = "できません"
+share.readme = 0.256
+share.howto = 0.200
+share.design = 0.227
+share.overview = 0.076
+share.column = 0.168
+share.tutorial = 0.500
+
+[[phrase]]
+kind = "tail"
+text = "ようになります"
+share.readme = 0.302
+share.howto = 0.200
+share.overview = 0.091
+share.column = 0.240
+share.tutorial = 0.500
+
+[[phrase]]
+kind = "tail"
+text = "を参照してください"
+share.readme = 0.326
+share.overview = 0.121
+share.column = 0.054
+share.tutorial = 0.500
+
+[[phrase]]
+kind = "tail"
+text = "参照してください"
+share.readme = 0.349
+share.design = 0.227
+share.overview = 0.121
+share.column = 0.058
+share.tutorial = 0.500
+
+[[phrase]]
+kind = "tail"
+text = "ことです"
+share.readme = 0.163
+share.design = 0.227
+share.overview = 0.182
+share.column = 0.270
+share.tutorial = 0.464
+
+[[phrase]]
+kind = "tail"
+text = "ことになります"
+share.readme = 0.140
+share.overview = 0.106
+share.column = 0.164
+share.tutorial = 0.464
+
+[[phrase]]
+kind = "tail"
+text = "しました"
+share.readme = 0.279
+share.howto = 0.320
+share.overview = 0.167
+share.column = 0.395
+share.tutorial = 0.464
+
+[[phrase]]
+kind = "tail"
+text = "もあります"
+share.readme = 0.256
+share.overview = 0.121
+share.column = 0.213
+share.tutorial = 0.464
+
+[[phrase]]
+kind = "tail"
+text = "なっています"
+share.readme = 0.442
+share.overview = 0.136
+share.column = 0.251
+share.tutorial = 0.429
+
+[[phrase]]
+kind = "tail"
+text = "していきます"
+share.readme = 0.209
+share.overview = 0.091
+share.column = 0.167
+share.tutorial = 0.429
+
+[[phrase]]
+kind = "tail"
+text = "している"
+share.design = 0.318
+share.overview = 0.076
+share.column = 0.109
+share.tutorial = 0.429
+
+[[phrase]]
+kind = "tail"
+text = "しましょう"
+share.readme = 0.140
+share.design = 0.227
+share.column = 0.239
+share.tutorial = 0.429
+
+[[phrase]]
+kind = "tail"
+text = "となります"
+share.readme = 0.279
+share.howto = 0.200
+share.design = 0.227
+share.overview = 0.091
+share.column = 0.188
+share.tutorial = 0.429
+
+[[phrase]]
+kind = "tail"
+text = "のようになります"
+share.readme = 0.163
+share.column = 0.101
+share.tutorial = 0.429
+
+[[phrase]]
+kind = "tail"
+text = "利用できます"
+share.readme = 0.186
+share.overview = 0.121
+share.column = 0.042
+share.tutorial = 0.429
+
+[[phrase]]
+kind = "tail"
+text = "を行う"
+share.design = 0.409
+share.column = 0.040
+share.tutorial = 0.286
+
+[[phrase]]
+kind = "tail"
+text = "が表示されます"
+share.howto = 0.400
+share.column = 0.071
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "表示されます"
+share.readme = 0.140
+share.howto = 0.400
+share.design = 0.227
+share.overview = 0.121
+share.column = 0.099
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "がある"
+share.readme = 0.116
+share.design = 0.318
+share.overview = 0.136
+share.column = 0.169
+share.tutorial = 0.393
+
+[[phrase]]
+kind = "tail"
+text = "が必要です"
+share.readme = 0.326
+share.howto = 0.280
+share.design = 0.227
+share.overview = 0.076
+share.column = 0.135
+share.tutorial = 0.393
+
+[[phrase]]
+kind = "tail"
+text = "ことがあります"
+share.readme = 0.209
+share.overview = 0.121
+share.column = 0.102
+share.tutorial = 0.393
+
+[[phrase]]
+kind = "tail"
+text = "されている"
+share.design = 0.273
+share.column = 0.082
+share.tutorial = 0.393
+
+[[phrase]]
+kind = "tail"
+text = "されました"
+share.readme = 0.163
+share.column = 0.118
+share.tutorial = 0.393
+
+[[phrase]]
+kind = "tail"
+text = "される"
+share.readme = 0.140
+share.design = 0.364
+share.overview = 0.106
+share.column = 0.121
+share.tutorial = 0.393
+
+[[phrase]]
+kind = "tail"
+text = "しません"
+share.readme = 0.209
+share.overview = 0.091
+share.column = 0.110
+share.tutorial = 0.393
+
+[[phrase]]
+kind = "tail"
+text = "すること"
+share.design = 0.364
+share.column = 0.032
+share.tutorial = 0.393
+
+[[phrase]]
+kind = "tail"
+text = "ではありません"
+share.readme = 0.163
+share.column = 0.116
+share.tutorial = 0.393
+
+[[phrase]]
+kind = "tail"
+text = "にします"
+share.column = 0.109
+share.tutorial = 0.393
+
+[[phrase]]
+kind = "tail"
+text = "も可能です"
+share.overview = 0.091
+share.column = 0.080
+share.tutorial = 0.393
+
+[[phrase]]
+kind = "tail"
+text = "を利用します"
+share.readme = 0.163
+share.column = 0.036
+share.tutorial = 0.393
+
+[[phrase]]
+kind = "tail"
+text = "必要です"
+share.readme = 0.326
+share.howto = 0.280
+share.design = 0.227
+share.overview = 0.106
+share.column = 0.152
+share.tutorial = 0.393
+
+[[phrase]]
+kind = "tail"
+text = "確認してください"
+share.readme = 0.140
+share.column = 0.024
+share.tutorial = 0.393
+
+[[phrase]]
+kind = "tail"
+text = "記述します"
+share.column = 0.048
+share.tutorial = 0.393
+
+[[phrase]]
+kind = "tail"
+text = "を実行します"
+share.readme = 0.256
+share.howto = 0.360
+share.column = 0.067
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "を選択します"
+share.howto = 0.360
+share.column = 0.039
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "実行します"
+share.readme = 0.279
+share.howto = 0.360
+share.overview = 0.091
+share.column = 0.086
+share.tutorial = 0.357
+
+[[phrase]]
+kind = "tail"
+text = "確認します"
+share.howto = 0.360
+share.column = 0.056
+share.tutorial = 0.321
+
+[[phrase]]
+kind = "tail"
+text = "が可能です"
+share.readme = 0.163
+share.howto = 0.200
+share.overview = 0.121
+share.column = 0.097
+share.tutorial = 0.357
+
+[[phrase]]
+kind = "tail"
+text = "してみてください"
+share.howto = 0.200
+share.column = 0.098
+share.tutorial = 0.357
+
+[[phrase]]
+kind = "tail"
+text = "してみましょう"
+share.readme = 0.116
+share.column = 0.108
+share.tutorial = 0.357
+
+[[phrase]]
+kind = "tail"
+text = "ためです"
+share.readme = 0.163
+share.column = 0.087
+share.tutorial = 0.357
+
+[[phrase]]
+kind = "tail"
+text = "できるようになります"
+share.column = 0.083
+share.tutorial = 0.357
+
+[[phrase]]
+kind = "tail"
+text = "とする"
+share.design = 0.227
+share.column = 0.041
+share.tutorial = 0.357
+
+[[phrase]]
+kind = "tail"
+text = "となる"
+share.overview = 0.076
+share.column = 0.052
+share.tutorial = 0.357
+
+[[phrase]]
+kind = "tail"
+text = "はできません"
+share.column = 0.068
+share.tutorial = 0.357
+
+[[phrase]]
+kind = "tail"
+text = "もしれません"
+share.readme = 0.140
+share.design = 0.227
+share.overview = 0.152
+share.column = 0.263
+share.tutorial = 0.357
+
+[[phrase]]
+kind = "tail"
+text = "ようにしてください"
+share.column = 0.015
+share.tutorial = 0.357
+
+[[phrase]]
+kind = "tail"
+text = "をします"
+share.column = 0.083
+share.tutorial = 0.357
+
+[[phrase]]
+kind = "tail"
+text = "を使います"
+share.column = 0.115
+share.tutorial = 0.357
+
+[[phrase]]
+kind = "tail"
+text = "使います"
+share.column = 0.142
+share.tutorial = 0.357
+
+[[phrase]]
+kind = "tail"
+text = "使用する"
+share.column = 0.019
+share.tutorial = 0.357
+
+[[phrase]]
+kind = "tail"
+text = "場合があります"
+share.howto = 0.200
+share.design = 0.227
+share.column = 0.056
+share.tutorial = 0.357
+
+[[phrase]]
+kind = "tail"
+text = "指定する"
+share.column = 0.030
+share.tutorial = 0.357
+
+[[phrase]]
+kind = "tail"
+text = "いけません"
+share.column = 0.065
+share.tutorial = 0.321
+
+[[phrase]]
+kind = "tail"
+text = "からです"
+share.overview = 0.106
+share.column = 0.156
+share.tutorial = 0.321
+
+[[phrase]]
+kind = "tail"
+text = "でいます"
+share.column = 0.056
+share.tutorial = 0.321
+
+[[phrase]]
+kind = "tail"
+text = "でください"
+share.readme = 0.116
+share.overview = 0.091
+share.column = 0.045
+share.tutorial = 0.321
+
+[[phrase]]
+kind = "tail"
+text = "ものがあります"
+share.column = 0.055
+share.tutorial = 0.321
+
+[[phrase]]
+kind = "tail"
+text = "ようにします"
+share.readme = 0.163
+share.column = 0.097
+share.tutorial = 0.321
+
+[[phrase]]
+kind = "tail"
+text = "わかります"
+share.column = 0.096
+share.tutorial = 0.321
+
+[[phrase]]
+kind = "tail"
+text = "を作成します"
+share.readme = 0.256
+share.howto = 0.320
+share.design = 0.227
+share.column = 0.087
+share.tutorial = 0.321
+
+[[phrase]]
+kind = "tail"
+text = "を想定しています"
+share.readme = 0.116
+share.column = 0.016
+share.tutorial = 0.321
+
+[[phrase]]
+kind = "tail"
+text = "以下のようになります"
+share.column = 0.059
+share.tutorial = 0.321
+
+[[phrase]]
+kind = "tail"
+text = "可能性があります"
+share.readme = 0.233
+share.design = 0.318
+share.overview = 0.076
+share.column = 0.068
+share.tutorial = 0.321
+
+[[phrase]]
+kind = "tail"
+text = "多いです"
+share.column = 0.104
+share.tutorial = 0.321
+
+[[phrase]]
+kind = "tail"
+text = "必要はありません"
+share.column = 0.062
+share.tutorial = 0.321
+
+[[phrase]]
+kind = "tail"
+text = "想定しています"
+share.readme = 0.140
+share.column = 0.018
+share.tutorial = 0.321
+
+[[phrase]]
+kind = "tail"
+text = "指定します"
+share.readme = 0.302
+share.column = 0.083
+share.tutorial = 0.321
+
+[[phrase]]
+kind = "tail"
+text = "書きます"
+share.column = 0.070
+share.tutorial = 0.321
+
+[[phrase]]
+kind = "tail"
+text = "説明します"
+share.overview = 0.106
+share.column = 0.099
+share.tutorial = 0.321
+
+[[phrase]]
+kind = "tail"
+text = "設定します"
+share.readme = 0.140
+share.howto = 0.320
+share.column = 0.064
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "していません"
+share.readme = 0.302
+share.overview = 0.136
+share.column = 0.043
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "がありません"
+share.column = 0.075
+share.tutorial = 0.286
+
+[[phrase]]
+kind = "tail"
+text = "がわかります"
+share.column = 0.079
+share.tutorial = 0.286
+
+[[phrase]]
+kind = "tail"
+text = "が多いです"
+share.column = 0.083
+share.tutorial = 0.286
+
+[[phrase]]
+kind = "tail"
+text = "が異なります"
+share.column = 0.024
+share.tutorial = 0.286
+
+[[phrase]]
+kind = "tail"
+text = "ことがわかります"
+share.column = 0.062
+share.tutorial = 0.286
+
+[[phrase]]
+kind = "tail"
+text = "ことも可能です"
+share.overview = 0.076
+share.column = 0.050
+share.tutorial = 0.286
+
+[[phrase]]
+kind = "tail"
+text = "してみます"
+share.column = 0.121
+share.tutorial = 0.286
+
+[[phrase]]
+kind = "tail"
+text = "となっています"
+share.column = 0.080
+share.tutorial = 0.286
+
+[[phrase]]
+kind = "tail"
+text = "にしています"
+share.column = 0.051
+share.tutorial = 0.286
+
+[[phrase]]
+kind = "tail"
+text = "になっています"
+share.readme = 0.279
+share.column = 0.141
+share.tutorial = 0.286
+
+[[phrase]]
+kind = "tail"
+text = "はずです"
+share.readme = 0.116
+share.column = 0.136
+share.tutorial = 0.286
+
+[[phrase]]
+kind = "tail"
+text = "ようになっています"
+share.readme = 0.233
+share.column = 0.081
+share.tutorial = 0.286
+
+[[phrase]]
+kind = "tail"
+text = "わけではありません"
+share.column = 0.046
+share.tutorial = 0.286
+
+[[phrase]]
+kind = "tail"
+text = "を使う"
+share.column = 0.035
+share.tutorial = 0.286
+
+[[phrase]]
+kind = "tail"
+text = "を使用します"
+share.column = 0.056
+share.tutorial = 0.286
+
+[[phrase]]
+kind = "tail"
+text = "を使用する"
+share.column = 0.016
+share.tutorial = 0.286
+
+[[phrase]]
+kind = "tail"
+text = "を利用してください"
+share.readme = 0.116
+share.column = 0.003
+share.tutorial = 0.286
+
+[[phrase]]
+kind = "tail"
+text = "を持ちます"
+share.column = 0.028
+share.tutorial = 0.286
+
+[[phrase]]
+kind = "tail"
+text = "を指定します"
+share.readme = 0.256
+share.column = 0.065
+share.tutorial = 0.286
+
+[[phrase]]
+kind = "tail"
+text = "を指定する"
+share.column = 0.022
+share.tutorial = 0.286
+
+[[phrase]]
+kind = "tail"
+text = "を推奨します"
+share.readme = 0.186
+share.column = 0.014
+share.tutorial = 0.286
+
+[[phrase]]
+kind = "tail"
+text = "を確認してください"
+share.column = 0.016
+share.tutorial = 0.286
+
+[[phrase]]
+kind = "tail"
+text = "を確認します"
+share.howto = 0.280
+share.column = 0.038
+share.tutorial = 0.286
+
+[[phrase]]
+kind = "tail"
+text = "を行うことができます"
+share.readme = 0.140
+share.column = 0.022
+share.tutorial = 0.286
+
+[[phrase]]
+kind = "tail"
+text = "作成しています"
+share.column = 0.015
+share.tutorial = 0.286
+
+[[phrase]]
+kind = "tail"
+text = "使用します"
+share.readme = 0.140
+share.column = 0.071
+share.tutorial = 0.286
+
+[[phrase]]
+kind = "tail"
+text = "利用してください"
+share.readme = 0.140
+share.column = 0.007
+share.tutorial = 0.286
+
+[[phrase]]
+kind = "tail"
+text = "存在します"
+share.column = 0.069
+share.tutorial = 0.286
+
+[[phrase]]
+kind = "tail"
+text = "注意してください"
+share.readme = 0.186
+share.column = 0.047
+share.tutorial = 0.286
+
+[[phrase]]
+kind = "tail"
+text = "発生します"
+share.column = 0.050
+share.tutorial = 0.286
+
+[[phrase]]
+kind = "tail"
+text = "示します"
+share.design = 0.227
+share.column = 0.040
+share.tutorial = 0.286
+
+[[phrase]]
+kind = "tail"
+text = "見てみましょう"
+share.column = 0.057
+share.tutorial = 0.286
+
+[[phrase]]
+kind = "tail"
+text = "開きます"
+share.howto = 0.200
+share.column = 0.028
+share.tutorial = 0.286
+
+[[phrase]]
+kind = "tail"
+text = "こともできます"
+share.readme = 0.279
+share.overview = 0.091
+share.column = 0.120
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "もできます"
+share.readme = 0.279
+share.overview = 0.136
+share.column = 0.148
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "を実行してください"
+share.readme = 0.279
+share.column = 0.010
+
+[[phrase]]
+kind = "tail"
+text = "利用しています"
+share.readme = 0.279
+share.column = 0.031
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "設定する"
+share.design = 0.273
+share.column = 0.022
+
+[[phrase]]
+kind = "tail"
+text = "いたします"
+share.column = 0.026
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "お願いします"
+share.readme = 0.116
+share.column = 0.040
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "ができる"
+share.overview = 0.091
+share.column = 0.121
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "が作成されます"
+share.readme = 0.116
+share.column = 0.027
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "が利用できます"
+share.column = 0.012
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "が存在します"
+share.column = 0.034
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "が発生します"
+share.column = 0.039
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "ことができる"
+share.overview = 0.091
+share.column = 0.102
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "ことができるようになります"
+share.column = 0.029
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "ことが可能です"
+share.overview = 0.091
+share.column = 0.060
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "ことはありません"
+share.column = 0.051
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "ことはできません"
+share.column = 0.052
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "こともあります"
+share.column = 0.055
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "されません"
+share.column = 0.055
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "した"
+share.readme = 0.140
+share.column = 0.065
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "していきましょう"
+share.column = 0.038
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "しておきましょう"
+share.column = 0.051
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "しておきます"
+share.howto = 0.200
+share.column = 0.110
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "しない"
+share.column = 0.064
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "することになります"
+share.column = 0.046
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "するものです"
+share.column = 0.042
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "するようにしてください"
+share.column = 0.005
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "する必要がある"
+share.column = 0.050
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "する必要はありません"
+share.column = 0.036
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "できない"
+share.column = 0.072
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "としています"
+share.readme = 0.163
+share.column = 0.048
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "なってしまいます"
+share.column = 0.077
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "なりました"
+share.overview = 0.091
+share.column = 0.245
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "なりません"
+share.column = 0.089
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "になる"
+share.column = 0.106
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "に注意してください"
+share.readme = 0.116
+share.column = 0.021
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "に配置します"
+share.readme = 0.116
+share.column = 0.006
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "のとおりです"
+share.readme = 0.140
+share.column = 0.024
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "のように記述します"
+share.column = 0.009
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "はない"
+share.column = 0.093
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "ものではありません"
+share.column = 0.031
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "よいです"
+share.column = 0.033
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "ようにしています"
+share.column = 0.058
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "ようになる"
+share.column = 0.055
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "をしています"
+share.column = 0.051
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "を示す"
+share.column = 0.011
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "を見てみましょう"
+share.column = 0.047
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "を記述する"
+share.column = 0.008
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "利用する"
+share.design = 0.227
+share.column = 0.020
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "参考にしてください"
+share.readme = 0.186
+share.column = 0.040
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "定義されています"
+share.readme = 0.116
+share.column = 0.020
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "定義できます"
+share.column = 0.015
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "必要がある"
+share.design = 0.227
+share.column = 0.080
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "指定することができます"
+share.column = 0.018
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "追加します"
+share.readme = 0.140
+share.design = 0.227
+share.column = 0.069
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "配置します"
+share.readme = 0.140
+share.column = 0.013
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "をクリックします"
+share.howto = 0.240
+share.column = 0.022
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "起動します"
+share.howto = 0.240
+share.column = 0.034
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "することもできます"
+share.readme = 0.233
+share.column = 0.072
+
+[[phrase]]
+kind = "tail"
+text = "を利用しています"
+share.readme = 0.233
+share.column = 0.023
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "インストールしてください"
+share.readme = 0.233
+share.column = 0.011
+
+[[phrase]]
+kind = "tail"
+text = "指定してください"
+share.readme = 0.233
+share.column = 0.008
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "もある"
+share.design = 0.227
+share.column = 0.057
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "ようにする"
+share.design = 0.227
+share.column = 0.035
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "を利用する"
+share.design = 0.227
+share.column = 0.013
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "ようです"
+share.overview = 0.091
+share.column = 0.217
+
+[[phrase]]
+kind = "tail"
+text = "いいでしょう"
+share.column = 0.036
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "がなくなります"
+share.column = 0.012
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "が実行されます"
+share.column = 0.025
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "が必要となります"
+share.column = 0.017
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "が必要になります"
+share.readme = 0.140
+share.column = 0.053
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "が用意されています"
+share.column = 0.033
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "が行われます"
+share.column = 0.022
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "ことが多いです"
+share.column = 0.053
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "ことに注意してください"
+share.column = 0.015
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "こともできる"
+share.column = 0.024
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "ことを確認してください"
+share.column = 0.005
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "することができる"
+share.column = 0.054
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "することです"
+share.overview = 0.091
+share.column = 0.055
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "そうです"
+share.column = 0.162
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "できました"
+share.column = 0.132
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "できると思います"
+share.column = 0.046
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "ではない"
+share.column = 0.041
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "としてください"
+share.column = 0.005
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "とよいでしょう"
+share.column = 0.017
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "にする"
+share.readme = 0.116
+share.column = 0.041
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "について学びます"
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "のです"
+share.column = 0.161
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "のものです"
+share.column = 0.035
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "ものである"
+share.column = 0.018
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "ものとします"
+share.column = 0.015
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "もよい"
+share.column = 0.015
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "を作ることができます"
+share.column = 0.015
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "を作成しています"
+share.column = 0.009
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "を指します"
+share.column = 0.041
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "を採用しています"
+share.column = 0.014
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "を書いてみましょう"
+share.column = 0.003
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "を書きます"
+share.column = 0.041
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "を記載します"
+share.column = 0.017
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "を記述します"
+share.column = 0.022
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "インストールします"
+share.readme = 0.186
+share.column = 0.051
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "エラーになります"
+share.column = 0.020
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "以下のとおりです"
+share.column = 0.015
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "使われます"
+share.column = 0.031
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "例を示します"
+share.column = 0.010
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "出力します"
+share.column = 0.019
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "出来ます"
+share.column = 0.080
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "可能になります"
+share.overview = 0.091
+share.column = 0.044
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "同じです"
+share.column = 0.067
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "同様です"
+share.column = 0.030
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "問題ありません"
+share.column = 0.036
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "存在しません"
+share.column = 0.015
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "定義します"
+share.column = 0.040
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "必要になります"
+share.readme = 0.209
+share.column = 0.065
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "扱います"
+share.column = 0.011
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "持っています"
+share.column = 0.043
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "方法があります"
+share.column = 0.035
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "方法です"
+share.overview = 0.091
+share.column = 0.061
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "構いません"
+share.column = 0.028
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "次のようになります"
+share.column = 0.025
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "点です"
+share.column = 0.065
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "確認しましょう"
+share.column = 0.028
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "確認できます"
+share.readme = 0.209
+share.column = 0.076
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "終了します"
+share.column = 0.015
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "考えられます"
+share.column = 0.040
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "良いでしょう"
+share.column = 0.073
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "表現します"
+share.column = 0.014
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "設定してください"
+share.readme = 0.140
+share.column = 0.009
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "ご覧ください"
+share.readme = 0.209
+share.column = 0.064
+
+[[phrase]]
+kind = "tail"
+text = "をご覧ください"
+share.readme = 0.209
+share.column = 0.042
+
+[[phrase]]
+kind = "tail"
+text = "提供します"
+share.readme = 0.209
+share.overview = 0.091
+share.column = 0.019
+
+[[phrase]]
+kind = "tail"
+text = "を設定します"
+share.howto = 0.200
+share.column = 0.040
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "ダウンロードします"
+share.howto = 0.200
+share.column = 0.016
+
+[[phrase]]
+kind = "tail"
+text = "削除してください"
+share.howto = 0.200
+share.column = 0.006
+
+[[phrase]]
+kind = "tail"
+text = "対応しています"
+share.readme = 0.186
+share.column = 0.026
+
+[[phrase]]
+kind = "tail"
+text = "指定できます"
+share.readme = 0.186
+share.column = 0.031
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "重要です"
+share.column = 0.069
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "ありました"
+share.column = 0.128
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "あるでしょう"
+share.column = 0.036
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "かかります"
+share.column = 0.040
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "がありました"
+share.column = 0.100
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "ができない"
+share.column = 0.021
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "ができました"
+share.column = 0.082
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "がない"
+share.column = 0.029
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "が出来ます"
+share.column = 0.068
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "が可能になります"
+share.overview = 0.076
+share.column = 0.036
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "が得られます"
+share.column = 0.019
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "が発生する"
+share.column = 0.011
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "ことができません"
+share.column = 0.048
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "ことが出来ます"
+share.column = 0.057
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "ことが望ましい"
+share.column = 0.003
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "ことにします"
+share.column = 0.040
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "ことを想定しています"
+share.column = 0.004
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "させます"
+share.column = 0.048
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "させる"
+share.column = 0.024
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "されてしまいます"
+share.column = 0.029
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "されない"
+share.column = 0.020
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "されることになります"
+share.column = 0.015
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "してしまいます"
+share.column = 0.044
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "して下さい"
+share.readme = 0.140
+share.column = 0.029
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "しないこと"
+share.column = 0.006
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "することはありません"
+share.column = 0.007
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "することも可能です"
+share.overview = 0.076
+share.column = 0.030
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "することを推奨します"
+share.column = 0.005
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "するようにします"
+share.column = 0.021
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "する方法があります"
+share.column = 0.008
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "で行います"
+share.column = 0.021
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "で行う"
+share.column = 0.007
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "ということです"
+share.column = 0.123
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "と以下のようになります"
+share.column = 0.022
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "と呼びます"
+share.column = 0.048
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "と呼んでいます"
+share.column = 0.010
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "ないでしょうか"
+share.column = 0.102
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "なっている"
+share.column = 0.063
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "ならない"
+share.column = 0.050
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "なるでしょう"
+share.column = 0.046
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "にあります"
+share.column = 0.058
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "について説明します"
+share.overview = 0.076
+share.column = 0.026
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "になっている"
+share.column = 0.031
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "に移動します"
+share.column = 0.014
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "のことです"
+share.column = 0.081
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "のでしょうか"
+share.column = 0.045
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "はいけません"
+share.column = 0.033
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "はなりません"
+share.column = 0.023
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "は以下です"
+share.column = 0.024
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "は存在しません"
+share.column = 0.009
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "も利用できます"
+share.column = 0.006
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "も構いません"
+share.column = 0.028
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "ようにしましょう"
+share.column = 0.049
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "わけです"
+share.column = 0.080
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "を作ってみましょう"
+share.column = 0.010
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "を出力します"
+share.column = 0.013
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "を実行してみましょう"
+share.column = 0.010
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "を持っています"
+share.column = 0.041
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "を指定することができます"
+share.column = 0.013
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "を指定できます"
+share.readme = 0.116
+share.column = 0.015
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "を用いる"
+share.column = 0.009
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "を紹介する"
+share.column = 0.009
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "を設定してください"
+share.column = 0.004
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "を説明します"
+share.column = 0.030
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "を追加します"
+share.column = 0.057
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "を配置します"
+share.column = 0.004
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "を開きます"
+share.column = 0.022
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "クラスです"
+share.column = 0.015
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "コードです"
+share.readme = 0.116
+share.column = 0.026
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "サポートしています"
+share.column = 0.015
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "ファイルです"
+share.overview = 0.136
+share.column = 0.020
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "メソッドです"
+share.column = 0.020
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "以下のようになる"
+share.column = 0.011
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "作成する"
+share.column = 0.029
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "使いましょう"
+share.column = 0.034
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "例です"
+share.readme = 0.116
+share.column = 0.054
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "入ります"
+share.column = 0.034
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "入力します"
+share.column = 0.024
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "出力されます"
+share.readme = 0.116
+share.column = 0.025
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "利用されています"
+share.column = 0.008
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "利用されます"
+share.column = 0.010
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "削除します"
+share.column = 0.020
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "動作します"
+share.column = 0.027
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "取得できます"
+share.readme = 0.163
+share.overview = 0.076
+share.column = 0.036
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "含まれます"
+share.column = 0.014
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "呼ばれます"
+share.column = 0.033
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "場合もあります"
+share.column = 0.028
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "変更します"
+share.column = 0.038
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "完了です"
+share.column = 0.035
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "定義しています"
+share.column = 0.015
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "実装してください"
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "実装します"
+share.column = 0.028
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "実装する"
+share.column = 0.006
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "待ちます"
+share.column = 0.008
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "必要がなくなります"
+share.column = 0.006
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "意味になります"
+share.column = 0.010
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "挙げられます"
+share.column = 0.028
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "提供しています"
+share.readme = 0.163
+share.column = 0.022
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "方法もあります"
+share.column = 0.013
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "機能があります"
+share.column = 0.027
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "決定します"
+share.column = 0.009
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "無視されます"
+share.column = 0.005
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "登録します"
+share.column = 0.015
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "確認してみましょう"
+share.column = 0.024
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "紹介します"
+share.column = 0.147
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "置きます"
+share.column = 0.009
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "考えてみましょう"
+share.column = 0.030
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "考えてみます"
+share.column = 0.019
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "行えます"
+share.column = 0.026
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "表現する"
+share.column = 0.006
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "表示します"
+share.column = 0.036
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "表示する"
+share.column = 0.015
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "解説します"
+share.column = 0.042
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "言います"
+share.column = 0.037
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "言えます"
+share.column = 0.044
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "追加する"
+share.column = 0.022
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "追加できます"
+share.column = 0.010
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "ご了承ください"
+share.readme = 0.163
+share.column = 0.019
+
+[[phrase]]
+kind = "tail"
+text = "ご利用ください"
+share.readme = 0.163
+share.column = 0.009
+
+[[phrase]]
+kind = "tail"
+text = "をインストールします"
+share.readme = 0.163
+share.column = 0.037
+
+[[phrase]]
+kind = "tail"
+text = "を提供します"
+share.readme = 0.163
+share.overview = 0.091
+share.column = 0.017
+
+[[phrase]]
+kind = "tail"
+text = "ライブラリです"
+share.readme = 0.163
+share.column = 0.037
+
+[[phrase]]
+kind = "tail"
+text = "作成してください"
+share.readme = 0.163
+share.column = 0.006
+
+[[phrase]]
+kind = "tail"
+text = "用意しています"
+share.readme = 0.163
+share.column = 0.008
+
+[[phrase]]
+kind = "tail"
+text = "が出力されます"
+share.readme = 0.116
+share.column = 0.015
+
+[[phrase]]
+kind = "tail"
+text = "ことができました"
+share.column = 0.066
+
+[[phrase]]
+kind = "tail"
+text = "したものです"
+share.readme = 0.140
+share.column = 0.040
+
+[[phrase]]
+kind = "tail"
+text = "していました"
+share.column = 0.071
+
+[[phrase]]
+kind = "tail"
+text = "してくれます"
+share.column = 0.114
+
+[[phrase]]
+kind = "tail"
+text = "できるようになりました"
+share.column = 0.050
+
+[[phrase]]
+kind = "tail"
+text = "なった"
+share.column = 0.056
+
+[[phrase]]
+kind = "tail"
+text = "なると思います"
+share.column = 0.072
+
+[[phrase]]
+kind = "tail"
+text = "の通りです"
+share.readme = 0.116
+share.overview = 0.091
+share.column = 0.059
+
+[[phrase]]
+kind = "tail"
+text = "はないでしょうか"
+share.column = 0.090
+
+[[phrase]]
+kind = "tail"
+text = "ようになりました"
+share.column = 0.111
+
+[[phrase]]
+kind = "tail"
+text = "を参考にしてください"
+share.readme = 0.140
+share.column = 0.026
+
+[[phrase]]
+kind = "tail"
+text = "を指定してください"
+share.readme = 0.140
+share.column = 0.004
+
+[[phrase]]
+kind = "tail"
+text = "を用意しています"
+share.readme = 0.116
+share.column = 0.004
+
+[[phrase]]
+kind = "tail"
+text = "を確認できます"
+share.readme = 0.116
+share.column = 0.022
+
+[[phrase]]
+kind = "tail"
+text = "を紹介します"
+share.column = 0.103
+
+[[phrase]]
+kind = "tail"
+text = "を行ってください"
+share.readme = 0.116
+share.column = 0.005
+
+[[phrase]]
+kind = "tail"
+text = "を返します"
+share.readme = 0.140
+share.column = 0.037
+
+[[phrase]]
+kind = "tail"
+text = "予定です"
+share.readme = 0.116
+share.column = 0.032
+
+[[phrase]]
+kind = "tail"
+text = "使えます"
+share.column = 0.074
+
+[[phrase]]
+kind = "tail"
+text = "感じです"
+share.column = 0.093
+
+[[phrase]]
+kind = "tail"
+text = "が生成されます"
+share.readme = 0.140
+share.column = 0.023
+
+[[phrase]]
+kind = "tail"
+text = "しております"
+share.readme = 0.140
+share.column = 0.029
+
+[[phrase]]
+kind = "tail"
+text = "で指定します"
+share.readme = 0.140
+share.column = 0.013
+
+[[phrase]]
+kind = "tail"
+text = "をご参照ください"
+share.readme = 0.140
+share.column = 0.019
+
+[[phrase]]
+kind = "tail"
+text = "をインストールしてください"
+share.readme = 0.140
+share.column = 0.006
+
+[[phrase]]
+kind = "tail"
+text = "コマンドを実行してください"
+share.readme = 0.140
+share.column = 0.006
+
+[[phrase]]
+kind = "tail"
+text = "サポートしていません"
+share.readme = 0.140
+
+[[phrase]]
+kind = "tail"
+text = "ツールです"
+share.readme = 0.140
+share.overview = 0.106
+share.column = 0.049
+
+[[phrase]]
+kind = "tail"
+text = "作成できます"
+share.readme = 0.140
+share.column = 0.025
+
+[[phrase]]
+kind = "tail"
+text = "公開しています"
+share.readme = 0.140
+share.column = 0.020
+
+[[phrase]]
+kind = "tail"
+text = "用意します"
+share.readme = 0.140
+share.column = 0.025
+
+[[phrase]]
+kind = "tail"
+text = "配置してください"
+share.readme = 0.140
+
+[[phrase]]
+kind = "tail"
+text = "良いです"
+share.column = 0.082
+
+[[phrase]]
+kind = "tail"
+text = "幸いです"
+share.column = 0.122
+
+[[phrase]]
+kind = "tail"
+text = "を取得します"
+share.overview = 0.121
+share.column = 0.024
+
+[[phrase]]
+kind = "tail"
+text = "をご確認ください"
+share.readme = 0.116
+share.column = 0.008
+
+[[phrase]]
+kind = "tail"
+text = "ご注意ください"
+share.readme = 0.116
+share.column = 0.023
+
+[[phrase]]
+kind = "tail"
+text = "ご活用ください"
+share.readme = 0.116
+share.column = 0.005
+
+[[phrase]]
+kind = "tail"
+text = "させることができます"
+share.readme = 0.116
+share.column = 0.030
+
+[[phrase]]
+kind = "tail"
+text = "しておいてください"
+share.readme = 0.116
+share.column = 0.010
+
+[[phrase]]
+kind = "tail"
+text = "のコマンドを実行してください"
+share.readme = 0.116
+share.column = 0.004
+
+[[phrase]]
+kind = "tail"
+text = "を使っています"
+share.readme = 0.116
+share.column = 0.043
+
+[[phrase]]
+kind = "tail"
+text = "使っています"
+share.readme = 0.116
+share.column = 0.058
+
+[[phrase]]
+kind = "tail"
+text = "修正してください"
+share.readme = 0.116
+share.column = 0.003
+
+[[phrase]]
+kind = "tail"
+text = "入力してください"
+share.readme = 0.116
+share.column = 0.009
+
+[[phrase]]
+kind = "tail"
+text = "公開されています"
+share.readme = 0.116
+share.column = 0.022
+
+[[phrase]]
+kind = "tail"
+text = "実行できます"
+share.readme = 0.116
+share.column = 0.031
+
+[[phrase]]
+kind = "tail"
+text = "になりました"
+share.column = 0.114
+
+[[phrase]]
+kind = "tail"
+text = "あると思います"
+share.column = 0.075
+
+[[phrase]]
+kind = "tail"
+text = "してみました"
+share.column = 0.081
+
+[[phrase]]
+kind = "tail"
+text = "ところです"
+share.column = 0.057
+
+[[phrase]]
+kind = "tail"
+text = "のではないでしょうか"
+share.column = 0.079
+
+[[phrase]]
+kind = "tail"
+text = "もしれない"
+share.column = 0.055
+
+[[phrase]]
+kind = "tail"
+text = "便利です"
+share.column = 0.099
+
+[[phrase]]
+kind = "tail"
+text = "出てきます"
+share.column = 0.053
+
+[[phrase]]
+kind = "tail"
+text = "にしました"
+share.column = 0.105
+
+[[phrase]]
+kind = "tail"
+text = "と思っています"
+share.column = 0.092
+
+[[phrase]]
+kind = "tail"
+text = "が使う方法および機能の説明"
+share.overview = 0.091
+
+[[phrase]]
+kind = "tail"
+text = "し再びする必要があります"
+share.overview = 0.091
+
+[[phrase]]
+kind = "tail"
+text = "ためのカスタムコードがあります"
+share.overview = 0.091
+
+[[phrase]]
+kind = "tail"
+text = "ついて説明しようと思います"
+share.overview = 0.091
+
+[[phrase]]
+kind = "tail"
+text = "に画像をアップロードしてください"
+share.overview = 0.091
+
+[[phrase]]
+kind = "tail"
+text = "のためのディレクトリです"
+share.overview = 0.091
+
+[[phrase]]
+kind = "tail"
+text = "のオプションが選択されます"
+share.overview = 0.091
+
+[[phrase]]
+kind = "tail"
+text = "は想定していません"
+share.overview = 0.091
+
+[[phrase]]
+kind = "tail"
+text = "を直接編集しないでください"
+share.overview = 0.091
+
+[[phrase]]
+kind = "tail"
+text = "キーボードガイドラインを見てください"
+share.overview = 0.091
+
+[[phrase]]
+kind = "tail"
+text = "コードを置くためのフォルダです"
+share.overview = 0.091
+
+[[phrase]]
+kind = "tail"
+text = "コードを置く必要があります"
+share.overview = 0.091
+
+[[phrase]]
+kind = "tail"
+text = "サポートを見てください"
+share.overview = 0.091
+
+[[phrase]]
+kind = "tail"
+text = "ファイルを取得します"
+share.overview = 0.091
+
+[[phrase]]
+kind = "tail"
+text = "フォルダで見つけることができます"
+share.overview = 0.091
+
+[[phrase]]
+kind = "tail"
+text = "プロジェクトのフォークです"
+share.overview = 0.091
+
+[[phrase]]
+kind = "tail"
+text = "マップ固有のを使ってください"
+share.overview = 0.091
+
+[[phrase]]
+kind = "tail"
+text = "レイアウトが定義されるファイルです"
+share.overview = 0.091
+
+[[phrase]]
+kind = "tail"
+text = "レイアウトの設定に使われるファイル"
+share.overview = 0.091
+
+[[phrase]]
+kind = "tail"
+text = "以下のファイルがあります"
+share.overview = 0.091
+
+[[phrase]]
+kind = "tail"
+text = "各ユーザのためのディレクトリです"
+share.overview = 0.091
+
+[[phrase]]
+kind = "tail"
+text = "時のオプションを設定するファイル"
+share.overview = 0.091
+
+[[phrase]]
+kind = "tail"
+text = "機能のドキュメントを見てください"
+share.overview = 0.091
+
+[[phrase]]
+kind = "tail"
+text = "編集しないでください"
+share.overview = 0.091
+
+[[phrase]]
+kind = "tail"
+text = "説明しようと思います"
+share.overview = 0.091
+
+[[phrase]]
+kind = "tail"
+text = "含まれています"
+share.overview = 0.076
+share.column = 0.023
+
+[[phrase]]
+kind = "tail"
+text = "良いと思います"
+share.column = 0.076
+
+[[phrase]]
+kind = "tail"
+text = "考えています"
+share.overview = 0.076
+share.column = 0.062
+
+[[phrase]]
+kind = "tail"
+text = "と思う"
+share.column = 0.072
+
+[[phrase]]
+kind = "tail"
+text = "ないです"
+share.column = 0.072
+
+[[phrase]]
+kind = "tail"
+text = "したいと思います"
+share.column = 0.071
+
+[[phrase]]
+kind = "tail"
+text = "と考えています"
+share.column = 0.052
+
+[[phrase]]
+kind = "tail"
+text = "嬉しいです"
+share.column = 0.061
+
+[[phrase]]
+kind = "tail"
+text = "記事です"
+share.column = 0.070
+
+[[phrase]]
+kind = "tail"
+text = "と思いました"
+share.column = 0.061
+
+[[phrase]]
+kind = "tail"
+text = "書きました"
+share.column = 0.060
+
+[[phrase]]
+kind = "tail"
+text = "おすすめです"
+share.column = 0.059
+
+[[phrase]]
+kind = "tail"
+text = "ことにしました"
+share.column = 0.058
+
+[[phrase]]
+kind = "tail"
+text = "まとめました"
+share.column = 0.057
+
+[[phrase]]
+kind = "tail"
+text = "いいと思います"
+share.column = 0.055
+
+[[phrase]]
+kind = "tail"
+text = "気がします"
+share.column = 0.052

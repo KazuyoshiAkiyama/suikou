@@ -18,15 +18,24 @@
 3. `〜` の末尾が動詞か形容詞のときは、活用形を「する」「い」の形で示す（「〜して」「〜しない」「〜ければ」）。
    内容のある動詞は語ごとに形が違うため、「する」で代表させる。
 4. 節を読点で繋いで、文の型とする。節が MAX_CLAUSES を超える文は対象にしない。
+5. 文の全体の型（sentence）に加えて、文末でない節（link）と最後の節（end）を別々に数える。
+   「〜する場合は、〜してください。」は、つなぎ方の「〜する場合は、」と文末の「〜してください。」に分かれる。
+   文の全体の型は組み合わせの数だけ分かれるため、著者の少ないコーパスでは数が足りない。
 
 数え方は `extract_ja.py` と同じである。型ごとに、それを使う所有者（リポジトリの所有者か記事の著者）を
-数え、そのドキュメントタイプの所有者の SHARE_MIN 以上かつ OWNERS_MIN 人以上が使う型を残す。
-複製された文書を1と数えるために、型を持つ文の種類も数えて、所有者の数と文の種類の数の小さい方を使う。
-翻訳された文書は対象にしない。
+数える。複製された文書を1と数えるために、型を持つ文の種類も数えて、所有者の数と文の種類の数の
+小さい方を使う。翻訳された文書は対象にしない。
 
-出力は、ドキュメントタイプごとに、そのタイプに特徴的な型（lift の大きい順）である。
-lift は、そのドキュメントタイプでの所有者の割合を、ほかのドキュメントタイプ全体での割合で割った値である。
-どのドキュメントタイプにも共通する型は、`common` として別に出力する。
+出力は、いずれかのドキュメントタイプで所有者の SHARE_MIN 以上かつ OWNERS_MIN 人以上が使う型である。
+型ごとに、ドキュメントタイプごとの所有者の割合を `share.<タイプ>` に書く。OWNERS_MIN 人に届かない
+ドキュメントタイプの割合は書かない。ドキュメントタイプに特徴的な型だけを選ぶことはしない。
+どのドキュメントタイプでも使われる型が、書き方の例としては最も役に立つためである。
+
+この一覧は型と使われ方の計測であり、例文を含まない。`crates/suikou-core/data/phrases.toml` が、
+この一覧の型に、役割の説明と例文を添えて同梱する。
+
+環境変数 `FRAMES_SAMPLES` に経路を渡すと、型ごとに元の文を3つまで書き出す。型の役割を人が読んで
+確かめるための出力であり、コーパスの文を含むためリポジトリには置かない。
 
 使い方:
   cargo build --release --features lindera-unidic --example sentence_tokens
@@ -34,6 +43,7 @@ lift は、そのドキュメントタイプでの所有者の割合を、ほか
 """
 
 import collections
+import os
 import pathlib
 import re
 import subprocess
@@ -44,9 +54,6 @@ MAX_CLAUSES = 3
 MAX_TAIL = 7
 SHARE_MIN = 0.08
 OWNERS_MIN = 5
-LIFT_MIN = 1.3
-COMMON_SHARE = 0.30
-TOP = 25
 FORMAL = {"こと", "もの", "ため", "場合", "とき", "際", "よう", "はず", "わけ", "ところ", "必要", "可能", "後", "前"}
 LIGHT = {"為る", "有る", "居る", "成る", "出来る", "下さる", "頂く"}
 FUNCTION_POS = {"助詞", "助動詞", "接続詞", "連体詞", "代名詞"}
@@ -126,16 +133,28 @@ def clause_frame(tokens, final):
     tail = tokens[cut:]
     if len(tail) > MAX_TAIL:
         return None
+    # 節の先頭の接続詞は、前の文との関係を表すため残す（「しかし〜」「また〜」）。
+    head = tokens[0].surface if tokens[0].pos1 == "接続詞" and cut > 1 else ""
     last = tokens[cut - 1]
     # サ変の名詞に続く「する」は機能語として残っているため、名詞の側には何も足さない。
     link = ""
-    if last.pos1 == "動詞":
-        link = verb_stem(last.cform, tail[0].lemma if tail else "")
+    rest = "".join(surface_of(t) for t in tail)
+    following = tail[0].lemma if tail else ""
+    if last.pos1 == "動詞" and following in ("為る", "下さる"):
+        # 「お願いします」「お待ちください」は、連用形に「する」「ください」が続く。
+        link = ""
+    elif last.pos1 == "動詞":
+        link = verb_stem(last.cform, following)
+        if following == "られる" and rest.startswith("ら"):
+            # 一段動詞の「見られる」は、「する」で代表させると「される」になる。
+            rest = rest[1:]
+        elif following == "ず" and last.cform.startswith("未然形"):
+            link = "せ"
     elif last.pos1 == "形容詞":
         link = adjective_stem(last.cform)
     elif not tail:
         link = "（体言止め）" if final else ""
-    return "〜" + link + "".join(surface_of(t) for t in tail)
+    return head + "〜" + link + rest
 
 
 def frame_of(tokens):
@@ -161,6 +180,10 @@ def frame_of(tokens):
         if part == "〜" and n < len(clauses) - 1:
             continue
         parts.append(part)
+    return parts
+
+
+def text_of(parts):
     return "、".join(parts) + "。"
 
 
@@ -180,14 +203,20 @@ def collect(dirs):
             continue
         owner = owner_of(fields[0])
         owners_all.add(owner)
-        frame = frame_of(parse(fields[1]))
-        if frame:
-            users[frame].add(owner)
-            kinds[frame].add(fields[1])
-    for frame, who in users.items():
-        if len(kinds[frame]) < len(who):
-            users[frame] = set(sorted(who)[:len(kinds[frame])])
-    return owners_all, users
+        tokens = parse(fields[1])
+        parts = frame_of(tokens)
+        if not parts:
+            continue
+        sentence = "".join(t.surface for t in tokens)
+        # 文の全体の型に加えて、節のつなぎ方（文末でない節）と文末（最後の節）を別々に数える。
+        # 文の全体の型は組み合わせの数だけ分かれるため、著者の少ないコーパスでは数が足りない。
+        keys = {("sentence", text_of(parts)), ("end", parts[-1] + "。")}
+        keys |= {("link", part + "、") for part in parts[:-1]}
+        for key in keys:
+            users[key].add(owner)
+            kinds[key].add(sentence)
+    counts = {frame: min(len(who), len(kinds[frame])) for frame, who in users.items()}
+    return len(owners_all), counts, kinds
 
 
 def main(argv):
@@ -196,34 +225,36 @@ def main(argv):
     for arg in argv[1:]:
         label, _, dirs = arg.partition("=")
         groups[label] = collect(dirs.split(","))
+        print(f"{label}: 所有者 {groups[label][0]}", file=sys.stderr)
+    frames = set()
+    for total, counts, _ in groups.values():
+        frames |= {f for f, n in counts.items() if n >= OWNERS_MIN and n / total >= SHARE_MIN}
     lines = ["# research/phrases/frames_ja.py が出力した。手で編集しない。",
              "# `〜` は、具体的な語句を置き換えた箇所である。",
-             "# share は、そのドキュメントタイプの所有者のうち、この型を使う所有者の割合である。",
-             "# lift は share を、ほかのドキュメントタイプ全体での割合で割った値である。", ""]
-    common = None
-    for label, (owners_all, users) in groups.items():
-        total = len(owners_all)
-        rest_total = sum(len(o) for other, (o, _) in groups.items() if other != label)
-        kept = []
-        wide = set()
-        for frame, who in users.items():
-            n = len(who)
-            if n >= OWNERS_MIN and n / total >= COMMON_SHARE:
-                wide.add(frame)
-            if n < OWNERS_MIN or n / total < SHARE_MIN:
-                continue
-            rest = sum(len(u.get(frame, ())) for other, (_, u) in groups.items() if other != label)
-            lift = (n / total) / max(rest / max(rest_total, 1), 0.5 / max(rest_total, 1))
-            if lift >= LIFT_MIN:
-                kept.append((frame, n / total, lift, n))
-        common = wide if common is None else common & wide
-        for frame, share, lift, n in sorted(kept, key=lambda k: (-k[2], -k[1]))[:TOP]:
-            lines += ["[[frame]]", f'doctype = "{label}"', f'text = "{frame}"',
-                      f"share = {share:.3f}", f"lift = {lift:.2f}", f"owners = {n}", ""]
-        print(f"{label}: 所有者 {total}、型 {len(kept)} 件", file=sys.stderr)
-    for frame in sorted(common or ()):
-        lines += ["[[frame]]", 'doctype = "common"', f'text = "{frame}"', ""]
+             "# kind は、sentence が文の全体の型、link が文末でない節（つなぎ方）、end が最後の節（文末）である。",
+             "# share.<タイプ> は、そのドキュメントタイプの所有者のうち、この型を使う所有者の割合である。",
+             "# 所有者の数: " + "、".join(f"{label} {g[0]}" for label, g in groups.items()), ""]
+
+    def best(frame):
+        return max(g[1].get(frame, 0) / g[0] for g in groups.values())
+
+    for frame in sorted(frames, key=lambda f: (f[0], -best(f), f)):
+        lines += ["[[frame]]", f'kind = "{frame[0]}"', f'text = "{frame[1]}"']
+        for label, (total, counts, _) in groups.items():
+            n = counts.get(frame, 0)
+            if n >= OWNERS_MIN:
+                lines.append(f"share.{label} = {n / total:.3f}")
+        lines.append("")
     out_path.write_text("\n".join(lines), encoding="utf-8")
+    print(f"型 {len(frames)} 件", file=sys.stderr)
+    samples = os.environ.get("FRAMES_SAMPLES")
+    if samples:
+        with open(samples, "w", encoding="utf-8") as f:
+            for frame in sorted(frames, key=lambda fr: (fr[0], -best(fr), fr)):
+                f.write(f"{frame[0]} {frame[1]}\n")
+                for label, (_, _, kinds) in groups.items():
+                    for sentence in sorted(kinds.get(frame, ()))[:3]:
+                        f.write(f"  [{label}] {sentence}。\n")
 
 
 if __name__ == "__main__":

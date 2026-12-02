@@ -59,7 +59,7 @@ The measured values in `corpus/baselines.toml` come from documents in the reposi
 | mixi-inc/iOSTraining, mixi-inc/AndroidTraining, mixi-inc/JavaScriptTraining | Japanese original writing |
 | cookpad/styleguide | Japanese original writing |
 
-Only the statistics computed from them are recorded in `corpus/baselines.toml`. No passage is reproduced. `corpus/phrases/ja.toml` records only set phrases of seven morphemes or fewer that at least five owners share. `corpus/phrases/en.toml` records, under the same condition, only sentence openings of four words or fewer. Check each repository at its source for its own license.
+Only the statistics computed from them are recorded in `corpus/baselines.toml`. No passage is reproduced. `corpus/phrases/ja.toml` records only set phrases of seven morphemes or fewer that at least five owners share. `corpus/phrases/en.toml` records, under the same condition, only sentence openings of four words or fewer. `corpus/frames/ja.toml` and `corpus/frames/en.toml` record only sentence patterns in which a placeholder replaces the specific words. Check each repository at its source for its own license.
 
 `research/corpus/fetch_native_ja.py` fetches the Japanese original writing as it was at a commit before 2022-11-30. `research/corpus/fetch_pre_llm_ja.py` finds design documents, how-to guides, and overviews with GitHub code search and fetches their content at a commit before the same date.
 

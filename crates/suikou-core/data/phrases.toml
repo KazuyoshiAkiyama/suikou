@@ -1,43 +1,427 @@
-# ドキュメントタイプごとの、人間の文書でよく使われる表現。`suikou brief` が示す。
+# 書き方の例。`suikou brief` が、ドキュメントタイプに合うものを示す。
 #
-# `corpus/phrases/ja.toml` と `corpus/phrases/en.toml` から選んだ。この2つは、2022-11-30 より前の
-# 人間の文書から機械的に取り出した一覧であり、そのドキュメントタイプの著者の 5% 以上かつ5人以上が使い、
-# ほかのドキュメントタイプより 1.5 倍以上よく使われる表現だけを含む。
+# 1つの例は、役割（function）、文の型か慣用の表現（text）、例文（example）、効果（effect）を持つ。
+# `〜`（英語は `…`）は、具体的な語句が入る箇所である。
 #
 # 選ぶ基準は次のとおりである。
-#   - 述語の型か、文のつなぎ方を表す表現を選ぶ。主題が変わっても使える表現である。
+#   - text は、measured に書いた計測の項目から組み立てる。項目は `corpus/frames/` の文の型
+#     （sentence、link、end）か、`corpus/phrases/` の慣用の表現（tail、head）である。
+#     この2つは、2022-11-30 より前の人間の文書から機械的に取り出した一覧である。
+#     一覧に無い型と表現は足さない。試験が確かめる。
+#   - doctypes に書けるのは、measured のすべての項目が、そのドキュメントタイプのコーパスで
+#     計測されている場合に限る。`common` は、計測したコーパスの4つ以上で使われている場合に書ける。
+#   - 役割を説明できる型だけを選ぶ。「〜します。」のように、どの文にも当てはまる型は選ばない。
 #   - 文書の内容を表す表現は選ばない。「サポートしていません」は README によく書かれる内容であり、
-#     使える表現ではない。
-#   - 特定のコーパスの名前を含む表現は選ばない。`this rfc` は Rust RFC の文書にしか使えない。
-#   - 一覧に無い表現は足さない。試験が、同梱する表現がすべて一覧に載っていることを確かめる。
+#     書き方ではない。
+#   - example は、この例のために書いた文である。コーパスの文を写さない。
+#   - function と effect は計測ではなく、著者が書いた説明である。
 #
-# 英語は文頭の表現だけを持つ。英語では述語が文の前半に来るためである。経緯は D-82 にある。
+# 日本語の例文は、です・ます体で書く。コーパスの多くがです・ます体であるためである。
+# 設計文書に固有の例だけは、である体で書く。経緯は D-85 にある。
 
-[ja.readme]
-endings = ["を実行してください", "を指定してください", "をインストールしてください", "を利用してください", "を推奨します", "を利用しています", "に配置します"]
-openings = ["なお、", "その後、", "たとえば、"]
+# 許諾の表示は定まった書式を並べる文書であり、文の書き方の例を必要としない。
+skip = ["notice"]
 
-[ja.howto]
-endings = ["を選択します", "をクリックします", "を実行します", "を確認します", "を設定します", "を作成します", "が表示されます", "する必要があります", "場合があります"]
+# ---- 日本語 ----
 
-[ja.design]
-endings = ["すること", "を行う"]
+[[ja]]
+function = "主題が何であるかを言い切る"
+text = "〜は、〜です。"
+example = "suikou は、日本語と英語の技術文書を検査するリンターです。"
+effect = "読者は最初の1文で、この文書を読み続けるかを判断できる。"
+doctypes = ["common"]
+measured = ["sentence:〜は、〜です。"]
 
-[ja.column]
-endings = ["と思います", "してみました", "ことにしました", "になりました", "のではないでしょうか", "幸いです"]
-openings = ["なので、", "ただ、"]
+[[ja]]
+function = "操作と、その結果を結ぶ"
+text = "〜すると、〜されます。"
+example = "`--dry-run` を付けて実行すると、削除の対象だけが表示されます。"
+effect = "読者は実行する前に結果を予測でき、実行した後に結果を照合できる。"
+doctypes = ["common"]
+measured = ["link:〜すると、", "end:〜されます。"]
 
-[en.readme]
-openings = ["to run", "to build", "see the", "please see", "check out", "if you are using", "this project"]
+[[ja]]
+function = "手段と、それで得られることを結ぶ"
+text = "〜することで、〜できます。"
+example = "設定を環境ごとのファイルに分割することで、本番の値の誤った上書きを防止できます。"
+effect = "手段の目的が伝わるため、読者はその手段が自分に必要かを判断できる。"
+doctypes = ["common"]
+measured = ["link:〜することで、", "end:〜できます。"]
 
-[en.howto]
-openings = ["make sure", "ensure that", "verify that", "run the", "install the", "create a", "you will need to", "once the", "use the following"]
+[[ja]]
+function = "理由を先に述べてから、行うことを述べる"
+text = "〜するため、〜します。"
+example = "辞書は更新のたびに素性の順序が変わるため、バージョンを固定します。"
+effect = "根拠が同じ文にあるため、読者は状況が違うときに自分で判断できる。"
+doctypes = ["common"]
+measured = ["link:〜するため、", "end:〜します。"]
 
-[en.design]
-openings = ["we may want to", "one alternative", "consider the following", "this would be", "it is unclear", "the proposed"]
+[[ja]]
+function = "前の文の帰結を述べる"
+text = "そのため、〜"
+example = "この処理はファイルの全体を読み込みます。そのため、大きなファイルでは処理に時間がかかります。"
+effect = "2つの文が原因と結果の関係にあることを、読者が推測せずに読める。"
+doctypes = ["common"]
+measured = ["head:そのため、"]
 
-[en.decision]
-openings = ["we will", "we need to", "we want to", "in order to", "this will allow", "this means", "instead,", "there is no"]
+[[ja]]
+function = "原則を述べた後に、例外か制約を添える"
+text = "ただし、〜"
+example = "設定は起動時に一度だけ読み込まれます。ただし、`reload` を実行すると再度読み込まれます。"
+effect = "原則を先に言い切って例外を別の文にするため、原則が曖昧にならない。"
+doctypes = ["common"]
+measured = ["head:ただし、"]
 
-[en.column]
-openings = ["in this post", "i think this", "let's start", "now that we have", "i hope", "as always,", "luckily,"]
+[[ja]]
+function = "本筋から外れる補足を添える"
+text = "なお、〜"
+example = "なお、Windows では経路の区切りに `\\` を使用します。"
+effect = "補足であることが文頭で分かるため、該当しない読者は読み飛ばせる。"
+doctypes = ["common"]
+measured = ["head:なお、"]
+
+[[ja]]
+function = "抽象的な説明に、具体例を続ける"
+text = "例えば、〜"
+example = "区切りの文字は入力の形式によって変わります。例えば、CSV ではコンマ、TSV ではタブです。"
+effect = "読者は抽象的な説明を、具体的な値で確認できる。"
+doctypes = ["common"]
+measured = ["head:例えば、"]
+
+[[ja]]
+function = "省略できない手順か条件を示す"
+text = "〜する必要があります。"
+example = "実行する前に、API キーを環境変数に設定する必要があります。"
+effect = "読者は、任意の手順と必須の手順を区別できる。"
+doctypes = ["common"]
+measured = ["tail:する必要があります"]
+
+[[ja]]
+function = "起こり得る問題を、根拠とともに知らせる"
+text = "〜する可能性があります。"
+example = "古い設定ファイルを残すと、新しい既定値が反映されない可能性があります。"
+effect = "常に起きるとは限らない事象を、断定せずに伝えられる。"
+doctypes = ["common"]
+measured = ["tail:可能性があります"]
+
+[[ja]]
+function = "詳細の参照先を示す"
+text = "〜を参照してください。"
+example = "設定できる項目の一覧は、`docs/config.md` を参照してください。"
+effect = "詳細を本文の外に出せるため、本文は主な流れだけを保てる。"
+doctypes = ["common"]
+measured = ["tail:を参照してください"]
+
+[[ja]]
+function = "続けて行う操作を、順序どおりに述べる"
+text = "〜して、〜します。"
+example = "設定ファイルを開いて、`interval` の値を変更します。"
+effect = "関連する操作が1文にまとまり、読者は順序を取り違えない。"
+doctypes = ["common"]
+measured = ["sentence:〜して、〜します。"]
+
+[[ja]]
+function = "次の操作へ進む条件を示す"
+text = "〜したら、〜します。"
+example = "インストールが完了したら、バージョンを表示して動作を確認します。"
+effect = "読者は、前の操作が終わったことを確認してから次へ進める。"
+doctypes = ["common"]
+measured = ["link:〜したら、", "end:〜します。"]
+
+[[ja]]
+function = "当てはまる読者だけに向けて指示する"
+text = "〜する場合は、〜してください。"
+example = "プロキシを経由する場合は、`HTTPS_PROXY` を設定してください。"
+effect = "条件が文頭にあるため、当てはまらない読者はその文を読み飛ばせる。"
+doctypes = ["readme"]
+measured = ["link:〜する場合は、", "end:〜してください。"]
+
+[[ja]]
+function = "読者の目的から、手順を引けるようにする"
+text = "〜するには、〜します。"
+example = "検査の対象を限定するには、`--only` にルールの名前を指定します。"
+effect = "目的が文頭にあるため、読者は自分の目的に合う文を探しやすい。"
+doctypes = ["readme"]
+measured = ["link:〜するには、", "end:〜します。"]
+
+[[ja]]
+function = "主な方法のほかに、別の方法があることを示す"
+text = "〜することもできます。"
+example = "設定ファイルの代わりに、環境変数で指定することもできます。"
+effect = "主な方法の説明を乱さずに、代替の方法を伝えられる。"
+doctypes = ["readme"]
+measured = ["end:〜することもできます。"]
+
+[[ja]]
+function = "必須ではないが勧める選択を示す"
+text = "〜を推奨します。"
+example = "本番の環境では、バージョンを固定することを推奨します。"
+effect = "読者は、必須の手順と推奨の手順を区別できる。"
+doctypes = ["readme"]
+measured = ["tail:を推奨します"]
+
+[[ja]]
+function = "失敗しやすい点を知らせる"
+text = "〜に注意してください。"
+example = "`--force` は確認せずに上書きするため、指定する経路に注意してください。"
+effect = "読者は、失敗する前にその点を確認できる。"
+doctypes = ["readme"]
+measured = ["tail:に注意してください"]
+
+[[ja]]
+function = "読者が抱きやすい誤解を打ち消す"
+text = "〜ではなく、〜"
+example = "設定は実行のたびにではなく、起動時に一度だけ読み込まれます。"
+effect = "誤った理解を先に否定するため、正しい動作が対比で明確になる。"
+doctypes = ["readme"]
+measured = ["link:〜ではなく、"]
+
+[[ja]]
+function = "箇条書きを、完結した文で導入する"
+text = "〜は、次のとおりです。"
+example = "対応している入力の形式は、次のとおりです。"
+effect = "導入文が単独で完結するため、項目を追加しても文が崩れない。"
+doctypes = ["readme"]
+measured = ["tail:のとおりです"]
+
+[[ja]]
+function = "手順が正しく進んだことを確認させる"
+text = "〜が表示されます。"
+example = "成功すると、処理したファイルの数が表示されます。"
+effect = "読者は、次の手順へ進んでよいかを自分で確認できる。"
+doctypes = ["howto"]
+measured = ["tail:が表示されます"]
+
+[[ja]]
+function = "条件によって起きる事象を知らせる"
+text = "〜する場合があります。"
+example = "回線の状態によっては、ダウンロードに数分を要する場合があります。"
+effect = "読者は、その事象が起きても異常ではないと分かる。"
+doctypes = ["howto", "design"]
+measured = ["tail:場合があります"]
+
+[[ja]]
+function = "用語を、初めて使う箇所で定義する"
+text = "〜とは、〜です。"
+example = "ローテーションとは、ログの出力先を一定の条件で新しいファイルへ切り替える処理です。"
+effect = "用語の意味が固定されるため、後の文はその用語を説明なしで使える。"
+doctypes = ["overview"]
+measured = ["link:〜とは、", "end:〜です。"]
+
+[[ja]]
+function = "密度の高い説明を、別の言葉で言い換える"
+text = "つまり、〜"
+example = "上限は語彙の数に比例します。つまり、コーパスが大きいほど上限も上がります。"
+effect = "読者は、前の文の理解が正しいかを確認できる。"
+doctypes = ["overview", "column"]
+measured = ["head:つまり、"]
+
+[[ja]]
+function = "処理の順序を、仕様として言い切る"
+text = "〜し、〜する。"
+example = "受信した行を解析し、条件に一致した行だけを出力へ渡す。"
+effect = "実装者は、処理の順序を文の順序のまま読み取れる。"
+doctypes = ["design"]
+measured = ["sentence:〜し、〜する。"]
+
+[[ja]]
+function = "設計が満たすべき要求を示す"
+text = "〜する必要がある。"
+example = "再起動の後も順序を保持するため、読み取りの位置をディスクへ記録する必要がある。"
+effect = "要求と、それを満たす手段の説明を区別できる。"
+doctypes = ["design"]
+measured = ["tail:必要がある"]
+
+[[ja]]
+function = "著者の見解であることを示す"
+text = "〜と思います。"
+example = "この用途では、設定の少ない前者が適していると思います。"
+effect = "読者は、確かめた事実と著者の意見を区別できる。"
+doctypes = ["column"]
+measured = ["tail:と思います"]
+
+[[ja]]
+function = "実際に試したことを報告する"
+text = "〜してみました。"
+example = "公式の手順に従って、手元の環境で構築してみました。"
+effect = "記事の内容が、著者の試した結果に基づくことが伝わる。"
+doctypes = ["column"]
+measured = ["end:〜してみました。"]
+
+[[ja]]
+function = "前の文に、軽い留保を添える"
+text = "ただ、〜"
+example = "導入は10分ほどで完了しました。ただ、設定の項目が多く、最初は戸惑いました。"
+effect = "良い点だけでなく難点も書かれるため、読者は記事を信頼しやすい。"
+doctypes = ["column"]
+measured = ["head:ただ、"]
+
+# ---- English ----
+
+[[en]]
+function = "Define a term where it first appears"
+text = "… is … that …."
+example = "A profile is a file that sets the thresholds for one kind of document."
+effect = "The meaning is fixed once, so later sentences can use the term without explaining it."
+doctypes = ["common"]
+measured = ["end:… is … that …."]
+
+[[en]]
+function = "Lead from the reader's goal to the instruction"
+text = "To …, do …."
+example = "To check a single file, pass its path to `suikou check`."
+effect = "The goal comes first, so a reader scanning for a task finds the sentence."
+doctypes = ["common"]
+measured = ["sentence:To …, do …."]
+
+[[en]]
+function = "Address only the readers a condition applies to"
+text = "If you …, …"
+example = "If you use a proxy, set `HTTPS_PROXY` before the first run."
+effect = "Readers the condition does not apply to can skip the sentence."
+doctypes = ["common"]
+measured = ["head:if you"]
+
+[[en]]
+function = "Follow an abstract statement with a concrete case"
+text = "For example, …"
+example = "A token is not always a word. For example, `256` splits into three tokens."
+effect = "The reader can check the abstract statement against a concrete value."
+doctypes = ["common"]
+measured = ["head:for example,"]
+
+[[en]]
+function = "State a limit or an exception after the rule"
+text = "However, …"
+example = "The cache makes repeated runs fast. However, it is not shared between machines."
+effect = "The rule is stated whole first, so the exception does not blur it."
+doctypes = ["common"]
+measured = ["head:however,"]
+
+[[en]]
+function = "State what follows from the sentence before"
+text = "Therefore, …"
+example = "The index is rebuilt on every start. Therefore, startup time grows with the number of files."
+effect = "The reader does not have to infer that the two sentences are cause and effect."
+doctypes = ["common"]
+measured = ["head:therefore,"]
+
+[[en]]
+function = "Spell out what a fact means for the reader"
+text = "This means …"
+example = "The dictionary is downloaded at build time. This means the first build needs network access."
+effect = "The reader gets the practical consequence and not only the fact."
+doctypes = ["common"]
+measured = ["head:this means"]
+
+[[en]]
+function = "Warn about a point that is easy to miss"
+text = "Note that …"
+example = "Note that the command overwrites the output file without asking."
+effect = "The reader can check the point before it causes a failure."
+doctypes = ["common"]
+measured = ["head:note that"]
+
+[[en]]
+function = "State a precondition the reader can verify"
+text = "Make sure …"
+example = "Make sure the service is stopped before you edit the file."
+effect = "The reader confirms the state first and does not find out from an error."
+doctypes = ["common"]
+measured = ["head:make sure"]
+
+[[en]]
+function = "Offer a second way without disturbing the main one"
+text = "You can also …"
+example = "You can also set the threshold in the configuration file."
+effect = "The main path stays clear, and the reader still learns that a choice exists."
+doctypes = ["common"]
+measured = ["head:you can also"]
+
+[[en]]
+function = "Offer a different route to the same result"
+text = "Alternatively, …"
+example = "Alternatively, download the prebuilt binary from the release page."
+effect = "A reader the first route does not suit sees at once that another exists."
+doctypes = ["common"]
+measured = ["head:alternatively,"]
+
+[[en]]
+function = "Point to where the detail is"
+text = "See the … for …."
+example = "See the configuration reference for the full list of options."
+effect = "The detail stays out of the body, which keeps the main line short."
+doctypes = ["common"]
+measured = ["head:see the"]
+
+[[en]]
+function = "Say what happens when the reader sets nothing"
+text = "By default, …"
+example = "By default, the tool reads every Markdown file under the current directory."
+effect = "The reader learns the behavior to expect before changing any option."
+doctypes = ["readme", "overview"]
+measured = ["head:by default,"]
+
+[[en]]
+function = "Give the condition for moving to the next step"
+text = "Once …, …"
+example = "Once the installation finishes, run `suikou selftest` to confirm the dictionary."
+effect = "The reader confirms that the earlier step is done before going on."
+doctypes = ["howto"]
+measured = ["link:Once …,"]
+
+[[en]]
+function = "Say what the reader must have before starting"
+text = "You will need …"
+example = "You will need write access to the repository to complete these steps."
+effect = "The reader finds a missing requirement before the first step, not in the middle."
+doctypes = ["howto"]
+measured = ["head:you will need"]
+
+[[en]]
+function = "State the consequence of a proposal"
+text = "This would …"
+example = "This would let existing configuration files keep working without changes."
+effect = "The conditional marks the sentence as an effect of the proposal, not a present fact."
+doctypes = ["design"]
+measured = ["head:this would"]
+
+[[en]]
+function = "Weigh an alternative that was considered"
+text = "We could …"
+example = "We could store the offset in a separate file, but then the two files have to stay in sync."
+effect = "The reader sees that the alternative was considered and why it was not chosen."
+doctypes = ["design"]
+measured = ["head:we could"]
+
+[[en]]
+function = "Replace what the reader might expect with what is done"
+text = "Instead, …"
+example = "The parser does not guess the encoding. Instead, it reads the declared one and fails when the bytes disagree."
+effect = "The expected behavior is denied first, so the actual one stands out by contrast."
+doctypes = ["design", "overview"]
+measured = ["head:instead,"]
+
+[[en]]
+function = "Restate a dense claim in other words"
+text = "In other words, …"
+example = "The upper limit scales with the vocabulary. In other words, a larger corpus raises the limit."
+effect = "The reader can confirm that the sentence before was understood."
+doctypes = ["design", "overview"]
+measured = ["head:in other words,"]
+
+[[en]]
+function = "Tell the reader what the article covers"
+text = "In this post, …"
+example = "In this post, I walk through how we halved the build time."
+effect = "The reader decides in one sentence whether the article is worth the time."
+doctypes = ["column"]
+measured = ["head:in this post"]
+
+[[en]]
+function = "Move on from a step that is finished"
+text = "Now that we …, …"
+example = "Now that we have a failing test, we can change the code."
+effect = "The reader is reminded of the state reached and sees why the next step follows."
+doctypes = ["column"]
+measured = ["link:Now that we …,"]

@@ -1,0 +1,2675 @@
+# research/phrases/frames_en.py が出力した。手で編集しない。
+# `…` は、具体的な語句を置き換えた箇所である。`do` は命令の動詞を代表する。
+# kind は、sentence が文の全体の型、link が文末でない節（つなぎ方）、end が最後の節である。
+# share.<タイプ> は、そのドキュメントタイプの所有者のうち、この型を使う所有者の割合である。
+# 所有者の数: readme 143、howto 75、design 87、overview 206、column 57
+
+[[frame]]
+kind = "end"
+text = "…."
+share.readme = 0.986
+share.howto = 0.987
+share.design = 1.000
+share.overview = 0.956
+share.column = 1.000
+
+[[frame]]
+kind = "end"
+text = "do …."
+share.readme = 0.664
+share.howto = 0.947
+share.design = 0.287
+share.overview = 0.296
+share.column = 0.596
+
+[[frame]]
+kind = "end"
+text = "… is …."
+share.readme = 0.664
+share.howto = 0.600
+share.design = 0.782
+share.overview = 0.699
+share.column = 0.877
+
+[[frame]]
+kind = "end"
+text = "… are …."
+share.readme = 0.455
+share.howto = 0.333
+share.design = 0.471
+share.overview = 0.364
+share.column = 0.596
+
+[[frame]]
+kind = "end"
+text = "… that …."
+share.readme = 0.217
+share.howto = 0.147
+share.design = 0.437
+share.overview = 0.170
+share.column = 0.596
+
+[[frame]]
+kind = "end"
+text = "… this …."
+share.readme = 0.224
+share.howto = 0.147
+share.design = 0.402
+share.overview = 0.136
+share.column = 0.579
+
+[[frame]]
+kind = "end"
+text = "this …."
+share.readme = 0.140
+share.howto = 0.373
+share.design = 0.563
+share.overview = 0.199
+share.column = 0.439
+
+[[frame]]
+kind = "end"
+text = "we …."
+share.readme = 0.196
+share.design = 0.241
+share.overview = 0.136
+share.column = 0.526
+
+[[frame]]
+kind = "end"
+text = "… it …."
+share.readme = 0.161
+share.howto = 0.160
+share.design = 0.207
+share.overview = 0.170
+share.column = 0.526
+
+[[frame]]
+kind = "end"
+text = "… will …."
+share.readme = 0.182
+share.howto = 0.147
+share.design = 0.448
+share.overview = 0.112
+share.column = 0.474
+
+[[frame]]
+kind = "end"
+text = "this is …."
+share.readme = 0.140
+share.design = 0.356
+share.overview = 0.141
+share.column = 0.456
+
+[[frame]]
+kind = "end"
+text = "you can …."
+share.readme = 0.350
+share.howto = 0.307
+share.design = 0.092
+share.overview = 0.204
+share.column = 0.456
+
+[[frame]]
+kind = "end"
+text = "… you …."
+share.readme = 0.210
+share.howto = 0.107
+share.design = 0.069
+share.overview = 0.146
+share.column = 0.439
+
+[[frame]]
+kind = "end"
+text = "see …."
+share.readme = 0.434
+share.howto = 0.200
+share.design = 0.172
+share.overview = 0.160
+share.column = 0.193
+
+[[frame]]
+kind = "end"
+text = "it …."
+share.readme = 0.140
+share.design = 0.253
+share.overview = 0.146
+share.column = 0.421
+
+[[frame]]
+kind = "end"
+text = "… was …."
+share.readme = 0.063
+share.design = 0.126
+share.overview = 0.078
+share.column = 0.404
+
+[[frame]]
+kind = "end"
+text = "but …."
+share.readme = 0.070
+share.design = 0.218
+share.overview = 0.083
+share.column = 0.386
+
+[[frame]]
+kind = "end"
+text = "i …."
+share.overview = 0.049
+share.column = 0.386
+
+[[frame]]
+kind = "end"
+text = "… can be …."
+share.readme = 0.322
+share.howto = 0.173
+share.design = 0.299
+share.overview = 0.155
+share.column = 0.368
+
+[[frame]]
+kind = "end"
+text = "… also …."
+share.readme = 0.056
+share.design = 0.126
+share.overview = 0.102
+share.column = 0.351
+
+[[frame]]
+kind = "end"
+text = "… first …."
+share.readme = 0.105
+share.design = 0.069
+share.overview = 0.039
+share.column = 0.351
+
+[[frame]]
+kind = "end"
+text = "there are …."
+share.readme = 0.126
+share.design = 0.172
+share.overview = 0.068
+share.column = 0.333
+
+[[frame]]
+kind = "end"
+text = "… can …."
+share.readme = 0.112
+share.design = 0.333
+share.overview = 0.146
+share.column = 0.298
+
+[[frame]]
+kind = "end"
+text = "… these …."
+share.readme = 0.084
+share.design = 0.115
+share.overview = 0.117
+share.column = 0.333
+
+[[frame]]
+kind = "end"
+text = "… will be …."
+share.readme = 0.133
+share.howto = 0.173
+share.design = 0.333
+share.overview = 0.087
+share.column = 0.316
+
+[[frame]]
+kind = "end"
+text = "which …."
+share.readme = 0.105
+share.howto = 0.080
+share.design = 0.184
+share.overview = 0.092
+share.column = 0.316
+
+[[frame]]
+kind = "end"
+text = "… been …."
+share.design = 0.092
+share.column = 0.316
+
+[[frame]]
+kind = "end"
+text = "it is …."
+share.readme = 0.140
+share.howto = 0.093
+share.design = 0.195
+share.overview = 0.083
+share.column = 0.298
+
+[[frame]]
+kind = "end"
+text = "this … is …."
+share.readme = 0.168
+share.howto = 0.067
+share.design = 0.230
+share.overview = 0.131
+share.column = 0.298
+
+[[frame]]
+kind = "end"
+text = "… is … that …."
+share.readme = 0.126
+share.design = 0.103
+share.overview = 0.150
+share.column = 0.298
+
+[[frame]]
+kind = "end"
+text = "please …."
+share.readme = 0.294
+share.overview = 0.053
+share.column = 0.123
+
+[[frame]]
+kind = "end"
+text = "so …."
+share.readme = 0.042
+share.design = 0.069
+share.overview = 0.029
+share.column = 0.281
+
+[[frame]]
+kind = "end"
+text = "then …."
+share.readme = 0.084
+share.howto = 0.107
+share.overview = 0.039
+share.column = 0.281
+
+[[frame]]
+kind = "end"
+text = "… be …."
+share.readme = 0.098
+share.howto = 0.067
+share.design = 0.126
+share.overview = 0.068
+share.column = 0.281
+
+[[frame]]
+kind = "end"
+text = "… we …."
+share.readme = 0.035
+share.design = 0.115
+share.column = 0.281
+
+[[frame]]
+kind = "end"
+text = "… which …."
+share.readme = 0.119
+share.design = 0.126
+share.overview = 0.068
+share.column = 0.281
+
+[[frame]]
+kind = "end"
+text = "to …."
+share.readme = 0.119
+share.howto = 0.133
+share.design = 0.161
+share.overview = 0.039
+share.column = 0.263
+
+[[frame]]
+kind = "end"
+text = "now …."
+share.column = 0.228
+
+[[frame]]
+kind = "end"
+text = "we can …."
+share.readme = 0.042
+share.overview = 0.024
+share.column = 0.228
+
+[[frame]]
+kind = "end"
+text = "which is …."
+share.readme = 0.070
+share.howto = 0.067
+share.design = 0.138
+share.overview = 0.063
+share.column = 0.228
+
+[[frame]]
+kind = "end"
+text = "… i …."
+share.readme = 0.070
+share.overview = 0.024
+share.column = 0.228
+
+[[frame]]
+kind = "end"
+text = "… now …."
+share.readme = 0.042
+share.column = 0.228
+
+[[frame]]
+kind = "end"
+text = "… would …."
+share.design = 0.218
+share.column = 0.158
+
+[[frame]]
+kind = "end"
+text = "that …."
+share.design = 0.069
+share.overview = 0.024
+share.column = 0.211
+
+[[frame]]
+kind = "end"
+text = "you …."
+share.readme = 0.077
+share.overview = 0.068
+share.column = 0.211
+
+[[frame]]
+kind = "end"
+text = "… it."
+share.readme = 0.042
+share.overview = 0.044
+share.column = 0.211
+
+[[frame]]
+kind = "end"
+text = "… then …."
+share.readme = 0.042
+share.howto = 0.080
+share.overview = 0.053
+share.column = 0.211
+
+[[frame]]
+kind = "end"
+text = "is …."
+share.design = 0.207
+share.column = 0.193
+
+[[frame]]
+kind = "end"
+text = "check …."
+share.readme = 0.203
+share.howto = 0.093
+share.overview = 0.073
+share.column = 0.193
+
+[[frame]]
+kind = "end"
+text = "such as …."
+share.readme = 0.084
+share.design = 0.195
+share.overview = 0.073
+
+[[frame]]
+kind = "end"
+text = "but … is …."
+share.design = 0.103
+share.overview = 0.024
+share.column = 0.193
+
+[[frame]]
+kind = "end"
+text = "here is …."
+share.readme = 0.049
+share.design = 0.069
+share.overview = 0.044
+share.column = 0.193
+
+[[frame]]
+kind = "end"
+text = "they …."
+share.overview = 0.029
+share.column = 0.193
+
+[[frame]]
+kind = "end"
+text = "we are …."
+share.readme = 0.042
+share.column = 0.193
+
+[[frame]]
+kind = "end"
+text = "… you can …."
+share.readme = 0.098
+share.overview = 0.034
+share.column = 0.193
+
+[[frame]]
+kind = "end"
+text = "not …."
+share.readme = 0.063
+share.design = 0.184
+share.overview = 0.029
+share.column = 0.123
+
+[[frame]]
+kind = "end"
+text = "… could …."
+share.readme = 0.035
+share.design = 0.184
+
+[[frame]]
+kind = "end"
+text = "… should …."
+share.readme = 0.042
+share.howto = 0.107
+share.design = 0.184
+share.overview = 0.044
+share.column = 0.140
+
+[[frame]]
+kind = "end"
+text = "… were …."
+share.design = 0.057
+share.column = 0.175
+
+[[frame]]
+kind = "end"
+text = "… when …."
+share.readme = 0.077
+share.design = 0.115
+share.overview = 0.044
+share.column = 0.175
+
+[[frame]]
+kind = "end"
+text = "please do …."
+share.readme = 0.175
+share.overview = 0.039
+share.column = 0.105
+
+[[frame]]
+kind = "end"
+text = "… is not …."
+share.readme = 0.063
+share.design = 0.172
+share.overview = 0.053
+share.column = 0.140
+
+[[frame]]
+kind = "end"
+text = "… would be …."
+share.readme = 0.035
+share.design = 0.161
+share.column = 0.140
+
+[[frame]]
+kind = "end"
+text = "these … are …."
+share.readme = 0.049
+share.overview = 0.029
+share.column = 0.158
+
+[[frame]]
+kind = "end"
+text = "try …."
+share.readme = 0.091
+share.column = 0.158
+
+[[frame]]
+kind = "end"
+text = "… no …."
+share.readme = 0.070
+share.design = 0.126
+share.overview = 0.034
+share.column = 0.158
+
+[[frame]]
+kind = "end"
+text = "… not …."
+share.readme = 0.077
+share.design = 0.092
+share.column = 0.158
+
+[[frame]]
+kind = "end"
+text = "… this … is …."
+share.readme = 0.070
+share.design = 0.149
+share.overview = 0.024
+share.column = 0.140
+
+[[frame]]
+kind = "end"
+text = "… should be …."
+share.readme = 0.042
+share.howto = 0.147
+share.design = 0.115
+share.overview = 0.073
+
+[[frame]]
+kind = "end"
+text = "don't …."
+share.column = 0.140
+
+[[frame]]
+kind = "end"
+text = "i … this …."
+share.column = 0.140
+
+[[frame]]
+kind = "end"
+text = "no …."
+share.readme = 0.084
+share.design = 0.080
+share.column = 0.140
+
+[[frame]]
+kind = "end"
+text = "these …."
+share.readme = 0.035
+share.overview = 0.034
+share.column = 0.140
+
+[[frame]]
+kind = "end"
+text = "we will …."
+share.column = 0.140
+
+[[frame]]
+kind = "end"
+text = "you can … this …."
+share.readme = 0.056
+share.howto = 0.107
+share.overview = 0.083
+share.column = 0.140
+
+[[frame]]
+kind = "end"
+text = "… doesn't …."
+share.design = 0.080
+share.column = 0.140
+
+[[frame]]
+kind = "end"
+text = "… if …."
+share.column = 0.140
+
+[[frame]]
+kind = "end"
+text = "… next …."
+share.readme = 0.049
+share.column = 0.140
+
+[[frame]]
+kind = "end"
+text = "… so …."
+share.readme = 0.049
+share.column = 0.140
+
+[[frame]]
+kind = "end"
+text = "… that are …."
+share.readme = 0.063
+share.overview = 0.044
+share.column = 0.140
+
+[[frame]]
+kind = "end"
+text = "… that … is …."
+share.design = 0.115
+share.column = 0.140
+
+[[frame]]
+kind = "end"
+text = "… does not …."
+share.readme = 0.049
+share.design = 0.138
+share.overview = 0.034
+
+[[frame]]
+kind = "end"
+text = "… could be …."
+share.design = 0.126
+
+[[frame]]
+kind = "end"
+text = "… may be …."
+share.readme = 0.056
+share.howto = 0.080
+share.design = 0.126
+share.overview = 0.044
+
+[[frame]]
+kind = "end"
+text = "… must be …."
+share.readme = 0.049
+share.howto = 0.093
+share.design = 0.126
+share.overview = 0.029
+share.column = 0.088
+
+[[frame]]
+kind = "end"
+text = "if …."
+share.readme = 0.042
+share.column = 0.123
+
+[[frame]]
+kind = "end"
+text = "it was …."
+share.column = 0.123
+
+[[frame]]
+kind = "end"
+text = "it will …."
+share.readme = 0.035
+share.design = 0.092
+share.overview = 0.053
+share.column = 0.123
+
+[[frame]]
+kind = "end"
+text = "they are …."
+share.design = 0.057
+share.overview = 0.029
+share.column = 0.123
+
+[[frame]]
+kind = "end"
+text = "we also …."
+share.column = 0.123
+
+[[frame]]
+kind = "end"
+text = "you can … it …."
+share.readme = 0.049
+share.column = 0.123
+
+[[frame]]
+kind = "end"
+text = "… do …."
+share.overview = 0.024
+share.column = 0.123
+
+[[frame]]
+kind = "end"
+text = "… here."
+share.readme = 0.049
+share.column = 0.123
+
+[[frame]]
+kind = "end"
+text = "… is now …."
+share.column = 0.123
+
+[[frame]]
+kind = "end"
+text = "… is … is …."
+share.howto = 0.067
+share.design = 0.057
+share.overview = 0.063
+share.column = 0.123
+
+[[frame]]
+kind = "end"
+text = "… that … are …."
+share.column = 0.123
+
+[[frame]]
+kind = "end"
+text = "… we can …."
+share.column = 0.123
+
+[[frame]]
+kind = "end"
+text = "… you."
+share.column = 0.123
+
+[[frame]]
+kind = "end"
+text = "rather than …."
+share.design = 0.115
+
+[[frame]]
+kind = "end"
+text = "this would …."
+share.design = 0.115
+
+[[frame]]
+kind = "end"
+text = "… are."
+share.readme = 0.042
+share.design = 0.115
+share.overview = 0.039
+share.column = 0.105
+
+[[frame]]
+kind = "end"
+text = "… is … this …."
+share.readme = 0.035
+share.design = 0.115
+share.overview = 0.044
+share.column = 0.105
+
+[[frame]]
+kind = "end"
+text = "… must …."
+share.readme = 0.049
+share.design = 0.115
+
+[[frame]]
+kind = "end"
+text = "i … i …."
+share.column = 0.105
+
+[[frame]]
+kind = "end"
+text = "it … it …."
+share.column = 0.105
+
+[[frame]]
+kind = "end"
+text = "this will …."
+share.overview = 0.034
+share.column = 0.105
+
+[[frame]]
+kind = "end"
+text = "we … this …."
+share.column = 0.105
+
+[[frame]]
+kind = "end"
+text = "which are …."
+share.column = 0.105
+
+[[frame]]
+kind = "end"
+text = "you can also …."
+share.readme = 0.084
+share.column = 0.105
+
+[[frame]]
+kind = "end"
+text = "… are not …."
+share.readme = 0.042
+share.design = 0.080
+share.column = 0.105
+
+[[frame]]
+kind = "end"
+text = "… does …."
+share.column = 0.105
+
+[[frame]]
+kind = "end"
+text = "… first."
+share.column = 0.105
+
+[[frame]]
+kind = "end"
+text = "… here is …."
+share.column = 0.105
+
+[[frame]]
+kind = "end"
+text = "… is."
+share.readme = 0.042
+share.overview = 0.034
+share.column = 0.105
+
+[[frame]]
+kind = "end"
+text = "… may …."
+share.readme = 0.063
+share.design = 0.092
+share.overview = 0.058
+share.column = 0.105
+
+[[frame]]
+kind = "end"
+text = "… need to …."
+share.readme = 0.056
+share.overview = 0.044
+share.column = 0.105
+
+[[frame]]
+kind = "end"
+text = "… that … it …."
+share.column = 0.105
+
+[[frame]]
+kind = "end"
+text = "… this."
+share.column = 0.105
+
+[[frame]]
+kind = "end"
+text = "… we are …."
+share.column = 0.105
+
+[[frame]]
+kind = "end"
+text = "it is not …."
+share.design = 0.103
+
+[[frame]]
+kind = "end"
+text = "we could …."
+share.design = 0.103
+
+[[frame]]
+kind = "end"
+text = "… might …."
+share.design = 0.103
+
+[[frame]]
+kind = "end"
+text = "do … this …."
+share.readme = 0.042
+share.howto = 0.093
+share.column = 0.088
+
+[[frame]]
+kind = "end"
+text = "you must …."
+share.howto = 0.093
+
+[[frame]]
+kind = "end"
+text = "you should …."
+share.howto = 0.093
+share.overview = 0.029
+
+[[frame]]
+kind = "end"
+text = "you will need to …."
+share.howto = 0.093
+
+[[frame]]
+kind = "end"
+text = "consider …."
+share.design = 0.092
+share.overview = 0.029
+
+[[frame]]
+kind = "end"
+text = "this … does not …."
+share.design = 0.092
+
+[[frame]]
+kind = "end"
+text = "this … that …."
+share.design = 0.092
+
+[[frame]]
+kind = "end"
+text = "… is that …."
+share.design = 0.092
+
+[[frame]]
+kind = "end"
+text = "please see …."
+share.readme = 0.091
+share.overview = 0.044
+
+[[frame]]
+kind = "end"
+text = "are …."
+share.column = 0.088
+
+[[frame]]
+kind = "end"
+text = "because …."
+share.column = 0.088
+
+[[frame]]
+kind = "end"
+text = "but also …."
+share.column = 0.088
+
+[[frame]]
+kind = "end"
+text = "do not …."
+share.column = 0.088
+
+[[frame]]
+kind = "end"
+text = "do … that …."
+share.column = 0.088
+
+[[frame]]
+kind = "end"
+text = "for example."
+share.column = 0.088
+
+[[frame]]
+kind = "end"
+text = "here are …."
+share.readme = 0.042
+share.column = 0.088
+
+[[frame]]
+kind = "end"
+text = "here …."
+share.column = 0.088
+
+[[frame]]
+kind = "end"
+text = "i would …."
+share.column = 0.088
+
+[[frame]]
+kind = "end"
+text = "i … that …."
+share.column = 0.088
+
+[[frame]]
+kind = "end"
+text = "it … that …."
+share.column = 0.088
+
+[[frame]]
+kind = "end"
+text = "it … you …."
+share.column = 0.088
+
+[[frame]]
+kind = "end"
+text = "this was …."
+share.column = 0.088
+
+[[frame]]
+kind = "end"
+text = "this … will …."
+share.column = 0.088
+
+[[frame]]
+kind = "end"
+text = "this … you …."
+share.column = 0.088
+
+[[frame]]
+kind = "end"
+text = "we have to …."
+share.column = 0.088
+
+[[frame]]
+kind = "end"
+text = "we need to …."
+share.column = 0.088
+
+[[frame]]
+kind = "end"
+text = "you can now …."
+share.column = 0.088
+
+[[frame]]
+kind = "end"
+text = "… but …."
+share.column = 0.088
+
+[[frame]]
+kind = "end"
+text = "… if you …."
+share.column = 0.088
+
+[[frame]]
+kind = "end"
+text = "… is also …."
+share.readme = 0.056
+share.overview = 0.044
+share.column = 0.088
+
+[[frame]]
+kind = "end"
+text = "… is … which …."
+share.overview = 0.029
+share.column = 0.088
+
+[[frame]]
+kind = "end"
+text = "… isn't …."
+share.column = 0.088
+
+[[frame]]
+kind = "end"
+text = "… it is …."
+share.overview = 0.044
+share.column = 0.088
+
+[[frame]]
+kind = "end"
+text = "… that is …."
+share.readme = 0.049
+share.overview = 0.049
+share.column = 0.088
+
+[[frame]]
+kind = "end"
+text = "… this is …."
+share.readme = 0.035
+share.overview = 0.034
+share.column = 0.088
+
+[[frame]]
+kind = "end"
+text = "… we will …."
+share.column = 0.088
+
+[[frame]]
+kind = "end"
+text = "… we … is …."
+share.column = 0.088
+
+[[frame]]
+kind = "end"
+text = "… while …."
+share.readme = 0.049
+share.column = 0.088
+
+[[frame]]
+kind = "end"
+text = "… will … be …."
+share.design = 0.069
+share.column = 0.088
+
+[[frame]]
+kind = "end"
+text = "… will … you …."
+share.column = 0.088
+
+[[frame]]
+kind = "end"
+text = "do."
+share.readme = 0.084
+
+[[frame]]
+kind = "end"
+text = "for example …."
+share.design = 0.080
+share.overview = 0.029
+
+[[frame]]
+kind = "end"
+text = "there is …."
+share.readme = 0.049
+share.design = 0.080
+share.overview = 0.044
+
+[[frame]]
+kind = "end"
+text = "… they …."
+share.design = 0.080
+
+[[frame]]
+kind = "end"
+text = "first …."
+share.readme = 0.035
+share.howto = 0.080
+
+[[frame]]
+kind = "end"
+text = "you may …."
+share.readme = 0.070
+share.howto = 0.080
+
+[[frame]]
+kind = "end"
+text = "you will …."
+share.readme = 0.042
+share.howto = 0.080
+
+[[frame]]
+kind = "link"
+text = "…,"
+share.readme = 0.853
+share.howto = 0.667
+share.design = 0.977
+share.overview = 0.850
+share.column = 0.965
+
+[[frame]]
+kind = "link"
+text = "… is …,"
+share.readme = 0.399
+share.howto = 0.240
+share.design = 0.609
+share.overview = 0.364
+share.column = 0.649
+
+[[frame]]
+kind = "link"
+text = "However,"
+share.readme = 0.119
+share.howto = 0.107
+share.design = 0.632
+share.overview = 0.126
+share.column = 0.368
+
+[[frame]]
+kind = "link"
+text = "To …,"
+share.readme = 0.413
+share.howto = 0.400
+share.design = 0.287
+share.overview = 0.218
+share.column = 0.509
+
+[[frame]]
+kind = "link"
+text = "This …,"
+share.readme = 0.063
+share.design = 0.494
+share.overview = 0.092
+share.column = 0.368
+
+[[frame]]
+kind = "link"
+text = "… this …,"
+share.readme = 0.084
+share.howto = 0.107
+share.design = 0.437
+share.overview = 0.160
+share.column = 0.421
+
+[[frame]]
+kind = "link"
+text = "If you …,"
+share.readme = 0.280
+share.howto = 0.307
+share.design = 0.080
+share.overview = 0.078
+share.column = 0.421
+
+[[frame]]
+kind = "link"
+text = "If …,"
+share.readme = 0.210
+share.howto = 0.120
+share.design = 0.276
+share.overview = 0.087
+share.column = 0.404
+
+[[frame]]
+kind = "link"
+text = "… are …,"
+share.readme = 0.126
+share.howto = 0.093
+share.design = 0.391
+share.overview = 0.199
+share.column = 0.368
+
+[[frame]]
+kind = "link"
+text = "For example,"
+share.readme = 0.105
+share.howto = 0.227
+share.design = 0.356
+share.overview = 0.150
+share.column = 0.368
+
+[[frame]]
+kind = "link"
+text = "It …,"
+share.readme = 0.126
+share.design = 0.092
+share.overview = 0.078
+share.column = 0.368
+
+[[frame]]
+kind = "link"
+text = "Do …,"
+share.readme = 0.238
+share.howto = 0.360
+share.design = 0.103
+share.overview = 0.117
+share.column = 0.351
+
+[[frame]]
+kind = "link"
+text = "When …,"
+share.readme = 0.098
+share.howto = 0.147
+share.design = 0.287
+share.overview = 0.078
+share.column = 0.333
+
+[[frame]]
+kind = "link"
+text = "We …,"
+share.readme = 0.084
+share.design = 0.149
+share.overview = 0.034
+share.column = 0.316
+
+[[frame]]
+kind = "link"
+text = "Finally,"
+share.readme = 0.035
+share.overview = 0.029
+share.column = 0.298
+
+[[frame]]
+kind = "link"
+text = "… that …,"
+share.readme = 0.119
+share.howto = 0.080
+share.design = 0.241
+share.overview = 0.063
+share.column = 0.281
+
+[[frame]]
+kind = "link"
+text = "Now,"
+share.column = 0.246
+
+[[frame]]
+kind = "link"
+text = "This is …,"
+share.readme = 0.091
+share.design = 0.138
+share.overview = 0.049
+share.column = 0.246
+
+[[frame]]
+kind = "link"
+text = "… we …,"
+share.design = 0.057
+share.overview = 0.029
+share.column = 0.246
+
+[[frame]]
+kind = "link"
+text = "I …,"
+share.design = 0.057
+share.overview = 0.039
+share.column = 0.228
+
+[[frame]]
+kind = "link"
+text = "So …,"
+share.column = 0.228
+
+[[frame]]
+kind = "link"
+text = "But …,"
+share.readme = 0.035
+share.design = 0.092
+share.overview = 0.024
+share.column = 0.211
+
+[[frame]]
+kind = "link"
+text = "There are …,"
+share.overview = 0.039
+share.column = 0.211
+
+[[frame]]
+kind = "link"
+text = "If … is …,"
+share.readme = 0.091
+share.howto = 0.067
+share.design = 0.207
+share.overview = 0.053
+share.column = 0.140
+
+[[frame]]
+kind = "link"
+text = "… will …,"
+share.readme = 0.049
+share.howto = 0.080
+share.design = 0.195
+share.overview = 0.078
+share.column = 0.140
+
+[[frame]]
+kind = "link"
+text = "First,"
+share.readme = 0.042
+share.design = 0.080
+share.column = 0.193
+
+[[frame]]
+kind = "link"
+text = "That …,"
+share.design = 0.069
+share.column = 0.193
+
+[[frame]]
+kind = "link"
+text = "Instead,"
+share.design = 0.080
+share.column = 0.175
+
+[[frame]]
+kind = "link"
+text = "… first …,"
+share.column = 0.175
+
+[[frame]]
+kind = "link"
+text = "… it …,"
+share.readme = 0.042
+share.overview = 0.044
+share.column = 0.175
+
+[[frame]]
+kind = "link"
+text = "… no …,"
+share.column = 0.175
+
+[[frame]]
+kind = "link"
+text = "… these …,"
+share.readme = 0.042
+share.design = 0.080
+share.overview = 0.049
+share.column = 0.175
+
+[[frame]]
+kind = "link"
+text = "… this,"
+share.column = 0.175
+
+[[frame]]
+kind = "link"
+text = "By …,"
+share.design = 0.161
+share.overview = 0.024
+share.column = 0.123
+
+[[frame]]
+kind = "link"
+text = "If you are …,"
+share.readme = 0.133
+share.howto = 0.093
+share.overview = 0.029
+share.column = 0.158
+
+[[frame]]
+kind = "link"
+text = "Since …,"
+share.readme = 0.035
+share.design = 0.092
+share.column = 0.158
+
+[[frame]]
+kind = "link"
+text = "We can …,"
+share.column = 0.158
+
+[[frame]]
+kind = "link"
+text = "You …,"
+share.readme = 0.042
+share.column = 0.158
+
+[[frame]]
+kind = "link"
+text = "… can be …,"
+share.readme = 0.077
+share.design = 0.103
+share.overview = 0.073
+share.column = 0.158
+
+[[frame]]
+kind = "link"
+text = "… that,"
+share.column = 0.158
+
+[[frame]]
+kind = "link"
+text = "… can …,"
+share.readme = 0.035
+share.design = 0.149
+share.overview = 0.073
+share.column = 0.140
+
+[[frame]]
+kind = "link"
+text = "If we …,"
+share.column = 0.140
+
+[[frame]]
+kind = "link"
+text = "In addition,"
+share.design = 0.138
+share.overview = 0.034
+share.column = 0.140
+
+[[frame]]
+kind = "link"
+text = "Once …,"
+share.howto = 0.067
+share.design = 0.069
+share.column = 0.140
+
+[[frame]]
+kind = "link"
+text = "So,"
+share.overview = 0.053
+share.column = 0.140
+
+[[frame]]
+kind = "link"
+text = "… it,"
+share.overview = 0.029
+share.column = 0.140
+
+[[frame]]
+kind = "link"
+text = "… not …,"
+share.design = 0.057
+share.column = 0.140
+
+[[frame]]
+kind = "link"
+text = "… was …,"
+share.overview = 0.029
+share.column = 0.140
+
+[[frame]]
+kind = "link"
+text = "… you …,"
+share.readme = 0.098
+share.howto = 0.067
+share.overview = 0.053
+share.column = 0.140
+
+[[frame]]
+kind = "link"
+text = "This would …,"
+share.design = 0.138
+
+[[frame]]
+kind = "link"
+text = "You can …,"
+share.readme = 0.133
+share.howto = 0.120
+share.overview = 0.092
+share.column = 0.105
+
+[[frame]]
+kind = "link"
+text = "No …,"
+share.readme = 0.049
+share.column = 0.123
+
+[[frame]]
+kind = "link"
+text = "Then,"
+share.readme = 0.035
+share.howto = 0.067
+share.column = 0.123
+
+[[frame]]
+kind = "link"
+text = "Therefore,"
+share.readme = 0.035
+share.design = 0.115
+share.column = 0.123
+
+[[frame]]
+kind = "link"
+text = "This … is …,"
+share.readme = 0.042
+share.design = 0.103
+share.column = 0.123
+
+[[frame]]
+kind = "link"
+text = "To … this,"
+share.column = 0.123
+
+[[frame]]
+kind = "link"
+text = "We are …,"
+share.column = 0.123
+
+[[frame]]
+kind = "link"
+text = "… i …,"
+share.column = 0.123
+
+[[frame]]
+kind = "link"
+text = "… when …,"
+share.design = 0.069
+share.overview = 0.024
+share.column = 0.123
+
+[[frame]]
+kind = "link"
+text = "… you can …,"
+share.column = 0.123
+
+[[frame]]
+kind = "link"
+text = "If you want to …,"
+share.readme = 0.119
+share.overview = 0.044
+share.column = 0.105
+
+[[frame]]
+kind = "link"
+text = "In particular,"
+share.design = 0.115
+
+[[frame]]
+kind = "link"
+text = "Once … is …,"
+share.readme = 0.035
+share.howto = 0.107
+
+[[frame]]
+kind = "link"
+text = "Also,"
+share.readme = 0.063
+share.overview = 0.049
+share.column = 0.105
+
+[[frame]]
+kind = "link"
+text = "Instead of …,"
+share.column = 0.105
+
+[[frame]]
+kind = "link"
+text = "Not …,"
+share.column = 0.105
+
+[[frame]]
+kind = "link"
+text = "Since … is …,"
+share.overview = 0.029
+share.column = 0.105
+
+[[frame]]
+kind = "link"
+text = "These … are …,"
+share.design = 0.080
+share.column = 0.105
+
+[[frame]]
+kind = "link"
+text = "When we …,"
+share.column = 0.105
+
+[[frame]]
+kind = "link"
+text = "… be …,"
+share.column = 0.105
+
+[[frame]]
+kind = "link"
+text = "… been …,"
+share.overview = 0.034
+share.column = 0.105
+
+[[frame]]
+kind = "link"
+text = "… now,"
+share.column = 0.105
+
+[[frame]]
+kind = "link"
+text = "… may …,"
+share.design = 0.103
+share.overview = 0.039
+
+[[frame]]
+kind = "link"
+text = "… should …,"
+share.design = 0.103
+share.overview = 0.034
+
+[[frame]]
+kind = "link"
+text = "It is …,"
+share.design = 0.092
+share.overview = 0.049
+share.column = 0.088
+
+[[frame]]
+kind = "link"
+text = "Such as …,"
+share.design = 0.092
+share.overview = 0.029
+
+[[frame]]
+kind = "link"
+text = "… could …,"
+share.design = 0.092
+
+[[frame]]
+kind = "link"
+text = "… is not …,"
+share.design = 0.092
+
+[[frame]]
+kind = "link"
+text = "By default,"
+share.readme = 0.084
+share.overview = 0.049
+share.column = 0.088
+
+[[frame]]
+kind = "link"
+text = "If you … this …,"
+share.column = 0.088
+
+[[frame]]
+kind = "link"
+text = "In other words,"
+share.overview = 0.029
+share.column = 0.088
+
+[[frame]]
+kind = "link"
+text = "Next,"
+share.column = 0.088
+
+[[frame]]
+kind = "link"
+text = "Now that we …,"
+share.column = 0.088
+
+[[frame]]
+kind = "link"
+text = "Of course,"
+share.column = 0.088
+
+[[frame]]
+kind = "link"
+text = "There is …,"
+share.design = 0.057
+share.column = 0.088
+
+[[frame]]
+kind = "link"
+text = "To … it …,"
+share.column = 0.088
+
+[[frame]]
+kind = "link"
+text = "When you …,"
+share.overview = 0.044
+share.column = 0.088
+
+[[frame]]
+kind = "link"
+text = "Which is …,"
+share.column = 0.088
+
+[[frame]]
+kind = "link"
+text = "While …,"
+share.column = 0.088
+
+[[frame]]
+kind = "link"
+text = "… do …,"
+share.column = 0.088
+
+[[frame]]
+kind = "link"
+text = "… is,"
+share.column = 0.088
+
+[[frame]]
+kind = "link"
+text = "… now …,"
+share.column = 0.088
+
+[[frame]]
+kind = "link"
+text = "… will be …,"
+share.readme = 0.035
+share.design = 0.069
+share.column = 0.088
+
+[[frame]]
+kind = "link"
+text = "Because …,"
+share.design = 0.080
+
+[[frame]]
+kind = "link"
+text = "For instance,"
+share.design = 0.080
+
+[[frame]]
+kind = "link"
+text = "In addition …,"
+share.design = 0.080
+share.overview = 0.024
+
+[[frame]]
+kind = "link"
+text = "That is,"
+share.design = 0.080
+
+[[frame]]
+kind = "link"
+text = "These …,"
+share.design = 0.080
+share.overview = 0.029
+
+[[frame]]
+kind = "link"
+text = "To … this …,"
+share.readme = 0.063
+share.howto = 0.067
+share.design = 0.080
+
+[[frame]]
+kind = "link"
+text = "We could …,"
+share.design = 0.080
+
+[[frame]]
+kind = "link"
+text = "When … is …,"
+share.readme = 0.042
+share.design = 0.080
+
+[[frame]]
+kind = "link"
+text = "… may be …,"
+share.design = 0.080
+
+[[frame]]
+kind = "link"
+text = "… this … is …,"
+share.design = 0.080
+
+[[frame]]
+kind = "sentence"
+text = "…."
+share.readme = 0.972
+share.howto = 0.987
+share.design = 1.000
+share.overview = 0.913
+share.column = 0.982
+
+[[frame]]
+kind = "sentence"
+text = "Do …."
+share.readme = 0.510
+share.howto = 0.880
+share.design = 0.253
+share.overview = 0.204
+share.column = 0.474
+
+[[frame]]
+kind = "sentence"
+text = "… is …."
+share.readme = 0.657
+share.howto = 0.573
+share.design = 0.690
+share.overview = 0.646
+share.column = 0.860
+
+[[frame]]
+kind = "sentence"
+text = "…, …."
+share.readme = 0.601
+share.howto = 0.400
+share.design = 0.644
+share.overview = 0.617
+share.column = 0.825
+
+[[frame]]
+kind = "sentence"
+text = "… are …."
+share.readme = 0.406
+share.howto = 0.200
+share.design = 0.310
+share.overview = 0.296
+share.column = 0.544
+
+[[frame]]
+kind = "sentence"
+text = "… that …."
+share.readme = 0.140
+share.howto = 0.093
+share.design = 0.287
+share.overview = 0.107
+share.column = 0.526
+
+[[frame]]
+kind = "sentence"
+text = "This …."
+share.readme = 0.140
+share.howto = 0.360
+share.design = 0.494
+share.overview = 0.160
+share.column = 0.386
+
+[[frame]]
+kind = "sentence"
+text = "… this …."
+share.readme = 0.154
+share.howto = 0.120
+share.design = 0.322
+share.overview = 0.107
+share.column = 0.439
+
+[[frame]]
+kind = "sentence"
+text = "This is …."
+share.readme = 0.112
+share.design = 0.310
+share.overview = 0.121
+share.column = 0.421
+
+[[frame]]
+kind = "sentence"
+text = "… is …, …."
+share.readme = 0.217
+share.design = 0.138
+share.overview = 0.180
+share.column = 0.421
+
+[[frame]]
+kind = "sentence"
+text = "… it …."
+share.readme = 0.119
+share.design = 0.080
+share.overview = 0.102
+share.column = 0.386
+
+[[frame]]
+kind = "sentence"
+text = "We …."
+share.readme = 0.126
+share.design = 0.149
+share.overview = 0.068
+share.column = 0.368
+
+[[frame]]
+kind = "sentence"
+text = "See …."
+share.readme = 0.357
+share.howto = 0.120
+share.design = 0.138
+share.overview = 0.136
+share.column = 0.193
+
+[[frame]]
+kind = "sentence"
+text = "You can …."
+share.readme = 0.273
+share.howto = 0.120
+share.design = 0.069
+share.overview = 0.141
+share.column = 0.333
+
+[[frame]]
+kind = "sentence"
+text = "… will …."
+share.readme = 0.133
+share.howto = 0.120
+share.design = 0.253
+share.overview = 0.068
+share.column = 0.333
+
+[[frame]]
+kind = "sentence"
+text = "…, … is …."
+share.readme = 0.112
+share.design = 0.126
+share.overview = 0.097
+share.column = 0.333
+
+[[frame]]
+kind = "sentence"
+text = "… you …."
+share.readme = 0.189
+share.howto = 0.093
+share.overview = 0.112
+share.column = 0.316
+
+[[frame]]
+kind = "sentence"
+text = "… can be …."
+share.readme = 0.301
+share.howto = 0.160
+share.design = 0.161
+share.overview = 0.136
+share.column = 0.263
+
+[[frame]]
+kind = "sentence"
+text = "This … is …."
+share.readme = 0.161
+share.design = 0.207
+share.overview = 0.131
+share.column = 0.298
+
+[[frame]]
+kind = "sentence"
+text = "… also …."
+share.readme = 0.042
+share.design = 0.126
+share.overview = 0.092
+share.column = 0.281
+
+[[frame]]
+kind = "sentence"
+text = "… first …."
+share.readme = 0.091
+share.overview = 0.024
+share.column = 0.281
+
+[[frame]]
+kind = "sentence"
+text = "… is … that …."
+share.readme = 0.119
+share.design = 0.092
+share.overview = 0.141
+share.column = 0.281
+
+[[frame]]
+kind = "sentence"
+text = "I …."
+share.column = 0.263
+
+[[frame]]
+kind = "sentence"
+text = "… these …."
+share.readme = 0.035
+share.design = 0.092
+share.overview = 0.078
+share.column = 0.263
+
+[[frame]]
+kind = "sentence"
+text = "… was …."
+share.readme = 0.056
+share.design = 0.092
+share.overview = 0.049
+share.column = 0.263
+
+[[frame]]
+kind = "sentence"
+text = "There are …."
+share.readme = 0.112
+share.design = 0.138
+share.overview = 0.058
+share.column = 0.246
+
+[[frame]]
+kind = "sentence"
+text = "…, we …."
+share.design = 0.057
+share.overview = 0.053
+share.column = 0.246
+
+[[frame]]
+kind = "sentence"
+text = "… can …."
+share.readme = 0.084
+share.design = 0.230
+share.overview = 0.107
+share.column = 0.175
+
+[[frame]]
+kind = "sentence"
+text = "…, … are …."
+share.readme = 0.077
+share.design = 0.115
+share.overview = 0.073
+share.column = 0.228
+
+[[frame]]
+kind = "sentence"
+text = "It …."
+share.readme = 0.112
+share.design = 0.126
+share.overview = 0.102
+share.column = 0.211
+
+[[frame]]
+kind = "sentence"
+text = "… been …."
+share.design = 0.080
+share.column = 0.211
+
+[[frame]]
+kind = "sentence"
+text = "… now …."
+share.readme = 0.042
+share.column = 0.211
+
+[[frame]]
+kind = "sentence"
+text = "…, do …."
+share.readme = 0.147
+share.howto = 0.173
+share.overview = 0.039
+share.column = 0.211
+
+[[frame]]
+kind = "sentence"
+text = "We …, …."
+share.column = 0.193
+
+[[frame]]
+kind = "sentence"
+text = "… are …, …."
+share.readme = 0.042
+share.design = 0.080
+share.overview = 0.073
+share.column = 0.193
+
+[[frame]]
+kind = "sentence"
+text = "… which …."
+share.readme = 0.098
+share.design = 0.069
+share.overview = 0.044
+share.column = 0.193
+
+[[frame]]
+kind = "sentence"
+text = "To …, do …."
+share.readme = 0.182
+share.howto = 0.187
+share.overview = 0.053
+share.column = 0.088
+
+[[frame]]
+kind = "sentence"
+text = "… will be …."
+share.readme = 0.077
+share.howto = 0.067
+share.design = 0.184
+share.overview = 0.049
+share.column = 0.175
+
+[[frame]]
+kind = "sentence"
+text = "Check …."
+share.readme = 0.126
+share.overview = 0.039
+share.column = 0.175
+
+[[frame]]
+kind = "sentence"
+text = "It is …."
+share.readme = 0.105
+share.howto = 0.067
+share.design = 0.080
+share.overview = 0.034
+share.column = 0.175
+
+[[frame]]
+kind = "sentence"
+text = "They …."
+share.column = 0.175
+
+[[frame]]
+kind = "sentence"
+text = "… i …."
+share.readme = 0.056
+share.column = 0.175
+
+[[frame]]
+kind = "sentence"
+text = "… this …, …."
+share.overview = 0.034
+share.column = 0.175
+
+[[frame]]
+kind = "sentence"
+text = "… we …."
+share.design = 0.057
+share.column = 0.175
+
+[[frame]]
+kind = "sentence"
+text = "This …, …."
+share.readme = 0.042
+share.design = 0.161
+share.overview = 0.034
+share.column = 0.140
+
+[[frame]]
+kind = "sentence"
+text = "Please …."
+share.readme = 0.161
+share.overview = 0.024
+
+[[frame]]
+kind = "sentence"
+text = "Here is …."
+share.readme = 0.049
+share.design = 0.057
+share.overview = 0.039
+share.column = 0.158
+
+[[frame]]
+kind = "sentence"
+text = "Now …."
+share.column = 0.158
+
+[[frame]]
+kind = "sentence"
+text = "… it."
+share.readme = 0.042
+share.column = 0.158
+
+[[frame]]
+kind = "sentence"
+text = "…, i …."
+share.column = 0.158
+
+[[frame]]
+kind = "sentence"
+text = "…, you can …."
+share.readme = 0.077
+share.howto = 0.093
+share.overview = 0.029
+share.column = 0.158
+
+[[frame]]
+kind = "sentence"
+text = "…, … that …."
+share.readme = 0.063
+share.column = 0.158
+
+[[frame]]
+kind = "sentence"
+text = "…, see …."
+share.readme = 0.154
+share.howto = 0.120
+share.overview = 0.049
+
+[[frame]]
+kind = "sentence"
+text = "For example, …."
+share.design = 0.149
+share.overview = 0.058
+share.column = 0.105
+
+[[frame]]
+kind = "sentence"
+text = "Do …, …."
+share.readme = 0.112
+share.howto = 0.147
+share.design = 0.069
+share.overview = 0.049
+share.column = 0.105
+
+[[frame]]
+kind = "sentence"
+text = "I … this …."
+share.column = 0.140
+
+[[frame]]
+kind = "sentence"
+text = "We are …."
+share.readme = 0.042
+share.column = 0.140
+
+[[frame]]
+kind = "sentence"
+text = "… be …."
+share.readme = 0.084
+share.howto = 0.067
+share.design = 0.057
+share.overview = 0.044
+share.column = 0.140
+
+[[frame]]
+kind = "sentence"
+text = "… doesn't …."
+share.design = 0.080
+share.column = 0.140
+
+[[frame]]
+kind = "sentence"
+text = "… that … is …."
+share.design = 0.103
+share.column = 0.140
+
+[[frame]]
+kind = "sentence"
+text = "… you can …."
+share.readme = 0.070
+share.overview = 0.029
+share.column = 0.140
+
+[[frame]]
+kind = "sentence"
+text = "…, it …."
+share.column = 0.140
+
+[[frame]]
+kind = "sentence"
+text = "…, … been …."
+share.column = 0.140
+
+[[frame]]
+kind = "sentence"
+text = "…, … it …."
+share.column = 0.140
+
+[[frame]]
+kind = "sentence"
+text = "… this … is …."
+share.readme = 0.063
+share.design = 0.138
+share.overview = 0.024
+share.column = 0.123
+
+[[frame]]
+kind = "sentence"
+text = "To …."
+share.readme = 0.098
+share.howto = 0.133
+share.column = 0.088
+
+[[frame]]
+kind = "sentence"
+text = "… should be …."
+share.howto = 0.133
+share.overview = 0.049
+
+[[frame]]
+kind = "sentence"
+text = "… could …."
+share.design = 0.126
+
+[[frame]]
+kind = "sentence"
+text = "… would …."
+share.design = 0.126
+
+[[frame]]
+kind = "sentence"
+text = "But …."
+share.column = 0.123
+
+[[frame]]
+kind = "sentence"
+text = "That …."
+share.column = 0.123
+
+[[frame]]
+kind = "sentence"
+text = "Then …."
+share.readme = 0.042
+share.column = 0.123
+
+[[frame]]
+kind = "sentence"
+text = "These …."
+share.overview = 0.029
+share.column = 0.123
+
+[[frame]]
+kind = "sentence"
+text = "We can …."
+share.column = 0.123
+
+[[frame]]
+kind = "sentence"
+text = "You can … this …."
+share.readme = 0.056
+share.howto = 0.093
+share.overview = 0.058
+share.column = 0.123
+
+[[frame]]
+kind = "sentence"
+text = "… here."
+share.readme = 0.035
+share.column = 0.123
+
+[[frame]]
+kind = "sentence"
+text = "… are."
+share.readme = 0.035
+share.design = 0.115
+share.overview = 0.034
+
+[[frame]]
+kind = "sentence"
+text = "… may be …."
+share.readme = 0.035
+share.design = 0.115
+share.overview = 0.024
+
+[[frame]]
+kind = "sentence"
+text = "… should …."
+share.readme = 0.042
+share.howto = 0.080
+share.design = 0.115
+share.overview = 0.039
+share.column = 0.105
+
+[[frame]]
+kind = "sentence"
+text = "If you …, …."
+share.readme = 0.035
+share.column = 0.105
+
+[[frame]]
+kind = "sentence"
+text = "These … are …."
+share.readme = 0.042
+share.overview = 0.024
+share.column = 0.105
+
+[[frame]]
+kind = "sentence"
+text = "Try …."
+share.readme = 0.042
+share.column = 0.105
+
+[[frame]]
+kind = "sentence"
+text = "We also …."
+share.column = 0.105
+
+[[frame]]
+kind = "sentence"
+text = "You can also …."
+share.readme = 0.077
+share.column = 0.105
+
+[[frame]]
+kind = "sentence"
+text = "… first."
+share.column = 0.105
+
+[[frame]]
+kind = "sentence"
+text = "… is now …."
+share.column = 0.105
+
+[[frame]]
+kind = "sentence"
+text = "… is … is …."
+share.overview = 0.049
+share.column = 0.105
+
+[[frame]]
+kind = "sentence"
+text = "… is … this …."
+share.design = 0.080
+share.overview = 0.044
+share.column = 0.105
+
+[[frame]]
+kind = "sentence"
+text = "… next …."
+share.readme = 0.042
+share.column = 0.105
+
+[[frame]]
+kind = "sentence"
+text = "… no …."
+share.readme = 0.042
+share.design = 0.057
+share.column = 0.105
+
+[[frame]]
+kind = "sentence"
+text = "… that … are …."
+share.column = 0.105
+
+[[frame]]
+kind = "sentence"
+text = "… then …."
+share.overview = 0.029
+share.column = 0.105
+
+[[frame]]
+kind = "sentence"
+text = "… this …, we …."
+share.column = 0.105
+
+[[frame]]
+kind = "sentence"
+text = "… this."
+share.column = 0.105
+
+[[frame]]
+kind = "sentence"
+text = "… when …."
+share.readme = 0.077
+share.overview = 0.034
+share.column = 0.105
+
+[[frame]]
+kind = "sentence"
+text = "… would be …."
+share.design = 0.092
+share.column = 0.105
+
+[[frame]]
+kind = "sentence"
+text = "…, this …."
+share.design = 0.103
+share.column = 0.105
+
+[[frame]]
+kind = "sentence"
+text = "…, we will …."
+share.column = 0.105
+
+[[frame]]
+kind = "sentence"
+text = "…, which …."
+share.readme = 0.042
+share.design = 0.057
+share.overview = 0.034
+share.column = 0.105
+
+[[frame]]
+kind = "sentence"
+text = "…, … be …."
+share.column = 0.105
+
+[[frame]]
+kind = "sentence"
+text = "…, … this …."
+share.readme = 0.035
+share.design = 0.069
+share.column = 0.105
+
+[[frame]]
+kind = "sentence"
+text = "…, … was …."
+share.column = 0.105
+
+[[frame]]
+kind = "sentence"
+text = "… must be …."
+share.readme = 0.042
+share.howto = 0.080
+share.design = 0.103
+share.overview = 0.024
+
+[[frame]]
+kind = "sentence"
+text = "This … does not …."
+share.design = 0.092
+
+[[frame]]
+kind = "sentence"
+text = "… is not …."
+share.readme = 0.056
+share.design = 0.092
+share.overview = 0.024
+share.column = 0.088
+
+[[frame]]
+kind = "sentence"
+text = "Do … that …."
+share.column = 0.088
+
+[[frame]]
+kind = "sentence"
+text = "Do … this …."
+share.howto = 0.080
+share.column = 0.088
+
+[[frame]]
+kind = "sentence"
+text = "Don't …."
+share.column = 0.088
+
+[[frame]]
+kind = "sentence"
+text = "If …."
+share.column = 0.088
+
+[[frame]]
+kind = "sentence"
+text = "It was …."
+share.column = 0.088
+
+[[frame]]
+kind = "sentence"
+text = "It … it …."
+share.column = 0.088
+
+[[frame]]
+kind = "sentence"
+text = "This was …."
+share.column = 0.088
+
+[[frame]]
+kind = "sentence"
+text = "This will …."
+share.column = 0.088
+
+[[frame]]
+kind = "sentence"
+text = "This … you …."
+share.column = 0.088
+
+[[frame]]
+kind = "sentence"
+text = "You …."
+share.readme = 0.042
+share.overview = 0.039
+share.column = 0.088
+
+[[frame]]
+kind = "sentence"
+text = "… do …."
+share.column = 0.088
+
+[[frame]]
+kind = "sentence"
+text = "… does …."
+share.column = 0.088
+
+[[frame]]
+kind = "sentence"
+text = "… if you …."
+share.column = 0.088
+
+[[frame]]
+kind = "sentence"
+text = "… if …."
+share.column = 0.088
+
+[[frame]]
+kind = "sentence"
+text = "… is … which …."
+share.overview = 0.024
+share.column = 0.088
+
+[[frame]]
+kind = "sentence"
+text = "… is."
+share.column = 0.088
+
+[[frame]]
+kind = "sentence"
+text = "… may …."
+share.design = 0.057
+share.overview = 0.034
+share.column = 0.088
+
+[[frame]]
+kind = "sentence"
+text = "… not …."
+share.readme = 0.049
+share.column = 0.088
+
+[[frame]]
+kind = "sentence"
+text = "… that … it …."
+share.column = 0.088
+
+[[frame]]
+kind = "sentence"
+text = "… that …, …."
+share.readme = 0.035
+share.overview = 0.034
+share.column = 0.088
+
+[[frame]]
+kind = "sentence"
+text = "… were …."
+share.column = 0.088
+
+[[frame]]
+kind = "sentence"
+text = "…, but …."
+share.column = 0.088
+
+[[frame]]
+kind = "sentence"
+text = "…, … can be …."
+share.readme = 0.042
+share.overview = 0.024
+share.column = 0.088
+
+[[frame]]
+kind = "sentence"
+text = "…, … will be …."
+share.design = 0.057
+share.column = 0.088
+
+[[frame]]
+kind = "sentence"
+text = "Consider …."
+share.design = 0.080
+
+[[frame]]
+kind = "sentence"
+text = "This would …."
+share.design = 0.080
+
+[[frame]]
+kind = "sentence"
+text = "This … that …."
+share.design = 0.080
+
+[[frame]]
+kind = "sentence"
+text = "… does not …."
+share.design = 0.080
+
+[[frame]]
+kind = "sentence"
+text = "… is that …."
+share.design = 0.080
+
+[[frame]]
+kind = "sentence"
+text = "… must …."
+share.readme = 0.035
+share.design = 0.080
+
+[[frame]]
+kind = "sentence"
+text = "To …, …."
+share.readme = 0.042
+share.howto = 0.080
+share.design = 0.069
+share.overview = 0.049
