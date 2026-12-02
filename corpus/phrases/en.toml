@@ -1,23 +1,14 @@
 # research/phrases/extract_en.py が出力した。手で編集しない。
 # 表現は、文頭の単語の並びである。
 # share.<タイプ> は、そのドキュメントタイプの所有者のうち、この表現を使う所有者の割合である。
-# 所有者の数: readme 143、howto 75、design 87、overview 206、column 57
-
-[[phrase]]
-kind = "head"
-text = "however,"
-share.readme = 0.140
-share.howto = 0.120
-share.design = 0.770
-share.overview = 0.150
-share.column = 0.456
+# 所有者の数: readme 143、howto 75、design 235、overview 206、column 57
 
 [[phrase]]
 kind = "head"
 text = "if you"
 share.readme = 0.559
 share.howto = 0.573
-share.design = 0.184
+share.design = 0.157
 share.overview = 0.291
 share.column = 0.719
 
@@ -26,30 +17,34 @@ kind = "head"
 text = "this is"
 share.readme = 0.273
 share.howto = 0.253
-share.design = 0.701
+share.design = 0.613
 share.overview = 0.301
 share.column = 0.684
-
-[[phrase]]
-kind = "head"
-text = "this rfc"
-share.design = 0.690
 
 [[phrase]]
 kind = "head"
 text = "you can"
 share.readme = 0.455
 share.howto = 0.467
-share.design = 0.126
+share.design = 0.106
 share.overview = 0.316
 share.column = 0.632
+
+[[phrase]]
+kind = "head"
+text = "however,"
+share.readme = 0.140
+share.howto = 0.120
+share.design = 0.630
+share.overview = 0.150
+share.column = 0.456
 
 [[phrase]]
 kind = "head"
 text = "there are"
 share.readme = 0.189
 share.howto = 0.093
-share.design = 0.437
+share.design = 0.455
 share.overview = 0.214
 share.column = 0.544
 
@@ -58,56 +53,41 @@ kind = "head"
 text = "for example,"
 share.readme = 0.133
 share.howto = 0.213
-share.design = 0.529
+share.design = 0.532
 share.overview = 0.204
 share.column = 0.421
-
-[[phrase]]
-kind = "head"
-text = "it is"
-share.readme = 0.238
-share.howto = 0.280
-share.design = 0.494
-share.overview = 0.223
-share.column = 0.474
 
 [[phrase]]
 kind = "head"
 text = "in the"
 share.readme = 0.084
 share.howto = 0.213
-share.design = 0.345
+share.design = 0.328
 share.overview = 0.170
+share.column = 0.474
+
+[[phrase]]
+kind = "head"
+text = "it is"
+share.readme = 0.238
+share.howto = 0.280
+share.design = 0.417
+share.overview = 0.223
 share.column = 0.474
 
 [[phrase]]
 kind = "head"
 text = "we have"
 share.readme = 0.063
-share.design = 0.057
+share.design = 0.068
 share.overview = 0.053
 share.column = 0.404
 
 [[phrase]]
 kind = "head"
-text = "this would"
-share.design = 0.391
-share.column = 0.123
-
-[[phrase]]
-kind = "head"
-text = "note that"
-share.readme = 0.168
-share.howto = 0.133
-share.design = 0.379
-share.overview = 0.097
-share.column = 0.105
-
-[[phrase]]
-kind = "head"
 text = "finally,"
 share.readme = 0.049
-share.design = 0.103
+share.design = 0.123
 share.overview = 0.039
 share.column = 0.368
 
@@ -116,6 +96,7 @@ kind = "head"
 text = "for the"
 share.readme = 0.105
 share.howto = 0.080
+share.design = 0.157
 share.overview = 0.034
 share.column = 0.368
 
@@ -123,9 +104,23 @@ share.column = 0.368
 kind = "head"
 text = "the first"
 share.readme = 0.049
-share.design = 0.103
+share.design = 0.119
 share.overview = 0.053
 share.column = 0.351
+
+[[phrase]]
+kind = "head"
+text = "if the"
+share.readme = 0.154
+share.howto = 0.133
+share.design = 0.349
+share.overview = 0.063
+share.column = 0.228
+
+[[phrase]]
+kind = "head"
+text = "this rfc"
+share.design = 0.336
 
 [[phrase]]
 kind = "head"
@@ -139,24 +134,16 @@ kind = "head"
 text = "in this"
 share.readme = 0.063
 share.howto = 0.187
-share.design = 0.230
+share.design = 0.260
 share.overview = 0.165
 share.column = 0.333
-
-[[phrase]]
-kind = "head"
-text = "this is a"
-share.readme = 0.105
-share.howto = 0.067
-share.design = 0.322
-share.overview = 0.087
-share.column = 0.246
 
 [[phrase]]
 kind = "head"
 text = "create a"
 share.readme = 0.049
 share.howto = 0.320
+share.design = 0.089
 share.overview = 0.044
 share.column = 0.105
 
@@ -164,9 +151,18 @@ share.column = 0.105
 kind = "head"
 text = "this means"
 share.readme = 0.056
-share.design = 0.207
+share.design = 0.170
 share.overview = 0.073
 share.column = 0.316
+
+[[phrase]]
+kind = "head"
+text = "note that"
+share.readme = 0.168
+share.howto = 0.133
+share.design = 0.302
+share.overview = 0.097
+share.column = 0.105
 
 [[phrase]]
 kind = "head"
@@ -181,6 +177,7 @@ kind = "head"
 text = "if you have"
 share.readme = 0.133
 share.howto = 0.093
+share.design = 0.034
 share.overview = 0.044
 share.column = 0.298
 
@@ -193,7 +190,7 @@ share.column = 0.298
 kind = "head"
 text = "there is"
 share.readme = 0.119
-share.design = 0.287
+share.design = 0.289
 share.overview = 0.141
 share.column = 0.298
 
@@ -201,6 +198,7 @@ share.column = 0.298
 kind = "head"
 text = "we are"
 share.readme = 0.119
+share.design = 0.098
 share.overview = 0.029
 share.column = 0.298
 
@@ -213,17 +211,12 @@ share.column = 0.298
 
 [[phrase]]
 kind = "head"
-text = "if the"
-share.readme = 0.154
-share.howto = 0.133
-share.design = 0.287
-share.overview = 0.063
-share.column = 0.228
-
-[[phrase]]
-kind = "head"
-text = "this rfc proposes"
-share.design = 0.287
+text = "this is a"
+share.readme = 0.105
+share.howto = 0.067
+share.design = 0.285
+share.overview = 0.087
+share.column = 0.246
 
 [[phrase]]
 kind = "head"
@@ -235,21 +228,21 @@ share.column = 0.281
 [[phrase]]
 kind = "head"
 text = "one of the"
-share.design = 0.103
+share.design = 0.077
 share.column = 0.281
 
 [[phrase]]
 kind = "head"
 text = "this is the"
 share.readme = 0.070
-share.design = 0.103
+share.design = 0.128
 share.overview = 0.039
 share.column = 0.281
 
 [[phrase]]
 kind = "head"
 text = "we also"
-share.design = 0.092
+share.design = 0.102
 share.column = 0.281
 
 [[phrase]]
@@ -262,7 +255,7 @@ share.column = 0.263
 [[phrase]]
 kind = "head"
 text = "the new"
-share.design = 0.092
+share.design = 0.128
 share.column = 0.263
 
 [[phrase]]
@@ -275,22 +268,23 @@ share.column = 0.263
 
 [[phrase]]
 kind = "head"
-text = "currently,"
-share.design = 0.253
-share.column = 0.105
+text = "this would"
+share.design = 0.255
+share.column = 0.123
 
 [[phrase]]
 kind = "head"
-text = "if a"
-share.readme = 0.035
-share.design = 0.253
-share.overview = 0.053
-share.column = 0.211
+text = "the following"
+share.readme = 0.112
+share.howto = 0.200
+share.design = 0.247
+share.overview = 0.068
+share.column = 0.246
 
 [[phrase]]
 kind = "head"
 text = "as a"
-share.design = 0.184
+share.design = 0.187
 share.overview = 0.039
 share.column = 0.246
 
@@ -298,7 +292,7 @@ share.column = 0.246
 kind = "head"
 text = "at the"
 share.readme = 0.049
-share.design = 0.115
+share.design = 0.119
 share.overview = 0.034
 share.column = 0.246
 
@@ -306,20 +300,21 @@ share.column = 0.246
 kind = "head"
 text = "first,"
 share.readme = 0.049
-share.design = 0.103
+share.design = 0.106
 share.column = 0.246
 
 [[phrase]]
 kind = "head"
 text = "here is"
 share.readme = 0.056
-share.design = 0.080
+share.design = 0.089
 share.overview = 0.073
 share.column = 0.246
 
 [[phrase]]
 kind = "head"
 text = "now that"
+share.design = 0.026
 share.overview = 0.024
 share.column = 0.246
 
@@ -327,23 +322,14 @@ share.column = 0.246
 kind = "head"
 text = "since the"
 share.readme = 0.035
-share.design = 0.138
-share.column = 0.246
-
-[[phrase]]
-kind = "head"
-text = "the following"
-share.readme = 0.112
-share.howto = 0.200
-share.design = 0.218
-share.overview = 0.068
+share.design = 0.140
 share.column = 0.246
 
 [[phrase]]
 kind = "head"
 text = "the only"
 share.readme = 0.035
-share.design = 0.080
+share.design = 0.102
 share.column = 0.246
 
 [[phrase]]
@@ -351,36 +337,14 @@ kind = "head"
 text = "this will"
 share.readme = 0.084
 share.howto = 0.160
-share.design = 0.207
+share.design = 0.217
 share.overview = 0.058
 share.column = 0.246
 
 [[phrase]]
 kind = "head"
-text = "additionally,"
-share.readme = 0.063
-share.design = 0.230
-share.overview = 0.034
-share.column = 0.211
-
-[[phrase]]
-kind = "head"
-text = "this can"
-share.readme = 0.077
-share.design = 0.230
-share.overview = 0.063
-share.column = 0.123
-
-[[phrase]]
-kind = "head"
-text = "we could"
-share.design = 0.230
-share.column = 0.123
-
-[[phrase]]
-kind = "head"
 text = "instead,"
-share.design = 0.092
+share.design = 0.145
 share.overview = 0.024
 share.column = 0.228
 
@@ -388,7 +352,7 @@ share.column = 0.228
 kind = "head"
 text = "the most"
 share.readme = 0.035
-share.design = 0.080
+share.design = 0.064
 share.overview = 0.029
 share.column = 0.228
 
@@ -396,7 +360,7 @@ share.column = 0.228
 kind = "head"
 text = "we can"
 share.readme = 0.035
-share.design = 0.138
+share.design = 0.221
 share.overview = 0.039
 share.column = 0.228
 
@@ -405,16 +369,17 @@ kind = "head"
 text = "you may"
 share.readme = 0.154
 share.howto = 0.067
-share.design = 0.057
+share.design = 0.026
 share.overview = 0.034
 share.column = 0.228
 
 [[phrase]]
 kind = "head"
-text = "in particular,"
-share.design = 0.218
-share.overview = 0.024
-share.column = 0.105
+text = "it will"
+share.readme = 0.070
+share.design = 0.221
+share.overview = 0.049
+share.column = 0.140
 
 [[phrase]]
 kind = "head"
@@ -431,7 +396,22 @@ share.column = 0.175
 
 [[phrase]]
 kind = "head"
+text = "currently,"
+share.design = 0.213
+share.column = 0.105
+
+[[phrase]]
+kind = "head"
 text = "a few"
+share.design = 0.026
+share.column = 0.211
+
+[[phrase]]
+kind = "head"
+text = "additionally,"
+share.readme = 0.063
+share.design = 0.200
+share.overview = 0.034
 share.column = 0.211
 
 [[phrase]]
@@ -441,20 +421,29 @@ share.column = 0.211
 
 [[phrase]]
 kind = "head"
+text = "if a"
+share.readme = 0.035
+share.design = 0.209
+share.overview = 0.053
+share.column = 0.211
+
+[[phrase]]
+kind = "head"
 text = "if we"
-share.design = 0.161
+share.design = 0.179
 share.overview = 0.024
 share.column = 0.211
 
 [[phrase]]
 kind = "head"
 text = "of course,"
+share.design = 0.021
 share.column = 0.211
 
 [[phrase]]
 kind = "head"
 text = "on the"
-share.design = 0.115
+share.design = 0.094
 share.overview = 0.044
 share.column = 0.211
 
@@ -463,15 +452,39 @@ kind = "head"
 text = "see the"
 share.readme = 0.210
 share.howto = 0.080
-share.design = 0.115
+share.design = 0.170
 share.overview = 0.083
 share.column = 0.105
+
+[[phrase]]
+kind = "head"
+text = "in order"
+share.readme = 0.056
+share.howto = 0.160
+share.design = 0.209
+share.column = 0.140
+
+[[phrase]]
+kind = "head"
+text = "this can"
+share.readme = 0.077
+share.design = 0.204
+share.overview = 0.063
+share.column = 0.123
+
+[[phrase]]
+kind = "head"
+text = "when a"
+share.design = 0.204
+share.overview = 0.053
+share.column = 0.088
 
 [[phrase]]
 kind = "head"
 text = "make sure"
 share.readme = 0.077
 share.howto = 0.200
+share.design = 0.026
 share.overview = 0.039
 share.column = 0.105
 
@@ -482,14 +495,17 @@ share.howto = 0.200
 
 [[phrase]]
 kind = "head"
-text = "feature name"
-share.design = 0.195
+text = "the main"
+share.readme = 0.042
+share.design = 0.200
+share.overview = 0.049
+share.column = 0.140
 
 [[phrase]]
 kind = "head"
 text = "also,"
 share.readme = 0.084
-share.design = 0.057
+share.design = 0.077
 share.overview = 0.068
 share.column = 0.193
 
@@ -503,25 +519,27 @@ share.column = 0.193
 [[phrase]]
 kind = "head"
 text = "in a"
+share.design = 0.072
 share.overview = 0.034
 share.column = 0.193
 
 [[phrase]]
 kind = "head"
 text = "it was"
-share.design = 0.057
+share.design = 0.043
 share.column = 0.193
 
 [[phrase]]
 kind = "head"
 text = "unfortunately,"
-share.design = 0.115
+share.design = 0.077
 share.column = 0.193
 
 [[phrase]]
 kind = "head"
 text = "we will"
 share.readme = 0.035
+share.design = 0.145
 share.overview = 0.053
 share.column = 0.193
 
@@ -532,11 +550,11 @@ share.column = 0.193
 
 [[phrase]]
 kind = "head"
-text = "this can be"
-share.readme = 0.056
-share.design = 0.184
-share.overview = 0.039
-share.column = 0.088
+text = "in order to"
+share.readme = 0.049
+share.howto = 0.067
+share.design = 0.183
+share.column = 0.140
 
 [[phrase]]
 kind = "head"
@@ -546,14 +564,14 @@ share.column = 0.175
 [[phrase]]
 kind = "head"
 text = "as the"
-share.design = 0.103
+share.design = 0.072
 share.column = 0.175
 
 [[phrase]]
 kind = "head"
 text = "here are"
 share.readme = 0.077
-share.design = 0.069
+share.design = 0.051
 share.overview = 0.039
 share.column = 0.175
 
@@ -565,13 +583,14 @@ share.column = 0.175
 [[phrase]]
 kind = "head"
 text = "instead of"
-share.design = 0.069
+share.design = 0.115
 share.overview = 0.039
 share.column = 0.175
 
 [[phrase]]
 kind = "head"
 text = "it's not"
+share.design = 0.043
 share.column = 0.175
 
 [[phrase]]
@@ -588,120 +607,75 @@ share.column = 0.175
 kind = "head"
 text = "there are a"
 share.readme = 0.049
-share.design = 0.126
+share.design = 0.094
 share.column = 0.175
 
 [[phrase]]
 kind = "head"
-text = "it can"
-share.readme = 0.063
-share.design = 0.172
-share.overview = 0.078
-share.column = 0.140
+text = "the current"
+share.design = 0.170
+share.column = 0.088
 
 [[phrase]]
 kind = "head"
-text = "it would"
-share.design = 0.172
+text = "we could"
+share.design = 0.170
 share.column = 0.123
 
 [[phrase]]
 kind = "head"
-text = "the rust"
-share.design = 0.172
-
-[[phrase]]
-kind = "head"
-text = "therefore,"
+text = "this can be"
 share.readme = 0.056
-share.design = 0.172
-share.overview = 0.029
-share.column = 0.123
-
-[[phrase]]
-kind = "head"
-text = "this could"
-share.design = 0.172
-
-[[phrase]]
-kind = "head"
-text = "this has"
-share.design = 0.172
-share.column = 0.088
-
-[[phrase]]
-kind = "head"
-text = "furthermore,"
-share.design = 0.161
-
-[[phrase]]
-kind = "head"
-text = "in addition,"
-share.design = 0.161
+share.design = 0.166
 share.overview = 0.039
-share.column = 0.158
-
-[[phrase]]
-kind = "head"
-text = "this may"
-share.design = 0.161
-
-[[phrase]]
-kind = "head"
-text = "this rfc does not"
-share.design = 0.161
-
-[[phrase]]
-kind = "head"
-text = "when a"
-share.design = 0.161
-share.overview = 0.053
 share.column = 0.088
+
+[[phrase]]
+kind = "head"
+text = "this proposal"
+share.design = 0.166
 
 [[phrase]]
 kind = "head"
 text = "for more"
 share.readme = 0.161
 share.howto = 0.107
+share.design = 0.034
 share.overview = 0.107
 share.column = 0.140
 
 [[phrase]]
 kind = "head"
-text = "in order"
-share.readme = 0.056
-share.howto = 0.160
-share.design = 0.092
-share.column = 0.140
-
-[[phrase]]
-kind = "head"
 text = "after the"
+share.design = 0.047
 share.overview = 0.024
 share.column = 0.158
 
 [[phrase]]
 kind = "head"
 text = "an example"
+share.design = 0.064
 share.column = 0.158
 
 [[phrase]]
 kind = "head"
 text = "as you"
 share.readme = 0.035
+share.design = 0.021
 share.overview = 0.029
 share.column = 0.158
 
 [[phrase]]
 kind = "head"
 text = "for example"
-share.design = 0.103
+share.design = 0.111
 share.overview = 0.029
 share.column = 0.158
 
 [[phrase]]
 kind = "head"
 text = "here is a"
+share.design = 0.047
 share.overview = 0.029
 share.column = 0.158
 
@@ -712,46 +686,56 @@ share.column = 0.158
 
 [[phrase]]
 kind = "head"
+text = "in addition,"
+share.design = 0.111
+share.overview = 0.039
+share.column = 0.158
+
+[[phrase]]
+kind = "head"
 text = "it has"
-share.design = 0.103
+share.design = 0.072
 share.overview = 0.053
 share.column = 0.158
 
 [[phrase]]
 kind = "head"
 text = "most of"
+share.design = 0.043
 share.overview = 0.044
 share.column = 0.158
 
 [[phrase]]
 kind = "head"
 text = "the other"
+share.design = 0.021
 share.column = 0.158
 
 [[phrase]]
 kind = "head"
 text = "the reason"
+share.design = 0.055
 share.column = 0.158
 
 [[phrase]]
 kind = "head"
 text = "they are"
 share.readme = 0.049
-share.design = 0.069
+share.design = 0.106
 share.overview = 0.034
 share.column = 0.158
 
 [[phrase]]
 kind = "head"
 text = "this makes"
-share.design = 0.057
+share.design = 0.094
 share.column = 0.158
 
 [[phrase]]
 kind = "head"
 text = "this means that"
 share.readme = 0.035
-share.design = 0.138
+share.design = 0.119
 share.overview = 0.063
 share.column = 0.158
 
@@ -763,33 +747,52 @@ share.column = 0.158
 [[phrase]]
 kind = "head"
 text = "this was"
-share.design = 0.103
+share.design = 0.094
 share.column = 0.158
 
 [[phrase]]
 kind = "head"
 text = "with the"
-share.design = 0.115
+share.design = 0.094
 share.overview = 0.049
 share.column = 0.158
 
 [[phrase]]
 kind = "head"
-text = "the compiler"
+text = "therefore,"
+share.readme = 0.056
+share.design = 0.157
+share.overview = 0.029
+share.column = 0.123
+
+[[phrase]]
+kind = "head"
+text = "similarly,"
 share.design = 0.149
 
 [[phrase]]
 kind = "head"
-text = "the main"
-share.readme = 0.042
+text = "this allows"
 share.design = 0.149
-share.overview = 0.049
+share.overview = 0.058
 share.column = 0.140
 
 [[phrase]]
 kind = "head"
+text = "in particular,"
+share.design = 0.145
+share.overview = 0.024
+share.column = 0.105
+
+[[phrase]]
+kind = "head"
+text = "this rfc proposes"
+share.design = 0.140
+
+[[phrase]]
+kind = "head"
 text = "all of"
-share.design = 0.057
+share.design = 0.051
 share.overview = 0.034
 share.column = 0.140
 
@@ -801,18 +804,20 @@ share.column = 0.140
 [[phrase]]
 kind = "head"
 text = "as mentioned"
-share.design = 0.069
+share.design = 0.064
 share.column = 0.140
 
 [[phrase]]
 kind = "head"
 text = "at this"
+share.design = 0.060
 share.overview = 0.034
 share.column = 0.140
 
 [[phrase]]
 kind = "head"
 text = "but the"
+share.design = 0.021
 share.column = 0.140
 
 [[phrase]]
@@ -823,21 +828,13 @@ share.column = 0.140
 [[phrase]]
 kind = "head"
 text = "if it"
-share.design = 0.092
+share.design = 0.094
 share.column = 0.140
 
 [[phrase]]
 kind = "head"
 text = "if you don't"
 share.readme = 0.042
-share.column = 0.140
-
-[[phrase]]
-kind = "head"
-text = "in order to"
-share.readme = 0.049
-share.howto = 0.067
-share.design = 0.069
 share.column = 0.140
 
 [[phrase]]
@@ -849,16 +846,16 @@ share.column = 0.140
 kind = "head"
 text = "it also"
 share.readme = 0.063
-share.design = 0.115
+share.design = 0.119
 share.overview = 0.053
 share.column = 0.140
 
 [[phrase]]
 kind = "head"
-text = "it will"
-share.readme = 0.070
-share.design = 0.115
-share.overview = 0.049
+text = "it can"
+share.readme = 0.063
+share.design = 0.119
+share.overview = 0.078
 share.column = 0.140
 
 [[phrase]]
@@ -879,37 +876,41 @@ share.column = 0.140
 [[phrase]]
 kind = "head"
 text = "so,"
-share.design = 0.057
+share.design = 0.072
 share.overview = 0.063
 share.column = 0.140
 
 [[phrase]]
 kind = "head"
 text = "that means"
-share.design = 0.057
+share.design = 0.055
 share.overview = 0.034
 share.column = 0.140
 
 [[phrase]]
 kind = "head"
 text = "the key"
+share.design = 0.034
 share.overview = 0.024
 share.column = 0.140
 
 [[phrase]]
 kind = "head"
 text = "the next"
+share.design = 0.021
 share.column = 0.140
 
 [[phrase]]
 kind = "head"
 text = "the problem"
+share.design = 0.043
 share.column = 0.140
 
 [[phrase]]
 kind = "head"
 text = "the second"
 share.readme = 0.042
+share.design = 0.060
 share.overview = 0.039
 share.column = 0.140
 
@@ -917,7 +918,7 @@ share.column = 0.140
 kind = "head"
 text = "there are many"
 share.readme = 0.035
-share.design = 0.069
+share.design = 0.047
 share.column = 0.140
 
 [[phrase]]
@@ -927,15 +928,8 @@ share.column = 0.140
 
 [[phrase]]
 kind = "head"
-text = "this allows"
-share.design = 0.138
-share.overview = 0.058
-share.column = 0.140
-
-[[phrase]]
-kind = "head"
 text = "this is because"
-share.design = 0.069
+share.design = 0.068
 share.column = 0.140
 
 [[phrase]]
@@ -947,22 +941,25 @@ share.column = 0.140
 [[phrase]]
 kind = "head"
 text = "to make"
+share.design = 0.034
 share.column = 0.140
 
 [[phrase]]
 kind = "head"
 text = "today,"
+share.design = 0.030
 share.column = 0.140
 
 [[phrase]]
 kind = "head"
 text = "using the"
-share.design = 0.115
+share.design = 0.085
 share.column = 0.140
 
 [[phrase]]
 kind = "head"
 text = "when we"
+share.design = 0.030
 share.column = 0.140
 
 [[phrase]]
@@ -978,72 +975,48 @@ share.column = 0.140
 
 [[phrase]]
 kind = "head"
-text = "it is not"
-share.design = 0.138
-share.overview = 0.024
+text = "it would"
+share.design = 0.136
+share.column = 0.123
 
 [[phrase]]
 kind = "head"
-text = "similarly,"
-share.design = 0.138
+text = "the goal"
+share.design = 0.136
+share.overview = 0.029
+share.column = 0.105
 
 [[phrase]]
 kind = "head"
-text = "the current"
-share.design = 0.138
-share.column = 0.088
-
-[[phrase]]
-kind = "head"
-text = "the proposed"
-share.design = 0.138
+text = "while this"
+share.design = 0.136
 
 [[phrase]]
 kind = "head"
 text = "you should"
 share.readme = 0.070
 share.howto = 0.133
+share.design = 0.026
 share.overview = 0.058
 share.column = 0.105
 
 [[phrase]]
 kind = "head"
-text = "if this"
-share.readme = 0.035
-share.design = 0.126
+text = "a new"
+share.design = 0.128
+share.column = 0.105
 
 [[phrase]]
 kind = "head"
-text = "it is also"
-share.design = 0.126
+text = "the proposed"
+share.design = 0.128
 
 [[phrase]]
 kind = "head"
-text = "it may"
-share.readme = 0.035
-share.design = 0.126
-
-[[phrase]]
-kind = "head"
-text = "note that the"
-share.readme = 0.042
-share.design = 0.126
-
-[[phrase]]
-kind = "head"
-text = "the implementation"
-share.design = 0.126
-
-[[phrase]]
-kind = "head"
-text = "the primary"
-share.design = 0.126
-share.overview = 0.024
-
-[[phrase]]
-kind = "head"
-text = "while this"
-share.design = 0.126
+text = "this should"
+share.howto = 0.067
+share.design = 0.128
+share.column = 0.088
 
 [[phrase]]
 kind = "head"
@@ -1052,13 +1025,32 @@ share.readme = 0.126
 
 [[phrase]]
 kind = "head"
+text = "if this"
+share.readme = 0.035
+share.design = 0.123
+
+[[phrase]]
+kind = "head"
+text = "it should"
+share.design = 0.123
+share.column = 0.105
+
+[[phrase]]
+kind = "head"
+text = "we need"
+share.design = 0.123
+share.column = 0.088
+
+[[phrase]]
+kind = "head"
 text = "and the"
+share.design = 0.034
 share.column = 0.123
 
 [[phrase]]
 kind = "head"
 text = "as we"
-share.design = 0.057
+share.design = 0.068
 share.column = 0.123
 
 [[phrase]]
@@ -1079,7 +1071,7 @@ share.column = 0.123
 [[phrase]]
 kind = "head"
 text = "in addition to"
-share.design = 0.103
+share.design = 0.098
 share.overview = 0.034
 share.column = 0.123
 
@@ -1087,6 +1079,7 @@ share.column = 0.123
 kind = "head"
 text = "it is a"
 share.readme = 0.035
+share.design = 0.055
 share.overview = 0.053
 share.column = 0.123
 
@@ -1113,7 +1106,7 @@ share.column = 0.123
 [[phrase]]
 kind = "head"
 text = "some of"
-share.design = 0.080
+share.design = 0.085
 share.overview = 0.039
 share.column = 0.123
 
@@ -1125,12 +1118,13 @@ share.column = 0.123
 [[phrase]]
 kind = "head"
 text = "the idea"
+share.design = 0.043
 share.column = 0.123
 
 [[phrase]]
 kind = "head"
 text = "the same"
-share.design = 0.069
+share.design = 0.068
 share.column = 0.123
 
 [[phrase]]
@@ -1138,6 +1132,7 @@ kind = "head"
 text = "then,"
 share.readme = 0.042
 share.howto = 0.067
+share.design = 0.034
 share.overview = 0.029
 share.column = 0.123
 
@@ -1145,7 +1140,7 @@ share.column = 0.123
 kind = "head"
 text = "there is a"
 share.readme = 0.035
-share.design = 0.057
+share.design = 0.051
 share.overview = 0.058
 share.column = 0.123
 
@@ -1153,7 +1148,7 @@ share.column = 0.123
 kind = "head"
 text = "these are"
 share.readme = 0.042
-share.design = 0.115
+share.design = 0.081
 share.overview = 0.049
 share.column = 0.123
 
@@ -1165,11 +1160,13 @@ share.column = 0.123
 [[phrase]]
 kind = "head"
 text = "we don't"
+share.design = 0.043
 share.column = 0.123
 
 [[phrase]]
 kind = "head"
 text = "what are"
+share.design = 0.038
 share.column = 0.123
 
 [[phrase]]
@@ -1195,48 +1192,71 @@ share.column = 0.088
 
 [[phrase]]
 kind = "head"
-text = "an alternative"
+text = "as an"
 share.design = 0.115
+share.overview = 0.053
+share.column = 0.088
 
 [[phrase]]
 kind = "head"
-text = "in some"
-share.readme = 0.035
+text = "it is not"
 share.design = 0.115
 share.overview = 0.024
 
 [[phrase]]
 kind = "head"
-text = "this includes"
+text = "we want"
 share.design = 0.115
-
-[[phrase]]
-kind = "head"
-text = "what is"
-share.design = 0.115
-share.overview = 0.049
-share.column = 0.105
+share.column = 0.088
 
 [[phrase]]
 kind = "head"
 text = "by default,"
 share.readme = 0.112
+share.design = 0.021
 share.overview = 0.053
 share.column = 0.105
+
+[[phrase]]
+kind = "head"
+text = "furthermore,"
+share.design = 0.111
+
+[[phrase]]
+kind = "head"
+text = "this could"
+share.design = 0.111
+
+[[phrase]]
+kind = "head"
+text = "this document"
+share.design = 0.111
+share.overview = 0.024
+
+[[phrase]]
+kind = "head"
+text = "this includes"
+share.design = 0.111
+
+[[phrase]]
+kind = "head"
+text = "when the"
+share.howto = 0.067
+share.design = 0.111
 
 [[phrase]]
 kind = "head"
 text = "alternatively,"
 share.readme = 0.091
 share.howto = 0.107
-share.design = 0.069
+share.design = 0.051
 share.overview = 0.024
 
 [[phrase]]
 kind = "head"
 text = "once the"
 share.howto = 0.107
-share.design = 0.057
+share.design = 0.072
 share.overview = 0.024
 
 [[phrase]]
@@ -1249,13 +1269,37 @@ kind = "head"
 text = "use the"
 share.readme = 0.063
 share.howto = 0.107
+share.design = 0.047
 share.overview = 0.039
 
 [[phrase]]
 kind = "head"
-text = "a new"
-share.design = 0.092
-share.column = 0.105
+text = "feature name"
+share.design = 0.106
+
+[[phrase]]
+kind = "head"
+text = "in general,"
+share.design = 0.106
+
+[[phrase]]
+kind = "head"
+text = "in some"
+share.readme = 0.035
+share.design = 0.106
+share.overview = 0.024
+
+[[phrase]]
+kind = "head"
+text = "this has"
+share.design = 0.106
+share.column = 0.088
+
+[[phrase]]
+kind = "head"
+text = "we would"
+share.design = 0.106
+share.column = 0.088
 
 [[phrase]]
 kind = "head"
@@ -1265,7 +1309,7 @@ share.column = 0.105
 [[phrase]]
 kind = "head"
 text = "as of"
-share.design = 0.057
+share.design = 0.051
 share.column = 0.105
 
 [[phrase]]
@@ -1277,6 +1321,7 @@ share.column = 0.105
 [[phrase]]
 kind = "head"
 text = "based on"
+share.design = 0.047
 share.column = 0.105
 
 [[phrase]]
@@ -1298,18 +1343,20 @@ share.column = 0.105
 [[phrase]]
 kind = "head"
 text = "even if"
-share.design = 0.080
+share.design = 0.047
 share.column = 0.105
 
 [[phrase]]
 kind = "head"
 text = "from the"
 share.howto = 0.080
+share.design = 0.038
 share.column = 0.105
 
 [[phrase]]
 kind = "head"
 text = "here's a"
+share.design = 0.021
 share.column = 0.105
 
 [[phrase]]
@@ -1320,7 +1367,7 @@ share.column = 0.105
 [[phrase]]
 kind = "head"
 text = "how do"
-share.design = 0.057
+share.design = 0.038
 share.column = 0.105
 
 [[phrase]]
@@ -1347,14 +1394,14 @@ share.column = 0.105
 [[phrase]]
 kind = "head"
 text = "in other"
-share.design = 0.092
+share.design = 0.077
 share.overview = 0.034
 share.column = 0.105
 
 [[phrase]]
 kind = "head"
 text = "in other words,"
-share.design = 0.069
+share.design = 0.055
 share.overview = 0.029
 share.column = 0.105
 
@@ -1365,13 +1412,8 @@ share.column = 0.105
 
 [[phrase]]
 kind = "head"
-text = "it should"
-share.design = 0.103
-share.column = 0.105
-
-[[phrase]]
-kind = "head"
 text = "it's also"
+share.design = 0.026
 share.column = 0.105
 
 [[phrase]]
@@ -1409,6 +1451,7 @@ share.column = 0.105
 [[phrase]]
 kind = "head"
 text = "please note"
+share.design = 0.026
 share.column = 0.105
 
 [[phrase]]
@@ -1419,6 +1462,7 @@ share.column = 0.105
 [[phrase]]
 kind = "head"
 text = "so the"
+share.design = 0.034
 share.overview = 0.029
 share.column = 0.105
 
@@ -1429,46 +1473,44 @@ share.column = 0.105
 
 [[phrase]]
 kind = "head"
-text = "the goal"
-share.design = 0.092
-share.overview = 0.029
-share.column = 0.105
-
-[[phrase]]
-kind = "head"
 text = "the last"
 share.column = 0.105
 
 [[phrase]]
 kind = "head"
 text = "the output"
+share.design = 0.030
 share.column = 0.105
 
 [[phrase]]
 kind = "head"
 text = "then we"
+share.design = 0.021
 share.column = 0.105
 
 [[phrase]]
 kind = "head"
 text = "there are no"
+share.design = 0.034
 share.column = 0.105
 
 [[phrase]]
 kind = "head"
 text = "there are some"
+share.design = 0.030
 share.column = 0.105
 
 [[phrase]]
 kind = "head"
 text = "there's a"
+share.design = 0.021
 share.column = 0.105
 
 [[phrase]]
 kind = "head"
 text = "they can"
 share.readme = 0.042
-share.design = 0.069
+share.design = 0.043
 share.overview = 0.044
 share.column = 0.105
 
@@ -1480,6 +1522,7 @@ share.column = 0.105
 [[phrase]]
 kind = "head"
 text = "to do"
+share.design = 0.021
 share.column = 0.105
 
 [[phrase]]
@@ -1509,6 +1552,13 @@ share.column = 0.105
 
 [[phrase]]
 kind = "head"
+text = "what is"
+share.design = 0.089
+share.overview = 0.049
+share.column = 0.105
+
+[[phrase]]
+kind = "head"
 text = "when i"
 share.column = 0.105
 
@@ -1526,69 +1576,41 @@ share.column = 0.105
 kind = "head"
 text = "for a"
 share.readme = 0.105
+share.design = 0.060
 share.overview = 0.034
 
 [[phrase]]
 kind = "head"
 text = "if your"
 share.readme = 0.105
+share.design = 0.026
 share.overview = 0.024
+
+[[phrase]]
+kind = "head"
+text = "an alternative"
+share.design = 0.102
 
 [[phrase]]
 kind = "head"
 text = "for instance,"
 share.readme = 0.035
-share.design = 0.103
+share.design = 0.102
 
 [[phrase]]
 kind = "head"
-text = "note that this"
-share.design = 0.103
+text = "specifically,"
+share.design = 0.102
 
 [[phrase]]
 kind = "head"
-text = "the rfc"
-share.design = 0.103
+text = "this design"
+share.design = 0.102
 
 [[phrase]]
 kind = "head"
-text = "there is no"
-share.design = 0.103
-share.overview = 0.044
-
-[[phrase]]
-kind = "head"
-text = "this rfc is"
-share.design = 0.103
-
-[[phrase]]
-kind = "head"
-text = "this should"
-share.howto = 0.067
-share.design = 0.103
-share.column = 0.088
-
-[[phrase]]
-kind = "head"
-text = "this would allow"
-share.design = 0.103
-
-[[phrase]]
-kind = "head"
-text = "we may"
-share.design = 0.103
-
-[[phrase]]
-kind = "head"
-text = "we should"
-share.design = 0.103
-share.column = 0.088
-
-[[phrase]]
-kind = "head"
-text = "we want"
-share.design = 0.103
-share.column = 0.088
+text = "this may"
+share.design = 0.102
 
 [[phrase]]
 kind = "head"
@@ -1603,137 +1625,58 @@ share.overview = 0.024
 
 [[phrase]]
 kind = "head"
+text = "it is also"
+share.design = 0.098
+
+[[phrase]]
+kind = "head"
+text = "thus,"
+share.design = 0.098
+share.column = 0.088
+
+[[phrase]]
+kind = "head"
+text = "we do"
+share.design = 0.098
+
+[[phrase]]
+kind = "head"
+text = "we want to"
+share.design = 0.098
+
+[[phrase]]
+kind = "head"
+text = "if there"
+share.design = 0.094
+
+[[phrase]]
+kind = "head"
+text = "it may"
+share.readme = 0.035
+share.design = 0.094
+
+[[phrase]]
+kind = "head"
+text = "note that the"
+share.readme = 0.042
+share.design = 0.094
+
+[[phrase]]
+kind = "head"
+text = "the implementation"
+share.design = 0.094
+
+[[phrase]]
+kind = "head"
 text = "you will need"
 share.readme = 0.035
 share.howto = 0.093
 
 [[phrase]]
 kind = "head"
-text = "a future"
-share.design = 0.092
-
-[[phrase]]
-kind = "head"
-text = "as an"
-share.design = 0.092
-share.overview = 0.053
-share.column = 0.088
-
-[[phrase]]
-kind = "head"
-text = "as with"
-share.design = 0.092
-share.column = 0.088
-
-[[phrase]]
-kind = "head"
-text = "because the"
-share.design = 0.092
-
-[[phrase]]
-kind = "head"
-text = "cargo will"
-share.design = 0.092
-
-[[phrase]]
-kind = "head"
-text = "consider the"
-share.design = 0.092
-
-[[phrase]]
-kind = "head"
-text = "in the future,"
-share.design = 0.092
-
-[[phrase]]
-kind = "head"
-text = "it can be"
-share.readme = 0.035
-share.design = 0.092
-share.overview = 0.049
-share.column = 0.088
-
-[[phrase]]
-kind = "head"
-text = "moreover,"
-share.design = 0.092
-
-[[phrase]]
-kind = "head"
-text = "that is,"
-share.design = 0.092
-share.column = 0.088
-
-[[phrase]]
-kind = "head"
-text = "the rust compiler"
-share.design = 0.092
-
-[[phrase]]
-kind = "head"
-text = "this also"
-share.design = 0.092
-
-[[phrase]]
-kind = "head"
-text = "this change"
-share.design = 0.092
-
-[[phrase]]
-kind = "head"
-text = "this could be"
-share.design = 0.092
-
-[[phrase]]
-kind = "head"
-text = "this is not"
-share.readme = 0.035
-share.design = 0.092
-share.column = 0.088
-
-[[phrase]]
-kind = "head"
-text = "this rfc proposes to"
-share.design = 0.092
-
-[[phrase]]
-kind = "head"
-text = "thus,"
-share.design = 0.092
-share.column = 0.088
-
-[[phrase]]
-kind = "head"
-text = "to avoid"
-share.design = 0.092
-
-[[phrase]]
-kind = "head"
-text = "we do"
-share.design = 0.092
-
-[[phrase]]
-kind = "head"
-text = "we would"
-share.design = 0.092
-share.column = 0.088
-
-[[phrase]]
-kind = "head"
-text = "when the"
-share.howto = 0.067
-share.design = 0.092
-
-[[phrase]]
-kind = "head"
-text = "with this"
-share.design = 0.092
-share.column = 0.088
-
-[[phrase]]
-kind = "head"
 text = "if you need"
 share.readme = 0.091
+share.design = 0.021
 share.overview = 0.024
 share.column = 0.088
 
@@ -1750,19 +1693,33 @@ share.readme = 0.091
 
 [[phrase]]
 kind = "head"
+text = "the primary"
+share.design = 0.089
+share.overview = 0.024
+
+[[phrase]]
+kind = "head"
+text = "we may"
+share.design = 0.089
+
+[[phrase]]
+kind = "head"
 text = "all of the"
+share.design = 0.038
 share.column = 0.088
 
 [[phrase]]
 kind = "head"
 text = "all the"
 share.readme = 0.049
+share.design = 0.021
 share.overview = 0.024
 share.column = 0.088
 
 [[phrase]]
 kind = "head"
 text = "an example of"
+share.design = 0.034
 share.column = 0.088
 
 [[phrase]]
@@ -1782,14 +1739,20 @@ share.column = 0.088
 
 [[phrase]]
 kind = "head"
+text = "as with"
+share.design = 0.055
+share.column = 0.088
+
+[[phrase]]
+kind = "head"
 text = "at the same time,"
-share.design = 0.057
+share.design = 0.034
 share.column = 0.088
 
 [[phrase]]
 kind = "head"
 text = "because of"
-share.design = 0.057
+share.design = 0.064
 share.column = 0.088
 
 [[phrase]]
@@ -1800,6 +1763,7 @@ share.column = 0.088
 [[phrase]]
 kind = "head"
 text = "but it"
+share.design = 0.055
 share.column = 0.088
 
 [[phrase]]
@@ -1810,12 +1774,13 @@ share.column = 0.088
 [[phrase]]
 kind = "head"
 text = "but this"
+share.design = 0.030
 share.column = 0.088
 
 [[phrase]]
 kind = "head"
 text = "but we"
-share.design = 0.057
+share.design = 0.030
 share.column = 0.088
 
 [[phrase]]
@@ -1831,16 +1796,19 @@ share.column = 0.088
 [[phrase]]
 kind = "head"
 text = "due to"
+share.design = 0.060
 share.column = 0.088
 
 [[phrase]]
 kind = "head"
 text = "for each"
+share.design = 0.077
 share.column = 0.088
 
 [[phrase]]
 kind = "head"
 text = "fortunately,"
+share.design = 0.021
 share.column = 0.088
 
 [[phrase]]
@@ -1856,6 +1824,7 @@ share.column = 0.088
 [[phrase]]
 kind = "head"
 text = "how do we"
+share.design = 0.021
 share.column = 0.088
 
 [[phrase]]
@@ -1867,6 +1836,7 @@ share.column = 0.088
 kind = "head"
 text = "how to"
 share.readme = 0.063
+share.design = 0.038
 share.column = 0.088
 
 [[phrase]]
@@ -1912,6 +1882,7 @@ share.column = 0.088
 [[phrase]]
 kind = "head"
 text = "in fact,"
+share.design = 0.038
 share.column = 0.088
 
 [[phrase]]
@@ -1922,11 +1893,20 @@ share.column = 0.088
 [[phrase]]
 kind = "head"
 text = "in this case"
+share.design = 0.021
 share.column = 0.088
 
 [[phrase]]
 kind = "head"
 text = "in this post"
+share.column = 0.088
+
+[[phrase]]
+kind = "head"
+text = "it can be"
+share.readme = 0.035
+share.design = 0.060
+share.overview = 0.049
 share.column = 0.088
 
 [[phrase]]
@@ -1937,6 +1917,7 @@ share.column = 0.088
 [[phrase]]
 kind = "head"
 text = "it then"
+share.design = 0.021
 share.column = 0.088
 
 [[phrase]]
@@ -1967,6 +1948,7 @@ share.column = 0.088
 [[phrase]]
 kind = "head"
 text = "notice that"
+share.design = 0.021
 share.column = 0.088
 
 [[phrase]]
@@ -1987,6 +1969,7 @@ share.column = 0.088
 [[phrase]]
 kind = "head"
 text = "part of"
+share.design = 0.026
 share.column = 0.088
 
 [[phrase]]
@@ -1997,16 +1980,19 @@ share.column = 0.088
 [[phrase]]
 kind = "head"
 text = "rather than"
+share.design = 0.055
 share.column = 0.088
 
 [[phrase]]
 kind = "head"
 text = "second,"
+share.design = 0.064
 share.column = 0.088
 
 [[phrase]]
 kind = "head"
 text = "since this"
+share.design = 0.034
 share.column = 0.088
 
 [[phrase]]
@@ -2017,7 +2003,7 @@ share.column = 0.088
 [[phrase]]
 kind = "head"
 text = "some of the"
-share.design = 0.069
+share.design = 0.055
 share.column = 0.088
 
 [[phrase]]
@@ -2028,18 +2014,25 @@ share.column = 0.088
 
 [[phrase]]
 kind = "head"
+text = "that is,"
+share.design = 0.068
+share.column = 0.088
+
+[[phrase]]
+kind = "head"
 text = "that's why"
 share.column = 0.088
 
 [[phrase]]
 kind = "head"
 text = "the ability"
-share.design = 0.057
+share.design = 0.051
 share.column = 0.088
 
 [[phrase]]
 kind = "head"
 text = "the above"
+share.design = 0.038
 share.column = 0.088
 
 [[phrase]]
@@ -2060,6 +2053,7 @@ share.column = 0.088
 [[phrase]]
 kind = "head"
 text = "the final"
+share.design = 0.034
 share.column = 0.088
 
 [[phrase]]
@@ -2071,6 +2065,7 @@ share.column = 0.088
 kind = "head"
 text = "there are a few"
 share.readme = 0.035
+share.design = 0.026
 share.column = 0.088
 
 [[phrase]]
@@ -2085,12 +2080,20 @@ share.column = 0.088
 
 [[phrase]]
 kind = "head"
+text = "this does"
+share.design = 0.051
+share.column = 0.088
+
+[[phrase]]
+kind = "head"
 text = "this does not"
+share.design = 0.034
 share.column = 0.088
 
 [[phrase]]
 kind = "head"
 text = "this is an"
+share.design = 0.064
 share.overview = 0.034
 share.column = 0.088
 
@@ -2101,19 +2104,27 @@ share.column = 0.088
 
 [[phrase]]
 kind = "head"
+text = "this is not"
+share.readme = 0.035
+share.design = 0.072
+share.column = 0.088
+
+[[phrase]]
+kind = "head"
 text = "this post is"
 share.column = 0.088
 
 [[phrase]]
 kind = "head"
 text = "to be"
-share.design = 0.057
+share.design = 0.047
 share.column = 0.088
 
 [[phrase]]
 kind = "head"
 text = "to use"
 share.readme = 0.077
+share.design = 0.021
 share.overview = 0.029
 share.column = 0.088
 
@@ -2134,7 +2145,8 @@ share.column = 0.088
 
 [[phrase]]
 kind = "head"
-text = "we need"
+text = "we should"
+share.design = 0.081
 share.column = 0.088
 
 [[phrase]]
@@ -2150,12 +2162,20 @@ share.column = 0.088
 [[phrase]]
 kind = "head"
 text = "while the"
+share.design = 0.068
 share.overview = 0.029
 share.column = 0.088
 
 [[phrase]]
 kind = "head"
+text = "with this"
+share.design = 0.055
+share.column = 0.088
+
+[[phrase]]
+kind = "head"
 text = "yes,"
+share.design = 0.021
 share.column = 0.088
 
 [[phrase]]
@@ -2166,88 +2186,64 @@ share.column = 0.088
 
 [[phrase]]
 kind = "head"
+text = "add a"
+share.design = 0.085
+
+[[phrase]]
+kind = "head"
+text = "in this case,"
+share.design = 0.085
+
+[[phrase]]
+kind = "head"
+text = "there are several"
+share.design = 0.085
+share.overview = 0.029
+
+[[phrase]]
+kind = "head"
+text = "there is no"
+share.design = 0.085
+share.overview = 0.044
+
+[[phrase]]
+kind = "head"
+text = "this change"
+share.design = 0.085
+
+[[phrase]]
+kind = "head"
+text = "we need to"
+share.design = 0.085
+
+[[phrase]]
+kind = "head"
 text = "to run"
 share.readme = 0.084
 
 [[phrase]]
 kind = "head"
-text = "are there"
-share.design = 0.080
+text = "it does"
+share.design = 0.081
 
 [[phrase]]
 kind = "head"
-text = "in general,"
-share.design = 0.080
-
-[[phrase]]
-kind = "head"
-text = "in some cases,"
-share.design = 0.080
-
-[[phrase]]
-kind = "head"
-text = "it is possible"
-share.design = 0.080
-share.overview = 0.029
-
-[[phrase]]
-kind = "head"
-text = "it would also"
-share.design = 0.080
-
-[[phrase]]
-kind = "head"
-text = "on the other hand,"
-share.design = 0.080
-
-[[phrase]]
-kind = "head"
-text = "specifically,"
-share.design = 0.080
-
-[[phrase]]
-kind = "head"
-text = "there are several"
-share.design = 0.080
-share.overview = 0.029
-
-[[phrase]]
-kind = "head"
-text = "this feature"
-share.design = 0.080
+text = "there are two"
+share.readme = 0.035
+share.design = 0.081
 share.overview = 0.024
-
-[[phrase]]
-kind = "head"
-text = "this proposal"
-share.design = 0.080
 
 [[phrase]]
 kind = "head"
 text = "this section"
 share.howto = 0.080
-share.design = 0.080
+share.design = 0.081
 share.overview = 0.029
 
 [[phrase]]
 kind = "head"
-text = "this would be"
-share.design = 0.080
-
-[[phrase]]
-kind = "head"
-text = "we want to"
-share.design = 0.080
-
-[[phrase]]
-kind = "head"
-text = "what is the"
-share.design = 0.080
-
-[[phrase]]
-kind = "head"
-text = "while it"
-share.design = 0.080
+text = "we propose"
+share.design = 0.081
 
 [[phrase]]
 kind = "head"
@@ -2264,6 +2260,7 @@ share.howto = 0.080
 kind = "head"
 text = "update the"
 share.howto = 0.080
+share.design = 0.030
 
 [[phrase]]
 kind = "head"
@@ -2277,20 +2274,77 @@ share.readme = 0.077
 
 [[phrase]]
 kind = "head"
+text = "consider the"
+share.design = 0.077
+
+[[phrase]]
+kind = "head"
+text = "if an"
+share.design = 0.077
+
+[[phrase]]
+kind = "head"
+text = "it would be"
+share.design = 0.077
+
+[[phrase]]
+kind = "head"
+text = "note that this"
+share.design = 0.077
+
+[[phrase]]
+kind = "head"
+text = "the compiler"
+share.design = 0.077
+
+[[phrase]]
+kind = "head"
+text = "the core"
+share.design = 0.077
+share.overview = 0.024
+
+[[phrase]]
+kind = "head"
+text = "the proposal"
+share.design = 0.077
+
+[[phrase]]
+kind = "head"
+text = "the user"
+share.readme = 0.035
+share.design = 0.077
+
+[[phrase]]
+kind = "head"
+text = "we do not"
+share.design = 0.077
+
+[[phrase]]
+kind = "head"
+text = "the goal of"
+share.design = 0.072
+
+[[phrase]]
+kind = "head"
+text = "this also"
+share.design = 0.072
+
+[[phrase]]
+kind = "head"
 text = "for this"
-share.design = 0.069
+share.design = 0.051
 share.overview = 0.049
 
 [[phrase]]
 kind = "head"
 text = "here are some"
-share.design = 0.069
+share.design = 0.051
 share.overview = 0.024
 
 [[phrase]]
 kind = "head"
 text = "here,"
-share.design = 0.069
+share.design = 0.055
 share.overview = 0.029
 
 [[phrase]]
@@ -2305,18 +2359,23 @@ share.readme = 0.056
 
 [[phrase]]
 kind = "head"
-text = "the function"
-share.design = 0.057
+text = "in that"
+share.design = 0.060
 
 [[phrase]]
 kind = "head"
 text = "this makes it"
-share.design = 0.057
+share.design = 0.051
 
 [[phrase]]
 kind = "head"
 text = "to create"
 share.howto = 0.067
+
+[[phrase]]
+kind = "head"
+text = "what is the"
+share.design = 0.060
 
 [[phrase]]
 kind = "head"
@@ -2336,161 +2395,40 @@ share.readme = 0.070
 
 [[phrase]]
 kind = "head"
-text = "adding a"
-share.design = 0.069
+text = "as such,"
+share.design = 0.068
 
 [[phrase]]
 kind = "head"
-text = "as part of"
-share.design = 0.069
+text = "it will be"
+share.design = 0.068
 
 [[phrase]]
 kind = "head"
-text = "consider the following"
-share.design = 0.069
+text = "provide a"
+share.design = 0.068
 
 [[phrase]]
 kind = "head"
-text = "given that"
-share.design = 0.069
+text = "this approach"
+share.design = 0.068
 
 [[phrase]]
 kind = "head"
-text = "in the case of"
-share.design = 0.069
-
-[[phrase]]
-kind = "head"
-text = "in this case,"
-share.design = 0.069
-
-[[phrase]]
-kind = "head"
-text = "it could"
-share.design = 0.069
-
-[[phrase]]
-kind = "head"
-text = "it does"
-share.design = 0.069
-
-[[phrase]]
-kind = "head"
-text = "it has been"
-share.design = 0.069
-
-[[phrase]]
-kind = "head"
-text = "it might"
-share.design = 0.069
-
-[[phrase]]
-kind = "head"
-text = "it would be"
-share.design = 0.069
-
-[[phrase]]
-kind = "head"
-text = "rust has"
-share.design = 0.069
-
-[[phrase]]
-kind = "head"
-text = "should the"
-share.design = 0.069
-
-[[phrase]]
-kind = "head"
-text = "should we"
-share.design = 0.069
-
-[[phrase]]
-kind = "head"
-text = "the author"
-share.design = 0.069
-
-[[phrase]]
-kind = "head"
-text = "the default"
-share.readme = 0.056
-share.design = 0.069
-share.overview = 0.053
-
-[[phrase]]
-kind = "head"
-text = "the expected"
-share.design = 0.069
-
-[[phrase]]
-kind = "head"
-text = "the implementation of"
-share.design = 0.069
-
-[[phrase]]
-kind = "head"
-text = "the project group"
-share.design = 0.069
-
-[[phrase]]
-kind = "head"
-text = "the syntax"
-share.design = 0.069
-
-[[phrase]]
-kind = "head"
-text = "the user"
-share.readme = 0.035
-share.design = 0.069
-
-[[phrase]]
-kind = "head"
-text = "the value"
-share.design = 0.069
-
-[[phrase]]
-kind = "head"
-text = "there are a number"
-share.design = 0.069
-
-[[phrase]]
-kind = "head"
-text = "this has the"
-share.design = 0.069
-
-[[phrase]]
-kind = "head"
-text = "this is only"
-share.design = 0.069
-
-[[phrase]]
-kind = "head"
-text = "this rfc proposes a"
-share.design = 0.069
-
-[[phrase]]
-kind = "head"
-text = "we do not"
-share.design = 0.069
-
-[[phrase]]
-kind = "head"
-text = "we expect"
-share.design = 0.069
-
-[[phrase]]
-kind = "head"
-text = "we may want"
-share.design = 0.069
+text = "this will be"
+share.design = 0.068
 
 [[phrase]]
 kind = "head"
 text = "add the"
 share.howto = 0.067
+share.design = 0.060
 
 [[phrase]]
 kind = "head"
 text = "ensure that"
 share.howto = 0.067
+share.design = 0.026
 
 [[phrase]]
 kind = "head"
@@ -2502,6 +2440,7 @@ share.howto = 0.067
 kind = "head"
 text = "in order for"
 share.howto = 0.067
+share.design = 0.021
 
 [[phrase]]
 kind = "head"
@@ -2535,6 +2474,32 @@ share.howto = 0.067
 
 [[phrase]]
 kind = "head"
+text = "in the future,"
+share.design = 0.064
+
+[[phrase]]
+kind = "head"
+text = "it is possible"
+share.design = 0.064
+share.overview = 0.029
+
+[[phrase]]
+kind = "head"
+text = "moreover,"
+share.design = 0.064
+
+[[phrase]]
+kind = "head"
+text = "otherwise,"
+share.design = 0.064
+
+[[phrase]]
+kind = "head"
+text = "the rust"
+share.design = 0.064
+
+[[phrase]]
+kind = "head"
 text = "if you are interested"
 share.readme = 0.063
 
@@ -2550,183 +2515,46 @@ share.readme = 0.063
 
 [[phrase]]
 kind = "head"
-text = "add a"
-share.design = 0.057
+text = "given the"
+share.design = 0.060
 
 [[phrase]]
 kind = "head"
-text = "another alternative is"
-share.design = 0.057
+text = "if there is"
+share.design = 0.060
 
 [[phrase]]
 kind = "head"
-text = "as such,"
-share.design = 0.057
+text = "the default"
+share.readme = 0.056
+share.design = 0.060
+share.overview = 0.053
 
 [[phrase]]
 kind = "head"
-text = "conversely,"
-share.design = 0.057
-
-[[phrase]]
-kind = "head"
-text = "currently the"
-share.design = 0.057
-
-[[phrase]]
-kind = "head"
-text = "depending on"
-share.design = 0.057
+text = "this feature"
+share.design = 0.060
 share.overview = 0.024
 
 [[phrase]]
 kind = "head"
-text = "if any"
-share.design = 0.057
+text = "this proposal is"
+share.design = 0.060
 
 [[phrase]]
 kind = "head"
-text = "if it is"
-share.design = 0.057
+text = "this rfc does not"
+share.design = 0.060
 
 [[phrase]]
 kind = "head"
-text = "if there"
-share.design = 0.057
-
-[[phrase]]
-kind = "head"
-text = "in this example,"
-share.design = 0.057
-
-[[phrase]]
-kind = "head"
-text = "it is possible that"
-share.design = 0.057
-
-[[phrase]]
-kind = "head"
-text = "it may be"
-share.design = 0.057
-
-[[phrase]]
-kind = "head"
-text = "it seems"
-share.design = 0.057
-
-[[phrase]]
-kind = "head"
-text = "likewise,"
-share.design = 0.057
-
-[[phrase]]
-kind = "head"
-text = "note that a"
-share.design = 0.057
-
-[[phrase]]
-kind = "head"
-text = "one possible"
-share.design = 0.057
-
-[[phrase]]
-kind = "head"
-text = "rust issue"
-share.design = 0.057
-
-[[phrase]]
-kind = "head"
-text = "similar to"
-share.readme = 0.035
-share.design = 0.057
-
-[[phrase]]
-kind = "head"
-text = "some examples"
-share.design = 0.057
-
-[[phrase]]
-kind = "head"
-text = "the compiler team"
-share.design = 0.057
-
-[[phrase]]
-kind = "head"
-text = "the core"
-share.design = 0.057
-share.overview = 0.024
-
-[[phrase]]
-kind = "head"
-text = "the fact that"
-share.design = 0.057
-
-[[phrase]]
-kind = "head"
-text = "the general"
-share.design = 0.057
-
-[[phrase]]
-kind = "head"
-text = "then the"
-share.design = 0.057
-
-[[phrase]]
-kind = "head"
-text = "there are two"
-share.readme = 0.035
-share.design = 0.057
-share.overview = 0.024
-
-[[phrase]]
-kind = "head"
-text = "there has"
-share.design = 0.057
-
-[[phrase]]
-kind = "head"
-text = "there is one"
-share.design = 0.057
-
-[[phrase]]
-kind = "head"
-text = "this approach"
-share.design = 0.057
-
-[[phrase]]
-kind = "head"
-text = "this may be"
-share.design = 0.057
-
-[[phrase]]
-kind = "head"
-text = "this should be"
-share.design = 0.057
-
-[[phrase]]
-kind = "head"
-text = "this will be"
-share.design = 0.057
-
-[[phrase]]
-kind = "head"
-text = "we may want to"
-share.design = 0.057
+text = "this would allow"
+share.design = 0.060
 
 [[phrase]]
 kind = "head"
 text = "when an"
-share.design = 0.057
-
-[[phrase]]
-kind = "head"
-text = "when this"
-share.design = 0.057
-
-[[phrase]]
-kind = "head"
-text = "while this is"
-share.design = 0.057
+share.design = 0.060
 
 [[phrase]]
 kind = "head"
@@ -2740,5 +2568,127 @@ share.readme = 0.056
 
 [[phrase]]
 kind = "head"
+text = "at a"
+share.design = 0.055
+
+[[phrase]]
+kind = "head"
+text = "because the"
+share.design = 0.055
+
+[[phrase]]
+kind = "head"
+text = "depending on"
+share.design = 0.055
+share.overview = 0.024
+
+[[phrase]]
+kind = "head"
+text = "in some cases,"
+share.design = 0.055
+
+[[phrase]]
+kind = "head"
+text = "it does not"
+share.design = 0.055
+
+[[phrase]]
+kind = "head"
+text = "it should be"
+share.design = 0.055
+
+[[phrase]]
+kind = "head"
+text = "on the other hand,"
+share.design = 0.055
+
+[[phrase]]
+kind = "head"
+text = "such a"
+share.design = 0.055
+
+[[phrase]]
+kind = "head"
+text = "the implementation of"
+share.design = 0.055
+
+[[phrase]]
+kind = "head"
+text = "this should be"
+share.design = 0.055
+
+[[phrase]]
+kind = "head"
 text = "the client"
+share.design = 0.021
 share.overview = 0.053
+
+[[phrase]]
+kind = "head"
+text = "as part of"
+share.design = 0.051
+
+[[phrase]]
+kind = "head"
+text = "if it is"
+share.design = 0.051
+
+[[phrase]]
+kind = "head"
+text = "to avoid"
+share.design = 0.051
+
+[[phrase]]
+kind = "head"
+text = "a user"
+share.design = 0.051
+
+[[phrase]]
+kind = "head"
+text = "consider the following"
+share.design = 0.051
+
+[[phrase]]
+kind = "head"
+text = "ideally,"
+share.design = 0.051
+
+[[phrase]]
+kind = "head"
+text = "in the case of"
+share.design = 0.051
+
+[[phrase]]
+kind = "head"
+text = "once a"
+share.design = 0.051
+
+[[phrase]]
+kind = "head"
+text = "the motivation"
+share.design = 0.051
+
+[[phrase]]
+kind = "head"
+text = "there will be"
+share.design = 0.051
+
+[[phrase]]
+kind = "head"
+text = "this could be"
+share.design = 0.051
+
+[[phrase]]
+kind = "head"
+text = "this rfc is"
+share.design = 0.051
+
+[[phrase]]
+kind = "head"
+text = "we propose to"
+share.design = 0.051
+
+[[phrase]]
+kind = "head"
+text = "while it"
+share.design = 0.051

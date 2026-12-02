@@ -7,7 +7,7 @@
 #   - text は、measured に書いた計測の項目から組み立てる。項目は `corpus/frames/` の文の型
 #     （sentence、link、end）か、`corpus/phrases/` の慣用の表現（tail、head）である。
 #     この2つは、2022-11-30 より前の人間の文書から機械的に取り出した一覧である。
-#     一覧に無い型と表現は足さない。試験が確かめる。
+#     一覧に無い型と表現は足さない。テストが確かめる。
 #   - doctypes に書けるのは、measured のすべての項目が、そのドキュメントタイプのコーパスで
 #     計測されている場合に限る。`common` は、計測したコーパスの4つ以上で使われている場合に書ける。
 #   - 役割を説明できる型だけを選ぶ。「〜します。」のように、どの文にも当てはまる型は選ばない。
@@ -384,6 +384,126 @@ effect = "読者は、結果を得るために満たす条件を把握できる�
 doctypes = ["overview", "column"]
 measured = ["link:〜すれば、"]
 
+[[ja]]
+function = "設計で決めた値や扱いを、仕様として定める"
+text = "〜は、〜とする。"
+example = "再試行の上限は、3回とする。"
+effect = "文末から決定事項であることが分かり、現状の説明と区別できる。"
+doctypes = ["design"]
+measured = ["end:〜とする。", "tail:とする"]
+
+[[ja]]
+function = "実装が守るべき条件を、要件として示す"
+text = "〜すること。"
+example = "設定ファイルの読み込みに失敗した場合は、起動を中止すること。"
+effect = "要件であることが文末で分かるため、実装とテストの基準として参照できる。"
+doctypes = ["design"]
+measured = ["end:〜すること。"]
+
+[[ja]]
+function = "どのコンポーネントがどの処理を担当するかを示す"
+text = "〜は、〜を行う。"
+example = "ゲートウェイは、リクエストごとに認証を行う。"
+effect = "処理の名前が名詞で残るため、図や他の節に書いた名前と対応づけられる。"
+doctypes = ["design"]
+measured = ["tail:を行う"]
+
+[[ja]]
+function = "設計が目指す状態を示す"
+text = "〜できるようにする。"
+example = "設定を変更したときに、再起動せずに反映できるようにする。"
+effect = "現状の説明ではなく、設計の目標であることが分かる。"
+doctypes = ["design"]
+measured = ["tail:ようにする"]
+
+[[ja]]
+function = "条件ごとの動作を定める"
+text = "〜する場合、〜する。"
+example = "応答が5秒を超える場合、接続を切断する。"
+effect = "条件と動作が1文に収まるため、場合分けを1つずつ確認できる。"
+doctypes = ["design"]
+measured = ["link:〜する場合、"]
+
+[[ja]]
+function = "取り得る動作の選択肢を示す"
+text = "〜するか、〜する。"
+example = "失敗したジョブは、再実行するか、破棄する。"
+effect = "選択肢を1文で示せるため、どちらを選ぶかの条件を次の文に書ける。"
+doctypes = ["design"]
+measured = ["link:〜するか、"]
+
+[[ja]]
+function = "設計の対象外を明示する"
+text = "〜は、〜しない。"
+example = "この設計では、複数のリージョンへの配置は扱わない。"
+effect = "対象外であることを明記するため、読者は記載の欠落と誤解しない。"
+doctypes = ["design"]
+measured = ["end:〜しない。"]
+
+[[ja]]
+function = "あるコンポーネントが、別のコンポーネントを動かすことを示す"
+text = "〜は、〜を〜させる。"
+example = "スケジューラーは、期限を過ぎたジョブを停止させる。"
+effect = "動作を指示する側と、動作する側を区別できる。"
+doctypes = ["design"]
+measured = ["end:〜させる。"]
+
+[[ja]]
+function = "現状の動作を説明する"
+text = "〜している。"
+example = "この実装は、設定を起動時に一度だけ読み込んでいる。"
+effect = "文末で現状の説明であることが分かり、提案する変更の文（〜する。）と区別できる。"
+doctypes = ["design"]
+measured = ["end:〜している。"]
+
+[[ja]]
+function = "課題を受けて、対策を示す"
+text = "そこで、〜"
+example = "設定の読み込みには数秒かかる。そこで、読み込んだ結果をキャッシュする。"
+effect = "前の文の課題に対する対策であることが、文頭で分かる。"
+doctypes = ["design"]
+measured = ["head:そこで、"]
+
+[[ja]]
+function = "設計の選択がもたらす結果を示す"
+text = "〜になる。"
+example = "この方式では、書き込みのたびに全体の再計算が必要になる。"
+effect = "選択の結果を明示するため、代替案と比較する材料になる。"
+doctypes = ["design"]
+measured = ["end:〜になる。"]
+
+[[ja]]
+function = "採用しなかった方法が存在することを示す"
+text = "〜する方法もある。"
+example = "キューを経由せずに、直接呼び出す方法もある。"
+effect = "ほかの選択肢を検討したことが読者に伝わる。採用しなかった理由を続けて書ける。"
+doctypes = ["design"]
+measured = ["end:〜もある。"]
+
+[[ja]]
+function = "事実を示してから、その事実に基づく判断を続ける"
+text = "〜であり、〜"
+example = "原因は接続の枯渇であり、タイムアウトの延長では解決しない。"
+effect = "判断の根拠が同じ文の前半にあるため、読者は根拠を探さずに済む。"
+doctypes = ["design"]
+measured = ["link:〜であり、"]
+
+[[ja]]
+function = "続く内容の位置づけを先に示す"
+text = "〜として、〜"
+example = "代替案として、ポーリングで状態を取得する方式を検討した。"
+effect = "続く内容が、採用案か代替案か前提かを、読む前に判断できる。"
+doctypes = ["design", "howto"]
+measured = ["link:〜として、"]
+
+[[ja]]
+function = "例を挙げてから、対象の範囲をまとめる"
+text = "〜など、〜"
+example = "タイムアウトや接続の拒否など、一時的な障害に限って再試行する。"
+effect = "具体例があるため、まとめた範囲に何が含まれるかを読者が判断できる。"
+doctypes = ["design"]
+measured = ["link:〜など、"]
+
 # ---- English ----
 
 [[en]]
@@ -649,3 +769,195 @@ example = "Instead of guessing a version, check that it exists on the registry b
 effect = "The rejected way and the chosen way sit in one sentence, so the contrast is plain."
 doctypes = ["design", "overview", "column"]
 measured = ["head:instead of"]
+
+[[en]]
+function = "State what the document proposes"
+text = "This proposal …"
+example = "This proposal adds a retry budget to the client library."
+effect = "The reader learns the scope of the change from the first sentence."
+doctypes = ["design"]
+measured = ["head:this proposal"]
+
+[[en]]
+function = "Present the chosen design as a proposal"
+text = "We propose …"
+example = "We propose storing the index in a separate file."
+effect = "The verb marks the sentence as a decision under review, not as existing behavior."
+doctypes = ["design"]
+measured = ["head:we propose"]
+
+[[en]]
+function = "State the goal that the design serves"
+text = "The goal of … is …"
+example = "The goal of this change is to keep startup time under one second."
+effect = "Reviewers can judge each design choice against the stated goal."
+doctypes = ["design"]
+measured = ["head:the goal of"]
+
+[[en]]
+function = "State the motivation as something the authors want"
+text = "We want to …"
+example = "We want to let operators roll back a release without downtime."
+effect = "The motivation is stated as an outcome, so alternatives can be compared against it."
+doctypes = ["design"]
+measured = ["head:we want to"]
+
+[[en]]
+function = "Introduce an alternative design"
+text = "An alternative …"
+example = "An alternative is to poll the server once a minute."
+effect = "The sentence opens the discussion of an option that was considered."
+doctypes = ["design"]
+measured = ["head:an alternative"]
+
+[[en]]
+function = "Describe a property of the chosen approach"
+text = "This approach …"
+example = "This approach keeps the wire format unchanged."
+effect = "The property is tied to the approach, so it can be compared with the alternatives."
+doctypes = ["design"]
+measured = ["head:this approach"]
+
+[[en]]
+function = "State what is out of scope"
+text = "We do not …"
+example = "We do not plan to support nested transactions in this version."
+effect = "The reader knows the omission is deliberate."
+doctypes = ["design"]
+measured = ["head:we do not"]
+
+[[en]]
+function = "State a requirement on the implementation"
+text = "… must …."
+example = "Each worker must renew its lease every 30 seconds."
+effect = "The modal verb marks the sentence as a requirement that an implementation can be tested against."
+doctypes = ["design"]
+measured = ["end:… must …."]
+
+[[en]]
+function = "State a recommendation that allows exceptions"
+text = "… should be …."
+example = "Errors from the storage layer should be returned to the caller."
+effect = "The reader can tell a recommendation from a hard requirement."
+doctypes = ["design", "howto"]
+measured = ["end:… should be …."]
+
+[[en]]
+function = "State what an implementation is permitted to do"
+text = "… may …."
+example = "An implementation may batch several writes into one request."
+effect = "The permitted behavior is explicit, so implementers do not have to guess."
+doctypes = ["design", "column"]
+measured = ["end:… may …."]
+
+[[en]]
+function = "Mention a possible extension without committing to it"
+text = "… could be …."
+example = "The limit could be made configurable in a later version."
+effect = "The reader sees the option exists and that it is not part of this design."
+doctypes = ["design"]
+measured = ["end:… could be …."]
+
+[[en]]
+function = "State a limit of the design"
+text = "… does not …."
+example = "The cache does not persist across restarts."
+effect = "A plain negative sentence states the limit without softening it."
+doctypes = ["design"]
+measured = ["end:… does not …."]
+
+[[en]]
+function = "Define the behavior for a specific state"
+text = "When … is …, …"
+example = "When the queue is full, the server rejects new jobs."
+effect = "The state comes first, so the reader can check each case in turn."
+doctypes = ["design"]
+measured = ["link:When … is …,"]
+
+[[en]]
+function = "Define the behavior under a condition"
+text = "If … is …, …"
+example = "If the header is missing, the request is treated as anonymous."
+effect = "The condition and the resulting behavior stay in one sentence."
+doctypes = ["design", "column"]
+measured = ["link:If … is …,"]
+
+[[en]]
+function = "Define the behavior for the remaining cases"
+text = "Otherwise, …"
+example = "Otherwise, the client falls back to the default endpoint."
+effect = "The reader sees that every case not listed before is covered."
+doctypes = ["design"]
+measured = ["head:otherwise,"]
+
+[[en]]
+function = "Narrow a statement to one case"
+text = "In this case, …"
+example = "In this case, the write is retried on a different replica."
+effect = "The sentence applies only to the case described just before it."
+doctypes = ["design"]
+measured = ["head:in this case,"]
+
+[[en]]
+function = "Give the precise form of a general statement"
+text = "Specifically, …"
+example = "Specifically, the parser rejects any key that appears twice."
+effect = "The general statement gains a form that can be implemented and tested."
+doctypes = ["design"]
+measured = ["head:specifically,"]
+
+[[en]]
+function = "Give a concrete example"
+text = "For instance, …"
+example = "For instance, a client behind a proxy may see a different address."
+effect = "The example lets the reader check their understanding of the rule."
+doctypes = ["design"]
+measured = ["head:for instance,"]
+
+[[en]]
+function = "State a rule that has exceptions"
+text = "In general, …"
+example = "In general, a handler should return within 100 milliseconds."
+effect = "The reader expects exceptions and looks for them in the text that follows."
+doctypes = ["design"]
+measured = ["head:in general,"]
+
+[[en]]
+function = "State that the rule has exceptions in some situations"
+text = "In some cases, …"
+example = "In some cases, the two replicas disagree about the order of two writes."
+effect = "The reader learns that the situation is real but not the common path."
+doctypes = ["design"]
+measured = ["head:in some cases,"]
+
+[[en]]
+function = "Apply the same reasoning to a parallel case"
+text = "Similarly, …"
+example = "Similarly, a delete request is forwarded to every replica."
+effect = "The reader reuses the previous explanation instead of reading it again."
+doctypes = ["design"]
+measured = ["head:similarly,"]
+
+[[en]]
+function = "Present the opposing consideration"
+text = "On the other hand, …"
+example = "On the other hand, a larger batch delays the first response."
+effect = "Both sides of a trade-off appear next to each other."
+doctypes = ["design"]
+measured = ["head:on the other hand,"]
+
+[[en]]
+function = "Give the reason for a design choice before the choice"
+text = "To avoid …, …"
+example = "To avoid a second round trip, the client caches the token."
+effect = "The reason comes first, so the choice does not look arbitrary."
+doctypes = ["design"]
+measured = ["head:to avoid"]
+
+[[en]]
+function = "Introduce a scenario to reason about"
+text = "Consider …."
+example = "Consider a client that retries every failed request immediately."
+effect = "A concrete scenario gives the following argument something to refer to."
+doctypes = ["design"]
+measured = ["end:consider …."]

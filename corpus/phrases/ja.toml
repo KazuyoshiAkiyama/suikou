@@ -1,14 +1,14 @@
 # research/phrases/extract_ja.py が出力した。手で編集しない。
 # kind は、tail が文末の表現、head が文頭から読点までの表現である。
 # share.<タイプ> は、そのドキュメントタイプの所有者のうち、この表現を使う所有者の割合である。
-# 所有者の数: readme 43、howto 25、design 22、overview 66、column 2323、tutorial 28
+# 所有者の数: readme 43、howto 25、design 33、overview 66、column 2323、tutorial 28
 
 [[phrase]]
 kind = "head"
 text = "また、"
 share.readme = 0.488
 share.howto = 0.320
-share.design = 0.545
+share.design = 0.515
 share.overview = 0.348
 share.column = 0.434
 share.tutorial = 0.750
@@ -17,7 +17,7 @@ share.tutorial = 0.750
 kind = "head"
 text = "ただし、"
 share.readme = 0.209
-share.design = 0.364
+share.design = 0.333
 share.overview = 0.121
 share.column = 0.165
 share.tutorial = 0.714
@@ -26,7 +26,7 @@ share.tutorial = 0.714
 kind = "head"
 text = "そのため、"
 share.readme = 0.209
-share.design = 0.227
+share.design = 0.242
 share.overview = 0.152
 share.column = 0.143
 share.tutorial = 0.643
@@ -35,6 +35,7 @@ share.tutorial = 0.643
 kind = "head"
 text = "なお、"
 share.readme = 0.302
+share.design = 0.152
 share.overview = 0.091
 share.column = 0.130
 share.tutorial = 0.607
@@ -50,7 +51,7 @@ share.tutorial = 0.536
 [[phrase]]
 kind = "head"
 text = "例えば、"
-share.design = 0.318
+share.design = 0.273
 share.overview = 0.121
 share.column = 0.198
 share.tutorial = 0.500
@@ -59,7 +60,7 @@ share.tutorial = 0.500
 kind = "head"
 text = "これは、"
 share.readme = 0.140
-share.design = 0.227
+share.design = 0.182
 share.overview = 0.152
 share.column = 0.110
 share.tutorial = 0.393
@@ -67,6 +68,7 @@ share.tutorial = 0.393
 [[phrase]]
 kind = "head"
 text = "さらに、"
+share.design = 0.152
 share.column = 0.062
 share.tutorial = 0.393
 
@@ -74,7 +76,7 @@ share.tutorial = 0.393
 kind = "head"
 text = "そして、"
 share.readme = 0.186
-share.design = 0.273
+share.design = 0.212
 share.column = 0.138
 share.tutorial = 0.393
 
@@ -87,12 +89,14 @@ share.tutorial = 0.357
 [[phrase]]
 kind = "head"
 text = "これにより、"
+share.design = 0.152
 share.column = 0.048
 share.tutorial = 0.357
 
 [[phrase]]
 kind = "head"
 text = "つまり、"
+share.design = 0.152
 share.overview = 0.106
 share.column = 0.156
 share.tutorial = 0.357
@@ -185,6 +189,7 @@ share.tutorial = 0.250
 kind = "head"
 text = "そこで、"
 share.readme = 0.163
+share.design = 0.182
 share.column = 0.115
 share.tutorial = 0.250
 
@@ -312,7 +317,7 @@ kind = "tail"
 text = "します"
 share.readme = 0.860
 share.howto = 0.920
-share.design = 0.545
+share.design = 0.485
 share.overview = 0.667
 share.column = 0.709
 share.tutorial = 0.964
@@ -322,7 +327,7 @@ kind = "tail"
 text = "しています"
 share.readme = 0.767
 share.howto = 0.400
-share.design = 0.364
+share.design = 0.333
 share.overview = 0.424
 share.column = 0.476
 share.tutorial = 0.893
@@ -332,7 +337,7 @@ kind = "tail"
 text = "あります"
 share.readme = 0.744
 share.howto = 0.600
-share.design = 0.591
+share.design = 0.515
 share.overview = 0.576
 share.column = 0.597
 share.tutorial = 0.857
@@ -342,7 +347,7 @@ kind = "tail"
 text = "があります"
 share.readme = 0.721
 share.howto = 0.520
-share.design = 0.500
+share.design = 0.424
 share.overview = 0.545
 share.column = 0.539
 share.tutorial = 0.857
@@ -352,7 +357,7 @@ kind = "tail"
 text = "できます"
 share.readme = 0.791
 share.howto = 0.440
-share.design = 0.455
+share.design = 0.424
 share.overview = 0.576
 share.column = 0.567
 share.tutorial = 0.821
@@ -362,7 +367,7 @@ kind = "tail"
 text = "してください"
 share.readme = 0.791
 share.howto = 0.760
-share.design = 0.364
+share.design = 0.303
 share.overview = 0.318
 share.column = 0.236
 share.tutorial = 0.786
@@ -372,7 +377,7 @@ kind = "tail"
 text = "されます"
 share.readme = 0.628
 share.howto = 0.600
-share.design = 0.409
+share.design = 0.333
 share.overview = 0.394
 share.column = 0.355
 share.tutorial = 0.786
@@ -382,7 +387,7 @@ kind = "tail"
 text = "ありません"
 share.readme = 0.349
 share.howto = 0.280
-share.design = 0.318
+share.design = 0.242
 share.overview = 0.182
 share.column = 0.344
 share.tutorial = 0.750
@@ -392,7 +397,7 @@ kind = "tail"
 text = "なります"
 share.readme = 0.651
 share.howto = 0.480
-share.design = 0.409
+share.design = 0.394
 share.overview = 0.348
 share.column = 0.577
 share.tutorial = 0.750
@@ -402,7 +407,7 @@ kind = "tail"
 text = "必要があります"
 share.readme = 0.419
 share.howto = 0.440
-share.design = 0.364
+share.design = 0.273
 share.overview = 0.288
 share.column = 0.280
 share.tutorial = 0.750
@@ -412,7 +417,7 @@ kind = "tail"
 text = "ことができます"
 share.readme = 0.628
 share.howto = 0.280
-share.design = 0.318
+share.design = 0.333
 share.overview = 0.439
 share.column = 0.391
 share.tutorial = 0.643
@@ -422,6 +427,7 @@ kind = "tail"
 text = "されています"
 share.readme = 0.465
 share.howto = 0.280
+share.design = 0.182
 share.overview = 0.364
 share.column = 0.285
 share.tutorial = 0.643
@@ -431,7 +437,7 @@ kind = "tail"
 text = "する必要があります"
 share.readme = 0.302
 share.howto = 0.320
-share.design = 0.273
+share.design = 0.212
 share.overview = 0.273
 share.column = 0.169
 share.tutorial = 0.643
@@ -440,7 +446,7 @@ share.tutorial = 0.643
 kind = "tail"
 text = "になります"
 share.readme = 0.419
-share.design = 0.227
+share.design = 0.212
 share.overview = 0.227
 share.column = 0.420
 share.tutorial = 0.643
@@ -449,6 +455,7 @@ share.tutorial = 0.643
 kind = "tail"
 text = "はありません"
 share.readme = 0.279
+share.design = 0.152
 share.overview = 0.121
 share.column = 0.252
 share.tutorial = 0.607
@@ -457,7 +464,7 @@ share.tutorial = 0.607
 kind = "tail"
 text = "ものです"
 share.readme = 0.372
-share.design = 0.227
+share.design = 0.152
 share.overview = 0.152
 share.column = 0.251
 share.tutorial = 0.607
@@ -482,7 +489,7 @@ share.tutorial = 0.607
 kind = "tail"
 text = "とします"
 share.readme = 0.256
-share.design = 0.227
+share.design = 0.212
 share.overview = 0.091
 share.column = 0.142
 share.tutorial = 0.571
@@ -492,7 +499,7 @@ kind = "tail"
 text = "可能です"
 share.readme = 0.326
 share.howto = 0.320
-share.design = 0.227
+share.design = 0.212
 share.overview = 0.197
 share.column = 0.188
 share.tutorial = 0.571
@@ -501,6 +508,7 @@ share.tutorial = 0.571
 kind = "tail"
 text = "と思います"
 share.readme = 0.186
+share.design = 0.242
 share.overview = 0.288
 share.column = 0.567
 share.tutorial = 0.429
@@ -510,6 +518,7 @@ kind = "tail"
 text = "することができます"
 share.readme = 0.395
 share.howto = 0.200
+share.design = 0.212
 share.overview = 0.227
 share.column = 0.251
 share.tutorial = 0.536
@@ -519,7 +528,7 @@ kind = "tail"
 text = "できません"
 share.readme = 0.256
 share.howto = 0.200
-share.design = 0.227
+share.design = 0.182
 share.overview = 0.076
 share.column = 0.168
 share.tutorial = 0.500
@@ -529,6 +538,7 @@ kind = "tail"
 text = "ようになります"
 share.readme = 0.302
 share.howto = 0.200
+share.design = 0.182
 share.overview = 0.091
 share.column = 0.240
 share.tutorial = 0.500
@@ -537,24 +547,16 @@ share.tutorial = 0.500
 kind = "tail"
 text = "を参照してください"
 share.readme = 0.326
+share.design = 0.182
 share.overview = 0.121
 share.column = 0.054
 share.tutorial = 0.500
 
 [[phrase]]
 kind = "tail"
-text = "参照してください"
-share.readme = 0.349
-share.design = 0.227
-share.overview = 0.121
-share.column = 0.058
-share.tutorial = 0.500
-
-[[phrase]]
-kind = "tail"
 text = "ことです"
 share.readme = 0.163
-share.design = 0.227
+share.design = 0.182
 share.overview = 0.182
 share.column = 0.270
 share.tutorial = 0.464
@@ -563,6 +565,7 @@ share.tutorial = 0.464
 kind = "tail"
 text = "ことになります"
 share.readme = 0.140
+share.design = 0.152
 share.overview = 0.106
 share.column = 0.164
 share.tutorial = 0.464
@@ -572,6 +575,7 @@ kind = "tail"
 text = "しました"
 share.readme = 0.279
 share.howto = 0.320
+share.design = 0.182
 share.overview = 0.167
 share.column = 0.395
 share.tutorial = 0.464
@@ -588,6 +592,7 @@ share.tutorial = 0.464
 kind = "tail"
 text = "なっています"
 share.readme = 0.442
+share.design = 0.182
 share.overview = 0.136
 share.column = 0.251
 share.tutorial = 0.429
@@ -603,7 +608,7 @@ share.tutorial = 0.429
 [[phrase]]
 kind = "tail"
 text = "している"
-share.design = 0.318
+share.design = 0.273
 share.overview = 0.076
 share.column = 0.109
 share.tutorial = 0.429
@@ -612,7 +617,7 @@ share.tutorial = 0.429
 kind = "tail"
 text = "しましょう"
 share.readme = 0.140
-share.design = 0.227
+share.design = 0.152
 share.column = 0.239
 share.tutorial = 0.429
 
@@ -621,7 +626,7 @@ kind = "tail"
 text = "となります"
 share.readme = 0.279
 share.howto = 0.200
-share.design = 0.227
+share.design = 0.182
 share.overview = 0.091
 share.column = 0.188
 share.tutorial = 0.429
@@ -643,13 +648,6 @@ share.tutorial = 0.429
 
 [[phrase]]
 kind = "tail"
-text = "を行う"
-share.design = 0.409
-share.column = 0.040
-share.tutorial = 0.286
-
-[[phrase]]
-kind = "tail"
 text = "が表示されます"
 share.howto = 0.400
 share.column = 0.071
@@ -660,7 +658,7 @@ kind = "tail"
 text = "表示されます"
 share.readme = 0.140
 share.howto = 0.400
-share.design = 0.227
+share.design = 0.152
 share.overview = 0.121
 share.column = 0.099
 share.tutorial = 0.250
@@ -669,7 +667,7 @@ share.tutorial = 0.250
 kind = "tail"
 text = "がある"
 share.readme = 0.116
-share.design = 0.318
+share.design = 0.394
 share.overview = 0.136
 share.column = 0.169
 share.tutorial = 0.393
@@ -679,7 +677,7 @@ kind = "tail"
 text = "が必要です"
 share.readme = 0.326
 share.howto = 0.280
-share.design = 0.227
+share.design = 0.212
 share.overview = 0.076
 share.column = 0.135
 share.tutorial = 0.393
@@ -695,7 +693,7 @@ share.tutorial = 0.393
 [[phrase]]
 kind = "tail"
 text = "されている"
-share.design = 0.273
+share.design = 0.242
 share.column = 0.082
 share.tutorial = 0.393
 
@@ -703,6 +701,7 @@ share.tutorial = 0.393
 kind = "tail"
 text = "されました"
 share.readme = 0.163
+share.design = 0.152
 share.column = 0.118
 share.tutorial = 0.393
 
@@ -710,7 +709,7 @@ share.tutorial = 0.393
 kind = "tail"
 text = "される"
 share.readme = 0.140
-share.design = 0.364
+share.design = 0.303
 share.overview = 0.106
 share.column = 0.121
 share.tutorial = 0.393
@@ -719,6 +718,7 @@ share.tutorial = 0.393
 kind = "tail"
 text = "しません"
 share.readme = 0.209
+share.design = 0.152
 share.overview = 0.091
 share.column = 0.110
 share.tutorial = 0.393
@@ -726,7 +726,7 @@ share.tutorial = 0.393
 [[phrase]]
 kind = "tail"
 text = "すること"
-share.design = 0.364
+share.design = 0.303
 share.column = 0.032
 share.tutorial = 0.393
 
@@ -762,7 +762,7 @@ kind = "tail"
 text = "必要です"
 share.readme = 0.326
 share.howto = 0.280
-share.design = 0.227
+share.design = 0.212
 share.overview = 0.106
 share.column = 0.152
 share.tutorial = 0.393
@@ -771,6 +771,7 @@ share.tutorial = 0.393
 kind = "tail"
 text = "確認してください"
 share.readme = 0.140
+share.design = 0.152
 share.column = 0.024
 share.tutorial = 0.393
 
@@ -838,19 +839,21 @@ share.tutorial = 0.357
 kind = "tail"
 text = "ためです"
 share.readme = 0.163
+share.design = 0.152
 share.column = 0.087
 share.tutorial = 0.357
 
 [[phrase]]
 kind = "tail"
 text = "できるようになります"
+share.design = 0.152
 share.column = 0.083
 share.tutorial = 0.357
 
 [[phrase]]
 kind = "tail"
 text = "とする"
-share.design = 0.227
+share.design = 0.182
 share.column = 0.041
 share.tutorial = 0.357
 
@@ -871,7 +874,7 @@ share.tutorial = 0.357
 kind = "tail"
 text = "もしれません"
 share.readme = 0.140
-share.design = 0.227
+share.design = 0.182
 share.overview = 0.152
 share.column = 0.263
 share.tutorial = 0.357
@@ -910,7 +913,7 @@ share.tutorial = 0.357
 kind = "tail"
 text = "場合があります"
 share.howto = 0.200
-share.design = 0.227
+share.design = 0.182
 share.column = 0.056
 share.tutorial = 0.357
 
@@ -971,7 +974,7 @@ kind = "tail"
 text = "を作成します"
 share.readme = 0.256
 share.howto = 0.320
-share.design = 0.227
+share.design = 0.182
 share.column = 0.087
 share.tutorial = 0.321
 
@@ -992,7 +995,7 @@ share.tutorial = 0.321
 kind = "tail"
 text = "可能性があります"
 share.readme = 0.233
-share.design = 0.318
+share.design = 0.242
 share.overview = 0.076
 share.column = 0.068
 share.tutorial = 0.321
@@ -1188,6 +1191,7 @@ share.tutorial = 0.286
 [[phrase]]
 kind = "tail"
 text = "を確認してください"
+share.design = 0.152
 share.column = 0.016
 share.tutorial = 0.286
 
@@ -1196,6 +1200,13 @@ kind = "tail"
 text = "を確認します"
 share.howto = 0.280
 share.column = 0.038
+share.tutorial = 0.286
+
+[[phrase]]
+kind = "tail"
+text = "を行う"
+share.design = 0.273
+share.column = 0.040
 share.tutorial = 0.286
 
 [[phrase]]
@@ -1247,7 +1258,7 @@ share.tutorial = 0.286
 [[phrase]]
 kind = "tail"
 text = "示します"
-share.design = 0.227
+share.design = 0.182
 share.column = 0.040
 share.tutorial = 0.286
 
@@ -1295,6 +1306,13 @@ share.tutorial = 0.179
 
 [[phrase]]
 kind = "tail"
+text = "必要がある"
+share.design = 0.273
+share.column = 0.080
+share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
 text = "設定する"
 share.design = 0.273
 share.column = 0.022
@@ -1315,6 +1333,7 @@ share.tutorial = 0.250
 [[phrase]]
 kind = "tail"
 text = "ができる"
+share.design = 0.182
 share.overview = 0.091
 share.column = 0.121
 share.tutorial = 0.250
@@ -1347,6 +1366,7 @@ share.tutorial = 0.250
 [[phrase]]
 kind = "tail"
 text = "ことができる"
+share.design = 0.152
 share.overview = 0.091
 share.column = 0.102
 share.tutorial = 0.250
@@ -1392,6 +1412,7 @@ share.tutorial = 0.250
 kind = "tail"
 text = "した"
 share.readme = 0.140
+share.design = 0.242
 share.column = 0.065
 share.tutorial = 0.250
 
@@ -1417,6 +1438,7 @@ share.tutorial = 0.250
 [[phrase]]
 kind = "tail"
 text = "しない"
+share.design = 0.152
 share.column = 0.064
 share.tutorial = 0.250
 
@@ -1441,6 +1463,7 @@ share.tutorial = 0.250
 [[phrase]]
 kind = "tail"
 text = "する必要がある"
+share.design = 0.182
 share.column = 0.050
 share.tutorial = 0.250
 
@@ -1453,6 +1476,7 @@ share.tutorial = 0.250
 [[phrase]]
 kind = "tail"
 text = "できない"
+share.design = 0.182
 share.column = 0.072
 share.tutorial = 0.250
 
@@ -1472,6 +1496,7 @@ share.tutorial = 0.250
 [[phrase]]
 kind = "tail"
 text = "なりました"
+share.design = 0.182
 share.overview = 0.091
 share.column = 0.245
 share.tutorial = 0.250
@@ -1485,6 +1510,7 @@ share.tutorial = 0.250
 [[phrase]]
 kind = "tail"
 text = "になる"
+share.design = 0.242
 share.column = 0.106
 share.tutorial = 0.250
 
@@ -1572,7 +1598,7 @@ share.tutorial = 0.250
 [[phrase]]
 kind = "tail"
 text = "利用する"
-share.design = 0.227
+share.design = 0.152
 share.column = 0.020
 share.tutorial = 0.250
 
@@ -1598,13 +1624,6 @@ share.tutorial = 0.250
 
 [[phrase]]
 kind = "tail"
-text = "必要がある"
-share.design = 0.227
-share.column = 0.080
-share.tutorial = 0.250
-
-[[phrase]]
-kind = "tail"
 text = "指定することができます"
 share.column = 0.018
 share.tutorial = 0.250
@@ -1613,7 +1632,7 @@ share.tutorial = 0.250
 kind = "tail"
 text = "追加します"
 share.readme = 0.140
-share.design = 0.227
+share.design = 0.182
 share.column = 0.069
 share.tutorial = 0.250
 
@@ -1623,6 +1642,13 @@ text = "配置します"
 share.readme = 0.140
 share.column = 0.013
 share.tutorial = 0.250
+
+[[phrase]]
+kind = "tail"
+text = "もある"
+share.design = 0.242
+share.column = 0.057
+share.tutorial = 0.214
 
 [[phrase]]
 kind = "tail"
@@ -1662,27 +1688,6 @@ kind = "tail"
 text = "指定してください"
 share.readme = 0.233
 share.column = 0.008
-share.tutorial = 0.179
-
-[[phrase]]
-kind = "tail"
-text = "もある"
-share.design = 0.227
-share.column = 0.057
-share.tutorial = 0.214
-
-[[phrase]]
-kind = "tail"
-text = "ようにする"
-share.design = 0.227
-share.column = 0.035
-share.tutorial = 0.214
-
-[[phrase]]
-kind = "tail"
-text = "を利用する"
-share.design = 0.227
-share.column = 0.013
 share.tutorial = 0.179
 
 [[phrase]]
@@ -1811,6 +1816,7 @@ share.tutorial = 0.214
 kind = "tail"
 text = "にする"
 share.readme = 0.116
+share.design = 0.152
 share.column = 0.041
 share.tutorial = 0.214
 
@@ -1847,6 +1853,13 @@ share.tutorial = 0.214
 kind = "tail"
 text = "もよい"
 share.column = 0.015
+share.tutorial = 0.214
+
+[[phrase]]
+kind = "tail"
+text = "ようにする"
+share.design = 0.182
+share.column = 0.035
 share.tutorial = 0.214
 
 [[phrase]]
@@ -2124,9 +2137,15 @@ share.tutorial = 0.179
 
 [[phrase]]
 kind = "tail"
-text = "重要です"
-share.column = 0.069
-share.tutorial = 0.179
+text = "をする"
+share.design = 0.182
+share.column = 0.022
+
+[[phrase]]
+kind = "tail"
+text = "確認する"
+share.design = 0.182
+share.column = 0.023
 
 [[phrase]]
 kind = "tail"
@@ -2459,6 +2478,13 @@ share.tutorial = 0.179
 [[phrase]]
 kind = "tail"
 text = "を出力します"
+share.column = 0.013
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
+text = "を利用する"
+share.design = 0.152
 share.column = 0.013
 share.tutorial = 0.179
 
@@ -2837,6 +2863,12 @@ share.tutorial = 0.179
 
 [[phrase]]
 kind = "tail"
+text = "重要です"
+share.column = 0.069
+share.tutorial = 0.179
+
+[[phrase]]
+kind = "tail"
 text = "ご了承ください"
 share.readme = 0.163
 share.column = 0.019
@@ -2876,6 +2908,30 @@ share.column = 0.006
 kind = "tail"
 text = "用意しています"
 share.readme = 0.163
+share.column = 0.008
+
+[[phrase]]
+kind = "tail"
+text = "が多い"
+share.design = 0.152
+share.column = 0.044
+
+[[phrase]]
+kind = "tail"
+text = "していく"
+share.design = 0.152
+share.column = 0.027
+
+[[phrase]]
+kind = "tail"
+text = "しておく"
+share.design = 0.152
+share.column = 0.035
+
+[[phrase]]
+kind = "tail"
+text = "出力される"
+share.design = 0.152
 share.column = 0.008
 
 [[phrase]]
@@ -3067,19 +3123,24 @@ share.readme = 0.140
 
 [[phrase]]
 kind = "tail"
-text = "良いです"
-share.column = 0.082
+text = "幸いです"
+share.column = 0.122
 
 [[phrase]]
 kind = "tail"
-text = "幸いです"
-share.column = 0.122
+text = "になりました"
+share.column = 0.114
 
 [[phrase]]
 kind = "tail"
 text = "を取得します"
 share.overview = 0.121
 share.column = 0.024
+
+[[phrase]]
+kind = "tail"
+text = "良いです"
+share.column = 0.082
 
 [[phrase]]
 kind = "tail"
@@ -3155,11 +3216,6 @@ share.column = 0.031
 
 [[phrase]]
 kind = "tail"
-text = "になりました"
-share.column = 0.114
-
-[[phrase]]
-kind = "tail"
 text = "あると思います"
 share.column = 0.075
 
@@ -3222,6 +3278,11 @@ share.overview = 0.091
 kind = "tail"
 text = "ついて説明しようと思います"
 share.overview = 0.091
+
+[[phrase]]
+kind = "tail"
+text = "と思う"
+share.column = 0.072
 
 [[phrase]]
 kind = "tail"
@@ -3344,11 +3405,6 @@ kind = "tail"
 text = "考えています"
 share.overview = 0.076
 share.column = 0.062
-
-[[phrase]]
-kind = "tail"
-text = "と思う"
-share.column = 0.072
 
 [[phrase]]
 kind = "tail"

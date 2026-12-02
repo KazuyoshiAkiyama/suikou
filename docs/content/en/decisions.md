@@ -3349,3 +3349,51 @@ The section "Phrases common in this document type" of `brief --doctype <type>` b
 The function and the effect are not results of measurement. Measurement confirms that people use a pattern, and it does not confirm the effect the pattern has on a reader. The tests confirm that every bundled pattern and phrase is in a measured list and that the example of a set phrase contains that phrase.
 
 The extraction of patterns has limits. The Japanese extraction stands every verb in with `する`, and does not tell apart words whose forms coincide, such as the potential and the passive. The English extraction uses no morphological analysis and takes the skeleton from word lists, so an imperative is recognized only for the verbs on the list.
+
+## D-86 Design documents found by their headings join the corpus, and the design samples grow
+
+### Context
+
+The user reviewed the writing samples of D-85 and pointed out that phrasing specific to design documents was missing. The cause was the corpus. The Japanese design corpus had 22 owners and was collected by path name, so it included diaries and release notes. The English design corpus consisted of Rust RFCs only.
+
+### Decision
+
+Design documents are searched for by their headings and added. The kinds `design_sections_ja` and `design_sections_en` of `research/corpus/fetch_pre_llm_ja.py` use GitHub code search to find headings such as "Goals", "Non-Goals", and "Alternatives", and their Japanese counterparts. Only a document with three or more design headings is fetched, at the content of a commit before 2022-11-30.
+
+The added corpus was combined with the existing design documents, and the sentence patterns and idioms were measured again. Samples specific to design documents were added from the measured lists.
+
+### Rationale
+
+The fetch produced the following counts.
+
+| Language | Documents fetched | Documents dropped for having no version before the cutoff | Owners in the measurement |
+|---|---|---|---|
+| Japanese | 29 | 4,139 | 22 to 32 |
+| English | 250 | 1,743 | 87 to 235 |
+
+The English fetch reached its cap of 250 documents. For Japanese, almost all candidates were written after the cutoff.
+
+The table below shows patterns that many design-document owners use. Each value is the share of design-document owners who use the pattern.
+
+| Language | Pattern or idiom | Design documents | Highest share in another document type |
+|---|---|---|---|
+| Japanese | 〜すること。 | 28% | 29% (tutorial) |
+| Japanese | を行う | 27% | 29% (tutorial) |
+| Japanese | 〜させる。 | 19% | 2% (column) |
+| Japanese | 〜とする。 | 16% | 25% (tutorial) |
+| English | … must …. | 20% | 5% (README) |
+| English | This proposal | 17% | not measured |
+| English | … could be …. | 15% | not measured |
+| English | An alternative | 10% | not measured |
+
+The samples available to a design document number 18 in Japanese and 32 in English.
+
+### Consequences
+
+The design shares in `corpus/frames/` and `corpus/phrases/` differ from the values recorded in D-85. The table in D-85 holds the values as of D-85.
+
+The Japanese design corpus remains small. The 29 documents found by heading include documents that are not design documents, such as meeting records and blog posts. Only the file names were inspected, not the content. Translated documents are excluded from the measurement.
+
+`Currently, …` is used by 21% of English design-document owners and `In the future, …` by 6%. Both are expressions that `maint/time-dependent` reports, so neither is bundled as a sample.
+
+`brief` shows 12 samples by default, and a design document reaches that cap with its own samples alone. The common samples appear with `--detail detailed`.
