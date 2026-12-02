@@ -1,0 +1,43 @@
+# ドキュメントタイプごとの、人間の文書でよく使われる表現。`suikou brief` が示す。
+#
+# `corpus/phrases/ja.toml` と `corpus/phrases/en.toml` から選んだ。この2つは、2022-11-30 より前の
+# 人間の文書から機械的に取り出した一覧であり、そのドキュメントタイプの著者の 5% 以上かつ5人以上が使い、
+# ほかのドキュメントタイプより 1.5 倍以上よく使われる表現だけを含む。
+#
+# 選ぶ基準は次のとおりである。
+#   - 述語の型か、文のつなぎ方を表す表現を選ぶ。主題が変わっても使える表現である。
+#   - 文書の内容を表す表現は選ばない。「サポートしていません」は README によく書かれる内容であり、
+#     使える表現ではない。
+#   - 特定のコーパスの名前を含む表現は選ばない。`this rfc` は Rust RFC の文書にしか使えない。
+#   - 一覧に無い表現は足さない。試験が、同梱する表現がすべて一覧に載っていることを確かめる。
+#
+# 英語は文頭の表現だけを持つ。英語では述語が文の前半に来るためである。経緯は D-82 にある。
+
+[ja.readme]
+endings = ["を実行してください", "を指定してください", "をインストールしてください", "を利用してください", "を推奨します", "を利用しています", "に配置します"]
+openings = ["なお、", "その後、", "たとえば、"]
+
+[ja.howto]
+endings = ["を選択します", "をクリックします", "を実行します", "を確認します", "を設定します", "を作成します", "が表示されます", "する必要があります", "場合があります"]
+
+[ja.design]
+endings = ["すること", "を行う"]
+
+[ja.column]
+endings = ["と思います", "してみました", "ことにしました", "になりました", "のではないでしょうか", "幸いです"]
+openings = ["なので、", "ただ、"]
+
+[en.readme]
+openings = ["to run", "to build", "see the", "please see", "check out", "if you are using", "this project"]
+
+[en.howto]
+openings = ["make sure", "ensure that", "verify that", "run the", "install the", "create a", "you will need to", "once the", "use the following"]
+
+[en.design]
+openings = ["we may want to", "one alternative", "consider the following", "this would be", "it is unclear", "the proposed"]
+
+[en.decision]
+openings = ["we will", "we need to", "we want to", "in order to", "this will allow", "this means", "instead,", "there is no"]
+
+[en.column]
+openings = ["in this post", "i think this", "let's start", "now that we have", "i hope", "as always,", "luckily,"]

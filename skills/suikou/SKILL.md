@@ -56,7 +56,7 @@ notes へ分けるのは、検討の過程を書く場所を用意するため�
 
 ## 文章の指針
 
-次の指針は `check` が判定しない。書く時点で満たし、書いた後に読み返して確認する。日本語の文書では、表記と単語の選び方について `ja-style` のスキルも併せて使う。
+次の指針は `check` が判定しない。書く時点で満たし、書いた後に読み返して確認する。日本語の文書では、表記と単語の選び方について `ja-style` のスキルも併せて使う。英語の文書では `en-style` のスキルを使う。
 
 ### 段落に意図を持たせる
 
@@ -155,7 +155,7 @@ suikou hook config
    ```sh
    python3 skills/suikou/review_tree.py --config docs/zensical.toml --out .suikou/review-site \
        --section "ドキュメントツリー外（日本語）" README.md CLAUDE.md skills/suikou/SKILL.md skills/ja-style/SKILL.md \
-       --section "Outside the tree (English)" README.en.md
+       --section "Outside the tree (English)" README.en.md skills/en-style/SKILL.md
    ```
 
 2. 作業用のツリーをビルドしてから配信する。書き直した文書は、コミットする前に配信する。コミットしていない変更が赤字で表示されるためである。

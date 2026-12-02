@@ -3171,3 +3171,52 @@ For a developer who ran `ratchet sync`, `suikou check` runs whenever a session e
 The proposals to ratchet change. Recognition of Japanese instructions is not proposed, because another user has already opened a pull request for it. The candidates are matching the options a rule requires wherever they stand, and fixing the outdated text in the guide.
 
 The first was submitted on 2026-12-02 as [pull request #9](https://github.com/itsthecsguy/ratchet/pull/9). The second was offered in the description of the same pull request. This completes T69 in `TASKS.md`.
+
+## D-82 `brief` prints set phrases, and English set phrases and an English style skill are added
+
+### Context
+
+D-77 collected Japanese set phrases for each document type in `corpus/phrases/ja.toml`, but `brief` did not use them. English set phrases had not been collected. There was also no English counterpart to `ja-style`, the skill for Japanese style.
+
+### Decision
+
+English set phrases are collected in `corpus/phrases/en.toml`. For English the unit is the first two to four words of a sentence.
+
+The phrases chosen from the collected lists are bundled in `crates/suikou-core/data/phrases.toml`, and `suikou brief --doctype <type>` prints them. Nothing is printed for a document type with no phrases, or when no document type is given.
+
+A skill for English style is added as `skills/en-style/SKILL.md`.
+
+### Rationale
+
+**The unit for English.** In English the predicate comes early in the sentence, so the words that open a sentence show the form of an expression, where Japanese shows it at the end. `We will` shows how a decision is stated, and `For example,` shows how sentences are connected. The conditions for a candidate are the same as for Japanese: at least 5% of the owners in the document type and at least five owners use it, and it is used at least 1.5 times as often as in the other document types.
+
+The distinct sentences that hold a candidate are also counted, so that a template sentence, and a document copied into repositories with different names, count once. In the first extraction, sentences from a copied how-to guide and from the template of Kubernetes proposals filled the top of the list.
+
+| Document type | Corpus | Owners | Examples |
+|---|---|---|---|
+| `readme` | READMEs of well-known OSS | 199 | to run, please see, check out |
+| `howto` | How-to guides from before 2022-11-30 | 75 | make sure, ensure that, verify that |
+| `design` | Rust RFCs | 200 | we may want to, one alternative |
+| `decision` | Public ADRs | 27 | we will, we need to, in order to |
+| `column` | Blog posts from before 2022-11-30 | 57 | in this post, let's start |
+
+For the READMEs, the Rust RFCs, and the ADRs, the time at which the content was fixed was not confirmed. Unlike the Japanese list, these may include sentences written after LLMs became common.
+
+**The criteria for the bundled phrases.** The lists are extracted mechanically, and they mix phrases worth reusing with phrases that are only content often found in that document type. The phrases were chosen by the following criteria.
+
+- Choose a phrase that shows the form of a predicate or how sentences are connected. Such a phrase can be used whatever the subject is.
+- Do not choose a phrase that states content, for example the Japanese phrase for "is not supported", which READMEs often state.
+- Do not choose a phrase that holds the name of a particular corpus. `this rfc` fits only a Rust RFC.
+- Do not add a phrase that is not in the lists. A test confirms that every bundled phrase is in the lists.
+
+The chosen phrases cover `readme`, `howto`, `design`, and `column` in Japanese, and `readme`, `howto`, `design`, `decision`, and `column` in English. The user has not reviewed this choice. The review is listed in `TASKS.md`.
+
+**The reason for printing them from `brief`.** `brief` lists the forms to avoid but does not show the forms to write. In the exercise of D-79, the instructions about structure and maintainability were kept in the first drafts, while findings on words remained. Whether showing examples of phrases helps a first draft has not been measured. The exercise is used to examine it.
+
+**The English style skill.** `en-style` has the same structure as `ja-style`: the verification steps, the values to meet, building a paragraph, expressions to avoid, and the evidence for the conventions. Only conventions and numbers that were already measured are used. The values to meet are the thresholds of the built-in profile. The guidance on relations between sentences, examples, and short sentences rests on the values that D-67 measured on English corpora. These are guidance and not `check` rules.
+
+### Consequences
+
+The output of `suikou brief --doctype <type>` gains a chapter of phrases. `brief` over MCP returns the same output.
+
+This decision completes T66 in `TASKS.md`.

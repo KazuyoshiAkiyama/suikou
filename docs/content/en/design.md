@@ -661,7 +661,7 @@ suikou/
 ├─ crates/suikou-core      The analyzer, on lindera-unidic and pulldown-cmark
 ├─ crates/suikou-cli       The CLI and the MCP server
 ├─ packages/               npm, holding the positional textlint rules
-├─ skills/                 SKILL.md for suikou, ja-style, and figures
+├─ skills/                 SKILL.md for suikou, ja-style, en-style, and figures
 ├─ docs/                   The Zensical documentation site
 ├─ research/               The exploratory tier in Python
 └─ corpus/                 The measurements and the fetch script

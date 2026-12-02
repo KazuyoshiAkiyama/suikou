@@ -77,9 +77,72 @@ pub fn run(opts: Options) -> Result<String> {
     if let Some(dt) = dt {
         out.push_str(&render_structure(dt, lang));
         out.push('\n');
+        let name = opts.doctype.as_deref().unwrap_or_default();
+        if let Some(p) = suikou_core::phrases::for_doctype(lang, name) {
+            out.push_str(&render_phrases(p, lang));
+            out.push('\n');
+        }
     }
     out.push_str(&render(lang, detail));
     Ok(out)
+}
+
+/// そのドキュメントタイプで人間が実際に使う表現。
+///
+/// 禁止の一覧は避ける形を示すが、書く形は示さない。表現は例であり、使うことを求めない。
+/// 表現の出所と選ぶ基準は `suikou_core::phrases` にある。
+fn render_phrases(p: &suikou_core::phrases::Phrases, lang: Lang) -> String {
+    let mut out = String::new();
+    match lang {
+        Lang::Ja => {
+            out.push_str(
+                "# このドキュメントタイプでよく使われる表現\n\n\
+                 人間が書いたこのドキュメントタイプの文書に、ほかのドキュメントタイプより多く現れる表現である。\
+                 書く形の例として示す。当てはまる箇所でだけ使い、文体（です・ます、である）は文書に合わせる。\n\n",
+            );
+            if !p.endings.is_empty() {
+                let list: Vec<String> = p.endings.iter().map(|e| format!("〜{e}")).collect();
+                out.push_str(&format!("- 文末: {}\n", list.join("、")));
+            }
+            if !p.openings.is_empty() {
+                let list: Vec<String> = p.openings.iter().map(|o| format!("{o}〜")).collect();
+                out.push_str(&format!("- 文頭: {}\n", list.join(" ")));
+            }
+        }
+        Lang::En => {
+            out.push_str(
+                "# Phrases common in this document type\n\n\
+                 These sentence openings appear more often in documents of this type written by \
+                 people than in other types. They are examples of the form to write. Use one only \
+                 where it fits.\n\n",
+            );
+            let list: Vec<String> = p
+                .openings
+                .iter()
+                .map(|o| format!("{} …", sentence_case(o)))
+                .collect();
+            out.push_str(&format!("- {}\n", list.join(" / ")));
+        }
+    }
+    out
+}
+
+/// 一覧は小文字で持つ。文頭の形にして示す。
+fn sentence_case(phrase: &str) -> String {
+    let fixed: Vec<String> = phrase
+        .split(' ')
+        .map(|w| match w {
+            "i" => "I".to_string(),
+            "i'm" => "I'm".to_string(),
+            other => other.to_string(),
+        })
+        .collect();
+    let joined = fixed.join(" ");
+    let mut chars = joined.chars();
+    match chars.next() {
+        Some(first) => first.to_uppercase().collect::<String>() + chars.as_str(),
+        None => joined,
+    }
 }
 
 fn lookup_doctype(name: &str) -> Result<&'static DocType> {
@@ -848,6 +911,34 @@ mod tests {
         assert!(
             run(opts(Some("design".to_string()))).unwrap().len() > run(opts(None)).unwrap().len()
         );
+    }
+
+    // 禁止だけでなく、そのドキュメントタイプで人間が実際に使う表現を示す。
+    #[test]
+    fn the_brief_lists_the_phrases_of_the_doctype() {
+        let opts = |lang: &str, dt: Option<&str>| Options {
+            profile: "oss".to_string(),
+            lang: lang.to_string(),
+            detail: "balanced".to_string(),
+            doctype: dt.map(str::to_string),
+        };
+        let ja = run(opts("ja", Some("howto"))).unwrap();
+        assert!(
+            ja.contains("# このドキュメントタイプでよく使われる表現"),
+            "{ja}"
+        );
+        assert!(ja.contains("〜を選択します"), "{ja}");
+        let en = run(opts("en", Some("decision"))).unwrap();
+        assert!(
+            en.contains("# Phrases common in this document type"),
+            "{en}"
+        );
+        assert!(en.contains("We will …"), "{en}");
+        // 表現を持たないドキュメントタイプと、ドキュメントタイプの指定が無い場合は出さない。
+        assert!(!run(opts("ja", Some("notice")))
+            .unwrap()
+            .contains("よく使われる表現"));
+        assert!(!run(opts("ja", None)).unwrap().contains("よく使われる表現"));
     }
 
     #[test]

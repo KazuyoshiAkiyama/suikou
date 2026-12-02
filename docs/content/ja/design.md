@@ -665,7 +665,7 @@ suikou/
 ├─ crates/suikou-core      解析器（lindera-unidic, pulldown-cmark）
 ├─ crates/suikou-cli       CLI と MCP サーバー
 ├─ packages/               npm。textlint の位置を持つ規則
-├─ skills/                 suikou、ja-style、figures の SKILL.md
+├─ skills/                 suikou、ja-style、en-style、figures の SKILL.md
 ├─ docs/                   Zensical の文書サイト
 ├─ research/               探索のレイヤーの Python。較正と探索
 └─ corpus/                 もとになった値と取ってくるスクリプト

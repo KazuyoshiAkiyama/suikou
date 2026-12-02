@@ -16,6 +16,7 @@ pub mod headings;
 pub mod lang;
 pub mod markdown;
 pub mod metrics;
+pub mod phrases;
 pub mod profile;
 pub mod register;
 pub mod report;

@@ -1,0 +1,1220 @@
+# research/phrases/extract_en.py が出力した。手で編集しない。
+# share は、そのドキュメントタイプの所有者のうち、この表現を使う所有者の割合である。
+# lift は share を、ほかのドキュメントタイプ全体での割合で割った値である。
+# owners は、この表現を使う所有者の数である。
+
+[[phrase]]
+doctype = "readme"
+kind = "head"
+text = "see contributing"
+share = 0.065
+lift = 73.82
+owners = 13
+
+[[phrase]]
+doctype = "readme"
+kind = "head"
+text = "you can download"
+share = 0.055
+lift = 62.46
+owners = 11
+
+[[phrase]]
+doctype = "readme"
+kind = "head"
+text = "we welcome"
+share = 0.070
+lift = 39.75
+owners = 14
+
+[[phrase]]
+doctype = "readme"
+kind = "head"
+text = "see our"
+share = 0.060
+lift = 34.07
+owners = 12
+
+[[phrase]]
+doctype = "readme"
+kind = "head"
+text = "join the"
+share = 0.055
+lift = 31.23
+owners = 11
+
+[[phrase]]
+doctype = "readme"
+kind = "head"
+text = "build status"
+share = 0.055
+lift = 31.23
+owners = 11
+
+[[phrase]]
+doctype = "readme"
+kind = "head"
+text = "please read"
+share = 0.090
+lift = 25.55
+owners = 18
+
+[[phrase]]
+doctype = "readme"
+kind = "head"
+text = "it supports"
+share = 0.050
+lift = 14.20
+owners = 10
+
+[[phrase]]
+doctype = "readme"
+kind = "head"
+text = "start with"
+share = 0.065
+lift = 12.30
+owners = 13
+
+[[phrase]]
+doctype = "readme"
+kind = "head"
+text = "download the"
+share = 0.055
+lift = 10.41
+owners = 11
+
+[[phrase]]
+doctype = "readme"
+kind = "head"
+text = "see the license"
+share = 0.050
+lift = 9.46
+owners = 10
+
+[[phrase]]
+doctype = "readme"
+kind = "head"
+text = "this repository"
+share = 0.080
+lift = 9.09
+owners = 16
+
+[[phrase]]
+doctype = "readme"
+kind = "head"
+text = "this project"
+share = 0.095
+lift = 7.71
+owners = 19
+
+[[phrase]]
+doctype = "readme"
+kind = "head"
+text = "to run"
+share = 0.085
+lift = 6.90
+owners = 17
+
+[[phrase]]
+doctype = "readme"
+kind = "head"
+text = "licensed under"
+share = 0.055
+lift = 6.25
+owners = 11
+
+[[phrase]]
+doctype = "readme"
+kind = "head"
+text = "read the"
+share = 0.065
+lift = 6.15
+owners = 13
+
+[[phrase]]
+doctype = "readme"
+kind = "head"
+text = "thank you"
+share = 0.060
+lift = 5.68
+owners = 12
+
+[[phrase]]
+doctype = "readme"
+kind = "head"
+text = "if you'd like to"
+share = 0.055
+lift = 5.21
+owners = 11
+
+[[phrase]]
+doctype = "readme"
+kind = "head"
+text = "to build"
+share = 0.085
+lift = 4.83
+owners = 17
+
+[[phrase]]
+doctype = "readme"
+kind = "head"
+text = "follow the"
+share = 0.050
+lift = 4.06
+owners = 10
+
+[[phrase]]
+doctype = "readme"
+kind = "head"
+text = "if you use"
+share = 0.055
+lift = 3.90
+owners = 11
+
+[[phrase]]
+doctype = "readme"
+kind = "head"
+text = "if you are using"
+share = 0.060
+lift = 3.79
+owners = 12
+
+[[phrase]]
+doctype = "readme"
+kind = "head"
+text = "please see"
+share = 0.065
+lift = 3.69
+owners = 13
+
+[[phrase]]
+doctype = "readme"
+kind = "head"
+text = "please see the"
+share = 0.050
+lift = 3.55
+owners = 10
+
+[[phrase]]
+doctype = "readme"
+kind = "head"
+text = "learn more"
+share = 0.050
+lift = 3.15
+owners = 10
+
+[[phrase]]
+doctype = "readme"
+kind = "head"
+text = "see the"
+share = 0.307
+lift = 3.04
+owners = 61
+
+[[phrase]]
+doctype = "readme"
+kind = "head"
+text = "for a"
+share = 0.131
+lift = 2.73
+owners = 26
+
+[[phrase]]
+doctype = "readme"
+kind = "head"
+text = "if your"
+share = 0.090
+lift = 2.69
+owners = 18
+
+[[phrase]]
+doctype = "readme"
+kind = "head"
+text = "check out"
+share = 0.090
+lift = 2.69
+owners = 18
+
+[[phrase]]
+doctype = "readme"
+kind = "head"
+text = "use the"
+share = 0.111
+lift = 2.60
+owners = 22
+
+[[phrase]]
+doctype = "howto"
+kind = "head"
+text = "this section describes how"
+share = 0.067
+lift = 45.93
+owners = 5
+
+[[phrase]]
+doctype = "howto"
+kind = "head"
+text = "ensure that"
+share = 0.067
+lift = 45.93
+owners = 5
+
+[[phrase]]
+doctype = "howto"
+kind = "head"
+text = "verify that"
+share = 0.080
+lift = 27.56
+owners = 6
+
+[[phrase]]
+doctype = "howto"
+kind = "head"
+text = "in order for"
+share = 0.067
+lift = 11.48
+owners = 5
+
+[[phrase]]
+doctype = "howto"
+kind = "head"
+text = "you must"
+share = 0.067
+lift = 11.48
+owners = 5
+
+[[phrase]]
+doctype = "howto"
+kind = "head"
+text = "note the"
+share = 0.080
+lift = 11.02
+owners = 6
+
+[[phrase]]
+doctype = "howto"
+kind = "head"
+text = "install the"
+share = 0.213
+lift = 9.19
+owners = 16
+
+[[phrase]]
+doctype = "howto"
+kind = "head"
+text = "to check"
+share = 0.067
+lift = 9.19
+owners = 5
+
+[[phrase]]
+doctype = "howto"
+kind = "head"
+text = "set the"
+share = 0.107
+lift = 8.17
+owners = 8
+
+[[phrase]]
+doctype = "howto"
+kind = "head"
+text = "you will need"
+share = 0.093
+lift = 8.04
+owners = 7
+
+[[phrase]]
+doctype = "howto"
+kind = "head"
+text = "update the"
+share = 0.080
+lift = 7.87
+owners = 6
+
+[[phrase]]
+doctype = "howto"
+kind = "head"
+text = "you will need to"
+share = 0.067
+lift = 7.66
+owners = 5
+
+[[phrase]]
+doctype = "howto"
+kind = "head"
+text = "use the following"
+share = 0.067
+lift = 7.66
+owners = 5
+
+[[phrase]]
+doctype = "howto"
+kind = "head"
+text = "in your"
+share = 0.067
+lift = 7.66
+owners = 5
+
+[[phrase]]
+doctype = "howto"
+kind = "head"
+text = "run the"
+share = 0.200
+lift = 7.25
+owners = 15
+
+[[phrase]]
+doctype = "howto"
+kind = "head"
+text = "you will"
+share = 0.213
+lift = 6.39
+owners = 16
+
+[[phrase]]
+doctype = "howto"
+kind = "head"
+text = "create a"
+share = 0.320
+lift = 5.65
+owners = 24
+
+[[phrase]]
+doctype = "howto"
+kind = "head"
+text = "make sure"
+share = 0.200
+lift = 5.10
+owners = 15
+
+[[phrase]]
+doctype = "howto"
+kind = "head"
+text = "to create"
+share = 0.067
+lift = 4.59
+owners = 5
+
+[[phrase]]
+doctype = "howto"
+kind = "head"
+text = "follow the"
+share = 0.067
+lift = 3.83
+owners = 5
+
+[[phrase]]
+doctype = "howto"
+kind = "head"
+text = "check the"
+share = 0.080
+lift = 3.24
+owners = 6
+
+[[phrase]]
+doctype = "howto"
+kind = "head"
+text = "you should"
+share = 0.133
+lift = 3.06
+owners = 10
+
+[[phrase]]
+doctype = "howto"
+kind = "head"
+text = "in order"
+share = 0.160
+lift = 2.90
+owners = 12
+
+[[phrase]]
+doctype = "howto"
+kind = "head"
+text = "add the"
+share = 0.067
+lift = 2.87
+owners = 5
+
+[[phrase]]
+doctype = "howto"
+kind = "head"
+text = "once the"
+share = 0.107
+lift = 2.83
+owners = 8
+
+[[phrase]]
+doctype = "howto"
+kind = "head"
+text = "from the"
+share = 0.080
+lift = 2.30
+owners = 6
+
+[[phrase]]
+doctype = "howto"
+kind = "head"
+text = "you can also use"
+share = 0.067
+lift = 2.30
+owners = 5
+
+[[phrase]]
+doctype = "howto"
+kind = "head"
+text = "this should"
+share = 0.067
+lift = 2.09
+owners = 5
+
+[[phrase]]
+doctype = "howto"
+kind = "head"
+text = "if you are"
+share = 0.200
+lift = 1.97
+owners = 15
+
+[[phrase]]
+doctype = "howto"
+kind = "head"
+text = "you can use"
+share = 0.093
+lift = 1.95
+owners = 7
+
+[[phrase]]
+doctype = "design"
+kind = "head"
+text = "this rfc"
+share = 0.640
+lift = 721.92
+owners = 128
+
+[[phrase]]
+doctype = "design"
+kind = "head"
+text = "this rfc proposes"
+share = 0.275
+lift = 310.20
+owners = 55
+
+[[phrase]]
+doctype = "design"
+kind = "head"
+text = "feature name"
+share = 0.190
+lift = 214.32
+owners = 38
+
+[[phrase]]
+doctype = "design"
+kind = "head"
+text = "this rfc does not"
+share = 0.160
+lift = 180.48
+owners = 32
+
+[[phrase]]
+doctype = "design"
+kind = "head"
+text = "this rfc is"
+share = 0.130
+lift = 146.64
+owners = 26
+
+[[phrase]]
+doctype = "design"
+kind = "head"
+text = "should we"
+share = 0.120
+lift = 135.36
+owners = 24
+
+[[phrase]]
+doctype = "design"
+kind = "head"
+text = "the rfc"
+share = 0.090
+lift = 101.52
+owners = 18
+
+[[phrase]]
+doctype = "design"
+kind = "head"
+text = "this rfc proposes to"
+share = 0.085
+lift = 95.88
+owners = 17
+
+[[phrase]]
+doctype = "design"
+kind = "head"
+text = "this rfc proposes a"
+share = 0.075
+lift = 84.60
+owners = 15
+
+[[phrase]]
+doctype = "design"
+kind = "head"
+text = "the rust compiler"
+share = 0.070
+lift = 78.96
+owners = 14
+
+[[phrase]]
+doctype = "design"
+kind = "head"
+text = "we may"
+share = 0.130
+lift = 73.32
+owners = 26
+
+[[phrase]]
+doctype = "design"
+kind = "head"
+text = "we may want"
+share = 0.065
+lift = 73.32
+owners = 13
+
+[[phrase]]
+doctype = "design"
+kind = "head"
+text = "this would be"
+share = 0.120
+lift = 67.68
+owners = 24
+
+[[phrase]]
+doctype = "design"
+kind = "head"
+text = "are there"
+share = 0.060
+lift = 67.68
+owners = 12
+
+[[phrase]]
+doctype = "design"
+kind = "head"
+text = "it might"
+share = 0.060
+lift = 67.68
+owners = 12
+
+[[phrase]]
+doctype = "design"
+kind = "head"
+text = "should the"
+share = 0.060
+lift = 67.68
+owners = 12
+
+[[phrase]]
+doctype = "design"
+kind = "head"
+text = "we may want to"
+share = 0.055
+lift = 62.04
+owners = 11
+
+[[phrase]]
+doctype = "design"
+kind = "head"
+text = "one alternative"
+share = 0.050
+lift = 56.40
+owners = 10
+
+[[phrase]]
+doctype = "design"
+kind = "head"
+text = "it is unclear"
+share = 0.050
+lift = 56.40
+owners = 10
+
+[[phrase]]
+doctype = "design"
+kind = "head"
+text = "the rust project"
+share = 0.050
+lift = 56.40
+owners = 10
+
+[[phrase]]
+doctype = "design"
+kind = "head"
+text = "this rfc adds"
+share = 0.050
+lift = 56.40
+owners = 10
+
+[[phrase]]
+doctype = "design"
+kind = "head"
+text = "we could allow"
+share = 0.050
+lift = 56.40
+owners = 10
+
+[[phrase]]
+doctype = "design"
+kind = "head"
+text = "the syntax"
+share = 0.085
+lift = 47.94
+owners = 17
+
+[[phrase]]
+doctype = "design"
+kind = "head"
+text = "cargo will"
+share = 0.080
+lift = 45.12
+owners = 16
+
+[[phrase]]
+doctype = "design"
+kind = "head"
+text = "rust has"
+share = 0.075
+lift = 42.30
+owners = 15
+
+[[phrase]]
+doctype = "design"
+kind = "head"
+text = "the proposed"
+share = 0.115
+lift = 32.43
+owners = 23
+
+[[phrase]]
+doctype = "design"
+kind = "head"
+text = "one possible"
+share = 0.050
+lift = 28.20
+owners = 10
+
+[[phrase]]
+doctype = "design"
+kind = "head"
+text = "consider the following"
+share = 0.050
+lift = 28.20
+owners = 10
+
+[[phrase]]
+doctype = "design"
+kind = "head"
+text = "the exact"
+share = 0.050
+lift = 28.20
+owners = 10
+
+[[phrase]]
+doctype = "design"
+kind = "head"
+text = "doing so"
+share = 0.050
+lift = 28.20
+owners = 10
+
+[[phrase]]
+doctype = "decision"
+kind = "head"
+text = "this adr"
+share = 0.222
+lift = 327.56
+owners = 6
+
+[[phrase]]
+doctype = "decision"
+kind = "head"
+text = "the decision"
+share = 0.185
+lift = 68.24
+owners = 5
+
+[[phrase]]
+doctype = "decision"
+kind = "head"
+text = "this will allow"
+share = 0.185
+lift = 17.06
+owners = 5
+
+[[phrase]]
+doctype = "decision"
+kind = "head"
+text = "we need to"
+share = 0.222
+lift = 13.65
+owners = 6
+
+[[phrase]]
+doctype = "decision"
+kind = "head"
+text = "we need"
+share = 0.296
+lift = 10.40
+owners = 8
+
+[[phrase]]
+doctype = "decision"
+kind = "head"
+text = "we want to"
+share = 0.222
+lift = 9.10
+owners = 6
+
+[[phrase]]
+doctype = "decision"
+kind = "head"
+text = "the two"
+share = 0.185
+lift = 8.03
+owners = 5
+
+[[phrase]]
+doctype = "decision"
+kind = "head"
+text = "in order to"
+share = 0.296
+lift = 6.82
+owners = 8
+
+[[phrase]]
+doctype = "decision"
+kind = "head"
+text = "do not"
+share = 0.185
+lift = 6.82
+owners = 5
+
+[[phrase]]
+doctype = "decision"
+kind = "head"
+text = "we will"
+share = 0.444
+lift = 6.55
+owners = 12
+
+[[phrase]]
+doctype = "decision"
+kind = "head"
+text = "all of"
+share = 0.222
+lift = 4.96
+owners = 6
+
+[[phrase]]
+doctype = "decision"
+kind = "head"
+text = "we have"
+share = 0.370
+lift = 4.47
+owners = 10
+
+[[phrase]]
+doctype = "decision"
+kind = "head"
+text = "when a"
+share = 0.296
+lift = 4.37
+owners = 8
+
+[[phrase]]
+doctype = "decision"
+kind = "head"
+text = "the current"
+share = 0.222
+lift = 4.31
+owners = 6
+
+[[phrase]]
+doctype = "decision"
+kind = "head"
+text = "this makes"
+share = 0.185
+lift = 4.27
+owners = 5
+
+[[phrase]]
+doctype = "decision"
+kind = "head"
+text = "there is no"
+share = 0.222
+lift = 3.99
+owners = 6
+
+[[phrase]]
+doctype = "decision"
+kind = "head"
+text = "it is a"
+share = 0.185
+lift = 3.90
+owners = 5
+
+[[phrase]]
+doctype = "decision"
+kind = "head"
+text = "we are"
+share = 0.222
+lift = 3.21
+owners = 6
+
+[[phrase]]
+doctype = "decision"
+kind = "head"
+text = "this allows"
+share = 0.222
+lift = 3.15
+owners = 6
+
+[[phrase]]
+doctype = "decision"
+kind = "head"
+text = "this has"
+share = 0.185
+lift = 3.03
+owners = 5
+
+[[phrase]]
+doctype = "decision"
+kind = "head"
+text = "this will"
+share = 0.407
+lift = 3.00
+owners = 11
+
+[[phrase]]
+doctype = "decision"
+kind = "head"
+text = "the only"
+share = 0.185
+lift = 2.97
+owners = 5
+
+[[phrase]]
+doctype = "decision"
+kind = "head"
+text = "it will"
+share = 0.185
+lift = 2.90
+owners = 5
+
+[[phrase]]
+doctype = "decision"
+kind = "head"
+text = "instead,"
+share = 0.222
+lift = 2.87
+owners = 6
+
+[[phrase]]
+doctype = "decision"
+kind = "head"
+text = "as a"
+share = 0.259
+lift = 2.81
+owners = 7
+
+[[phrase]]
+doctype = "decision"
+kind = "head"
+text = "it would"
+share = 0.185
+lift = 2.73
+owners = 5
+
+[[phrase]]
+doctype = "decision"
+kind = "head"
+text = "for the"
+share = 0.296
+lift = 2.70
+owners = 8
+
+[[phrase]]
+doctype = "decision"
+kind = "head"
+text = "we can"
+share = 0.185
+lift = 2.35
+owners = 5
+
+[[phrase]]
+doctype = "decision"
+kind = "head"
+text = "this means"
+share = 0.259
+lift = 2.12
+owners = 7
+
+[[phrase]]
+doctype = "decision"
+kind = "head"
+text = "the following"
+share = 0.259
+lift = 2.05
+owners = 7
+
+[[phrase]]
+doctype = "overview"
+kind = "head"
+text = "the client"
+share = 0.053
+lift = 2.98
+owners = 11
+
+[[phrase]]
+doctype = "overview"
+kind = "head"
+text = "for more information"
+share = 0.053
+lift = 1.86
+owners = 11
+
+[[phrase]]
+doctype = "column"
+kind = "head"
+text = "this post"
+share = 0.158
+lift = 223.26
+owners = 9
+
+[[phrase]]
+doctype = "column"
+kind = "head"
+text = "i was"
+share = 0.123
+lift = 173.65
+owners = 7
+
+[[phrase]]
+doctype = "column"
+kind = "head"
+text = "i did"
+share = 0.123
+lift = 173.65
+owners = 7
+
+[[phrase]]
+doctype = "column"
+kind = "head"
+text = "you may have noticed"
+share = 0.105
+lift = 148.84
+owners = 6
+
+[[phrase]]
+doctype = "column"
+kind = "head"
+text = "i had"
+share = 0.105
+lift = 148.84
+owners = 6
+
+[[phrase]]
+doctype = "column"
+kind = "head"
+text = "oh,"
+share = 0.105
+lift = 148.84
+owners = 6
+
+[[phrase]]
+doctype = "column"
+kind = "head"
+text = "in this post"
+share = 0.088
+lift = 124.04
+owners = 5
+
+[[phrase]]
+doctype = "column"
+kind = "head"
+text = "let me"
+share = 0.088
+lift = 124.04
+owners = 5
+
+[[phrase]]
+doctype = "column"
+kind = "head"
+text = "i know"
+share = 0.088
+lift = 124.04
+owners = 5
+
+[[phrase]]
+doctype = "column"
+kind = "head"
+text = "this post is"
+share = 0.088
+lift = 124.04
+owners = 5
+
+[[phrase]]
+doctype = "column"
+kind = "head"
+text = "let's start"
+share = 0.123
+lift = 86.82
+owners = 7
+
+[[phrase]]
+doctype = "column"
+kind = "head"
+text = "when i"
+share = 0.105
+lift = 74.42
+owners = 6
+
+[[phrase]]
+doctype = "column"
+kind = "head"
+text = "we have to"
+share = 0.105
+lift = 74.42
+owners = 6
+
+[[phrase]]
+doctype = "column"
+kind = "head"
+text = "we still"
+share = 0.105
+lift = 74.42
+owners = 6
+
+[[phrase]]
+doctype = "column"
+kind = "head"
+text = "now that we"
+share = 0.175
+lift = 62.02
+owners = 10
+
+[[phrase]]
+doctype = "column"
+kind = "head"
+text = "one of the most"
+share = 0.088
+lift = 62.02
+owners = 5
+
+[[phrase]]
+doctype = "column"
+kind = "head"
+text = "the entire"
+share = 0.088
+lift = 62.02
+owners = 5
+
+[[phrase]]
+doctype = "column"
+kind = "head"
+text = "i hope"
+share = 0.088
+lift = 62.02
+owners = 5
+
+[[phrase]]
+doctype = "column"
+kind = "head"
+text = "the big"
+share = 0.088
+lift = 62.02
+owners = 5
+
+[[phrase]]
+doctype = "column"
+kind = "head"
+text = "and i"
+share = 0.088
+lift = 62.02
+owners = 5
+
+[[phrase]]
+doctype = "column"
+kind = "head"
+text = "what i"
+share = 0.088
+lift = 62.02
+owners = 5
+
+[[phrase]]
+doctype = "column"
+kind = "head"
+text = "now that we have"
+share = 0.140
+lift = 49.61
+owners = 8
+
+[[phrase]]
+doctype = "column"
+kind = "head"
+text = "luckily,"
+share = 0.140
+lift = 49.61
+owners = 8
+
+[[phrase]]
+doctype = "column"
+kind = "head"
+text = "there were"
+share = 0.140
+lift = 49.61
+owners = 8
+
+[[phrase]]
+doctype = "column"
+kind = "head"
+text = "well,"
+share = 0.193
+lift = 45.48
+owners = 11
+
+[[phrase]]
+doctype = "column"
+kind = "head"
+text = "we also have"
+share = 0.123
+lift = 43.41
+owners = 7
+
+[[phrase]]
+doctype = "column"
+kind = "head"
+text = "i think this"
+share = 0.105
+lift = 37.21
+owners = 6
+
+[[phrase]]
+doctype = "column"
+kind = "head"
+text = "so we"
+share = 0.105
+lift = 37.21
+owners = 6
+
+[[phrase]]
+doctype = "column"
+kind = "head"
+text = "i want"
+share = 0.105
+lift = 37.21
+owners = 6
+
+[[phrase]]
+doctype = "column"
+kind = "head"
+text = "as always,"
+share = 0.140
+lift = 33.08
+owners = 8

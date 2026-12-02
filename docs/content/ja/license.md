@@ -57,7 +57,7 @@ suikou 本体は MIT と Apache-2.0 の二重ライセンスで配布する。�
 | mixi-inc/iOSTraining、mixi-inc/AndroidTraining、mixi-inc/JavaScriptTraining | 日本語のネイティブ執筆の参照 |
 | cookpad/styleguide | 日本語のネイティブ執筆の参照 |
 
-計測して得た統計量だけを `corpus/baselines.toml` へ記録しており、本文の引用は収録していない。`corpus/phrases/ja.toml` には、5人以上の所有者に共通する、7個以下の形態素からなる定型表現だけを記録している。これらのリポジトリのライセンスは取得元で確認する。
+計測して得た統計量だけを `corpus/baselines.toml` へ記録しており、本文の引用は収録していない。`corpus/phrases/ja.toml` には、5人以上の所有者に共通する、7個以下の形態素からなる定型表現だけを記録している。`corpus/phrases/en.toml` には、同じ条件で、文頭の4単語以下の表現だけを記録している。これらのリポジトリのライセンスは取得元で確認する。
 
 日本語のネイティブ執筆の参照は、`research/corpus/fetch_native_ja.py` が 2022-11-30 より前のコミットの時点で取得する。設計文書、手順書、概要の文書は、`research/corpus/fetch_pre_llm_ja.py` が GitHub のコード検索で候補を探し、同じ基準日より前のコミットの内容を取得する。
 
