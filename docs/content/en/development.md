@@ -67,7 +67,7 @@ The rules are as follows. Instructions about style and structure are checked by 
 | `tests-fresh` | Reports when `cargo test --all` has not been run after `crates/` changed | warn |
 | `docs-checked` | Reports when `suikou check` has not been run after a document changed | warn |
 
-`docs-checked` confirms only that `suikou check` was run. `suikou check` returns exit code 0 even when there are warnings, so the rule cannot confirm that the check passed. Whether a document passes is still decided from the number of findings.
+`docs-checked` confirms that `suikou check --fail-on warning` succeeded. A run without `--fail-on warning` returns exit code 0 even when there are warnings, so it does not count as evidence. ratchet matches the required words in order, so write the option before the path, as in `suikou check --fail-on warning <path>`.
 
 The behaviour was confirmed with ratchet v0.1.2. [D-78 in the decision record](decisions.md) has the background.
 

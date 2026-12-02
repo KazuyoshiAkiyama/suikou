@@ -67,7 +67,7 @@ ratchet check --staged   # ステージした変更を規則で検査する
 | `tests-fresh` | `crates/` を変更した後に `cargo test --all` を実行していない場合に知らせる | warn |
 | `docs-checked` | 文書を変更した後に `suikou check` を実行していない場合に知らせる | warn |
 
-`docs-checked` が確認するのは、`suikou check` を実行したことだけである。`suikou check` は warning があっても終了コード 0 を返すため、検査に合格したことまでは確認できない。合格の判定は、指摘の件数で行う。
+`docs-checked` は、`suikou check --fail-on warning` が成功したことを確認する。`--fail-on warning` を付けない実行は、warning があっても終了コード 0 を返すため、証拠として数えない。ratchet は必須の単語を順に照合するため、`suikou check --fail-on warning <path>` のように、オプションを経路より前に書く。
 
 ratchet の v0.1.2 で動作を確認した。経緯は[決定の記録](decisions.md)の D-78 にある。
 

@@ -39,8 +39,11 @@ checks:
     from: { source: CLAUDE.md, quote: "ドキュメントを配置する前には、`suikou check` を実行する。" }
     level: warn
     when: { changed: ["docs/content/**/*.md", "README.md", "README.en.md", "CLAUDE.md", "NOTICE.md", "TASKS.md", "skills/**/SKILL.md"] }
-    require: { commands: ["suikou check"], accept_scoped: true }
-    message: "文書を最後の `suikou check` より後に変更している（{{stale_files}}）。`suikou check <path>` を実行してから終える。"
+    # ratchet は、必須の語を順に照合する。経路を `--fail-on warning` より前に書いた実行は証拠にならない。
+    require: { commands: ["suikou check --fail-on warning"], accept_scoped: true }
+    message: "文書を最後の `suikou check` より後に変更している（{{stale_files}}）。`suikou check --fail-on warning <path>` を実行してから終える。"
     tests:
-      - { trace: [{ edit: docs/content/ja/design.md }, { run: "suikou check docs/content/ja/design.md", exit: 0 }, { stop: {} }], expect: pass }
-      - { trace: [{ run: "suikou check docs/content/ja/design.md", exit: 0 }, { edit: docs/content/ja/design.md }, { stop: {} }], expect: fail }
+      - { trace: [{ edit: docs/content/ja/design.md }, { run: "suikou check --fail-on warning docs/content/ja/design.md", exit: 0 }, { stop: {} }], expect: pass }
+      - { trace: [{ edit: docs/content/ja/design.md }, { run: "suikou check --fail-on warning docs/content/ja/design.md", exit: 1 }, { stop: {} }], expect: fail }
+      - { trace: [{ edit: docs/content/ja/design.md }, { run: "suikou check docs/content/ja/design.md", exit: 0 }, { stop: {} }], expect: fail }
+      - { trace: [{ run: "suikou check --fail-on warning docs/content/ja/design.md", exit: 0 }, { edit: docs/content/ja/design.md }, { stop: {} }], expect: fail }
