@@ -1057,3 +1057,472 @@ example = "Consider a client that retries every failed request immediately."
 effect = "A concrete scenario gives the following argument something to refer to."
 doctypes = ["design"]
 measured = ["end:consider …."]
+
+# ---- 見出しとタイトル ----
+#
+# 見出しとタイトルの例は、`corpus/headings/` の計測の項目から選ぶ。項目は、そのままの形
+# （heading、title）か、末尾の形（`_tail`）か、先頭の形（`_head`）である。function は、その見出しの
+# 下に書く内容か、タイトルが読者に知らせる内容である。example は、その形を持つ見出しである。
+# 効果（effect）は書かない。経緯は D-88 にある。
+
+[[ja_heading]]
+function = "手順を始める前に必要なものを示す"
+text = "前提条件"
+example = "前提条件"
+doctypes = ["howto"]
+measured = ["heading:前提条件"]
+
+[[ja_heading]]
+function = "手順の前に済ませておく作業を示す"
+text = "事前準備"
+example = "事前準備"
+doctypes = ["howto"]
+measured = ["heading:事前準備"]
+
+[[ja_heading]]
+function = "読者が順に行う作業を示す"
+text = "手順"
+example = "手順"
+doctypes = ["howto"]
+measured = ["heading:手順"]
+
+[[ja_heading]]
+function = "手順の結果を確認する方法を示す"
+text = "確認"
+example = "確認"
+doctypes = ["howto"]
+measured = ["heading:確認"]
+
+[[ja_heading]]
+function = "読者が行う1つの作業を、動詞で終わる見出しで示す"
+text = "〜する"
+example = "依存パッケージをインストールする"
+doctypes = ["howto", "common"]
+measured = ["heading_tail:〜する"]
+
+[[ja_heading]]
+function = "何かを作成する作業を示す"
+text = "〜の作成"
+example = "設定ファイルの作成"
+doctypes = ["howto"]
+measured = ["heading_tail:〜の作成"]
+
+[[ja_heading]]
+function = "文書の対象が何であるかを短く示す"
+text = "概要"
+example = "概要"
+doctypes = ["readme", "design", "common"]
+measured = ["heading:概要"]
+
+[[ja_heading]]
+function = "導入の方法を示す"
+text = "インストール"
+example = "インストール"
+doctypes = ["readme"]
+measured = ["heading:インストール"]
+
+[[ja_heading]]
+function = "基本的な使用方法を示す"
+text = "使い方"
+example = "使い方"
+doctypes = ["readme"]
+measured = ["heading:使い方"]
+
+[[ja_heading]]
+function = "利用を始めるまでの準備を示す"
+text = "セットアップ"
+example = "セットアップ"
+doctypes = ["readme"]
+measured = ["heading:セットアップ"]
+
+[[ja_heading]]
+function = "許諾の条件を示す"
+text = "ライセンス"
+example = "ライセンス"
+doctypes = ["readme"]
+measured = ["heading:ライセンス"]
+
+[[ja_heading]]
+function = "何かを行う方法を示す"
+text = "〜方法"
+example = "ビルド方法"
+doctypes = ["readme", "common"]
+measured = ["heading_tail:〜方法"]
+
+[[ja_heading]]
+function = "設定の内容と変更の方法を示す"
+text = "〜の設定"
+example = "プロキシの設定"
+doctypes = ["readme"]
+measured = ["heading_tail:〜の設定"]
+
+[[ja_heading]]
+function = "動作に必要な環境を示す"
+text = "〜環境"
+example = "動作環境"
+doctypes = ["readme"]
+measured = ["heading_tail:〜環境"]
+
+[[ja_heading]]
+function = "条件によって内容が分かれる箇所を示す"
+text = "〜の場合"
+example = "Windows の場合"
+doctypes = ["readme"]
+measured = ["heading_tail:〜の場合"]
+
+[[ja_heading]]
+function = "本文で扱いきれなかった話題を補足する"
+text = "〜について"
+example = "対応するバージョンについて"
+doctypes = ["common"]
+measured = ["heading_tail:〜について"]
+
+[[ja_heading]]
+function = "設計の対象ごとに、決めた内容を示す"
+text = "〜設計"
+example = "データベース設計"
+doctypes = ["design"]
+measured = ["heading_tail:〜設計"]
+
+[[ja_heading]]
+function = "文書の目的と範囲を、本文の前に示す"
+text = "はじめに"
+example = "はじめに"
+doctypes = ["design", "column"]
+measured = ["heading:はじめに"]
+
+[[ja_heading]]
+function = "対象の全体像を、詳細の前に示す"
+text = "〜の概要"
+example = "システムの概要"
+doctypes = ["design"]
+measured = ["heading_tail:〜の概要"]
+
+[[ja_heading]]
+function = "構成する要素と、要素の関係を示す"
+text = "〜構成"
+example = "システム構成"
+doctypes = ["design", "common"]
+measured = ["heading_tail:〜構成"]
+
+[[ja_heading]]
+function = "用語や項目の意味を定める"
+text = "〜の定義"
+example = "用語の定義"
+doctypes = ["design"]
+measured = ["heading_tail:〜の定義"]
+
+[[ja_heading]]
+function = "文書や機能の目的を示す"
+text = "〜目的"
+example = "本書の目的"
+doctypes = ["design"]
+measured = ["heading_tail:〜目的"]
+
+[[ja_heading]]
+function = "判断の基準となる方針を示す"
+text = "〜方針"
+example = "設計方針"
+doctypes = ["design"]
+measured = ["heading_tail:〜方針"]
+
+[[ja_heading]]
+function = "満たすべき要件を示す"
+text = "〜要件"
+example = "機能要件"
+doctypes = ["design"]
+measured = ["heading_tail:〜要件"]
+
+[[ja_heading]]
+function = "検討に至った経緯を示す"
+text = "〜背景"
+example = "検討の背景"
+doctypes = ["design"]
+measured = ["heading_tail:〜背景"]
+
+[[ja_heading]]
+function = "守るべき制約や注意を、まとめて示す"
+text = "〜事項"
+example = "制約事項"
+doctypes = ["design", "common"]
+measured = ["heading_tail:〜事項"]
+
+[[ja_heading]]
+function = "作業の順序を示す"
+text = "〜手順"
+example = "移行手順"
+doctypes = ["design", "readme"]
+measured = ["heading_tail:〜手順"]
+
+[[ja_heading]]
+function = "参照した文献を、文書の末尾に示す"
+text = "参考文献"
+example = "参考文献"
+doctypes = ["design"]
+measured = ["heading:参考文献"]
+
+[[ja_heading]]
+function = "用語や技術が何であるかを説明する"
+text = "〜とは"
+example = "サービスメッシュとは"
+doctypes = ["overview", "column", "common"]
+measured = ["heading_tail:〜とは"]
+
+[[ja_heading]]
+function = "記事の内容を、末尾で要約する"
+text = "まとめ"
+example = "まとめ"
+doctypes = ["column"]
+measured = ["heading:まとめ"]
+
+[[ja_heading]]
+function = "参照した資料を示す"
+text = "参考"
+example = "参考"
+doctypes = ["column"]
+measured = ["heading:参考"]
+
+[[ja_heading]]
+function = "記事のタイトルで、初学者に向けた記事であることを示す"
+text = "〜入門"
+example = "正規表現入門"
+doctypes = ["column"]
+measured = ["title_tail:〜入門"]
+
+[[ja_heading]]
+function = "記事のタイトルで、方法を説明する記事であることを示す"
+text = "〜方法"
+example = "コンテナのログを確認する方法"
+doctypes = ["column"]
+measured = ["title_tail:〜方法"]
+
+[[ja_heading]]
+function = "記事のタイトルで、試した結果を報告する記事であることを示す"
+text = "〜てみた"
+example = "Rust で CLI を作ってみた"
+doctypes = ["column"]
+measured = ["title_tail:〜てみた"]
+
+[[en_heading]]
+function = "Explain why the change is needed"
+text = "Motivation"
+example = "Motivation"
+doctypes = ["design"]
+measured = ["heading:motivation"]
+
+[[en_heading]]
+function = "State what the design sets out to achieve"
+text = "Goals"
+example = "Goals"
+doctypes = ["design"]
+measured = ["heading:goals"]
+
+[[en_heading]]
+function = "State what the design leaves out on purpose"
+text = "Non-goals"
+example = "Non-goals"
+doctypes = ["design"]
+measured = ["heading:non-goals"]
+
+[[en_heading]]
+function = "Give the context that the reader needs before the proposal"
+text = "Background"
+example = "Background"
+doctypes = ["design"]
+measured = ["heading:background"]
+
+[[en_heading]]
+function = "Describe the proposed change"
+text = "Proposal"
+example = "Proposal"
+doctypes = ["design"]
+measured = ["heading:proposal"]
+
+[[en_heading]]
+function = "Describe the design at the level an implementer needs"
+text = "Detailed design"
+example = "Detailed design"
+doctypes = ["design"]
+measured = ["heading:detailed design"]
+
+[[en_heading]]
+function = "State the costs and risks of the proposal"
+text = "Drawbacks"
+example = "Drawbacks"
+doctypes = ["design"]
+measured = ["heading:drawbacks"]
+
+[[en_heading]]
+function = "Describe the other designs that were considered"
+text = "Alternatives"
+example = "Alternatives"
+doctypes = ["design"]
+measured = ["heading:alternatives"]
+
+[[en_heading]]
+function = "Explain why this design was chosen over the others"
+text = "Rationale and alternatives"
+example = "Rationale and alternatives"
+doctypes = ["design"]
+measured = ["heading:rationale and alternatives"]
+
+[[en_heading]]
+function = "Describe how other projects solved the same problem"
+text = "Prior art"
+example = "Prior art"
+doctypes = ["design"]
+measured = ["heading:prior art"]
+
+[[en_heading]]
+function = "List the questions that remain open"
+text = "Unresolved questions"
+example = "Unresolved questions"
+doctypes = ["design"]
+measured = ["heading:unresolved questions"]
+
+[[en_heading]]
+function = "Describe extensions that this design makes possible"
+text = "Future possibilities"
+example = "Future possibilities"
+doctypes = ["design"]
+measured = ["heading:future possibilities"]
+
+[[en_heading]]
+function = "State what the reader needs before the steps"
+text = "Prerequisites"
+example = "Prerequisites"
+doctypes = ["howto"]
+measured = ["heading:prerequisites"]
+
+[[en_heading]]
+function = "State what the reader has to do before the steps"
+text = "Before you begin"
+example = "Before you begin"
+doctypes = ["howto"]
+measured = ["heading:before you begin"]
+
+[[en_heading]]
+function = "Give the actions in order"
+text = "Steps"
+example = "Steps"
+doctypes = ["howto"]
+measured = ["heading:steps"]
+
+[[en_heading]]
+function = "Name one action that the reader performs"
+text = "Create …"
+example = "Create a service account"
+doctypes = ["howto"]
+measured = ["heading_head:create …"]
+
+[[en_heading]]
+function = "Show how to confirm that the steps worked"
+text = "Verify …"
+example = "Verify the installation"
+doctypes = ["howto"]
+measured = ["heading_head:verify …"]
+
+[[en_heading]]
+function = "Show how to install the software"
+text = "Installation"
+example = "Installation"
+doctypes = ["readme"]
+measured = ["heading:installation"]
+
+[[en_heading]]
+function = "Show the shortest path to a first result"
+text = "Getting started"
+example = "Getting started"
+doctypes = ["readme", "overview"]
+measured = ["heading:getting started"]
+
+[[en_heading]]
+function = "Show how to use the software"
+text = "Usage"
+example = "Usage"
+doctypes = ["readme"]
+measured = ["heading:usage"]
+
+[[en_heading]]
+function = "List what the software does"
+text = "Features"
+example = "Features"
+doctypes = ["readme", "overview"]
+measured = ["heading:features"]
+
+[[en_heading]]
+function = "Describe the settings and how to change them"
+text = "Configuration"
+example = "Configuration"
+doctypes = ["readme"]
+measured = ["heading:configuration"]
+
+[[en_heading]]
+function = "Point to the fuller documentation"
+text = "Documentation"
+example = "Documentation"
+doctypes = ["readme", "overview"]
+measured = ["heading:documentation"]
+
+[[en_heading]]
+function = "Explain how to take part in the project"
+text = "Contributing"
+example = "Contributing"
+doctypes = ["readme"]
+measured = ["heading:contributing"]
+
+[[en_heading]]
+function = "State the license terms"
+text = "License"
+example = "License"
+doctypes = ["readme"]
+measured = ["heading:license"]
+
+[[en_heading]]
+function = "Name a task that the section explains"
+text = "How to …"
+example = "How to run the tests"
+doctypes = ["readme"]
+measured = ["heading_head:how to …"]
+
+[[en_heading]]
+function = "Explain what a term or a technology is"
+text = "What is …"
+example = "What is a service mesh?"
+doctypes = ["overview", "common"]
+measured = ["heading_head:what is …"]
+
+[[en_heading]]
+function = "Explain the reason behind a choice or a feature"
+text = "Why …"
+example = "Why use a message queue?"
+doctypes = ["overview", "common"]
+measured = ["heading_head:why …"]
+
+[[en_heading]]
+function = "Introduce the subject before the details"
+text = "Introduction"
+example = "Introduction"
+doctypes = ["overview", "column", "design"]
+measured = ["heading:introduction"]
+
+[[en_heading]]
+function = "Close an article with its main points"
+text = "Conclusion"
+example = "Conclusion"
+doctypes = ["column"]
+measured = ["heading:conclusion"]
+
+[[en_heading]]
+function = "Title a page that surveys one subject"
+text = "… overview"
+example = "Authentication overview"
+doctypes = ["overview"]
+measured = ["title_tail:… overview"]
+
+[[en_heading]]
+function = "Title an article that explains how something was done"
+text = "How …"
+example = "How we cut our build time in half"
+doctypes = ["column"]
+measured = ["title_head:how …"]

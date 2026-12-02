@@ -87,6 +87,15 @@ pub fn run(opts: Options) -> Result<String> {
             out.push_str(&render_samples(&samples, lang, limit));
             out.push('\n');
         }
+        let headings = suikou_core::phrases::headings_for_doctype(lang, name);
+        if !headings.is_empty() {
+            let limit = match detail {
+                Detail::Detailed => usize::MAX,
+                _ => MAX_HEADINGS,
+            };
+            out.push_str(&render_headings(&headings, lang, limit));
+            out.push('\n');
+        }
     }
     out.push_str(&render(lang, detail));
     Ok(out)
@@ -95,6 +104,44 @@ pub fn run(opts: Options) -> Result<String> {
 /// 1つのドキュメントタイプに示す書き方の例の上限。出力のトークン量を抑える。
 /// `--detail detailed` では上限を設けず、すべての例を示す。
 const MAX_SAMPLES: usize = 12;
+
+/// 1つのドキュメントタイプに示す見出しの例の上限。文の例とは別に数える。
+const MAX_HEADINGS: usize = 12;
+
+/// 見出しとタイトルの例。人間の文書でよく使われる見出しの形に、その下に書く内容を添えて示す。
+///
+/// 形だけを計測した例（「〜設計」）には、その形を持つ見出しを付記する。
+fn render_headings(samples: &[&suikou_core::phrases::Sample], lang: Lang, limit: usize) -> String {
+    let (heading, intro) = match lang {
+        Lang::Ja => (
+            "# 見出しの例",
+            "人間が書いた技術文書でよく使われる見出しとタイトルの形である。`〜` に具体的な語句が入る。\
+             節に書く内容から選ぶ。文書に必要な節だけに使い、ここにある見出しをすべて設ける必要はない。",
+        ),
+        Lang::En => (
+            "# Headings to draw on",
+            "These headings and titles are common in technical documents written by people. `…` \
+             stands for the specific words. Pick by what the section holds. Use only the ones the \
+             document needs.",
+        ),
+    };
+    let mut out = format!("{heading}\n\n{intro}\n\n");
+    for s in samples.iter().take(limit) {
+        let line = match (lang, s.example == s.text) {
+            (Lang::Ja, true) => format!("- {}: 「{}」\n", s.function, s.text),
+            (Lang::Ja, false) => format!("- {}: 「{}」（例: {}）\n", s.function, s.text, s.example),
+            (Lang::En, true) => format!("- {}: \"{}\"\n", s.function, s.text),
+            (Lang::En, false) => {
+                format!(
+                    "- {}: \"{}\" (for example, \"{}\")\n",
+                    s.function, s.text, s.example
+                )
+            }
+        };
+        out.push_str(&line);
+    }
+    out
+}
 
 /// 書き方の例。人間の文書でよく使われる文の型と慣用の表現に、役割と例文と効果を添えて示す。
 ///
@@ -940,6 +987,35 @@ mod tests {
             .unwrap()
             .contains("書き方の例"));
         assert!(!run(opts("ja", None)).unwrap().contains("書き方の例"));
+    }
+
+    // 見出しの典型も、文の例とは別の節で示す。
+    #[test]
+    fn the_brief_shows_heading_samples_for_the_doctype() {
+        let opts = |lang: &str, dt: Option<&str>| Options {
+            profile: "oss".to_string(),
+            lang: lang.to_string(),
+            detail: "balanced".to_string(),
+            doctype: dt.map(str::to_string),
+        };
+        let ja = run(opts("ja", Some("howto"))).unwrap();
+        assert!(ja.contains("# 見出しの例"), "{ja}");
+        assert!(ja.contains("「前提条件」"), "{ja}");
+        // 見出しの例は、文の例の後に置く。
+        assert!(ja.find("# 書き方の例").unwrap() < ja.find("# 見出しの例").unwrap());
+        // 形だけを計測した例は、具体的な見出しを付記する。
+        let design = run(opts("ja", Some("design"))).unwrap();
+        assert!(design.contains("「〜設計」（例: "), "{design}");
+        let en = run(opts("en", Some("design"))).unwrap();
+        assert!(en.contains("# Headings to draw on"), "{en}");
+        assert!(en.contains("\"Motivation\""), "{en}");
+        let section = ja.split("# 見出しの例").nth(1).unwrap();
+        let section = section.split("\n# ").next().unwrap();
+        assert!(section.matches("\n- ").count() <= MAX_HEADINGS, "{section}");
+        assert!(!run(opts("ja", Some("notice")))
+            .unwrap()
+            .contains("見出しの例"));
+        assert!(!run(opts("ja", None)).unwrap().contains("見出しの例"));
     }
 
     #[test]

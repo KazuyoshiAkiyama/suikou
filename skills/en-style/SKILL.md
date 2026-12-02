@@ -117,6 +117,8 @@ Decide first what the sentence has to do: state a condition, a purpose, a conseq
 
 A pattern is not a requirement. Use one only where it fits, and do not repeat one pattern within a paragraph, because the repetition flattens the prose.
 
+The same output has a section named "Headings to draw on". It lists the forms of headings and titles that people use often in technical documents. Pick a heading by what the section holds. Use only the headings the document needs.
+
 ## Lists
 
 - Introduce every list with a sentence that stands on its own. Do not let the lead-in continue grammatically into the items.

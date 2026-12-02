@@ -3454,3 +3454,47 @@ The unit of an owner is an author for the GitHub documents and a pair of organiz
 About 80 pages and 4 PDF files were fetched from the TOPPERS Project site during the survey, before its `robots.txt` was read. The PDF files were deleted and were not used in the measurement.
 
 The forms of headings and titles are measured only and are not yet bundled as writing samples. T68 covers that work.
+
+## D-88 Heading and title samples appear in a section apart from the sentence samples
+
+### Context
+
+The user asked for typical headings and titles to be part of the writing samples. D-87 measured the forms of headings and titles into `corpus/headings/`.
+
+### Decision
+
+`brief --doctype <type>` prints a section named "Headings to draw on" after the sentence patterns. A sample holds what the section under the heading contains, and the form of the heading. A sample that rests on a measured form only carries a heading with that form. For example, `Verify …` carries "Verify the installation". A heading sample has no statement of effect.
+
+Three kinds of form are measured.
+
+- An exact form is a heading that many documents write as the same string, such as "Prerequisites".
+- A tail form is a heading that shares its last words, such as "… overview". In Japanese it shares its last two to seven characters.
+- A head form is a heading that shares its first words, such as "How to …".
+
+The document types that receive a sample are decided as in D-85. The cap on heading samples is 12 and is counted apart from the cap on sentence samples.
+
+### Rationale
+
+Headings serve a different purpose from sentence samples. A writer consults a sentence sample while writing one sentence, and a heading sample while deciding the structure of the document. In a single list, the headings would fill the cap of 12, and the sentence samples would no longer be printed.
+
+The table shows examples from the measurement. Each value is the share of owners who use the form.
+
+| Document type | Language | Common headings |
+|---|---|---|
+| How-to guide | Japanese | 「手順」 58%, 「前提条件」 38%, 「事前準備」 38% |
+| README | Japanese | 「〜方法」 56%, 「概要」 36%, 「ライセンス」 36%, 「インストール」 31% |
+| Design document | Japanese | 「〜設計」 26%, 「はじめに」 20%, 「〜方針」 13%, 「〜目的」 13% |
+| How-to guide | English | "Prerequisites" 48%, "Before you begin" 41%, "Steps" 35% |
+| Design document | English | "Motivation" 83%, "Drawbacks" 53%, "Goals" 20%, "Non-goals" 14% |
+
+The bundled heading samples number 34 in Japanese and 32 in English.
+
+### Consequences
+
+The English design headings lean toward the Rust RFC template. "Motivation" and "Drawbacks" score high because RFCs make up a third of the design owners.
+
+Few title forms were collected, because the content of a title differs from one document to the next. The bundled title samples are three for Japanese columns and two for English. 6% of the Japanese columns use 「〜まとめ」 in the title, but `register/rare-wago` reports it when the heading 「まとめ」 appears in the same document, so it is not bundled.
+
+A tail form is cut by character count, so forms cut in the middle of a word, such as 「〜込み」, remain in the list. A person selects the bundled samples, and no such form is bundled.
+
+The `structure` rules define the required sections of each document type. The heading samples do not change the required sections.
