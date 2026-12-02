@@ -30,6 +30,10 @@ required-features = ["lindera-unidic"]
 name = "phrase_tails"
 required-features = ["lindera-unidic"]
 
+[[example]]
+name = "sentence_tokens"
+required-features = ["lindera-unidic"]
+
 [dependencies]
 anyhow.workspace = true
 serde.workspace = true

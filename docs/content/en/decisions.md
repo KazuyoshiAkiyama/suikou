@@ -3255,3 +3255,43 @@ In the estimate of D-78, too, the rules that check added lines had no violation 
 This repository does not depend on ratchet. The pull request submitted to ratchet (D-81) is a fix for other users of ratchet and is not affected by this decision.
 
 The results of the second run of the exercise are recorded in `research/exercise/results.tsv`.
+
+## D-84 The corpora of English READMEs and Rust RFCs are confirmed against their content before 2022-11-30
+
+### Context
+
+The English adjustments of the `readme` and `design` types (D-41, D-43) were derived from 240 READMEs of well-known OSS and 200 Rust RFCs. Both corpora held the content as it was when fetched, and the time at which the content was fixed had not been confirmed. The collection of set phrases in D-82 used the same corpora.
+
+### Decision
+
+The English adjustments of the `readme` and `design` types do not change.
+
+The collection of set phrases and sentence frames uses corpora limited to content from before 2022-11-30. The public ADRs stay a corpus whose time is not confirmed.
+
+### Rationale
+
+The same documents were fetched again as they were at the last commit before 2022-11-30, with `research/corpus/fetch_pre_llm_en.py`.
+
+| Corpus | Original count | Existed before 2022-11-30 |
+|---|---|---|
+| READMEs of well-known OSS | 240 | 176 |
+| Rust RFCs | 200 | 87 |
+
+For 59 of the READMEs, the repository itself was created after 2022-11-30. 113 of the Rust RFCs had not been accepted by then. A quarter to a half of the original corpora was therefore written after LLMs became common.
+
+The distributions of the metrics did not change, however.
+
+| Metric | READMEs (240) | READMEs (176) | RFCs (200) | RFCs (87) |
+|---|---|---|---|---|
+| Median `en.mattr100` | 0.73 | 0.73 | 0.69 | 0.69 |
+| `en.mattr100` firing at the default threshold | 70.0% | 65.3% | 19.5% | 17.2% |
+| `en.mattr100` firing with the document type applied | 6.2% | 9.1% | 0.0% | 0.0% |
+| `en.prose_ratio` firing with the document type applied | 7.1% | 6.2% | 4.5% | 4.6% |
+
+With the time limited, the firing rates differ by three points at most, so there is no reason to change the adjustments of D-41 and D-43.
+
+The ADRs were not confirmed. The practice of writing decision records spread at about the same time as LLMs, so few documents from before 2022-11-30 are expected. In Japanese, D-76 found only 10.
+
+### Consequences
+
+No threshold or rule changes. In the list of English set phrases (`corpus/phrases/en.toml`), the entries for `readme` and `design` came from corpora whose time was not confirmed. They are rebuilt in the collection of sentence frames.
