@@ -914,7 +914,7 @@ mod tests {
         let ja = run(opts("ja", Some("readme"))).unwrap();
         assert!(ja.contains("# 書き方の例"), "{ja}");
         assert!(
-            ja.contains("- 当てはまる読者だけに向けて指示する: 「〜する場合は、〜してください。」"),
+            ja.contains("- 該当する読者だけに向けて指示する: 「〜する場合は、〜してください。」"),
             "{ja}"
         );
         assert!(ja.contains("  例: プロキシを経由する場合は、"), "{ja}");
