@@ -2978,3 +2978,47 @@ The list is not used from `brief` yet, because nobody has reviewed the phrases t
 `corpus/phrases/ja.toml` holds no sentence of any particular document. It holds only phrases of seven morphemes or fewer that at least five owners share.
 
 Collecting English set phrases, and reviewing the list and printing it from `brief`, are listed in `TASKS.md`.
+
+## D-78 ratchet is adopted as an optional tool, and the instructions a machine can verify become rules
+
+### Context
+
+D-77 decided not to adopt ratchet because of its maturity. That evaluation rested on the README and the architecture document only, and the binary was not run. The user asked that ratchet be adopted if maturity was the only reason, that changes be proposed to ratchet where it is immature, and that it not become a required dependency.
+
+### Decision
+
+The decision of D-77 about ratchet is revised, and ratchet is adopted as an optional tool. The instructions in `CLAUDE.md` that a machine can verify are kept as rules in `.ratchet/checks.yaml`. A developer who has ratchet installed wires the hooks with `ratchet sync`. CI and the build do not depend on ratchet.
+
+No ratchet rule block is written into the instruction files. The rules live only in `.ratchet/checks.yaml`.
+
+### Rationale
+
+ratchet v0.1.2 was built from source and run in this repository. The only command that connects to the network is `ratchet update`, which updates the tool itself.
+
+| Rule | Kind | Behaviour confirmed |
+|---|---|---|
+| `lindera-only-in-tokenizer` | Check on added lines | When `use lindera::` is added outside `tokenizer.rs`, `ratchet check --staged` reports it |
+| `pin-exact-versions` | Check on added lines | `regex = "1.13"` is reported. A package field such as `version = "0.6.0"` is not |
+| `tests-fresh` | Check at the end | When `crates/` changes and the session ends without `cargo test --all`, the Stop hook reports it |
+| `docs-checked` | Check at the end | When a document changes and the session ends without `suikou check`, it is reported. After the command is run, it is not |
+
+The rule file is kept apart from the instruction files so that a change in the rule format is fixed in one place. Agents do not read `.ratchet/checks.yaml`, so it uses no context either.
+
+It is optional for two reasons. ratchet was published days ago, and its format may change. Also, developers without ratchet, and CI, must not be affected by the presence of the rule file.
+
+The disagreement between the README and the architecture document that D-77 named was confirmed. A check by a command (`check: { command: ... }`) is parsed but not run, so the README is ahead of the implementation.
+
+**Limits found while confirming the behaviour.** The following are candidates for changes to propose to ratchet.
+
+| Limit | Content |
+|---|---|
+| Japanese instructions are not recognized as claims | `ratchet lint` found no claim in `CLAUDE.md` and the three `SKILL.md` files. The detection depends on English words such as Always and Never |
+| The check at the end confirms only that a command ran | `suikou check` returns exit code 0 even with warnings, so a pass cannot be confirmed. This is also an issue on the suikou side |
+| The check at the end does not match files to runs | When several documents change, one run on any one of them satisfies the rule |
+| The README and the guide disagree | The README says a check by a command can be enforced, and the guide says it is not run |
+
+### Consequences
+
+For a developer who installs ratchet and runs `ratchet sync`, the rules above work in the hooks of the agent. Other environments are not affected.
+
+Before suikou users can be shown how to enforce `suikou check` with ratchet, suikou needs a way to return, as an exit code, whether a check passed. That work and the proposals to ratchet are listed in `TASKS.md`.

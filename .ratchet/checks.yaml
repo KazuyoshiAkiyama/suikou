@@ -1,0 +1,46 @@
+# ratchet（https://github.com/itsthecsguy/ratchet）の規則。CLAUDE.md の指示のうち、
+# 機械で確かめられるものを置く。ratchet は必須ではない。入れている人だけが `ratchet sync` で
+# フックを有効にする。文体と構成の指示は suikou 自身が検査するため、ここには置かない。
+ratchet: 1
+checks:
+  - id: lindera-only-in-tokenizer
+    kind: artifact
+    from: { source: CLAUDE.md, quote: "lindera への依存は `tokenizer.rs` の `LinderaMorphology` に限定している。" }
+    level: enforce
+    scope: { paths: ["crates/**/src/**/*.rs"], exclude: ["crates/suikou-core/src/tokenizer.rs"] }
+    check: { line: { pattern: "\\blindera::" } }
+    message: "{{file}}:{{line}} が lindera を直接呼んでいる。`Morphology` トレイトを経由する。"
+    tests: { invalid: ["use lindera::tokenizer::Tokenizer;"], valid: ["use crate::tokenizer::Morphology;"] }
+
+  - id: pin-exact-versions
+    kind: artifact
+    from: { source: CLAUDE.md, quote: "依存クレートのバージョンは `=` で厳密に固定して、`Cargo.lock` もリポジトリに含めている。" }
+    level: enforce
+    scope: { paths: ["Cargo.toml"] }
+    # `version`、`edition`、`rust-version` はパッケージの欄であり、依存ではない。正規表現が否定の先読みを
+    # 持たないため、この3つで始まらない名前を文字の並びで書いている。
+    check: { line: { pattern: "^(?:[a-df-qs-uw-z]|e[a-ce-z0-9_-]|r[a-tv-z0-9_-]|v[a-df-z0-9_-])[a-z0-9_-]*\\s*=\\s*(?:\"[0-9^~]|\\{\\s*version\\s*=\\s*\"[0-9^~])" } }
+    message: "{{file}}:{{line}} の依存のバージョンが `=` で固定されていない。crates.io で実在を確かめた版を `=` で書く。"
+    tests: { invalid: ["regex = \"1.13\"", "clap = { version = \"4.6.7\", features = [\"derive\"] }"], valid: ["regex = \"=1.13.1\"", "clap = { version = \"=4.6.7\", features = [\"derive\"] }", "version = \"0.6.0\"", "edition = \"2021\"", "rust-version = \"1.82\""] }
+
+  - id: tests-fresh
+    kind: freshness
+    from: { source: CLAUDE.md, quote: "デフォルトの feature と `--features lindera-unidic` の双方で、test、fmt、clippy のすべてのチェックが通過する。" }
+    level: warn
+    when: { changed: ["crates/**/*.rs", "crates/**/*.toml"] }
+    require: { commands: ["cargo test --all"], accept_scoped: false }
+    message: "crates/ を最後の `cargo test --all` より後に変更している（{{stale_files}}）。テストを実行してから終える。"
+    tests:
+      - { trace: [{ edit: crates/suikou-core/src/check.rs }, { run: "cargo test --all", exit: 0 }, { stop: {} }], expect: pass }
+      - { trace: [{ run: "cargo test --all", exit: 0 }, { edit: crates/suikou-core/src/check.rs }, { stop: {} }], expect: fail }
+
+  - id: docs-checked
+    kind: freshness
+    from: { source: CLAUDE.md, quote: "ドキュメントを配置する前には、`suikou check` を実行する。" }
+    level: warn
+    when: { changed: ["docs/content/**/*.md", "README.md", "README.en.md", "CLAUDE.md", "NOTICE.md", "TASKS.md", "skills/**/SKILL.md"] }
+    require: { commands: ["suikou check"], accept_scoped: true }
+    message: "文書を最後の `suikou check` より後に変更している（{{stale_files}}）。`suikou check <path>` を実行してから終える。"
+    tests:
+      - { trace: [{ edit: docs/content/ja/design.md }, { run: "suikou check docs/content/ja/design.md", exit: 0 }, { stop: {} }], expect: pass }
+      - { trace: [{ run: "suikou check docs/content/ja/design.md", exit: 0 }, { edit: docs/content/ja/design.md }, { stop: {} }], expect: fail }
