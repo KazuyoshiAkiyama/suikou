@@ -2,7 +2,7 @@
 # kind は、heading が見出し、title がタイトルである。`_tail` は末尾の形、`_head` は先頭の形である。
 # `〜`（英語は `…`）は、具体的な語句を置き換えた箇所である。英語は小文字にそろえている。
 # share.<タイプ> は、そのドキュメントタイプの所有者のうち、この形を使う所有者の割合である。
-# 所有者の数: readme 45、howto 26、design 40、overview 71、column 2396、tutorial 28
+# 所有者の数: readme 45、howto 26、design 55、overview 71、column 2396、tutorial 28
 
 [[heading]]
 kind = "heading"
@@ -32,13 +32,14 @@ share.column = 0.002
 kind = "heading"
 text = "概要"
 share.readme = 0.356
-share.design = 0.225
+share.design = 0.182
 share.column = 0.060
 share.tutorial = 0.179
 
 [[heading]]
 kind = "heading"
 text = "はじめに"
+share.design = 0.200
 share.column = 0.228
 share.tutorial = 0.321
 
@@ -63,7 +64,7 @@ share.tutorial = 0.250
 [[heading]]
 kind = "heading"
 text = "その他"
-share.design = 0.125
+share.design = 0.091
 share.column = 0.052
 share.tutorial = 0.214
 
@@ -138,6 +139,12 @@ share.column = 0.003
 
 [[heading]]
 kind = "heading"
+text = "参考文献"
+share.design = 0.091
+share.column = 0.034
+
+[[heading]]
+kind = "heading"
 text = "config.h ファイル"
 share.overview = 0.085
 
@@ -175,7 +182,7 @@ share.column = 0.069
 kind = "heading_head"
 text = "その〜"
 share.readme = 0.156
-share.design = 0.175
+share.design = 0.145
 share.column = 0.078
 share.tutorial = 0.393
 
@@ -196,7 +203,7 @@ share.tutorial = 0.179
 kind = "heading_tail"
 text = "〜について"
 share.readme = 0.533
-share.design = 0.250
+share.design = 0.236
 share.overview = 0.127
 share.column = 0.118
 share.tutorial = 0.643
@@ -206,7 +213,7 @@ kind = "heading_tail"
 text = "〜する"
 share.readme = 0.289
 share.howto = 0.500
-share.design = 0.275
+share.design = 0.236
 share.overview = 0.127
 share.column = 0.273
 share.tutorial = 0.571
@@ -215,7 +222,7 @@ share.tutorial = 0.571
 kind = "heading_tail"
 text = "〜方法"
 share.readme = 0.556
-share.design = 0.275
+share.design = 0.236
 share.overview = 0.085
 share.column = 0.091
 share.tutorial = 0.393
@@ -223,6 +230,7 @@ share.tutorial = 0.393
 [[heading]]
 kind = "heading_tail"
 text = "〜とは"
+share.design = 0.109
 share.overview = 0.225
 share.column = 0.133
 share.tutorial = 0.393
@@ -244,14 +252,8 @@ share.tutorial = 0.357
 
 [[heading]]
 kind = "heading_tail"
-text = "〜設計"
-share.design = 0.325
-share.column = 0.020
-
-[[heading]]
-kind = "heading_tail"
 text = "〜こと"
-share.design = 0.125
+share.design = 0.109
 share.overview = 0.070
 share.column = 0.098
 share.tutorial = 0.321
@@ -291,13 +293,14 @@ share.tutorial = 0.286
 [[heading]]
 kind = "heading_tail"
 text = "〜取得"
+share.design = 0.109
 share.column = 0.035
 share.tutorial = 0.286
 
 [[heading]]
 kind = "heading_tail"
 text = "〜定義"
-share.design = 0.150
+share.design = 0.164
 share.column = 0.021
 share.tutorial = 0.286
 
@@ -307,6 +310,12 @@ text = "〜準備"
 share.readme = 0.178
 share.column = 0.027
 share.tutorial = 0.286
+
+[[heading]]
+kind = "heading_tail"
+text = "〜設計"
+share.design = 0.255
+share.column = 0.020
 
 [[heading]]
 kind = "heading_tail"
@@ -467,6 +476,7 @@ share.tutorial = 0.214
 kind = "heading_tail"
 text = "〜事項"
 share.readme = 0.178
+share.design = 0.145
 share.column = 0.010
 share.tutorial = 0.214
 
@@ -509,7 +519,7 @@ share.tutorial = 0.214
 kind = "heading_tail"
 text = "〜構成"
 share.readme = 0.156
-share.design = 0.150
+share.design = 0.164
 share.column = 0.028
 share.tutorial = 0.214
 
@@ -537,6 +547,13 @@ kind = "heading_tail"
 text = "〜もの"
 share.readme = 0.200
 share.column = 0.043
+
+[[heading]]
+kind = "heading_tail"
+text = "〜概要"
+share.design = 0.200
+share.column = 0.026
+share.tutorial = 0.179
 
 [[heading]]
 kind = "heading_tail"
@@ -579,6 +596,7 @@ share.tutorial = 0.179
 [[heading]]
 kind = "heading_tail"
 text = "〜の定義"
+share.design = 0.109
 share.column = 0.011
 share.tutorial = 0.179
 
@@ -610,7 +628,7 @@ share.tutorial = 0.179
 kind = "heading_tail"
 text = "〜の準備"
 share.readme = 0.133
-share.design = 0.125
+share.design = 0.109
 share.column = 0.013
 share.tutorial = 0.179
 
@@ -642,13 +660,6 @@ share.tutorial = 0.179
 kind = "heading_tail"
 text = "〜操作"
 share.column = 0.027
-share.tutorial = 0.179
-
-[[heading]]
-kind = "heading_tail"
-text = "〜概要"
-share.design = 0.150
-share.column = 0.026
 share.tutorial = 0.179
 
 [[heading]]
@@ -690,31 +701,19 @@ share.column = 0.032
 
 [[heading]]
 kind = "heading_tail"
-text = "〜管理"
-share.design = 0.175
-share.column = 0.028
-
-[[heading]]
-kind = "heading_tail"
 text = "〜起動"
 share.readme = 0.156
 share.column = 0.023
 
 [[heading]]
 kind = "heading_tail"
-text = "〜か？"
-share.design = 0.150
+text = "〜える"
 share.column = 0.054
 
 [[heading]]
 kind = "heading_tail"
-text = "〜内容"
-share.design = 0.150
-share.column = 0.016
-
-[[heading]]
-kind = "heading_tail"
-text = "〜える"
+text = "〜か？"
+share.design = 0.127
 share.column = 0.054
 
 [[heading]]
@@ -733,8 +732,20 @@ share.column = 0.028
 kind = "heading_tail"
 text = "〜手順"
 share.readme = 0.133
-share.design = 0.125
+share.design = 0.127
 share.column = 0.018
+
+[[heading]]
+kind = "heading_tail"
+text = "〜目的"
+share.design = 0.127
+share.column = 0.008
+
+[[heading]]
+kind = "heading_tail"
+text = "〜管理"
+share.design = 0.127
+share.column = 0.028
 
 [[heading]]
 kind = "heading_tail"
@@ -747,6 +758,18 @@ kind = "heading_tail"
 text = "〜用方法"
 share.readme = 0.133
 share.column = 0.004
+
+[[heading]]
+kind = "heading_tail"
+text = "〜内容"
+share.design = 0.127
+share.column = 0.016
+
+[[heading]]
+kind = "heading_tail"
+text = "〜方針"
+share.design = 0.127
+share.column = 0.007
 
 [[heading]]
 kind = "heading_tail"
@@ -770,6 +793,42 @@ share.column = 0.025
 kind = "heading_tail"
 text = "〜実行方法"
 share.readme = 0.111
+
+[[heading]]
+kind = "heading_tail"
+text = "〜の概要"
+share.design = 0.109
+share.column = 0.015
+
+[[heading]]
+kind = "heading_tail"
+text = "〜文献"
+share.design = 0.109
+share.column = 0.004
+
+[[heading]]
+kind = "heading_tail"
+text = "〜制御"
+share.design = 0.091
+share.column = 0.007
+
+[[heading]]
+kind = "heading_tail"
+text = "〜背景"
+share.design = 0.091
+share.column = 0.006
+
+[[heading]]
+kind = "heading_tail"
+text = "〜要件"
+share.design = 0.091
+share.column = 0.003
+
+[[heading]]
+kind = "heading_tail"
+text = "〜項目"
+share.design = 0.091
+share.column = 0.005
 
 [[heading]]
 kind = "title"
@@ -801,7 +860,7 @@ share.column = 0.058
 [[heading]]
 kind = "title_tail"
 text = "〜設計"
-share.design = 0.125
+share.design = 0.091
 share.column = 0.002
 
 [[heading]]

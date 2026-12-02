@@ -3397,3 +3397,60 @@ The Japanese design corpus remains small. The 29 documents found by heading incl
 `Currently, …` is used by 21% of English design-document owners and `In the future, …` by 6%. Both are expressions that `maint/time-dependent` reports, so neither is bundled as a sample.
 
 `brief` shows 12 samples by default, and a design document reaches that cap with its own samples alone. The common samples appear with `--detail detailed`.
+
+## D-87 Specifications that organizations publish as PDF files join the design corpus
+
+### Context
+
+After D-86 the Japanese design corpus was still small and held almost no prose in the style of a specification. The user asked for typical headings and titles to be included in the writing samples, and named documents that industry bodies publish as PDF files as candidates.
+
+### Decision
+
+`research/corpus/fetch_spec_pdf_ja.py` fetches the PDF files listed on an organization's public pages and converts their headings and body text to Markdown. Headings come from the PDF bookmarks. Only documents whose PDF creation date precedes 2022-11-30 are kept, and only the last version of each document is kept.
+
+A source qualifies only when it needs no application form or login and its `robots.txt` does not forbid the fetch.
+
+| Organization | Verdict | Reason |
+|---|---|---|
+| ECHONET Consortium | Fetched | Publishes standards and specifications as PDF files |
+| Digital Agency of Japan | Fetched | Publishes under the Public Data License (PDL1.0) |
+| Information-technology Promotion Agency (IPA) | Fetched | Publishes the non-functional requirements grades as PDF files |
+| SESSAME | Fetched | Publishes a requirements specification used for teaching |
+| JASPAR | Not fetched | Each document requires a name, an affiliation, and consent to the terms |
+| TOPPERS Project | Not fetched | Its `robots.txt` forbids AI crawlers by name |
+
+The measurement counts each pair of organization and document series as one owner. Documents written to the same template, such as per-device specifications, form one series.
+
+`research/phrases/headings.py` measures the forms of headings and titles and records them in `corpus/headings/`.
+
+### Rationale
+
+28 documents were adopted. 65 documents created after the cutoff and 7 with little Japanese body text were dropped. The owners grew by 15, so the design owners in the sentence-pattern measurement went from 32 to 47.
+
+The table shows patterns and idioms that many design owners use after the addition and that few owners use elsewhere.
+
+| Pattern or idiom | Design documents | Columns |
+|---|---|---|
+| 〜するが、 | 28% | 4% |
+| 〜は、〜である。 | 21% | 1% |
+| に示す | 21% | 0.3% |
+| が考えられる | 21% | 0.3% |
+| 〜とし、 | 17% | 0.6% |
+| ものとする | 17% | 0.2% |
+| 〜すべきである。 | 13% | 0.2% |
+
+12 design samples were added from these patterns and idioms. The Japanese samples available to a design document number 30.
+
+Among design headings, 26% of the owners use 「〜設計」 and 20% use 「はじめに」. Between 9% and 15% of the owners use 「〜仕様」, 「〜方針」, 「〜目的」, 「〜要件」, 「〜背景」, and 「〜概要」.
+
+### Consequences
+
+PyMuPDF reads the PDF files. It is not added to the repository's dependencies, and `uv` provides it only for the fetch.
+
+The conversion from PDF has limits. Text inside figures and table cells enters the body as paragraphs. The sentence-pattern measurement counts only sentences that end with a full stop, which limits the effect, but the effect was not verified. A PDF without bookmarks has its short numbered lines treated as headings, so some headings are missed and some are wrong.
+
+The unit of an owner is an author for the GitHub documents and a pair of organization and series for the documents added here. Because the units differ, the design shares cannot be compared strictly with the shares of other document types.
+
+About 80 pages and 4 PDF files were fetched from the TOPPERS Project site during the survey, before its `robots.txt` was read. The PDF files were deleted and were not used in the measurement.
+
+The forms of headings and titles are measured only and are not yet bundled as writing samples. T68 covers that work.

@@ -2,14 +2,14 @@
 # `〜` は、具体的な語句を置き換えた箇所である。
 # kind は、sentence が文の全体の型、link が文末でない節（つなぎ方）、end が最後の節（文末）である。
 # share.<タイプ> は、そのドキュメントタイプの所有者のうち、この型を使う所有者の割合である。
-# 所有者の数: readme 43、howto 25、design 32、overview 65、column 2302、tutorial 28
+# 所有者の数: readme 43、howto 25、design 47、overview 65、column 2302、tutorial 28
 
 [[frame]]
 kind = "end"
 text = "〜します。"
 share.readme = 0.907
 share.howto = 0.880
-share.design = 0.500
+share.design = 0.511
 share.overview = 0.600
 share.column = 0.760
 share.tutorial = 0.964
@@ -19,7 +19,7 @@ kind = "end"
 text = "〜です。"
 share.readme = 0.791
 share.howto = 0.640
-share.design = 0.469
+share.design = 0.447
 share.overview = 0.677
 share.column = 0.742
 share.tutorial = 0.929
@@ -29,7 +29,7 @@ kind = "end"
 text = "〜してください。"
 share.readme = 0.651
 share.howto = 0.640
-share.design = 0.344
+share.design = 0.277
 share.overview = 0.323
 share.column = 0.239
 share.tutorial = 0.821
@@ -39,7 +39,7 @@ kind = "end"
 text = "〜（体言止め）。"
 share.readme = 0.581
 share.howto = 0.320
-share.design = 0.625
+share.design = 0.681
 share.overview = 0.446
 share.column = 0.565
 share.tutorial = 0.786
@@ -49,9 +49,19 @@ kind = "end"
 text = "〜しています。"
 share.readme = 0.721
 share.howto = 0.360
-share.design = 0.375
+share.design = 0.404
 share.overview = 0.385
 share.column = 0.480
+share.tutorial = 0.643
+
+[[frame]]
+kind = "end"
+text = "〜する。"
+share.readme = 0.279
+share.howto = 0.320
+share.design = 0.702
+share.overview = 0.231
+share.column = 0.340
 share.tutorial = 0.643
 
 [[frame]]
@@ -59,7 +69,7 @@ kind = "end"
 text = "〜されます。"
 share.readme = 0.581
 share.howto = 0.480
-share.design = 0.312
+share.design = 0.298
 share.overview = 0.477
 share.column = 0.364
 share.tutorial = 0.679
@@ -69,27 +79,17 @@ kind = "end"
 text = "〜しません。"
 share.readme = 0.326
 share.howto = 0.200
-share.design = 0.219
+share.design = 0.298
 share.overview = 0.262
 share.column = 0.354
 share.tutorial = 0.679
 
 [[frame]]
 kind = "end"
-text = "〜する。"
-share.readme = 0.279
-share.howto = 0.320
-share.design = 0.562
-share.overview = 0.231
-share.column = 0.340
-share.tutorial = 0.643
-
-[[frame]]
-kind = "end"
 text = "〜する必要があります。"
 share.readme = 0.233
 share.howto = 0.200
-share.design = 0.219
+share.design = 0.213
 share.overview = 0.292
 share.column = 0.149
 share.tutorial = 0.607
@@ -99,7 +99,7 @@ kind = "end"
 text = "〜になります。"
 share.readme = 0.302
 share.howto = 0.280
-share.design = 0.281
+share.design = 0.234
 share.overview = 0.185
 share.column = 0.370
 share.tutorial = 0.607
@@ -108,7 +108,7 @@ share.tutorial = 0.607
 kind = "end"
 text = "〜があります。"
 share.readme = 0.279
-share.design = 0.281
+share.design = 0.298
 share.overview = 0.338
 share.column = 0.283
 share.tutorial = 0.571
@@ -118,7 +118,7 @@ kind = "end"
 text = "〜できます。"
 share.readme = 0.488
 share.howto = 0.240
-share.design = 0.219
+share.design = 0.213
 share.overview = 0.308
 share.column = 0.296
 share.tutorial = 0.571
@@ -128,7 +128,7 @@ kind = "end"
 text = "〜することができます。"
 share.readme = 0.442
 share.howto = 0.240
-share.design = 0.281
+share.design = 0.277
 share.overview = 0.354
 share.column = 0.278
 share.tutorial = 0.536
@@ -137,7 +137,7 @@ share.tutorial = 0.536
 kind = "end"
 text = "〜ください。"
 share.readme = 0.535
-share.design = 0.219
+share.design = 0.149
 share.overview = 0.138
 share.column = 0.161
 share.tutorial = 0.464
@@ -147,7 +147,7 @@ kind = "end"
 text = "〜されています。"
 share.readme = 0.395
 share.howto = 0.200
-share.design = 0.188
+share.design = 0.213
 share.overview = 0.308
 share.column = 0.248
 share.tutorial = 0.500
@@ -156,7 +156,7 @@ share.tutorial = 0.500
 kind = "end"
 text = "〜しない。"
 share.readme = 0.140
-share.design = 0.219
+share.design = 0.362
 share.column = 0.138
 share.tutorial = 0.464
 
@@ -165,10 +165,19 @@ kind = "end"
 text = "〜しました。"
 share.readme = 0.163
 share.howto = 0.280
-share.design = 0.250
+share.design = 0.277
 share.overview = 0.123
 share.column = 0.427
 share.tutorial = 0.464
+
+[[frame]]
+kind = "end"
+text = "〜される。"
+share.readme = 0.116
+share.design = 0.447
+share.overview = 0.108
+share.column = 0.126
+share.tutorial = 0.393
 
 [[frame]]
 kind = "end"
@@ -183,6 +192,7 @@ kind = "end"
 text = "〜していきます。"
 share.readme = 0.209
 share.howto = 0.200
+share.design = 0.106
 share.overview = 0.108
 share.column = 0.197
 share.tutorial = 0.429
@@ -196,17 +206,8 @@ share.tutorial = 0.429
 
 [[frame]]
 kind = "end"
-text = "〜される。"
-share.readme = 0.116
-share.design = 0.281
-share.overview = 0.108
-share.column = 0.126
-share.tutorial = 0.393
-
-[[frame]]
-kind = "end"
 text = "〜している。"
-share.design = 0.219
+share.design = 0.383
 share.column = 0.104
 share.tutorial = 0.393
 
@@ -223,7 +224,7 @@ kind = "end"
 text = "〜しましょう。"
 share.readme = 0.140
 share.howto = 0.200
-share.design = 0.156
+share.design = 0.191
 share.overview = 0.077
 share.column = 0.227
 share.tutorial = 0.393
@@ -232,13 +233,14 @@ share.tutorial = 0.393
 kind = "end"
 text = "〜となります。"
 share.readme = 0.140
-share.design = 0.156
+share.design = 0.213
 share.column = 0.090
 share.tutorial = 0.393
 
 [[frame]]
 kind = "end"
 text = "〜もあります。"
+share.design = 0.106
 share.overview = 0.077
 share.column = 0.078
 share.tutorial = 0.393
@@ -247,14 +249,21 @@ share.tutorial = 0.393
 kind = "end"
 text = "〜い。"
 share.readme = 0.116
-share.design = 0.219
+share.design = 0.383
 share.column = 0.200
 share.tutorial = 0.357
 
 [[frame]]
 kind = "end"
+text = "〜になる。"
+share.design = 0.362
+share.column = 0.089
+share.tutorial = 0.250
+
+[[frame]]
+kind = "end"
 text = "〜されている。"
-share.design = 0.156
+share.design = 0.319
 share.column = 0.064
 share.tutorial = 0.357
 
@@ -299,6 +308,13 @@ share.tutorial = 0.357
 
 [[frame]]
 kind = "end"
+text = "〜がある。"
+share.design = 0.340
+share.column = 0.074
+share.tutorial = 0.250
+
+[[frame]]
+kind = "end"
 text = "〜していません。"
 share.readme = 0.209
 share.column = 0.048
@@ -307,14 +323,14 @@ share.tutorial = 0.321
 [[frame]]
 kind = "end"
 text = "〜できる。"
-share.design = 0.219
+share.design = 0.319
 share.column = 0.093
 share.tutorial = 0.321
 
 [[frame]]
 kind = "end"
 text = "〜にする。"
-share.design = 0.156
+share.design = 0.255
 share.column = 0.040
 share.tutorial = 0.321
 
@@ -323,6 +339,34 @@ kind = "end"
 text = "〜をします。"
 share.column = 0.047
 share.tutorial = 0.321
+
+[[frame]]
+kind = "end"
+text = "〜すること。"
+share.design = 0.319
+share.column = 0.043
+share.tutorial = 0.286
+
+[[frame]]
+kind = "end"
+text = "〜する必要がある。"
+share.design = 0.319
+share.column = 0.041
+share.tutorial = 0.250
+
+[[frame]]
+kind = "end"
+text = "〜である。"
+share.design = 0.319
+share.column = 0.070
+share.tutorial = 0.286
+
+[[frame]]
+kind = "end"
+text = "〜とする。"
+share.design = 0.319
+share.column = 0.009
+share.tutorial = 0.250
 
 [[frame]]
 kind = "end"
@@ -336,7 +380,7 @@ kind = "end"
 text = "〜が必要です。"
 share.readme = 0.116
 share.howto = 0.240
-share.design = 0.188
+share.design = 0.191
 share.column = 0.085
 share.tutorial = 0.286
 
@@ -348,24 +392,9 @@ share.tutorial = 0.286
 
 [[frame]]
 kind = "end"
-text = "〜すること。"
-share.design = 0.281
-share.column = 0.043
-share.tutorial = 0.286
-
-[[frame]]
-kind = "end"
-text = "〜である。"
-share.design = 0.156
-share.column = 0.070
-share.tutorial = 0.286
-
-[[frame]]
-kind = "end"
-text = "〜になる。"
-share.design = 0.281
-share.column = 0.089
-share.tutorial = 0.250
+text = "〜させる。"
+share.design = 0.255
+share.column = 0.021
 
 [[frame]]
 kind = "end"
@@ -378,13 +407,6 @@ share.tutorial = 0.250
 kind = "end"
 text = "〜ありません。"
 share.column = 0.064
-share.tutorial = 0.250
-
-[[frame]]
-kind = "end"
-text = "〜がある。"
-share.design = 0.219
-share.column = 0.074
 share.tutorial = 0.250
 
 [[frame]]
@@ -428,15 +450,9 @@ share.tutorial = 0.250
 [[frame]]
 kind = "end"
 text = "〜することができる。"
+share.design = 0.213
 share.overview = 0.077
 share.column = 0.064
-share.tutorial = 0.250
-
-[[frame]]
-kind = "end"
-text = "〜する必要がある。"
-share.design = 0.188
-share.column = 0.041
 share.tutorial = 0.250
 
 [[frame]]
@@ -454,14 +470,8 @@ share.tutorial = 0.250
 
 [[frame]]
 kind = "end"
-text = "〜とする。"
-share.design = 0.156
-share.column = 0.009
-share.tutorial = 0.250
-
-[[frame]]
-kind = "end"
 text = "〜となる。"
+share.design = 0.191
 share.column = 0.024
 share.tutorial = 0.250
 
@@ -483,6 +493,19 @@ kind = "end"
 text = "〜はありません。"
 share.column = 0.051
 share.tutorial = 0.250
+
+[[frame]]
+kind = "end"
+text = "〜した。"
+share.readme = 0.116
+share.design = 0.234
+share.column = 0.080
+
+[[frame]]
+kind = "end"
+text = "〜もある。"
+share.design = 0.234
+share.column = 0.016
 
 [[frame]]
 kind = "end"
@@ -513,6 +536,7 @@ share.tutorial = 0.214
 kind = "end"
 text = "〜することになります。"
 share.readme = 0.116
+share.design = 0.106
 share.column = 0.069
 share.tutorial = 0.214
 
@@ -532,6 +556,7 @@ share.tutorial = 0.214
 [[frame]]
 kind = "end"
 text = "〜ではありません。"
+share.design = 0.128
 share.column = 0.069
 share.tutorial = 0.214
 
@@ -541,18 +566,6 @@ text = "〜とします。"
 share.readme = 0.140
 share.column = 0.027
 share.tutorial = 0.214
-
-[[frame]]
-kind = "end"
-text = "〜させる。"
-share.design = 0.188
-share.column = 0.021
-
-[[frame]]
-kind = "end"
-text = "〜もある。"
-share.design = 0.188
-share.column = 0.016
 
 [[frame]]
 kind = "end"
@@ -623,6 +636,7 @@ share.tutorial = 0.179
 [[frame]]
 kind = "end"
 text = "〜ではない。"
+share.design = 0.149
 share.column = 0.025
 share.tutorial = 0.179
 
@@ -646,15 +660,27 @@ share.tutorial = 0.179
 
 [[frame]]
 kind = "end"
-text = "〜していく。"
-share.design = 0.156
-share.column = 0.027
+text = "〜しておく。"
+share.design = 0.170
+share.column = 0.038
 
 [[frame]]
 kind = "end"
-text = "〜しておく。"
-share.design = 0.156
-share.column = 0.038
+text = "〜できない。"
+share.design = 0.170
+share.column = 0.024
+
+[[frame]]
+kind = "end"
+text = "〜のこと。"
+share.design = 0.170
+share.column = 0.016
+
+[[frame]]
+kind = "end"
+text = "〜となっている。"
+share.design = 0.149
+share.column = 0.005
 
 [[frame]]
 kind = "end"
@@ -664,8 +690,37 @@ share.column = 0.033
 
 [[frame]]
 kind = "end"
+text = "〜していく。"
+share.design = 0.128
+share.column = 0.027
+
+[[frame]]
+kind = "end"
 text = "〜していました。"
 share.column = 0.083
+
+[[frame]]
+kind = "end"
+text = "〜となっています。"
+share.design = 0.106
+share.column = 0.034
+
+[[frame]]
+kind = "end"
+text = "〜されていない。"
+share.design = 0.128
+share.column = 0.007
+
+[[frame]]
+kind = "end"
+text = "〜すべきである。"
+share.design = 0.128
+share.column = 0.002
+
+[[frame]]
+kind = "end"
+text = "〜としている。"
+share.design = 0.128
 
 [[frame]]
 kind = "end"
@@ -674,9 +729,9 @@ share.column = 0.119
 
 [[frame]]
 kind = "end"
-text = "〜した。"
-share.readme = 0.116
-share.column = 0.080
+text = "〜していない。"
+share.design = 0.106
+share.column = 0.015
 
 [[frame]]
 kind = "end"
@@ -684,11 +739,34 @@ text = "〜してくれます。"
 share.column = 0.085
 
 [[frame]]
+kind = "end"
+text = "〜にすること。"
+share.design = 0.106
+share.column = 0.004
+
+[[frame]]
+kind = "end"
+text = "〜ある。"
+share.design = 0.106
+share.column = 0.016
+
+[[frame]]
+kind = "end"
+text = "〜する場合がある。"
+share.design = 0.106
+
+[[frame]]
+kind = "end"
+text = "〜はない。"
+share.design = 0.106
+share.column = 0.021
+
+[[frame]]
 kind = "link"
 text = "〜し、"
 share.readme = 0.651
 share.howto = 0.600
-share.design = 0.656
+share.design = 0.766
 share.overview = 0.523
 share.column = 0.500
 share.tutorial = 0.929
@@ -698,7 +776,7 @@ kind = "link"
 text = "〜は、"
 share.readme = 0.674
 share.howto = 0.560
-share.design = 0.625
+share.design = 0.745
 share.overview = 0.615
 share.column = 0.492
 share.tutorial = 0.893
@@ -708,7 +786,7 @@ kind = "link"
 text = "〜して、"
 share.readme = 0.581
 share.howto = 0.480
-share.design = 0.625
+share.design = 0.745
 share.overview = 0.400
 share.column = 0.498
 share.tutorial = 0.857
@@ -718,7 +796,7 @@ kind = "link"
 text = "〜に、"
 share.readme = 0.419
 share.howto = 0.400
-share.design = 0.469
+share.design = 0.638
 share.overview = 0.369
 share.column = 0.413
 share.tutorial = 0.821
@@ -728,7 +806,7 @@ kind = "link"
 text = "〜で、"
 share.readme = 0.372
 share.howto = 0.400
-share.design = 0.406
+share.design = 0.532
 share.overview = 0.338
 share.column = 0.411
 share.tutorial = 0.786
@@ -738,7 +816,7 @@ kind = "link"
 text = "〜では、"
 share.readme = 0.279
 share.howto = 0.320
-share.design = 0.375
+share.design = 0.553
 share.overview = 0.277
 share.column = 0.263
 share.tutorial = 0.714
@@ -747,7 +825,7 @@ share.tutorial = 0.714
 kind = "link"
 text = "〜することで、"
 share.readme = 0.233
-share.design = 0.344
+share.design = 0.489
 share.overview = 0.092
 share.column = 0.214
 share.tutorial = 0.679
@@ -757,7 +835,7 @@ kind = "link"
 text = "〜すると、"
 share.readme = 0.465
 share.howto = 0.240
-share.design = 0.344
+share.design = 0.426
 share.overview = 0.200
 share.column = 0.356
 share.tutorial = 0.679
@@ -766,7 +844,7 @@ share.tutorial = 0.679
 kind = "link"
 text = "〜として、"
 share.howto = 0.200
-share.design = 0.250
+share.design = 0.447
 share.overview = 0.108
 share.column = 0.145
 share.tutorial = 0.679
@@ -775,7 +853,7 @@ share.tutorial = 0.679
 kind = "link"
 text = "また、"
 share.readme = 0.442
-share.design = 0.531
+share.design = 0.660
 share.overview = 0.277
 share.column = 0.329
 share.tutorial = 0.679
@@ -784,7 +862,7 @@ share.tutorial = 0.679
 kind = "link"
 text = "〜ですが、"
 share.readme = 0.186
-share.design = 0.156
+share.design = 0.191
 share.overview = 0.123
 share.column = 0.261
 share.tutorial = 0.607
@@ -794,6 +872,7 @@ kind = "link"
 text = "〜には、"
 share.readme = 0.349
 share.howto = 0.320
+share.design = 0.298
 share.overview = 0.200
 share.column = 0.159
 share.tutorial = 0.571
@@ -802,7 +881,7 @@ share.tutorial = 0.571
 kind = "link"
 text = "〜され、"
 share.readme = 0.186
-share.design = 0.156
+share.design = 0.362
 share.overview = 0.154
 share.column = 0.119
 share.tutorial = 0.536
@@ -811,7 +890,7 @@ share.tutorial = 0.536
 kind = "link"
 text = "〜しては、"
 share.readme = 0.186
-share.design = 0.250
+share.design = 0.426
 share.overview = 0.138
 share.column = 0.117
 share.tutorial = 0.536
@@ -820,6 +899,7 @@ share.tutorial = 0.536
 kind = "link"
 text = "〜を、"
 share.readme = 0.186
+share.design = 0.319
 share.overview = 0.092
 share.column = 0.107
 share.tutorial = 0.536
@@ -828,7 +908,7 @@ share.tutorial = 0.536
 kind = "link"
 text = "ただし、"
 share.readme = 0.163
-share.design = 0.250
+share.design = 0.447
 share.overview = 0.092
 share.column = 0.118
 share.tutorial = 0.536
@@ -836,7 +916,7 @@ share.tutorial = 0.536
 [[frame]]
 kind = "link"
 text = "〜する、"
-share.design = 0.219
+share.design = 0.362
 share.column = 0.136
 share.tutorial = 0.500
 
@@ -844,7 +924,7 @@ share.tutorial = 0.500
 kind = "link"
 text = "〜と、"
 share.readme = 0.163
-share.design = 0.188
+share.design = 0.234
 share.column = 0.103
 share.tutorial = 0.500
 
@@ -852,7 +932,7 @@ share.tutorial = 0.500
 kind = "link"
 text = "〜するため、"
 share.readme = 0.209
-share.design = 0.219
+share.design = 0.362
 share.overview = 0.092
 share.column = 0.083
 share.tutorial = 0.464
@@ -861,6 +941,7 @@ share.tutorial = 0.464
 kind = "link"
 text = "〜する場合は、"
 share.readme = 0.163
+share.design = 0.149
 share.column = 0.059
 share.tutorial = 0.464
 
@@ -868,7 +949,7 @@ share.tutorial = 0.464
 kind = "link"
 text = "そのため、"
 share.readme = 0.186
-share.design = 0.219
+share.design = 0.362
 share.overview = 0.138
 share.column = 0.110
 share.tutorial = 0.464
@@ -890,12 +971,14 @@ share.tutorial = 0.429
 [[frame]]
 kind = "link"
 text = "〜するためには、"
+share.design = 0.128
 share.column = 0.043
 share.tutorial = 0.429
 
 [[frame]]
 kind = "link"
 text = "〜すれば、"
+share.design = 0.128
 share.overview = 0.108
 share.column = 0.156
 share.tutorial = 0.429
@@ -903,12 +986,14 @@ share.tutorial = 0.429
 [[frame]]
 kind = "link"
 text = "〜なので、"
+share.design = 0.106
 share.column = 0.220
 share.tutorial = 0.429
 
 [[frame]]
 kind = "link"
 text = "〜しても、"
+share.design = 0.234
 share.column = 0.094
 share.tutorial = 0.393
 
@@ -924,6 +1009,7 @@ kind = "link"
 text = "〜するために、"
 share.readme = 0.163
 share.howto = 0.200
+share.design = 0.319
 share.column = 0.076
 share.tutorial = 0.393
 
@@ -937,7 +1023,7 @@ share.tutorial = 0.393
 kind = "link"
 text = "〜する場合、"
 share.readme = 0.116
-share.design = 0.219
+share.design = 0.277
 share.column = 0.052
 share.tutorial = 0.393
 
@@ -945,7 +1031,7 @@ share.tutorial = 0.393
 kind = "link"
 text = "〜せず、"
 share.readme = 0.116
-share.design = 0.156
+share.design = 0.277
 share.column = 0.094
 share.tutorial = 0.393
 
@@ -953,32 +1039,45 @@ share.tutorial = 0.393
 kind = "link"
 text = "〜や、"
 share.readme = 0.140
+share.design = 0.213
 share.column = 0.094
 share.tutorial = 0.393
 
 [[frame]]
 kind = "link"
 text = "しかし、"
+share.design = 0.191
 share.overview = 0.092
 share.column = 0.187
 share.tutorial = 0.393
 
 [[frame]]
 kind = "link"
+text = "〜であり、"
+share.design = 0.362
+share.overview = 0.092
+share.column = 0.085
+share.tutorial = 0.321
+
+[[frame]]
+kind = "link"
 text = "〜するには、"
 share.readme = 0.186
+share.design = 0.149
 share.column = 0.070
 share.tutorial = 0.357
 
 [[frame]]
 kind = "link"
 text = "〜でも、"
+share.design = 0.149
 share.column = 0.067
 share.tutorial = 0.357
 
 [[frame]]
 kind = "link"
 text = "〜とは、"
+share.design = 0.255
 share.overview = 0.092
 share.column = 0.076
 share.tutorial = 0.357
@@ -986,7 +1085,7 @@ share.tutorial = 0.357
 [[frame]]
 kind = "link"
 text = "〜など、"
-share.design = 0.219
+share.design = 0.191
 share.column = 0.049
 share.tutorial = 0.357
 
@@ -994,6 +1093,7 @@ share.tutorial = 0.357
 kind = "link"
 text = "なお、"
 share.readme = 0.186
+share.design = 0.255
 share.column = 0.079
 share.tutorial = 0.357
 
@@ -1001,6 +1101,7 @@ share.tutorial = 0.357
 kind = "link"
 text = "〜が、"
 share.readme = 0.140
+share.design = 0.255
 share.overview = 0.077
 share.column = 0.130
 share.tutorial = 0.321
@@ -1008,7 +1109,7 @@ share.tutorial = 0.321
 [[frame]]
 kind = "link"
 text = "〜く、"
-share.design = 0.156
+share.design = 0.213
 share.overview = 0.077
 share.column = 0.109
 share.tutorial = 0.321
@@ -1016,6 +1117,7 @@ share.tutorial = 0.321
 [[frame]]
 kind = "link"
 text = "〜されており、"
+share.design = 0.149
 share.column = 0.055
 share.tutorial = 0.321
 
@@ -1024,7 +1126,7 @@ kind = "link"
 text = "〜したら、"
 share.readme = 0.140
 share.howto = 0.280
-share.design = 0.188
+share.design = 0.170
 share.column = 0.091
 share.tutorial = 0.321
 
@@ -1032,40 +1134,35 @@ share.tutorial = 0.321
 kind = "link"
 text = "〜したり、"
 share.readme = 0.163
-share.design = 0.188
+share.design = 0.255
 share.column = 0.109
 share.tutorial = 0.321
 
 [[frame]]
 kind = "link"
 text = "〜しているため、"
+share.design = 0.106
 share.column = 0.038
 share.tutorial = 0.321
 
 [[frame]]
 kind = "link"
 text = "〜しており、"
+share.design = 0.128
 share.column = 0.068
 share.tutorial = 0.321
 
 [[frame]]
 kind = "link"
-text = "〜であり、"
-share.design = 0.156
-share.overview = 0.092
-share.column = 0.085
-share.tutorial = 0.321
-
-[[frame]]
-kind = "link"
 text = "さらに、"
+share.design = 0.128
 share.column = 0.037
 share.tutorial = 0.321
 
 [[frame]]
 kind = "link"
 text = "そして、"
-share.design = 0.219
+share.design = 0.234
 share.column = 0.106
 share.tutorial = 0.321
 
@@ -1079,12 +1176,14 @@ share.tutorial = 0.286
 kind = "link"
 text = "〜から、"
 share.readme = 0.140
+share.design = 0.191
 share.column = 0.083
 share.tutorial = 0.286
 
 [[frame]]
 kind = "link"
 text = "〜があり、"
+share.design = 0.170
 share.column = 0.069
 share.tutorial = 0.286
 
@@ -1092,6 +1191,7 @@ share.tutorial = 0.286
 kind = "link"
 text = "〜した場合、"
 share.readme = 0.116
+share.design = 0.170
 share.column = 0.053
 share.tutorial = 0.286
 
@@ -1110,13 +1210,14 @@ share.tutorial = 0.286
 [[frame]]
 kind = "link"
 text = "〜するか、"
-share.design = 0.156
+share.design = 0.191
 share.column = 0.052
 share.tutorial = 0.286
 
 [[frame]]
 kind = "link"
 text = "〜することができ、"
+share.design = 0.106
 share.column = 0.025
 share.tutorial = 0.286
 
@@ -1124,12 +1225,14 @@ share.tutorial = 0.286
 kind = "link"
 text = "〜ではなく、"
 share.readme = 0.116
+share.design = 0.191
 share.column = 0.076
 share.tutorial = 0.286
 
 [[frame]]
 kind = "link"
 text = "〜としては、"
+share.design = 0.128
 share.overview = 0.092
 share.column = 0.071
 share.tutorial = 0.286
@@ -1143,6 +1246,7 @@ share.tutorial = 0.286
 [[frame]]
 kind = "link"
 text = "〜の場合、"
+share.design = 0.191
 share.column = 0.079
 share.tutorial = 0.286
 
@@ -1156,7 +1260,7 @@ share.tutorial = 0.286
 kind = "link"
 text = "これは、"
 share.readme = 0.116
-share.design = 0.188
+share.design = 0.191
 share.overview = 0.138
 share.column = 0.081
 share.tutorial = 0.286
@@ -1170,6 +1274,12 @@ share.tutorial = 0.286
 
 [[frame]]
 kind = "link"
+text = "〜するが、"
+share.design = 0.277
+share.column = 0.038
+
+[[frame]]
+kind = "link"
 text = "〜されず、"
 share.column = 0.013
 share.tutorial = 0.250
@@ -1177,6 +1287,7 @@ share.tutorial = 0.250
 [[frame]]
 kind = "link"
 text = "〜されるため、"
+share.design = 0.106
 share.column = 0.029
 share.tutorial = 0.250
 
@@ -1190,6 +1301,7 @@ share.tutorial = 0.250
 [[frame]]
 kind = "link"
 text = "〜した場合は、"
+share.design = 0.170
 share.column = 0.022
 share.tutorial = 0.250
 
@@ -1238,6 +1350,7 @@ share.tutorial = 0.250
 [[frame]]
 kind = "link"
 text = "〜の場合は、"
+share.design = 0.106
 share.column = 0.030
 share.tutorial = 0.250
 
@@ -1257,6 +1370,7 @@ share.tutorial = 0.250
 [[frame]]
 kind = "link"
 text = "一方、"
+share.design = 0.149
 share.column = 0.026
 share.tutorial = 0.250
 
@@ -1269,6 +1383,7 @@ share.tutorial = 0.214
 [[frame]]
 kind = "link"
 text = "〜があるため、"
+share.design = 0.128
 share.column = 0.013
 share.tutorial = 0.214
 
@@ -1293,6 +1408,7 @@ share.tutorial = 0.214
 [[frame]]
 kind = "link"
 text = "〜しながら、"
+share.design = 0.106
 share.column = 0.022
 share.tutorial = 0.214
 
@@ -1305,6 +1421,7 @@ share.tutorial = 0.214
 [[frame]]
 kind = "link"
 text = "〜するなど、"
+share.design = 0.106
 share.column = 0.010
 share.tutorial = 0.214
 
@@ -1317,6 +1434,7 @@ share.tutorial = 0.214
 [[frame]]
 kind = "link"
 text = "〜のため、"
+share.design = 0.170
 share.column = 0.024
 share.tutorial = 0.214
 
@@ -1337,6 +1455,13 @@ kind = "link"
 text = "すると、"
 share.column = 0.034
 share.tutorial = 0.214
+
+[[frame]]
+kind = "link"
+text = "〜でき、"
+share.design = 0.191
+share.column = 0.028
+share.tutorial = 0.179
 
 [[frame]]
 kind = "link"
@@ -1474,13 +1599,6 @@ share.tutorial = 0.179
 
 [[frame]]
 kind = "link"
-text = "〜でき、"
-share.design = 0.156
-share.column = 0.028
-share.tutorial = 0.179
-
-[[frame]]
-kind = "link"
 text = "〜できるので、"
 share.column = 0.030
 share.tutorial = 0.179
@@ -1494,18 +1612,21 @@ share.tutorial = 0.179
 [[frame]]
 kind = "link"
 text = "〜にし、"
+share.design = 0.128
 share.column = 0.019
 share.tutorial = 0.179
 
 [[frame]]
 kind = "link"
 text = "〜にして、"
+share.design = 0.149
 share.column = 0.033
 share.tutorial = 0.179
 
 [[frame]]
 kind = "link"
 text = "〜にも、"
+share.design = 0.106
 share.column = 0.029
 share.tutorial = 0.179
 
@@ -1530,6 +1651,7 @@ share.tutorial = 0.179
 [[frame]]
 kind = "link"
 text = "ここでは、"
+share.design = 0.170
 share.column = 0.041
 share.tutorial = 0.179
 
@@ -1542,6 +1664,7 @@ share.tutorial = 0.179
 [[frame]]
 kind = "link"
 text = "このため、"
+share.design = 0.106
 share.column = 0.010
 share.tutorial = 0.179
 
@@ -1554,6 +1677,7 @@ share.tutorial = 0.179
 [[frame]]
 kind = "link"
 text = "そこで、"
+share.design = 0.149
 share.column = 0.077
 share.tutorial = 0.179
 
@@ -1571,8 +1695,44 @@ share.tutorial = 0.179
 
 [[frame]]
 kind = "link"
+text = "〜とし、"
+share.design = 0.170
+share.column = 0.006
+
+[[frame]]
+kind = "link"
+text = "〜か、"
+share.design = 0.149
+share.column = 0.024
+
+[[frame]]
+kind = "link"
+text = "〜されているが、"
+share.design = 0.106
+share.column = 0.006
+
+[[frame]]
+kind = "link"
+text = "〜した、"
+share.design = 0.106
+share.column = 0.037
+
+[[frame]]
+kind = "link"
 text = "〜しましたが、"
 share.column = 0.083
+
+[[frame]]
+kind = "link"
+text = "あるいは、"
+share.design = 0.128
+share.column = 0.007
+
+[[frame]]
+kind = "link"
+text = "〜いが、"
+share.design = 0.128
+share.column = 0.020
 
 [[frame]]
 kind = "link"
@@ -1595,7 +1755,7 @@ kind = "sentence"
 text = "〜します。"
 share.readme = 0.791
 share.howto = 0.800
-share.design = 0.500
+share.design = 0.489
 share.overview = 0.415
 share.column = 0.664
 share.tutorial = 0.929
@@ -1605,7 +1765,7 @@ kind = "sentence"
 text = "〜です。"
 share.readme = 0.721
 share.howto = 0.600
-share.design = 0.406
+share.design = 0.383
 share.overview = 0.385
 share.column = 0.649
 share.tutorial = 0.893
@@ -1615,16 +1775,25 @@ kind = "sentence"
 text = "〜（体言止め）。"
 share.readme = 0.395
 share.howto = 0.280
-share.design = 0.500
+share.design = 0.574
 share.overview = 0.415
 share.column = 0.476
 share.tutorial = 0.786
 
 [[frame]]
 kind = "sentence"
+text = "〜する。"
+share.readme = 0.279
+share.design = 0.681
+share.overview = 0.123
+share.column = 0.269
+share.tutorial = 0.607
+
+[[frame]]
+kind = "sentence"
 text = "〜しています。"
 share.readme = 0.628
-share.design = 0.219
+share.design = 0.213
 share.overview = 0.185
 share.column = 0.321
 share.tutorial = 0.500
@@ -1634,25 +1803,16 @@ kind = "sentence"
 text = "〜してください。"
 share.readme = 0.535
 share.howto = 0.400
-share.design = 0.250
+share.design = 0.170
 share.overview = 0.231
 share.column = 0.175
 share.tutorial = 0.607
 
 [[frame]]
 kind = "sentence"
-text = "〜する。"
-share.readme = 0.279
-share.design = 0.531
-share.overview = 0.123
-share.column = 0.269
-share.tutorial = 0.607
-
-[[frame]]
-kind = "sentence"
 text = "〜は、〜です。"
 share.readme = 0.186
-share.design = 0.188
+share.design = 0.213
 share.overview = 0.169
 share.column = 0.130
 share.tutorial = 0.607
@@ -1662,7 +1822,7 @@ kind = "sentence"
 text = "〜されます。"
 share.readme = 0.349
 share.howto = 0.440
-share.design = 0.188
+share.design = 0.149
 share.overview = 0.169
 share.column = 0.223
 share.tutorial = 0.571
@@ -1671,15 +1831,24 @@ share.tutorial = 0.571
 kind = "sentence"
 text = "〜しません。"
 share.readme = 0.256
+share.design = 0.128
 share.overview = 0.077
 share.column = 0.204
 share.tutorial = 0.571
 
 [[frame]]
 kind = "sentence"
+text = "〜し、〜する。"
+share.design = 0.532
+share.column = 0.042
+share.tutorial = 0.286
+
+[[frame]]
+kind = "sentence"
 text = "〜し、〜します。"
 share.readme = 0.233
 share.howto = 0.320
+share.design = 0.106
 share.overview = 0.138
 share.column = 0.129
 share.tutorial = 0.464
@@ -1689,7 +1858,7 @@ kind = "sentence"
 text = "〜は、〜します。"
 share.readme = 0.163
 share.howto = 0.240
-share.design = 0.156
+share.design = 0.170
 share.overview = 0.108
 share.column = 0.119
 share.tutorial = 0.464
@@ -1698,14 +1867,23 @@ share.tutorial = 0.464
 kind = "sentence"
 text = "〜されています。"
 share.readme = 0.326
+share.design = 0.128
 share.overview = 0.215
 share.column = 0.153
 share.tutorial = 0.429
 
 [[frame]]
 kind = "sentence"
+text = "〜は、〜する。"
+share.design = 0.404
+share.column = 0.026
+share.tutorial = 0.321
+
+[[frame]]
+kind = "sentence"
 text = "〜があります。"
 share.readme = 0.140
+share.design = 0.128
 share.overview = 0.154
 share.column = 0.167
 share.tutorial = 0.393
@@ -1722,10 +1900,17 @@ share.tutorial = 0.393
 kind = "sentence"
 text = "〜できます。"
 share.readme = 0.302
-share.design = 0.188
+share.design = 0.149
 share.overview = 0.185
 share.column = 0.175
 share.tutorial = 0.393
+
+[[frame]]
+kind = "sentence"
+text = "〜される。"
+share.design = 0.383
+share.column = 0.081
+share.tutorial = 0.321
 
 [[frame]]
 kind = "sentence"
@@ -1761,20 +1946,6 @@ share.tutorial = 0.357
 
 [[frame]]
 kind = "sentence"
-text = "〜し、〜する。"
-share.design = 0.344
-share.column = 0.042
-share.tutorial = 0.286
-
-[[frame]]
-kind = "sentence"
-text = "〜される。"
-share.design = 0.281
-share.column = 0.081
-share.tutorial = 0.321
-
-[[frame]]
-kind = "sentence"
 text = "〜してみましょう。"
 share.readme = 0.116
 share.column = 0.122
@@ -1783,7 +1954,7 @@ share.tutorial = 0.321
 [[frame]]
 kind = "sentence"
 text = "〜しない。"
-share.design = 0.156
+share.design = 0.298
 share.column = 0.086
 share.tutorial = 0.321
 
@@ -1791,7 +1962,7 @@ share.tutorial = 0.321
 kind = "sentence"
 text = "〜しました。"
 share.howto = 0.240
-share.design = 0.188
+share.design = 0.170
 share.column = 0.290
 share.tutorial = 0.321
 
@@ -1803,21 +1974,22 @@ share.tutorial = 0.321
 
 [[frame]]
 kind = "sentence"
-text = "〜は、〜する。"
-share.design = 0.188
-share.column = 0.026
-share.tutorial = 0.321
+text = "〜して、〜する。"
+share.design = 0.319
+share.column = 0.030
+share.tutorial = 0.250
 
 [[frame]]
 kind = "sentence"
 text = "〜い。"
-share.design = 0.188
+share.design = 0.255
 share.column = 0.141
 share.tutorial = 0.286
 
 [[frame]]
 kind = "sentence"
 text = "〜されている。"
+share.design = 0.170
 share.column = 0.043
 share.tutorial = 0.286
 
@@ -1843,6 +2015,7 @@ share.tutorial = 0.286
 kind = "sentence"
 text = "〜しましょう。"
 share.readme = 0.140
+share.design = 0.170
 share.column = 0.162
 share.tutorial = 0.286
 
@@ -1857,6 +2030,7 @@ share.tutorial = 0.286
 [[frame]]
 kind = "sentence"
 text = "〜する必要があります。"
+share.design = 0.128
 share.overview = 0.077
 share.column = 0.060
 share.tutorial = 0.286
@@ -1904,16 +2078,24 @@ share.tutorial = 0.286
 
 [[frame]]
 kind = "sentence"
-text = "〜して、〜する。"
-share.design = 0.188
-share.column = 0.030
+text = "〜している。"
+share.design = 0.255
+share.column = 0.063
 share.tutorial = 0.250
 
 [[frame]]
 kind = "sentence"
-text = "〜している。"
-share.column = 0.063
-share.tutorial = 0.250
+text = "〜すること。"
+share.design = 0.255
+share.column = 0.023
+share.tutorial = 0.214
+
+[[frame]]
+kind = "sentence"
+text = "〜できる。"
+share.design = 0.255
+share.column = 0.059
+share.tutorial = 0.214
 
 [[frame]]
 kind = "sentence"
@@ -1942,6 +2124,7 @@ share.tutorial = 0.250
 [[frame]]
 kind = "sentence"
 text = "〜である。"
+share.design = 0.234
 share.column = 0.044
 share.tutorial = 0.250
 
@@ -1971,20 +2154,6 @@ kind = "sentence"
 text = "〜には、〜します。"
 share.column = 0.024
 share.tutorial = 0.250
-
-[[frame]]
-kind = "sentence"
-text = "〜すること。"
-share.design = 0.219
-share.column = 0.023
-share.tutorial = 0.214
-
-[[frame]]
-kind = "sentence"
-text = "〜できる。"
-share.design = 0.219
-share.column = 0.059
-share.tutorial = 0.214
 
 [[frame]]
 kind = "sentence"
@@ -2056,6 +2225,7 @@ share.tutorial = 0.214
 [[frame]]
 kind = "sentence"
 text = "〜にする。"
+share.design = 0.149
 share.column = 0.021
 share.tutorial = 0.214
 
@@ -2065,6 +2235,18 @@ text = "〜になっています。"
 share.readme = 0.116
 share.column = 0.060
 share.tutorial = 0.214
+
+[[frame]]
+kind = "sentence"
+text = "〜は、〜である。"
+share.design = 0.213
+share.column = 0.010
+
+[[frame]]
+kind = "sentence"
+text = "〜に、〜する。"
+share.design = 0.191
+share.column = 0.019
 
 [[frame]]
 kind = "sentence"
@@ -2081,6 +2263,7 @@ share.tutorial = 0.179
 [[frame]]
 kind = "sentence"
 text = "〜がある。"
+share.design = 0.170
 share.column = 0.045
 share.tutorial = 0.179
 
@@ -2185,6 +2368,7 @@ share.tutorial = 0.179
 [[frame]]
 kind = "sentence"
 text = "〜では、〜する。"
+share.design = 0.170
 share.column = 0.009
 share.tutorial = 0.179
 
@@ -2209,6 +2393,7 @@ share.tutorial = 0.179
 [[frame]]
 kind = "sentence"
 text = "〜になる。"
+share.design = 0.128
 share.column = 0.053
 share.tutorial = 0.179
 
@@ -2257,15 +2442,51 @@ share.tutorial = 0.179
 
 [[frame]]
 kind = "sentence"
-text = "〜しておく。"
-share.design = 0.156
-share.column = 0.022
+text = "〜し、〜（体言止め）。"
+share.design = 0.170
+share.column = 0.020
 
 [[frame]]
 kind = "sentence"
-text = "〜に、〜する。"
-share.design = 0.156
-share.column = 0.019
+text = "〜しては、〜する。"
+share.design = 0.170
+share.column = 0.002
+
+[[frame]]
+kind = "sentence"
+text = "〜する必要がある。"
+share.design = 0.170
+share.column = 0.015
+
+[[frame]]
+kind = "sentence"
+text = "〜とする。"
+share.design = 0.170
+share.column = 0.006
+
+[[frame]]
+kind = "sentence"
+text = "また、〜する。"
+share.design = 0.170
+share.column = 0.010
+
+[[frame]]
+kind = "sentence"
+text = "〜は、〜し、〜する。"
+share.design = 0.149
+share.column = 0.002
+
+[[frame]]
+kind = "sentence"
+text = "〜は、〜している。"
+share.design = 0.149
+share.column = 0.007
+
+[[frame]]
+kind = "sentence"
+text = "〜させる。"
+share.design = 0.106
+share.column = 0.013
 
 [[frame]]
 kind = "sentence"
@@ -2286,6 +2507,83 @@ share.readme = 0.140
 
 [[frame]]
 kind = "sentence"
+text = "〜し、〜される。"
+share.design = 0.128
+share.column = 0.004
+
+[[frame]]
+kind = "sentence"
+text = "〜して、〜（体言止め）。"
+share.design = 0.128
+share.column = 0.028
+
+[[frame]]
+kind = "sentence"
+text = "〜しておく。"
+share.design = 0.128
+share.column = 0.022
+
+[[frame]]
+kind = "sentence"
+text = "〜で、〜する。"
+share.design = 0.128
+share.column = 0.013
+
+[[frame]]
+kind = "sentence"
+text = "〜は、〜される。"
+share.design = 0.128
+share.column = 0.008
+
+[[frame]]
+kind = "sentence"
+text = "〜は、〜（体言止め）。"
+share.design = 0.128
+share.column = 0.029
+
+[[frame]]
+kind = "sentence"
 text = "〜は、〜になります。"
 share.readme = 0.116
 share.column = 0.017
+
+[[frame]]
+kind = "sentence"
+text = "〜が必要です。"
+share.design = 0.106
+share.column = 0.038
+
+[[frame]]
+kind = "sentence"
+text = "〜となる。"
+share.design = 0.106
+share.column = 0.010
+
+[[frame]]
+kind = "sentence"
+text = "〜した。"
+share.design = 0.106
+share.column = 0.050
+
+[[frame]]
+kind = "sentence"
+text = "〜で、〜（体言止め）。"
+share.design = 0.106
+share.column = 0.017
+
+[[frame]]
+kind = "sentence"
+text = "〜として、〜する。"
+share.design = 0.106
+share.column = 0.003
+
+[[frame]]
+kind = "sentence"
+text = "〜に、〜（体言止め）。"
+share.design = 0.106
+share.column = 0.016
+
+[[frame]]
+kind = "sentence"
+text = "〜は、〜とする。"
+share.design = 0.106
