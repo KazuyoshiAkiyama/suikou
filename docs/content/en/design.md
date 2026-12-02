@@ -443,8 +443,9 @@ The `check` command accepts the main options listed below.
 - `--profile oss|service|<path>` selects the threshold set, with oss as the default.
 - `--budget <tokens>` caps the report size in tokens.
 - `--quiet` suppresses output and returns only the exit code.
+- `--fail-on error|warning` sets the lowest severity that returns a failing exit code, with error as the default.
 
-The exit code is 1 only when an error is present and stays 0 while warnings remain, so pass or fail is judged from the number of findings rather than from the exit code.
+By default the exit code is 1 only when an error is present and stays 0 while warnings remain. To judge pass or fail from the exit code, pass `--fail-on warning`, which returns 1 when at least one error or warning is present.
 
 ### Output of brief
 
@@ -630,7 +631,7 @@ The authoring sequence proceeds as follows.
 2. Produce the plot with `suikou plot`, state the claim of each section in one line, and get it approved.
 3. Read the output of `suikou brief`, then write the deliverable and its notes file.
 4. Run `suikou check` once and review the combined report.
-5. Apply all required edits in a single pass and verify with `suikou check --quiet`.
+5. Apply all required edits in a single pass and verify with `suikou check --quiet --fail-on warning`.
 6. Have a person read it through `suikou review`, and apply the comments.
 
 The structure is settled before the prose because a structural problem cannot be repaired by editing sentences. A document that lacks a required section, or that packs several claims into one paragraph, does not improve when its words are replaced.

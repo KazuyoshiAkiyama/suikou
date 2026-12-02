@@ -15,7 +15,7 @@ Before you change a setting, run `suikou check` on the documents. The layer that
 suikou check docs/*.md --format text
 ```
 
-Judge the result by the number of findings, not by the exit code. The exit code is 1 only when an error is present, and the exit code stays 0 while warnings remain, so the exit code alone hides the warnings.
+Judge the result by the number of findings. The default exit code is 1 only when an error is present and stays 0 while warnings remain, so the default exit code alone hides the warnings. To judge warnings by the exit code as well, add `--fail-on warning`.
 
 ```sh
 suikou check docs/*.md --format text | grep -c ':[0-9]*:[0-9]*:'

@@ -17,7 +17,7 @@ description: 日本語の技術文書の文体を整える規約と検証の手�
    suikou check docs/guide.md --format json
    ```
 
-2. error と warning が0件であることを確認する。info は参考として読む。判定には JSON の `severity` を使うか、次のコマンドで指摘の件数を数える。終了コードと `grep 'warning'` は判定に使わない。どちらも warning が残っていても合格に見える。
+2. error と warning が0件であることを確認する。info は参考として読む。判定には JSON の `severity` を使うか、次のコマンドで指摘の件数を数える。終了コードで判定する場合は `--fail-on warning` を付ける。既定の終了コードと `grep 'warning'` は判定に使わない。どちらも warning が残っていても合格に見える。
 
    ```sh
    suikou check docs/guide.md --format text | grep -c ':[0-9]*:[0-9]*:'

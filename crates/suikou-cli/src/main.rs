@@ -76,6 +76,9 @@ enum Command {
         /// exit code だけを返す
         #[arg(long)]
         quiet: bool,
+        /// 失敗の終了コードを返す重大度の下限。error か warning
+        #[arg(long, default_value = "error")]
+        fail_on: String,
     },
     /// コーパスから閾値を較正しプロファイルを生成する
     Baseline {
@@ -215,6 +218,7 @@ fn main() -> Result<()> {
             profile,
             budget,
             quiet,
+            fail_on,
         } => {
             let code = check::run(check::Options {
                 paths,
@@ -223,6 +227,7 @@ fn main() -> Result<()> {
                 profile,
                 budget,
                 quiet,
+                fail_on: check::FailOn::parse(&fail_on)?,
             })?;
             std::process::exit(code);
         }

@@ -1,0 +1,11 @@
+run	condition	draft	doc	findings	fired
+run-001	v0.6.0+brief、Claude Fable 5.2、ratchet なし	1	column.md	2	register/prefer-katakana×2
+run-001	v0.6.0+brief、Claude Fable 5.2、ratchet なし	1	decision.md	1	register/prefer-katakana×1
+run-001	v0.6.0+brief、Claude Fable 5.2、ratchet なし	1	design.md	28	register/rare-wago×15 register/prefer-katakana×13
+run-001	v0.6.0+brief、Claude Fable 5.2、ratchet なし	1	howto.md	7	ja.renyo_per_1k register/rare-wago×4 register/prefer-katakana×2
+run-001	v0.6.0+brief、Claude Fable 5.2、ratchet なし	1	readme.md	5	register/rare-wago×3 register/prefer-katakana×2
+run-001	v0.6.0+brief、Claude Fable 5.2、ratchet なし	2	column.md	0	-
+run-001	v0.6.0+brief、Claude Fable 5.2、ratchet なし	2	decision.md	0	-
+run-001	v0.6.0+brief、Claude Fable 5.2、ratchet なし	2	design.md	0	-
+run-001	v0.6.0+brief、Claude Fable 5.2、ratchet なし	2	howto.md	0	-
+run-001	v0.6.0+brief、Claude Fable 5.2、ratchet なし	2	readme.md	0	-

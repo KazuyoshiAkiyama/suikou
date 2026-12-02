@@ -121,10 +121,11 @@ README には `readme` タイプを適用して、必須要素は冒頭の一段
 
 ドキュメントを配置する前には、`suikou check` を実行する。合格基準は error と warning がゼロ件であることとし、info は参考情報として確認する。
 
-検査結果の判定に終了コードを使用してはならない。`--quiet` オプションは error 発生時にのみ 1 を返し、warning では 0 を返すためである。以下のように指摘件数を直接確認する。
+検査結果を終了コードで判定するときは、必ず `--fail-on warning` を付ける。既定の終了コードは error 発生時にのみ 1 を返し、warning では 0 を返すためである。
 
 ```sh
-suikou check <path> --format text | grep -c ':[0-9]*:[0-9]*:'
+suikou check <path> --quiet --fail-on warning   # error と warning が0件のときだけ 0 を返す
+suikou check <path> --format text | grep -c ':[0-9]*:[0-9]*:'   # 指摘件数を数える場合
 ```
 
 語彙を置換する際は、事前に参照コーパスでの出現頻度を計測してから判断する。たとえば `読み手` は参照コーパス内に1件も出現しない一方、`読者` は13件出現する。実際の傾向は計測するまで判断できない。

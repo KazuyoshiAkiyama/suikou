@@ -447,8 +447,9 @@ suikou review --list --content docs/content      # 記録を位置つきで出�
 - `--profile oss|service|<path>` は閾値セットを指定する。既定は oss とする。
 - `--budget <tokens>` はレポートのトークン上限を指定する。
 - `--quiet` は終了コードのみを返す。
+- `--fail-on error|warning` は失敗の終了コードを返す重大度の下限を指定する。既定は error とする。
 
-終了コードが 1 になるのは error がある場合だけであり、warning が残っていても 0 を返す。そのため、合否の判定には終了コードではなく指摘の件数を使う。
+既定では、終了コードが 1 になるのは error がある場合だけであり、warning が残っていても 0 を返す。合否を終了コードで判定する場合は、`--fail-on warning` を指定する。この指定では、error か warning が1件以上ある場合に 1 を返す。
 
 ### brief が出力する制約
 
@@ -634,7 +635,7 @@ docs/guide.md              成果。lint の扱う
 2. `suikou plot` でプロットを出力し、各節の主張を一行で書いて承認を得る。
 3. `suikou brief` の出力を読み、成果物と notes を作成する。
 4. `suikou check` を一度だけ実行し、統合レポートを取得する。
-5. 修正をまとめて一括で行い、`suikou check --quiet` で最終確認を行う。
+5. 修正をまとめて一括で行い、`suikou check --quiet --fail-on warning` で最終確認を行う。
 6. `suikou review` で人に読んでもらい、置かれたコメントを反映する。
 
 構成を本文より先に決めるのは、構造の問題が文面の修正では直らないためである。必須の節が欠けている文書や、一段落に複数の主張が入っている文書は、単語を置き換えても良くならない。

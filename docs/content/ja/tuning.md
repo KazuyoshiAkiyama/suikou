@@ -15,7 +15,7 @@ suikou の調整とは、自分の文書を実測して、その性質に合う�
 suikou check docs/*.md --format text
 ```
 
-調整の判断には、終了コードではなく指摘の件数を使う。終了コードは error があるときだけ 1 になり、warning が残っていても 0 を返すため、終了コードだけを見ていると warning を見落とす。
+調整の判断には、指摘の件数を使う。既定の終了コードは error があるときだけ 1 になり、warning が残っていても 0 を返すため、既定の終了コードだけを見ていると warning を見落とす。warning も終了コードで判定する場合は、`--fail-on warning` を付ける。
 
 ```sh
 suikou check docs/*.md --format text | grep -c ':[0-9]*:[0-9]*:'

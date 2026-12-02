@@ -3034,3 +3034,54 @@ The rules that check added lines had no violation in the past, so their effect i
 For a developer who installs ratchet and runs `ratchet sync`, the rules above work in the hooks of the agent. Other environments are not affected.
 
 Before suikou users can be shown how to enforce `suikou check` with ratchet, suikou needs a way to return, as an exit code, whether a check passed. That work and the proposals to ratchet are listed in `TASKS.md`.
+
+## D-79 `suikou check` gains an exit code that fails on warnings, and a subject is fixed for an exercise written from scratch each time
+
+### Context
+
+The exit code of `suikou check` is 1 only when an error is present. It stays 0 while warnings remain, so a pass had to be judged by counting the findings. The ratchet rule `docs-checked` adopted in D-78 could likewise confirm only that `suikou check` was run. In this project a commit was made twice with a warning overlooked, although the check had been run.
+
+There was also no way to compare, under the same conditions, how a change to `brief` or to a threshold affects the work of writing a document.
+
+### Decision
+
+`suikou check` gains `--fail-on error|warning`. The default is error, so the default exit code does not change. With `--fail-on warning`, the command returns 1 when at least one error or warning is present.
+
+The ratchet rule `docs-checked` requires a successful `suikou check --fail-on warning` as evidence.
+
+The subject of the exercise is fixed in `research/exercise/tsubame.md`. It holds the facts of a fictional tool and the list of documents to write. On each run the documents are written from scratch, and the number of findings for each draft is recorded in `research/exercise/results.tsv`.
+
+### Rationale
+
+**The exit code.** The default stays as it is because the hooks decide from the default exit code whether to send a document back. Sending it back on a warning would stop the work even for findings that are given for reference. `--fail-on warning` is passed only where a pass has to be confirmed.
+
+ratchet matches the words of the command a rule requires in order. Only a run with the option before the path, as in `suikou check --fail-on warning <path>`, therefore counts as evidence.
+
+**The first run of the exercise.** The five documents were written after reading the output of `brief`, with no check along the way. The built-in profile was used for the check.
+
+| Document | Findings in the first draft | Breakdown | Second draft |
+|---|---|---|---|
+| `readme.md` | 5 | `register/rare-wago` 3, `register/prefer-katakana` 2 | 0 |
+| `howto.md` | 7 | `ja.renyo_per_1k`, `register/rare-wago` 4, `register/prefer-katakana` 2 | 0 |
+| `design.md` | 28 | `register/rare-wago` 15, `register/prefer-katakana` 13 | 0 |
+| `decision.md` | 1 | `register/prefer-katakana` 1 | 0 |
+| `column.md` | 2 | `register/prefer-katakana` 2 | 0 |
+
+Of the 43 findings in the first drafts, all but one document metric came from the word rules. No structure rule and no M rule fired. The instructions that `brief` gives as sentences were therefore kept in the first draft, and what remains is the words that `brief` cannot list in full.
+
+Some of the word findings look like errors on the side of the rules.
+
+| Finding | Content |
+|---|---|
+| `記録→ログ` | Fired on the verb use, as in recording a state. `design.md` alone has eight |
+| `直す` | Fired on the second element of compound verbs such as 開き直す and 圧縮し直す |
+| `日付` | Fired on an ordinary technical word for a date |
+| `切り替え` | Fired on a term that the subject itself gives |
+
+To clear them, the verb for recording was rewritten as the verb for saving, and the compound verb for reopening was rewritten with an adverb. These rewrites serve the rules, and they cannot be said to improve the documents. Examining this point is listed in `TASKS.md`.
+
+### Consequences
+
+CI and hooks can judge a pass from the exit code. The procedures in `CLAUDE.md`, the skills, and the design document were revised to use the option.
+
+The record of the exercise holds only one run. It is run again whenever `brief` or a threshold changes, and the numbers of findings in the first drafts are compared.

@@ -214,6 +214,35 @@ pub struct Options {
     pub profile: String,
     pub budget: Option<usize>,
     pub quiet: bool,
+    pub fail_on: FailOn,
+}
+
+/// 失敗を返す重大度の下限。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FailOn {
+    /// error があるときだけ失敗を返す。既定である。
+    Error,
+    /// warning か error があるときに失敗を返す。CI と、検査の合格を確かめる hooks で使う。
+    Warning,
+}
+
+impl FailOn {
+    pub fn parse(name: &str) -> Result<Self> {
+        match name {
+            "error" => Ok(Self::Error),
+            "warning" => Ok(Self::Warning),
+            other => bail!("--fail-on は error か warning とする。与えられた値は {other}"),
+        }
+    }
+}
+
+/// 最も重い重大度から終了コードを決める。info では失敗を返さない。
+pub fn exit_code(worst: Option<Severity>, fail_on: FailOn) -> i32 {
+    match (worst, fail_on) {
+        (Some(Severity::Error), _) => EXIT_ERROR,
+        (Some(Severity::Warning), FailOn::Warning) => EXIT_ERROR,
+        _ => EXIT_OK,
+    }
 }
 
 /// 終了コード。hooks から差し戻すかどうかの判断に使う。
@@ -388,11 +417,8 @@ pub fn run(opts: Options) -> Result<i32> {
         }
     }
 
-    // error があるときだけ 1 を返す。warning と info では差し戻さない。
-    Ok(match worst {
-        Some(Severity::Error) => EXIT_ERROR,
-        _ => EXIT_OK,
-    })
+    // 既定では error があるときだけ 1 を返す。warning と info では差し戻さない。
+    Ok(exit_code(worst, opts.fail_on))
 }
 
 #[cfg(test)]
@@ -401,6 +427,30 @@ mod tests {
 
     fn cfg(src: &str) -> StructureCfg {
         toml::from_str(src).unwrap()
+    }
+
+    // 既定では error があるときだけ失敗を返す。`--fail-on warning` は warning でも失敗を返す。
+    #[test]
+    fn the_exit_code_follows_the_fail_on_level() {
+        assert_eq!(exit_code(None, FailOn::Error), EXIT_OK);
+        assert_eq!(exit_code(Some(Severity::Info), FailOn::Warning), EXIT_OK);
+        assert_eq!(exit_code(Some(Severity::Warning), FailOn::Error), EXIT_OK);
+        assert_eq!(
+            exit_code(Some(Severity::Warning), FailOn::Warning),
+            EXIT_ERROR
+        );
+        assert_eq!(exit_code(Some(Severity::Error), FailOn::Error), EXIT_ERROR);
+        assert_eq!(
+            exit_code(Some(Severity::Error), FailOn::Warning),
+            EXIT_ERROR
+        );
+    }
+
+    #[test]
+    fn the_fail_on_level_is_read_from_its_name() {
+        assert_eq!(FailOn::parse("error").unwrap(), FailOn::Error);
+        assert_eq!(FailOn::parse("warning").unwrap(), FailOn::Warning);
+        assert!(FailOn::parse("info").is_err());
     }
 
     #[test]
