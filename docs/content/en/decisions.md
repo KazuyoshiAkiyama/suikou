@@ -3008,6 +3008,18 @@ It is optional for two reasons. ratchet was published days ago, and its format m
 
 The disagreement between the README and the architecture document that D-77 named was confirmed. A check by a command (`check: { command: ... }`) is parsed but not run, so the README is ahead of the implementation.
 
+**An estimate of the effect.** The rules were applied to past work to estimate how often they would have acted.
+
+| Rule | Method | Result |
+|---|---|---|
+| `lindera-only-in-tokenizer` and `pin-exact-versions` | `ratchet audit` examined 178 commits | No violation |
+| `docs-checked` | Of 244 turns in the session records, the 147 turns that changed a document were examined | 37 turns (25.2%) ended without `suikou check` after the last change |
+| `tests-fresh` | In the same records, the 105 turns that changed `crates/` were examined | 17 turns (16.2%) ended without `cargo test` after the last change |
+
+The rules that check added lines had no violation in the past, so their effect is limited to preventing a future one. The rules at the end would have reported on 16% to 25% of the turns. These numbers are an upper bound, however. They include turns that ended with a question to the user or while a background job was running, and changes that need no check, for example the removal of trailing spaces. The changes were also inferred from the text of the tool calls, which is not exact.
+
+`SKILL.md` does not need to be written in English. When `ratchet lint` was run on a `CLAUDE.md` with the same instructions in English, it found 11 claims and offered a candidate rule (`tests-fresh`) for one of them. What it gives is a list of the instructions that can become rules, and in this repository they have already been made rules by hand. The detection of missing paths and broken links works for Japanese instructions too. Enforcement comes from `.ratchet/checks.yaml`, so it does not depend on the language of the instructions.
+
 **Limits found while confirming the behaviour.** The following are candidates for changes to propose to ratchet.
 
 | Limit | Content |
