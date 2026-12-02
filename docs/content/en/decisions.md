@@ -2923,3 +2923,58 @@ Whatever the source, only about 10 Japanese decision records published before 20
 The Japanese adjustment of the `decision` type stays at values chosen from a small sample. A user whose documents fire often can adjust it under `[doctype.decision]` in `.suikou/profile.toml`.
 
 This decision completes T65 in `TASKS.md`.
+
+## D-77 ratchet is not adopted as a dependency, and set phrases for each document type are collected from documents written by people
+
+### Context
+
+The user asked for two points to be examined. Can ratchet, an open-source tool that makes agents keep the instructions in files such as `SKILL.md`, be used in this project? Can typical phrases for each document type be collected, in addition to single words?
+
+ratchet ([itsthecsguy/ratchet](https://github.com/itsthecsguy/ratchet), MIT) is a CLI that turns the instructions written in `CLAUDE.md`, `AGENTS.md`, and `SKILL.md` into rules and enforces them in the hooks of an agent before a tool runs. It also has `ratchet lint`, which checks the instruction files themselves.
+
+### Decision
+
+ratchet is not adopted as a dependency. No ratchet rule is written into the instruction files of this repository. After ratchet becomes stable, the question of documenting how to call the suikou check from a ratchet rule is examined again.
+
+Set phrases for each document type are extracted from documents written by people before 2022-11-30 and collected in `corpus/phrases/ja.toml`. The phrases collected are sentence endings and sentence openings up to the first comma. `brief` and `check` do not use the list yet.
+
+### Rationale
+
+**The evaluation of ratchet.** The evaluation rests on the README and the architecture document. The binary was not run.
+
+| Aspect | Content |
+|---|---|
+| What it can enforce | Shell commands, file writes and reads, tool calls, line checks on a diff, and whether tests were run at the end |
+| What it cannot enforce | Instructions that need judgment, such as style. `ratchet lint` only classifies them as prose |
+| Supported agents | Nine, including Claude Code, Codex CLI, Cursor, and Gemini CLI |
+| Maturity | Published on 2026-11-28; at the time of the evaluation, v0.1.2, 17 commits, and three contributors |
+
+Most of the instructions in this repository concern style and structure, which ratchet cannot enforce. Checking style is the role of suikou itself. Only a few instructions can be enforced, for example that lindera is not called outside `tokenizer.rs`, that dependency versions are pinned with `=`, and that `suikou check` is run after a document changes.
+
+The reason for not adopting it is maturity. It was published days ago, and the README and the architecture document disagree in places. The README says a check by a command (`check: { command: ... }`) can be enforced, while the architecture document says it is treated as unsupported. While the rule format is likely to change, writing rules into the instruction files would create work to keep up with it.
+
+The part worth examining again is the harness layer. The hook of suikou supports Claude Code only. A ratchet rule for the end of a session, which requires a given command to have been run after documents change, could enforce `suikou check` across nine agents.
+
+**The collection of set phrases.** A sentence ending shows the form of a predicate, and a sentence opening shows how sentences are connected. To cut at morpheme boundaries, `crates/suikou-core/examples/phrase_tails.rs` prints the morpheme sequences and `research/phrases/extract_ja.py` aggregates them. Cutting by characters alone was also tried, but it mixed in fragments that start inside a word.
+
+A candidate is kept only when at least 5% of the owners in the document type, and at least five owners, use it. Owners are counted instead of documents, so that the habit of one author and copies of one document count once. The strength of a phrase is the share of owners in the document type divided by the share across all the other document types, and phrases at 1.5 or more are kept.
+
+| Document type | Owners | Phrases | Examples |
+|---|---|---|---|
+| `readme` | 43 | 35 | を実行してください, を推奨します, ご利用ください |
+| `howto` | 25 | 25 | を選択します, が表示されます, をクリックします |
+| `design` | 14 | 4 | すること, を行う |
+| `column` | 2,323 | 32 | と思いました, まとめました, 幸いです |
+| Teaching material and books | 28 | 45 | について学びます, を書いてみましょう, このとき、 |
+
+`overview` was left out. The overview documents fetched with code search include many copies of translated documents, and sentences of particular documents came out at the top as they were. `decision` has only five owners, and no candidate remained. Teaching material and books are not a document type, but they are in the list as a baseline to compare the other types with.
+
+Translated documents are excluded, so that the style of translation is not collected as set phrases. This exclusion showed that the 27 design documents of D-71 include one translated document, and the 39 how-to guides include four. The numbers are small, so the values of D-71 and D-72 do not change.
+
+The list is not used from `brief` yet, because nobody has reviewed the phrases that were extracted mechanically. For example, the phrase for "is not supported" near the top of `readme` is content that READMEs often state more than a phrase to reuse.
+
+### Consequences
+
+`corpus/phrases/ja.toml` holds no sentence of any particular document. It holds only phrases of seven morphemes or fewer that at least five owners share.
+
+Collecting English set phrases, and reviewing the list and printing it from `brief`, are listed in `TASKS.md`.

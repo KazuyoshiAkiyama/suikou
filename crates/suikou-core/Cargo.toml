@@ -26,6 +26,10 @@ required-features = ["lindera-unidic"]
 name = "colloc_floor"
 required-features = ["lindera-unidic"]
 
+[[example]]
+name = "phrase_tails"
+required-features = ["lindera-unidic"]
+
 [dependencies]
 anyhow.workspace = true
 serde.workspace = true

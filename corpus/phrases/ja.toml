@@ -1,0 +1,1132 @@
+# research/phrases/extract_ja.py が出力した。手で編集しない。
+# share は、そのドキュメントタイプの所有者のうち、この表現を使う所有者の割合である。
+# lift は share を、ほかのドキュメントタイプ全体での割合で割った値である。
+# owners は、この表現を使う所有者の数である。
+
+[[phrase]]
+doctype = "readme"
+kind = "tail"
+text = "サポートしていません"
+share = 0.140
+lift = 66.70
+owners = 6
+
+[[phrase]]
+doctype = "readme"
+kind = "tail"
+text = "配置してください"
+share = 0.140
+lift = 47.64
+owners = 6
+
+[[phrase]]
+doctype = "readme"
+kind = "tail"
+text = "修正してください"
+share = 0.116
+lift = 34.74
+owners = 5
+
+[[phrase]]
+doctype = "readme"
+kind = "tail"
+text = "を指定してください"
+share = 0.140
+lift = 25.65
+owners = 6
+
+[[phrase]]
+doctype = "readme"
+kind = "tail"
+text = "指定してください"
+share = 0.233
+lift = 24.17
+owners = 10
+
+[[phrase]]
+doctype = "readme"
+kind = "tail"
+text = "ご活用ください"
+share = 0.116
+lift = 23.16
+owners = 5
+
+[[phrase]]
+doctype = "readme"
+kind = "tail"
+text = "を実行してください"
+share = 0.279
+lift = 21.52
+owners = 12
+
+[[phrase]]
+doctype = "readme"
+kind = "tail"
+text = "を用意しています"
+share = 0.116
+lift = 21.38
+owners = 5
+
+[[phrase]]
+doctype = "readme"
+kind = "tail"
+text = "のコマンドを実行してください"
+share = 0.116
+lift = 19.85
+owners = 5
+
+[[phrase]]
+doctype = "readme"
+kind = "tail"
+text = "作成してください"
+share = 0.163
+lift = 19.45
+owners = 7
+
+[[phrase]]
+doctype = "readme"
+kind = "tail"
+text = "コマンドを実行してください"
+share = 0.140
+lift = 18.53
+owners = 6
+
+[[phrase]]
+doctype = "readme"
+kind = "tail"
+text = "をインストールしてください"
+share = 0.140
+lift = 18.53
+owners = 6
+
+[[phrase]]
+doctype = "readme"
+kind = "tail"
+text = "を利用してください"
+share = 0.116
+lift = 18.53
+owners = 5
+
+[[phrase]]
+doctype = "readme"
+kind = "tail"
+text = "ご利用ください"
+share = 0.163
+lift = 16.92
+owners = 7
+
+[[phrase]]
+doctype = "readme"
+kind = "tail"
+text = "用意しています"
+share = 0.163
+lift = 16.92
+owners = 7
+
+[[phrase]]
+doctype = "readme"
+kind = "tail"
+text = "インストールしてください"
+share = 0.233
+lift = 16.35
+owners = 10
+
+[[phrase]]
+doctype = "readme"
+kind = "tail"
+text = "を行ってください"
+share = 0.116
+lift = 16.35
+owners = 5
+
+[[phrase]]
+doctype = "readme"
+kind = "tail"
+text = "利用してください"
+share = 0.140
+lift = 13.34
+owners = 6
+
+[[phrase]]
+doctype = "readme"
+kind = "tail"
+text = "に配置します"
+share = 0.116
+lift = 13.23
+owners = 5
+
+[[phrase]]
+doctype = "readme"
+kind = "tail"
+text = "入力してください"
+share = 0.116
+lift = 12.08
+owners = 5
+
+[[phrase]]
+doctype = "readme"
+kind = "tail"
+text = "をご確認ください"
+share = 0.116
+lift = 11.58
+owners = 5
+
+[[phrase]]
+doctype = "readme"
+kind = "tail"
+text = "設定してください"
+share = 0.140
+lift = 11.50
+owners = 6
+
+[[phrase]]
+doctype = "readme"
+kind = "tail"
+text = "を推奨します"
+share = 0.186
+lift = 11.12
+owners = 8
+
+[[phrase]]
+doctype = "readme"
+kind = "tail"
+text = "しておいてください"
+share = 0.116
+lift = 10.29
+owners = 5
+
+[[phrase]]
+doctype = "readme"
+kind = "tail"
+text = "で指定します"
+share = 0.140
+lift = 10.11
+owners = 6
+
+[[phrase]]
+doctype = "readme"
+kind = "tail"
+text = "提供します"
+share = 0.209
+lift = 9.62
+owners = 9
+
+[[phrase]]
+doctype = "readme"
+kind = "tail"
+text = "を利用しています"
+share = 0.233
+lift = 9.42
+owners = 10
+
+[[phrase]]
+doctype = "readme"
+kind = "tail"
+text = "利用しています"
+share = 0.279
+lift = 8.66
+owners = 12
+
+[[phrase]]
+doctype = "readme"
+kind = "tail"
+text = "配置します"
+share = 0.140
+lift = 8.55
+owners = 6
+
+[[phrase]]
+doctype = "readme"
+kind = "tail"
+text = "を提供します"
+share = 0.163
+lift = 8.28
+owners = 7
+
+[[phrase]]
+doctype = "readme"
+kind = "head"
+text = "その後、"
+share = 0.140
+lift = 4.22
+owners = 6
+
+[[phrase]]
+doctype = "readme"
+kind = "head"
+text = "なお、"
+share = 0.302
+lift = 2.22
+owners = 13
+
+[[phrase]]
+doctype = "readme"
+kind = "head"
+text = "次に、"
+share = 0.140
+lift = 2.21
+owners = 6
+
+[[phrase]]
+doctype = "readme"
+kind = "head"
+text = "たとえば、"
+share = 0.116
+lift = 2.21
+owners = 5
+
+[[phrase]]
+doctype = "readme"
+kind = "head"
+text = "ここでは、"
+share = 0.116
+lift = 1.90
+owners = 5
+
+[[phrase]]
+doctype = "howto"
+kind = "tail"
+text = "削除してください"
+share = 0.200
+lift = 30.10
+owners = 5
+
+[[phrase]]
+doctype = "howto"
+kind = "tail"
+text = "ダウンロードします"
+share = 0.200
+lift = 12.04
+owners = 5
+
+[[phrase]]
+doctype = "howto"
+kind = "tail"
+text = "をクリックします"
+share = 0.240
+lift = 10.14
+owners = 6
+
+[[phrase]]
+doctype = "howto"
+kind = "tail"
+text = "を選択します"
+share = 0.360
+lift = 8.67
+owners = 9
+
+[[phrase]]
+doctype = "howto"
+kind = "tail"
+text = "を確認します"
+share = 0.280
+lift = 6.68
+owners = 7
+
+[[phrase]]
+doctype = "howto"
+kind = "tail"
+text = "起動します"
+share = 0.240
+lift = 6.64
+owners = 6
+
+[[phrase]]
+doctype = "howto"
+kind = "tail"
+text = "開きます"
+share = 0.200
+lift = 6.25
+owners = 5
+
+[[phrase]]
+doctype = "howto"
+kind = "tail"
+text = "確認します"
+share = 0.360
+lift = 6.02
+owners = 9
+
+[[phrase]]
+doctype = "howto"
+kind = "tail"
+text = "が表示されます"
+share = 0.400
+lift = 5.47
+owners = 10
+
+[[phrase]]
+doctype = "howto"
+kind = "tail"
+text = "を実行します"
+share = 0.360
+lift = 5.01
+owners = 9
+
+[[phrase]]
+doctype = "howto"
+kind = "tail"
+text = "を設定します"
+share = 0.200
+lift = 4.82
+owners = 5
+
+[[phrase]]
+doctype = "howto"
+kind = "tail"
+text = "設定します"
+share = 0.320
+lift = 4.79
+owners = 8
+
+[[phrase]]
+doctype = "howto"
+kind = "tail"
+text = "を作成します"
+share = 0.320
+lift = 3.41
+owners = 8
+
+[[phrase]]
+doctype = "howto"
+kind = "tail"
+text = "場合があります"
+share = 0.200
+lift = 3.28
+owners = 5
+
+[[phrase]]
+doctype = "howto"
+kind = "tail"
+text = "してください"
+share = 0.760
+lift = 3.01
+owners = 19
+
+[[phrase]]
+doctype = "howto"
+kind = "tail"
+text = "行います"
+share = 0.240
+lift = 2.13
+owners = 6
+
+[[phrase]]
+doctype = "howto"
+kind = "tail"
+text = "が必要です"
+share = 0.280
+lift = 1.98
+owners = 7
+
+[[phrase]]
+doctype = "howto"
+kind = "tail"
+text = "してみてください"
+share = 0.200
+lift = 1.98
+owners = 5
+
+[[phrase]]
+doctype = "howto"
+kind = "tail"
+text = "が可能です"
+share = 0.200
+lift = 1.97
+owners = 5
+
+[[phrase]]
+doctype = "howto"
+kind = "tail"
+text = "を行います"
+share = 0.200
+lift = 1.93
+owners = 5
+
+[[phrase]]
+doctype = "howto"
+kind = "tail"
+text = "しておきます"
+share = 0.200
+lift = 1.82
+owners = 5
+
+[[phrase]]
+doctype = "howto"
+kind = "tail"
+text = "する必要があります"
+share = 0.320
+lift = 1.80
+owners = 8
+
+[[phrase]]
+doctype = "howto"
+kind = "tail"
+text = "されます"
+share = 0.600
+lift = 1.65
+owners = 15
+
+[[phrase]]
+doctype = "howto"
+kind = "tail"
+text = "可能です"
+share = 0.320
+lift = 1.64
+owners = 8
+
+[[phrase]]
+doctype = "howto"
+kind = "tail"
+text = "必要があります"
+share = 0.440
+lift = 1.53
+owners = 11
+
+[[phrase]]
+doctype = "design"
+kind = "tail"
+text = "すること"
+share = 0.429
+lift = 11.78
+owners = 6
+
+[[phrase]]
+doctype = "design"
+kind = "tail"
+text = "を行う"
+share = 0.357
+lift = 8.39
+owners = 5
+
+[[phrase]]
+doctype = "design"
+kind = "tail"
+text = "される"
+share = 0.357
+lift = 2.88
+owners = 5
+
+[[phrase]]
+doctype = "design"
+kind = "tail"
+text = "がある"
+share = 0.357
+lift = 2.10
+owners = 5
+
+[[phrase]]
+doctype = "column"
+kind = "tail"
+text = "記事です"
+share = 0.070
+lift = 15.44
+owners = 163
+
+[[phrase]]
+doctype = "column"
+kind = "tail"
+text = "と思いました"
+share = 0.061
+lift = 13.45
+owners = 142
+
+[[phrase]]
+doctype = "column"
+kind = "tail"
+text = "書きました"
+share = 0.060
+lift = 13.26
+owners = 140
+
+[[phrase]]
+doctype = "column"
+kind = "tail"
+text = "にしました"
+share = 0.105
+lift = 11.60
+owners = 245
+
+[[phrase]]
+doctype = "column"
+kind = "tail"
+text = "気がします"
+share = 0.052
+lift = 11.36
+owners = 120
+
+[[phrase]]
+doctype = "column"
+kind = "tail"
+text = "良いと思います"
+share = 0.076
+lift = 8.33
+owners = 176
+
+[[phrase]]
+doctype = "column"
+kind = "tail"
+text = "おすすめです"
+share = 0.059
+lift = 6.44
+owners = 136
+
+[[phrase]]
+doctype = "column"
+kind = "tail"
+text = "ことにしました"
+share = 0.058
+lift = 6.39
+owners = 135
+
+[[phrase]]
+doctype = "column"
+kind = "tail"
+text = "になりました"
+share = 0.114
+lift = 6.27
+owners = 265
+
+[[phrase]]
+doctype = "column"
+kind = "tail"
+text = "いいと思います"
+share = 0.055
+lift = 6.01
+owners = 127
+
+[[phrase]]
+doctype = "column"
+kind = "tail"
+text = "と思っています"
+share = 0.092
+lift = 5.04
+owners = 213
+
+[[phrase]]
+doctype = "column"
+kind = "tail"
+text = "ないです"
+share = 0.072
+lift = 3.98
+owners = 168
+
+[[phrase]]
+doctype = "column"
+kind = "tail"
+text = "したいと思います"
+share = 0.071
+lift = 3.93
+owners = 166
+
+[[phrase]]
+doctype = "column"
+kind = "tail"
+text = "幸いです"
+share = 0.122
+lift = 3.35
+owners = 283
+
+[[phrase]]
+doctype = "column"
+kind = "tail"
+text = "嬉しいです"
+share = 0.061
+lift = 3.34
+owners = 141
+
+[[phrase]]
+doctype = "column"
+kind = "tail"
+text = "まとめました"
+share = 0.057
+lift = 3.13
+owners = 132
+
+[[phrase]]
+doctype = "column"
+kind = "tail"
+text = "のではないでしょうか"
+share = 0.079
+lift = 2.90
+owners = 184
+
+[[phrase]]
+doctype = "column"
+kind = "tail"
+text = "はないでしょうか"
+share = 0.090
+lift = 2.47
+owners = 209
+
+[[phrase]]
+doctype = "column"
+kind = "tail"
+text = "と思います"
+share = 0.567
+lift = 2.40
+owners = 1317
+
+[[phrase]]
+doctype = "column"
+kind = "tail"
+text = "ようです"
+share = 0.217
+lift = 2.39
+owners = 505
+
+[[phrase]]
+doctype = "column"
+kind = "tail"
+text = "なりました"
+share = 0.245
+lift = 2.25
+owners = 569
+
+[[phrase]]
+doctype = "column"
+kind = "tail"
+text = "してくれます"
+share = 0.114
+lift = 2.09
+owners = 265
+
+[[phrase]]
+doctype = "column"
+kind = "tail"
+text = "ところです"
+share = 0.057
+lift = 2.08
+owners = 132
+
+[[phrase]]
+doctype = "column"
+kind = "tail"
+text = "感じです"
+share = 0.093
+lift = 2.04
+owners = 215
+
+[[phrase]]
+doctype = "column"
+kind = "tail"
+text = "ようになりました"
+share = 0.111
+lift = 2.03
+owners = 257
+
+[[phrase]]
+doctype = "column"
+kind = "tail"
+text = "ありました"
+share = 0.128
+lift = 2.02
+owners = 298
+
+[[phrase]]
+doctype = "column"
+kind = "tail"
+text = "紹介します"
+share = 0.147
+lift = 1.79
+owners = 341
+
+[[phrase]]
+doctype = "column"
+kind = "tail"
+text = "してみました"
+share = 0.081
+lift = 1.78
+owners = 188
+
+[[phrase]]
+doctype = "column"
+kind = "tail"
+text = "考えています"
+share = 0.062
+lift = 1.72
+owners = 145
+
+[[phrase]]
+doctype = "column"
+kind = "tail"
+text = "ということです"
+share = 0.123
+lift = 1.69
+owners = 285
+
+[[phrase]]
+doctype = "column"
+kind = "head"
+text = "なので、"
+share = 0.102
+lift = 1.60
+owners = 237
+
+[[phrase]]
+doctype = "column"
+kind = "head"
+text = "ただ、"
+share = 0.156
+lift = 1.56
+owners = 362
+
+[[phrase]]
+doctype = "tutorial"
+kind = "tail"
+text = "について学びます"
+share = 0.214
+lift = 257.68
+owners = 6
+
+[[phrase]]
+doctype = "tutorial"
+kind = "tail"
+text = "実装してください"
+share = 0.179
+lift = 85.89
+owners = 5
+
+[[phrase]]
+doctype = "tutorial"
+kind = "tail"
+text = "を書いてみましょう"
+share = 0.214
+lift = 64.42
+owners = 6
+
+[[phrase]]
+doctype = "tutorial"
+kind = "tail"
+text = "ことが望ましい"
+share = 0.179
+lift = 61.35
+owners = 5
+
+[[phrase]]
+doctype = "tutorial"
+kind = "tail"
+text = "を利用してください"
+share = 0.286
+lift = 57.26
+owners = 8
+
+[[phrase]]
+doctype = "tutorial"
+kind = "tail"
+text = "するようにしてください"
+share = 0.250
+lift = 46.25
+owners = 7
+
+[[phrase]]
+doctype = "tutorial"
+kind = "tail"
+text = "を配置します"
+share = 0.179
+lift = 42.95
+owners = 5
+
+[[phrase]]
+doctype = "tutorial"
+kind = "tail"
+text = "としてください"
+share = 0.214
+lift = 36.81
+owners = 6
+
+[[phrase]]
+doctype = "tutorial"
+kind = "tail"
+text = "に配置します"
+share = 0.250
+lift = 31.64
+owners = 7
+
+[[phrase]]
+doctype = "tutorial"
+kind = "tail"
+text = "を記述する"
+share = 0.250
+lift = 31.64
+owners = 7
+
+[[phrase]]
+doctype = "tutorial"
+kind = "tail"
+text = "無視されます"
+share = 0.179
+lift = 30.68
+owners = 5
+
+[[phrase]]
+doctype = "tutorial"
+kind = "tail"
+text = "しないこと"
+share = 0.179
+lift = 30.68
+owners = 5
+
+[[phrase]]
+doctype = "tutorial"
+kind = "tail"
+text = "ことを想定しています"
+share = 0.179
+lift = 30.68
+owners = 5
+
+[[phrase]]
+doctype = "tutorial"
+kind = "tail"
+text = "を設定してください"
+share = 0.179
+lift = 30.68
+owners = 5
+
+[[phrase]]
+doctype = "tutorial"
+kind = "tail"
+text = "必要がなくなります"
+share = 0.179
+lift = 28.63
+owners = 5
+
+[[phrase]]
+doctype = "tutorial"
+kind = "tail"
+text = "実装する"
+share = 0.179
+lift = 28.63
+owners = 5
+
+[[phrase]]
+doctype = "tutorial"
+kind = "tail"
+text = "ことを確認してください"
+share = 0.214
+lift = 28.63
+owners = 6
+
+[[phrase]]
+doctype = "tutorial"
+kind = "tail"
+text = "することを推奨します"
+share = 0.179
+lift = 26.84
+owners = 5
+
+[[phrase]]
+doctype = "tutorial"
+kind = "tail"
+text = "表現する"
+share = 0.179
+lift = 26.84
+owners = 5
+
+[[phrase]]
+doctype = "tutorial"
+kind = "tail"
+text = "のように記述します"
+share = 0.250
+lift = 26.14
+owners = 7
+
+[[phrase]]
+doctype = "tutorial"
+kind = "tail"
+text = "することはありません"
+share = 0.179
+lift = 25.26
+owners = 5
+
+[[phrase]]
+doctype = "tutorial"
+kind = "tail"
+text = "も利用できます"
+share = 0.179
+lift = 23.86
+owners = 5
+
+[[phrase]]
+doctype = "tutorial"
+kind = "tail"
+text = "を作成しています"
+share = 0.214
+lift = 23.43
+owners = 6
+
+[[phrase]]
+doctype = "tutorial"
+kind = "tail"
+text = "を示す"
+share = 0.250
+lift = 23.12
+owners = 7
+
+[[phrase]]
+doctype = "tutorial"
+kind = "tail"
+text = "利用されています"
+share = 0.179
+lift = 22.60
+owners = 5
+
+[[phrase]]
+doctype = "tutorial"
+kind = "tail"
+text = "で行う"
+share = 0.179
+lift = 22.60
+owners = 5
+
+[[phrase]]
+doctype = "tutorial"
+kind = "tail"
+text = "ようにしてください"
+share = 0.357
+lift = 20.95
+owners = 10
+
+[[phrase]]
+doctype = "tutorial"
+kind = "tail"
+text = "する方法があります"
+share = 0.179
+lift = 20.45
+owners = 5
+
+[[phrase]]
+doctype = "tutorial"
+kind = "tail"
+text = "を用いる"
+share = 0.179
+lift = 20.45
+owners = 5
+
+[[phrase]]
+doctype = "tutorial"
+kind = "tail"
+text = "を紹介する"
+share = 0.179
+lift = 20.45
+owners = 5
+
+[[phrase]]
+doctype = "tutorial"
+kind = "head"
+text = "この、"
+share = 0.214
+lift = 36.81
+owners = 6
+
+[[phrase]]
+doctype = "tutorial"
+kind = "head"
+text = "そのためには、"
+share = 0.214
+lift = 32.21
+owners = 6
+
+[[phrase]]
+doctype = "tutorial"
+kind = "head"
+text = "その他、"
+share = 0.179
+lift = 19.52
+owners = 5
+
+[[phrase]]
+doctype = "tutorial"
+kind = "head"
+text = "以下は、"
+share = 0.214
+lift = 13.93
+owners = 6
+
+[[phrase]]
+doctype = "tutorial"
+kind = "head"
+text = "このため、"
+share = 0.179
+lift = 12.63
+owners = 5
+
+[[phrase]]
+doctype = "tutorial"
+kind = "head"
+text = "そうすると、"
+share = 0.179
+lift = 10.23
+owners = 5
+
+[[phrase]]
+doctype = "tutorial"
+kind = "head"
+text = "このとき、"
+share = 0.321
+lift = 8.78
+owners = 9
+
+[[phrase]]
+doctype = "tutorial"
+kind = "head"
+text = "この場合、"
+share = 0.321
+lift = 8.05
+owners = 9
+
+[[phrase]]
+doctype = "tutorial"
+kind = "head"
+text = "これにより、"
+share = 0.357
+lift = 7.22
+owners = 10
+
+[[phrase]]
+doctype = "tutorial"
+kind = "head"
+text = "具体的には、"
+share = 0.286
+lift = 7.16
+owners = 8
+
+[[phrase]]
+doctype = "tutorial"
+kind = "head"
+text = "今回は、"
+share = 0.321
+lift = 6.96
+owners = 9
+
+[[phrase]]
+doctype = "tutorial"
+kind = "head"
+text = "このように、"
+share = 0.357
+lift = 6.61
+owners = 10
+
+[[phrase]]
+doctype = "tutorial"
+kind = "head"
+text = "たとえば、"
+share = 0.321
+lift = 6.34
+owners = 9
+
+[[phrase]]
+doctype = "tutorial"
+kind = "head"
+text = "さらに、"
+share = 0.393
+lift = 6.26
+owners = 11
+
+[[phrase]]
+doctype = "tutorial"
+kind = "head"
+text = "最後に、"
+share = 0.250
+lift = 6.20
+owners = 7
