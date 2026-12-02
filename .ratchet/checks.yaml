@@ -34,16 +34,13 @@ checks:
       - { trace: [{ edit: crates/suikou-core/src/check.rs }, { run: "cargo test --all", exit: 0 }, { stop: {} }], expect: pass }
       - { trace: [{ run: "cargo test --all", exit: 0 }, { edit: crates/suikou-core/src/check.rs }, { stop: {} }], expect: fail }
 
-  - id: docs-checked
-    kind: freshness
+  # 文書を変更して終える場合に、検査そのものを実行する。実行した証拠を照合する方式（freshness）は、
+  # コマンドの書き方に左右される。`; echo` や `| grep` を付けた実行は、終了コードが確定せず証拠にならない。
+  # 開発中のバイナリがあればそれを使い、無ければ PATH の suikou を使う。
+  - id: docs-pass
+    kind: artifact
     from: { source: CLAUDE.md, quote: "ドキュメントを配置する前には、`suikou check` を実行する。" }
     level: warn
-    when: { changed: ["docs/content/**/*.md", "README.md", "README.en.md", "CLAUDE.md", "NOTICE.md", "TASKS.md", "skills/**/SKILL.md"] }
-    # ratchet は、必須の語を順に照合する。経路を `--fail-on warning` より前に書いた実行は証拠にならない。
-    require: { commands: ["suikou check --fail-on warning"], accept_scoped: true }
-    message: "文書を最後の `suikou check` より後に変更している（{{stale_files}}）。`suikou check --fail-on warning <path>` を実行してから終える。"
-    tests:
-      - { trace: [{ edit: docs/content/ja/design.md }, { run: "suikou check --fail-on warning docs/content/ja/design.md", exit: 0 }, { stop: {} }], expect: pass }
-      - { trace: [{ edit: docs/content/ja/design.md }, { run: "suikou check --fail-on warning docs/content/ja/design.md", exit: 1 }, { stop: {} }], expect: fail }
-      - { trace: [{ edit: docs/content/ja/design.md }, { run: "suikou check docs/content/ja/design.md", exit: 0 }, { stop: {} }], expect: fail }
-      - { trace: [{ run: "suikou check --fail-on warning docs/content/ja/design.md", exit: 0 }, { edit: docs/content/ja/design.md }, { stop: {} }], expect: fail }
+    scope: { paths: ["docs/content/**/*.md", "README.md", "README.en.md", "CLAUDE.md", "NOTICE.md", "TASKS.md", "skills/**/SKILL.md"] }
+    check: { command: { run: "S=./target/release/suikou; [ -x $S ] || S=suikou; $S check --fail-on warning --format text TASKS.md README.md README.en.md CLAUDE.md NOTICE.md skills/*/SKILL.md docs/content/ja/*.md docs/content/en/*.md", timeout_secs: 120 } }
+    message: "文書が `suikou check --fail-on warning` に合格していない。指摘を直してから終える"

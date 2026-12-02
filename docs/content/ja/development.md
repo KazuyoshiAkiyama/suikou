@@ -65,9 +65,9 @@ ratchet check --staged   # ステージした変更を規則で検査する
 | `lindera-only-in-tokenizer` | `tokenizer.rs` の外で `lindera::` を呼ぶ行を拒否する | enforce |
 | `pin-exact-versions` | `Cargo.toml` で `=` を付けずに書いた依存のバージョンを拒否する | enforce |
 | `tests-fresh` | `crates/` を変更した後に `cargo test --all` を実行していない場合に知らせる | warn |
-| `docs-checked` | 文書を変更した後に `suikou check` を実行していない場合に知らせる | warn |
+| `docs-pass` | 文書を変更して終える場合に `suikou check --fail-on warning` を実行して、不合格なら指摘とともに知らせる | warn |
 
-`docs-checked` は、`suikou check --fail-on warning` が成功したことを確認する。`--fail-on warning` を付けない実行は、warning があっても終了コード 0 を返すため、証拠として数えない。ratchet は必須の単語を順に照合するため、`suikou check --fail-on warning <path>` のように、オプションを経路より前に書く。
+`docs-pass` は、終了時に検査そのものを実行する。エージェントが検査を実行したかどうかには依存しない。`target/release/suikou` があればそれを使い、無ければ PATH の `suikou` を使う。全文書の検査は約 0.5 秒で終わる。経緯は[決定の記録](decisions.md)の D-81 にある。
 
 ratchet の v0.1.2 で動作を確認した。経緯は[決定の記録](decisions.md)の D-78 にある。
 

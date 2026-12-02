@@ -65,9 +65,9 @@ The rules are as follows. Instructions about style and structure are checked by 
 | `lindera-only-in-tokenizer` | Rejects a line that calls `lindera::` outside `tokenizer.rs` | enforce |
 | `pin-exact-versions` | Rejects a dependency version in `Cargo.toml` written without `=` | enforce |
 | `tests-fresh` | Reports when `cargo test --all` has not been run after `crates/` changed | warn |
-| `docs-checked` | Reports when `suikou check` has not been run after a document changed | warn |
+| `docs-pass` | When a session ends with a changed document, runs `suikou check --fail-on warning` and reports the findings if it fails | warn |
 
-`docs-checked` confirms that `suikou check --fail-on warning` succeeded. A run without `--fail-on warning` returns exit code 0 even when there are warnings, so it does not count as evidence. ratchet matches the required words in order, so write the option before the path, as in `suikou check --fail-on warning <path>`.
+`docs-pass` runs the check itself at the end, so it does not depend on whether the agent ran the check. It uses `target/release/suikou` when that file exists and the `suikou` on PATH otherwise. Checking every document takes about 0.5 seconds. [D-81 in the decision record](decisions.md) has the background.
 
 The behaviour was confirmed with ratchet v0.1.2. [D-78 in the decision record](decisions.md) has the background.
 

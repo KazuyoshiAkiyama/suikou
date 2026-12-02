@@ -3131,3 +3131,41 @@ Even in the human translations that the pair table was built from, most of the f
 `register/prefer-katakana` no longer reports a kango where it is used as a verb. Findings where it is used as a noun do not change.
 
 This decision completes T70 in `TASKS.md`.
+
+## D-81 The ratchet rule for documents runs the check itself, and an error in D-78 is corrected
+
+### Context
+
+D-78 and D-79 used a ratchet rule for the end of a session (freshness) to confirm that `suikou check` had been run after a document changed. With the rule enabled during real work, a report that the documents were unchecked appeared although the check had been run.
+
+D-78 also recorded that a check by a command (`check: { command: ... }`) is parsed but not run. That statement came from the chapter on limits in the guide, and it was not confirmed by running the tool.
+
+### Decision
+
+The statement in D-78 is corrected. ratchet v0.1.2 runs a check by a command at the end of a session.
+
+The rule `docs-checked` is removed, and the rule `docs-pass` is added. When a session ends with a changed document, `docs-pass` runs `suikou check --fail-on warning` on all the documents and reports the findings if the check fails.
+
+The constraint recorded in D-79, that the option is written before the path, does not apply to `docs-pass`.
+
+### Rationale
+
+**The cause of the false report.** A freshness rule takes the exit code of a command the agent ran as evidence. When the check command is followed by `; echo "exit $?"` or piped into `grep`, ratchet cannot determine the exit code of the command itself, so it does not count the run. That treatment is correct. From the side that ran the check, however, the reason for the report cannot be seen.
+
+**Confirming the check by a command.** The source shows that `check: { command: { run: ... } }` is run in the hook at the end of a session. The following behaviour was confirmed in a scratch clone.
+
+| Case | Result |
+|---|---|
+| A document changes and the check passes | Nothing is reported. Checking every document took 0.47 seconds |
+| A document changes and the check fails | The head of the output of `suikou check` is reported after the text of the rule |
+| No document changes | The check is not run |
+
+The chapter on limits in the guide says a check by a command is not run, but that text is older than the implementation. D-78 adopted it without confirming it.
+
+**The reason for the switch.** `docs-pass` runs the check itself, so it does not depend on how the agent wrote a command. A check that was forgotten and a check that was run with a warning overlooked are both caught by the same rule. `tests-fresh` stays a freshness rule, because the tests take tens of seconds and are too heavy to run at every end of a session, for example after a one-line change.
+
+### Consequences
+
+For a developer who ran `ratchet sync`, `suikou check` runs whenever a session ends with a changed document.
+
+The proposals to ratchet change. Recognition of Japanese instructions is not proposed, because another user has already opened a pull request for it. The candidates are matching the options a rule requires wherever they stand, and fixing the outdated text in the guide.
