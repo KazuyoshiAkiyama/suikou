@@ -921,7 +921,7 @@ mod tests {
         assert!(ja.contains("  効果: 条件が文頭にあるため、"), "{ja}");
         // そのドキュメントタイプに固有の例を、共通の例より先に示す。
         let own = ja.find("〜する場合は、〜してください。").unwrap();
-        let common = ja.find("「そのため、〜」").unwrap();
+        let common = ja.find("「〜は、〜です。」").unwrap();
         assert!(own < common, "{ja}");
         let en = run(opts("en", Some("design"))).unwrap();
         assert!(en.contains("# Sentence patterns to draw on"), "{en}");
