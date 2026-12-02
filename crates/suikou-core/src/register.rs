@@ -93,6 +93,13 @@ pub fn katakana_pairs() -> &'static std::collections::HashMap<String, String> {
     })
 }
 
+/// 名詞に付いて動詞を作る「する」「できる」かどうか。
+///
+/// UniDic の語彙素は「為る」「出来る」である。語彙素を持たない解析器のために、表層形でも判定する。
+fn is_light_verb(t: &crate::tokenizer::Token) -> bool {
+    t.pos1 == "動詞" && matches!(t.lemma.as_str(), "為る" | "出来る" | "する" | "できる")
+}
+
 /// 対応表に載る漢語を見つけて、カタカナ語を示す。
 ///
 /// 統計ではなく対応表で判定するため、出現ごとに指摘する。
@@ -118,6 +125,11 @@ pub fn check_katakana(
             // 直前が名詞なら複合語の一部とみなして見送る。
             // 「英語版」「第3版」の「版」を「バージョン」に替えると誤りになる。
             if i > 0 && tokens[i - 1].pos1 == "名詞" {
+                continue;
+            }
+            // 直後が「する」「できる」なら動作を表す用法であり、名詞のカタカナ語では言い換えられない。
+            // 「状態を記録する」を「状態をログする」とは書かない。経緯は D-80 にある。
+            if tokens.get(i + 1).is_some_and(is_light_verb) {
                 continue;
             }
             let lemma = if t.lemma.is_empty() {
@@ -418,6 +430,23 @@ mod tests {
             "{:?}",
             f.positions[0].text
         );
+    }
+
+    // 「記録する」は動作であり、名詞の「ログ」では言い換えられない。
+    // 人間の翻訳 798 件では、`記録→ログ` の指摘 65 件のうち 55 件がこの用法であった。
+    #[test]
+    fn a_kango_used_as_a_verb_is_not_reported() {
+        let m = FakeMorphology::from_spec(
+            "記録|名詞|普通名詞||漢 を|助詞|格助詞||和 に|助詞|格助詞||和 する|動詞|非自立可能|終止形-一般|和 見る|動詞|一般|終止形-一般|和 状態|名詞|普通名詞||漢 ファイル|名詞|普通名詞||外",
+        );
+        let pairs: std::collections::HashMap<String, String> =
+            [("記録".to_string(), "ログ".to_string())]
+                .into_iter()
+                .collect();
+        let verb = Document::parse("状態をファイルに記録する。\n");
+        assert!(check_katakana(&verb, &m, &pairs, &HashSet::new()).is_none());
+        let noun = Document::parse("記録を見る。\n");
+        assert!(check_katakana(&noun, &m, &pairs, &HashSet::new()).is_some());
     }
 
     #[test]

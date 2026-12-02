@@ -340,6 +340,8 @@ The upper limit filters out words with multiple senses. Professional translators
 
 A match preceded by a noun is skipped as part of a compound, avoiding incorrect rewrites of 版 in terms such as 英語版 or 第3版.
 
+A match followed by する or できる is skipped too. In that position the word is used as a verb, for example 記録する for recording a state, and the katakana noun cannot replace it. In 798 human translations, 55 of the 65 findings of 記録→ログ were this use. D-80 records this measurement.
+
 Projects using a listed word in a different sense can exempt it in `.suikou/register-allow.toml`.
 ## Structural rules
 

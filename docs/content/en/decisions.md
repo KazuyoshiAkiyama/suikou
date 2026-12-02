@@ -3085,3 +3085,49 @@ To clear them, the verb for recording was rewritten as the verb for saving, and 
 CI and hooks can judge a pass from the exit code. The procedures in `CLAUDE.md`, the skills, and the design document were revised to use the option.
 
 The record of the exercise holds only one run. It is run again whenever `brief` or a threshold changes, and the numbers of findings in the first drafts are compared.
+
+## D-80 `register/prefer-katakana` does not report a kango used as a verb
+
+### Context
+
+In the exercise of D-79, `register/prefer-katakana` reported `記録→ログ` on a verb use, as in recording a state. `register/rare-wago` fired on the second element of the compound verb 開き直す and on 日付 and 失う. These findings were more than half of the findings in the first drafts, so it had to be confirmed whether they were errors in the rules.
+
+### Decision
+
+`register/prefer-katakana` does not report a kango that is followed by する or できる.
+
+`register/rare-wago` does not change.
+
+### Rationale
+
+Each finding was measured on documents written by people.
+
+**A kango used as a verb.** The pair table was built from correspondences between nouns. 記録する is an action, and nobody writes ログする. The findings followed by する or できる were counted.
+
+| Corpus | Findings of `記録→ログ` | Of which verb use |
+|---|---|---|
+| Human translation (798) | 65 | 55 |
+| Original writing (223) | 25 | 20 |
+| Teaching (166) | 11 | 9 |
+| Product (151) | 40 | 23 |
+| AI documents (150) | 181 | 70 |
+
+Even in the human translations that the pair table was built from, most of the findings were the verb use. For `検査→テスト`, 14 of 24 findings were the verb use. After the exclusion, the share of documents on which the rule fires is as follows.
+
+| Corpus | Before | After |
+|---|---|---|
+| Human translation | 25.7% | 21.8% |
+| Original writing | 43.0% | 39.5% |
+| Teaching | 30.7% | 28.9% |
+| Product | 33.1% | 32.5% |
+| AI documents | 75.3% | 72.0% |
+
+**The findings on native Japanese words.** 直す did not appear among the words most often reported in human documents. In the AI documents it was reported in 11 documents and ranks third. 失う and 日付 do not appear near the top in human documents either. Repeating these words in the first drafts of the exercise was therefore writing like an AI document, for example the repeated use of 直す as the second element of a compound verb, and the rule worked as intended. The measurement did not support the view of D-79 that these were errors in the rule.
+
+**The effect on the exercise.** The first drafts of the first run were scored again with the changed rule. The findings fell from 43 to 35. Of the remaining 35, 22 are findings on native Japanese words.
+
+### Consequences
+
+`register/prefer-katakana` no longer reports a kango where it is used as a verb. Findings where it is used as a noun do not change.
+
+This decision completes T70 in `TASKS.md`.
