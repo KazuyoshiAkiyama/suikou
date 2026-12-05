@@ -150,7 +150,7 @@ The same output has a section named "Headings to draw on". It lists the forms of
 
 ## Expressions to avoid
 
-- Do not use words that depend on the moment of writing: `currently`, `recently`, `so far`, `in the future`, `for now`. Give a year or a version in the same sentence, or write the condition in place of the moment: not `currently A` but `A when B`.
+- Do not use words that depend on the moment of writing: `currently`, `recently`, `so far`, `in the future`, `for now`. Give a year or a version in the same sentence, or write the condition in place of the moment: not `currently A` but `A when B`. These words may be used when the document shows the date that they are measured from at its beginning, at its end, or in parentheses directly after the word.
 - Do not use a metaphor. Where a comparison helps, mark it as one with `like` or `for example`.
 - Do not leave the state of the work, or what turned out on trying something, in the body. Move it to the decision record.
 - Do not describe what software does with conversational words. AI documents written without guidance use these words far more often than human technical documents do. The table below lists the frequent ones, and the full table is in the `verbs` section of the examples. Keep the conversational word where the replacement would change the meaning.

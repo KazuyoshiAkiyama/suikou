@@ -4276,3 +4276,42 @@ The registered criterion required the judge median without the guidance to be hi
 Each condition has five runs, and a difference below one point cannot be distinguished from the variation between runs.
 
 One observation was made after the criterion was registered. The four documents that lost points on the mechanical-replacement criterion have a metric value of 0.160 or lower after rewriting. The six documents with a value of 0.292 or higher lost no points in either condition. Unnatural sentences correspond to replacing verbs until the value falls far below the threshold, more than to the presence of the guidance. One document without the guidance also fell to 0.077, so the convention in the `ja-style` skill alone produces the same replacement. This correspondence is a post hoc observation and has not been tested.
+
+## D-105 A time-dependent word is not reported when the date it is measured from is shown
+
+### Context
+
+D-103 removed `直近` from the list of `maint/time-dependent`. On the same day the user reconsidered this and decided the rule for time-dependent words as follows. A document that uses a word such as `直近` shows a date at the beginning of the document, at the end of the document, or in parentheses directly after the word.
+
+### Decision
+
+`直近` returns to the word list. This decision replaces the part of D-103 that concerns `直近`.
+
+`maint/time-dependent` is not reported for a document that carries a date at its beginning or at its end. The beginning is the front matter and the blocks before the first heading that follows the title. The end is the last block of the document. A date contains a year and a month, in forms such as `2026-12-06`, `2026年12月`, and `December 6, 2026`. A year alone is not treated as a date. A date in a section in the middle of the document does not date the document.
+
+A sentence that shows a date in parentheses after the word is not reported by the per-sentence check. The check that skips a sentence containing a year existed before this decision, and `直近（2026-12-06 時点）の3件` falls under it. The textlint preset implements the same behavior.
+
+### Rationale
+
+A time-dependent word is a problem when the reader cannot know the moment that the word is measured from. When the document carries a date, the reader can read "currently" and `直近` as the moment of that date.
+
+The share of documents in which `maint/time-dependent` is reported was measured before and after the change. The value before the change has no `直近` in the list, and the value after the change has it.
+
+| Corpus | Documents | Before | After |
+|---|---|---|---|
+| `ai_docs_ja` | 150 | 34.0% | 27.3% |
+| `pro_ja` | 798 | 16.9% | 17.0% |
+| `native_ja` | 223 | 28.7% | 24.2% |
+| `adrs_ja` | 123 | 45.5% | 23.6% |
+| `ai_docs` | 200 | 20.5% | 12.0% |
+| `pro_en` | 652 | 25.5% | 25.2% |
+
+The largest change is in the Japanese ADRs, which carry a date near the title. The rate for professional documentation hardly changes.
+
+### Points of low confidence
+
+The extent of the beginning and the end, and the forms of a date, were defined by the author to implement the user's decision. A document whose last block contains a date by coincidence is also treated as dated. The measurement does not distinguish whether a date was written as the reference for the words.
+
+The rate for documents written by AI also falls (from 34.0% to 27.3% in Japanese, and from 20.5% to 12.0% in English). The rule exists to keep a document from going out of date and is not a metric that separates human documents from AI documents, but the number of findings decreases.
+
+The convention of writing the condition in place of the moment (not "currently A" but "A when B") remains the preferred form, because it does not go out of date.

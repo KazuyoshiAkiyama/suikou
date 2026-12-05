@@ -166,8 +166,24 @@ test("time-dependent: ja relative period", async () => {
     await expectCount("先週の計測では収まっていた。\n", "time-dependent", 1);
 });
 
-test("time-dependent: the word 直近 alone is not reported", async () => {
-    await expectCount("履歴から直近の3件を表示する。\n", "time-dependent", 0);
+test("time-dependent: a word without a date is reported", async () => {
+    await expectCount("# 題\n\n履歴から直近の3件を表示する。\n", "time-dependent", 1);
+});
+
+test("time-dependent: a date in parentheses after the word suppresses the finding", async () => {
+    await expectCount("# 題\n\n直近（2026-12-06 時点）の3件を表示する。\n", "time-dependent", 0);
+});
+
+test("time-dependent: a date at the beginning or the end dates the document", async () => {
+    await expectCount("# 題\n\n最終更新: 2026-12-06\n\n## 概要\n\n現在は gzip で圧縮する。\n\n## 予定\n\n検討する。\n", "time-dependent", 0);
+    await expectCount("---\ntitle: 題\ndate: 2026-12-06\n---\n# 題\n\n概要である。\n\n## 節\n\n現在は gzip で圧縮する。\n", "time-dependent", 0);
+    await expectCount("# 題\n\n概要である。\n\n## 節\n\n現在は gzip で圧縮する。\n\n（2026年12月6日時点）\n", "time-dependent", 0);
+    await expectCount("# Title\n\nLast updated: December 6, 2026.\n\n## Design\n\nThe tool currently compresses with gzip.\n\n## End\n\nDone.\n", "time-dependent", 0);
+});
+
+test("time-dependent: a date in the middle or a bare year does not date the document", async () => {
+    await expectCount("# 題\n\n概要である。\n\n## 節\n\n2026-12-06 に計測した。\n\n## 別の節\n\n現在は gzip で圧縮する。\n\n## 終わり\n\n以上である。\n", "time-dependent", 1);
+    await expectCount("# 題\n\n2026 年版の資料である。\n\n## 節\n\n現在は gzip で圧縮する。\n\n## 終わり\n\n以上である。\n", "time-dependent", 1);
 });
 
 test("time-dependent: an absolute anchor suppresses the finding", async () => {
@@ -177,7 +193,7 @@ test("time-dependent: an absolute anchor suppresses the finding", async () => {
 });
 
 test("time-dependent: an anchor does not carry to another sentence", async () => {
-    await expectCount("2026年3月に計測した。現時点の実装では反映されない。\n", "time-dependent", 1);
+    await expectCount("2026年に計測した。現時点の実装では反映されない。\n", "time-dependent", 1);
 });
 
 test("time-dependent: a decimal is not an anchor", async () => {

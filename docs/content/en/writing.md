@@ -337,7 +337,7 @@ Documentation in this repository adheres to the same rules that suikou checks. B
 - Precede every bullet list with a complete sentence that does not connect grammatically to the list items.
 - Omit item counts from surrounding prose.
 - Omit sequential numbers from section headings.
-- Avoid time-dependent expressions unless qualified by a specific year or version.
+- Avoid time-dependent expressions unless qualified by a specific year or version, or unless the document states the date at its beginning, at its end, or in parentheses after the expression.
 - Avoid bare metaphors; use an explicit simile or a concrete example instead.
 - Do not repeat rare native Japanese words avoided in professional technical writing.
 - Limit each paragraph to a single claim, and split any paragraph exceeding six sentences.

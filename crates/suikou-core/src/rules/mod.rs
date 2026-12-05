@@ -41,6 +41,7 @@ pub const TIME_DEPENDENT_JA: &[&str] = &[
     "現行の",
     "最近",
     "近年",
+    "直近",
     "先日",
     "従来",
     "当面",
@@ -147,6 +148,36 @@ fn re_anchor() -> &'static Regex {
         )
         .unwrap()
     })
+}
+
+re!(
+    re_date,
+    r"(?x)
+      (19|20)\d{2}\s*[-/年]\s*\d{1,2}
+    | \b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2},?\s+)?(19|20)\d{2}
+    | \b\d{1,2}\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(19|20)\d{2}
+    "
+);
+
+/// 文書の冒頭か末尾に、年と月を含む日付があるかどうか。
+///
+/// 日付があれば、読者は時点に依存する単語の基準をその日付から読み取れる。
+/// 冒頭は、フロントマターと、標題の次の見出しより前のブロックとする。末尾は最後のブロックとする。
+/// 年だけの記載は日付として扱わない。経緯は D-105 にある。
+fn is_dated(doc: &Document) -> bool {
+    if re_date().is_match(&doc.front_matter) {
+        return true;
+    }
+    let lead_end = doc
+        .blocks
+        .iter()
+        .enumerate()
+        .position(|(i, b)| b.kind == BlockKind::Heading && i > 0)
+        .unwrap_or(doc.blocks.len());
+    doc.blocks[..lead_end]
+        .iter()
+        .chain(doc.blocks.last())
+        .any(|b| re_date().is_match(&b.text))
 }
 
 /// 係留のない相対の期間。語の一覧では拾えない形をここで見る。
@@ -551,6 +582,9 @@ pub fn check_all(doc: &Document, lang: Lang, morph: &dyn Morphology) -> Vec<Loca
     // 同じ位置を二度示すと、直す側は同じ箇所を二度読むことになる。
     m6.sort_by_key(|p| (p.line, p.column));
     m6.dedup_by_key(|p| (p.line, p.column));
+    if is_dated(doc) {
+        m6.clear();
+    }
 
     out.extend(finding(
         RULE_LIST_LEAD_IN,
@@ -876,7 +910,7 @@ mod tests {
     // 係留は文ごとに見る。同じ段落の別の文の係留を借りてはならない。
     #[test]
     fn an_anchor_does_not_carry_to_another_sentence() {
-        let d = Document::parse("2026年3月に計測した。現時点の実装では反映されない。\n");
+        let d = Document::parse("2026年に計測した。現時点の実装では反映されない。\n");
         let f = check_all(&d, Lang::Ja, &morph());
         let t = f.iter().find(|x| x.rule_id == RULE_TIME_DEPENDENT).unwrap();
         assert_eq!(t.positions.len(), 1, "{:?}", t.positions);
@@ -884,18 +918,67 @@ mod tests {
 
     #[test]
     fn an_anchor_does_not_carry_to_another_block() {
-        let d = Document::parse("2026年3月に計測した。\n\n現時点の実装では反映されない。\n");
+        let d = Document::parse("2026年に計測した。\n\n現時点の実装では反映されない。\n");
         let f = check_all(&d, Lang::Ja, &morph());
         assert!(f.iter().any(|x| x.rule_id == RULE_TIME_DEPENDENT));
     }
 
-    // `直近` は、「直近の3件」のように操作の時点を指す用法があるため、単語としては報告しない。
-    // 数を伴う期間（`直近3ヶ月`）は、期間の型が報告する。
+    fn fires_m6(src: &str) -> bool {
+        let d = Document::parse(src);
+        check_all(&d, Lang::Ja, &morph())
+            .iter()
+            .any(|x| x.rule_id == RULE_TIME_DEPENDENT)
+    }
+
+    // 時点に依存する単語は、基準になる日付が読者に示されていれば報告しない。
+    // 日付の位置は、単語の直後の括弧、文書の冒頭、文書の末尾のいずれかとする。
     #[test]
-    fn the_word_chokkin_alone_is_not_reported() {
-        let d = Document::parse("履歴から直近の3件を表示する。\n");
-        let f = check_all(&d, Lang::Ja, &morph());
-        assert!(!f.iter().any(|x| x.rule_id == RULE_TIME_DEPENDENT), "{f:?}");
+    fn a_time_dependent_word_without_a_date_is_reported() {
+        assert!(fires_m6("# 題\n\n履歴から直近の3件を表示する。\n"));
+    }
+
+    #[test]
+    fn a_date_in_parentheses_after_the_word_suppresses_the_finding() {
+        assert!(!fires_m6(
+            "# 題\n\n直近（2026-12-06 時点）の3件を表示する。\n"
+        ));
+        assert!(!fires_m6(
+            "# 題\n\n現在（2026年12月）は gzip で圧縮する。\n"
+        ));
+    }
+
+    #[test]
+    fn a_date_at_the_beginning_of_the_document_suppresses_the_finding() {
+        assert!(!fires_m6(
+            "# 題\n\n最終更新: 2026-12-06\n\n## 概要\n\n現在は gzip で圧縮する。\n\n## 今後の予定\n\n検討する。\n"
+        ));
+        assert!(!fires_m6(
+            "---\ntitle: 題\ndate: 2026-12-06\n---\n# 題\n\n概要である。\n\n## 節\n\n現在は gzip で圧縮する。\n"
+        ));
+    }
+
+    #[test]
+    fn a_date_at_the_end_of_the_document_suppresses_the_finding() {
+        assert!(!fires_m6(
+            "# 題\n\n概要である。\n\n## 節\n\n現在は gzip で圧縮する。\n\n（2026年12月6日時点）\n"
+        ));
+    }
+
+    // 文書の途中の節にある日付は、ほかの文の基準にならない。年だけの記載も日付として扱わない。
+    #[test]
+    fn a_date_in_the_middle_or_a_bare_year_does_not_date_the_document() {
+        assert!(fires_m6(
+            "# 題\n\n概要である。\n\n## 節\n\n2026-12-06 に計測した。\n\n## 別の節\n\n現在は gzip で圧縮する。\n\n## 終わり\n\n以上である。\n"
+        ));
+        assert!(fires_m6("# 題\n\n2026 年版の資料である。\n\n## 節\n\n現在は gzip で圧縮する。\n\n## 終わり\n\n以上である。\n"));
+    }
+
+    #[test]
+    fn an_english_date_at_the_beginning_suppresses_the_finding() {
+        let d = Document::parse("# Title\n\nLast updated: December 6, 2026.\n\n## Design\n\nThe tool currently compresses with gzip.\n\n## End\n\nDone.\n");
+        assert!(!check_all(&d, Lang::En, &morph())
+            .iter()
+            .any(|x| x.rule_id == RULE_TIME_DEPENDENT));
     }
 
     // 語の一覧と期間の型が同じ箇所に当たっても、示す位置はひとつとする。

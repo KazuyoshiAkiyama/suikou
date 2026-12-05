@@ -334,7 +334,7 @@ fn render_ja(detail: Detail) -> String {
             out.push_str(
                 "- 列挙を「など」「等」で終えない。網羅していないことは導入文の側で示す。\n",
             );
-            out.push_str("- 次の語は時点に依存し、文書を風化させる。使わない。\n");
+            out.push_str("- 次の語は時点に依存し、文書を風化させる。基準となる日付を示さない場合は使わない。\n");
             out.push_str(&format!("  {words}\n"));
             out.push_str(
                 "- 先頭の段落は主題を主語にして、何であるかを述べる。\n  \
@@ -342,7 +342,8 @@ fn render_ja(detail: Detail) -> String {
                  - 著者の備忘は本文に混ぜない。進行の状態、試して判明したこと、未着手の箇所である。\n  \
                  読む側はそれを必要としない。決定の記録か作業の一覧へ回す。\n\
                  - 時点ではなく条件で書く。「現時点では A」ではなく「B の場合は A」とする。\n\
-                 - 時点に触れる必要がある場合は、同じ文に西暦かバージョン番号を置いて係留する。\n\
+                 - 時点に触れる必要がある場合は、同じ文に西暦かバージョン番号を置いて係留する。\n  \
+                 時点に依存する語は、基準となる日付を文書の冒頭か末尾、またはその語の直後の括弧に示せば使える。\n\
                  - 意味の狭い語を選ぶ。和語か漢語かではなく、意味が限定されるかで選ぶ。\n  \
                  置く・作る・行うは複数の動作を兼ねる。替えた先が同じくらい広ければ得がない。\n\
                  - 名詞と動詞の組を確かめる。規範を置く→規範とする。\n  \
@@ -422,13 +423,25 @@ fn render_ja(detail: Detail) -> String {
                 "列挙の末尾を「など」「等」で締めない。網羅していないことを示す必要が\
                  あるときは、導入文の側で明示する。\n\n",
             );
-            out.push_str("## 時点に依存する語の禁止\n\n");
+            out.push_str("## 時点に依存する語と基準となる日付\n\n");
             out.push_str(
-                "次の語を使わない。使うと、文書が時間の経過とともに実情と合わなくなる。\n\n",
+                "次の語は、基準となる日付を示さずに使わない。日付を示さずに使うと、文書が時間の経過とともに実情と合わなくなる。\n\n",
             );
             out.push_str(&format!("{words}\n\n"));
             out.push_str(
-                "数を伴う相対の期間も同じである。「直近3ヶ月」「過去2年」「先週」は、                 読む時点によって指す範囲が変わる。\n\n                 時点に触れること自体は誤りではない。読む時点で意味が変わることが誤りである。                 触れる必要がある場合は、同じ文に西暦かバージョン番号を置いて係留する。                 「lindera 6.0.0 で確認した」は過去の事実であり、風化しない。\n\n                 係留できない場合は、時点ではなく条件で書く。                 「現時点では A」ではなく「B の場合は A」とする。\n\n\
+                "数を伴う相対の期間も同じである。「直近3ヶ月」「過去2年」「先週」は、\
+                 読む時点によって指す範囲が変わる。\n\n\
+                 時点に触れること自体は誤りではない。読む時点で意味が変わることが誤りである。\
+                 触れる必要がある場合は、同じ文に西暦かバージョン番号を置いて係留する。\
+                 「lindera 6.0.0 で確認した」は過去の事実であり、風化しない。\n\n\
+                 上の語は、基準となる日付を文書が示す場合に使える。日付は、文書の冒頭、\
+                 文書の末尾、その語の直後の括弧のいずれかに置く。冒頭では、タイトルの下に\
+                 「最終更新: 2026-12-06」のような行を書くか、フロントマターの `date:` に書く。\
+                 末尾では、最後の行に「（2026年12月6日時点）」と書く。語の直後では\
+                 「直近（2026-12-06 時点）の3件を表示する」と書く。冒頭と末尾の日付には\
+                 年と月を含める。年だけでは、文書の日付として扱われない。\n\n\
+                 日付を示せる場合も、時点ではなく条件で書く形を優先する。条件は風化しない\
+                 ためである。「現時点では A」ではなく「B の場合は A」とする。\n\n\
                  ## 身体の動作の像に寄った和語を使わない\n\n\
                  手で物を動かす像を持つ和語の動詞は、説明の文には粗い。\
                  この種類の語は AI らしさを強く印象づける。抽象の漢語を選ぶ。\n\n\
@@ -495,14 +508,16 @@ fn render_en(detail: Detail) -> String {
             );
             out.push_str(
                 "- The words below are time-dependent and make the document go stale. Do not \
-                 use them.\n",
+                 use them unless the document shows the date that they are measured from.\n",
             );
             out.push_str(&format!("  {words}\n"));
             out.push_str(
                 "- Write the condition rather than the moment: not \"currently A\" but \"A \
                  when B\".\n\
                  - Where a moment has to be named, anchor it with a year or a version in the \
-                 same sentence.\n\
+                 same sentence. A time-dependent word may be used when its date is shown at the \
+                 beginning of the document, at the end of the document, or in parentheses \
+                 directly after the word.\n\
                  - Call one thing by the same name throughout; a reader cannot tell from the \
                  words alone that two of them denote the same thing.\n\
                  - Do not restate the previous paragraph's subject as a noun when a paragraph \
@@ -585,10 +600,11 @@ fn render_en(detail: Detail) -> String {
                 "Do not close an enumeration with \"etc.\" or \"and so on\". If the list is not \
                  exhaustive, say so in the lead-in instead.\n\n",
             );
-            out.push_str("## Time-dependent words\n\n");
+            out.push_str("## Time-dependent words and their date\n\n");
             out.push_str(
-                "Do not use the words below. Each one anchors the sentence to the moment it \
-                 was written, so the document goes stale as soon as that moment passes.\n\n",
+                "Do not use the words below unless the document shows the date that they are \
+                 measured from. Each one anchors the sentence to the moment it was written, so \
+                 without that date the document goes stale as soon as that moment passes.\n\n",
             );
             out.push_str(&format!("{words}\n\n"));
             out.push_str(
@@ -599,8 +615,17 @@ fn render_en(detail: Detail) -> String {
                  depending on when the sentence is read is. Where a moment has to be named, \
                  anchor it with a year or a version in the same sentence. \"Verified against \
                  lindera 6.0.0\" states a past fact and never goes stale.\n\n\
-                 Where it cannot be anchored, write the condition rather than the moment: \
-                 not \"currently A\" but \"A when B\".\n\n\
+                 The words above may be used when the document shows the date that they are \
+                 measured from. Put the date at the beginning of the document, at the end of \
+                 the document, or in parentheses directly after the word. At the beginning, \
+                 write a line under the title such as \"Last updated: December 6, 2026\", or a \
+                 `date:` field in the front matter. At the end, write the date in the last \
+                 line. After the word, write \"currently (as of December 2026)\". A date at the \
+                 beginning or at the end contains a year and a month; a year alone does not \
+                 date the document.\n\n\
+                 Writing the condition rather than the moment remains the first choice, \
+                 because a condition does not go out of date: not \"currently A\" but \"A \
+                 when B\".\n\n\
                  ## One thing, the same name\n\n\
                  Once a name is chosen, keep it for the whole document. The link between a \
                  word and the thing it denotes is conventional, not natural, so a reader \

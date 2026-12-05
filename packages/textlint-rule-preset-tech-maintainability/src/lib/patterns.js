@@ -29,6 +29,7 @@ const TIME_DEPENDENT_JA = [
     // recently と soon と new を挙げており、その日本語側にあたる。
     "最近",
     "近年",
+    "直近",
     "先日",
     "従来",
     "当面",
@@ -67,6 +68,15 @@ const RE_M6_EN =
  * 時点に触れること自体は誤りではない。読む時点で意味が変わることが誤りである。
  * 西暦、バージョン番号、番号の付いた文書は、読む時点によらず同じ時点を指す。
  */
+// 年と月を含む日付。文書の冒頭か末尾にあれば、時点に依存する語の基準になる。
+// crates/suikou-core/src/rules/mod.rs の re_date と対になる。
+const MONTH = "(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\\.?";
+const RE_DATE = new RegExp(
+    "(19|20)\\d{2}\\s*[-/年]\\s*\\d{1,2}" +
+        `|\\b${MONTH}\\s+(\\d{1,2},?\\s+)?(19|20)\\d{2}` +
+        `|\\b\\d{1,2}\\s+${MONTH}\\s+(19|20)\\d{2}`,
+);
+
 const RE_ANCHOR = /(19|20)\d{2}\s*(年|-|\/)|v\d+\.\d+|\d+\.\d+\.\d+|(RFC|KEP|ADR|D-)\s*\d+/;
 
 /** 係留のない相対の期間。数を伴うため語の一覧では網羅できない。 */
@@ -108,6 +118,7 @@ module.exports = {
     RE_M4,
     RE_M6_EN,
     RE_ANCHOR,
+    RE_DATE,
     RE_RELATIVE_PERIOD_JA,
     RE_RELATIVE_PERIOD_EN,
     RE_M6_JA,

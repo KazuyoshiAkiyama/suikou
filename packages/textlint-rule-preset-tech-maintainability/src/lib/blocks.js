@@ -249,7 +249,8 @@ function parseDocument(source) {
         });
     }
 
-    return { blocks };
+    const fm = RE_FRONTMATTER.exec(source);
+    return { blocks, frontMatter: fm ? fm[0] : "" };
 }
 
 /** 連続するリスト項目のまとまりを返す。M1 と M5 が使う。 */

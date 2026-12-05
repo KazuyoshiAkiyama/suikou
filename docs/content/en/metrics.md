@@ -271,7 +271,7 @@ The severity of `maint/parallel-items` is info; it was changed from error. The r
 
 Count every occurrence of the expressions below. Two occurrences on the same line count as two findings. The scope is headings including the title, plus prose, list items, tables, and quotes. The body loop excludes `BlockKind::Heading` and nothing else, so text inside a block quote is checked too. The heading judgment lives in `headings.rs`, and its positions join the body positions in a single finding.
 
-In Japanese, match `現在のところ`, `現在は`, `現在では`, `現在でも`, `現在も`, `現在、`, `現時点`, `今後`, `将来的に`, and `現行の`, plus `最近`, `近年`, `先日`, `従来`, and `当面`.
+In Japanese, match `現在のところ`, `現在は`, `現在では`, `現在でも`, `現在も`, `現在、`, `現時点`, `今後`, `将来的に`, and `現行の`, plus `最近`, `近年`, `直近`, `先日`, `従来`, and `当面`.
 
 In English, match `currently`, `presently`, `eventually`, `soon`, `as of this writing`, `at present`, `in the future`, `in the near future`, and `for now`, plus `recently`, `lately`, `these days`, `nowadays`, `so far`, `for the time being`, and `up to now`.
 
@@ -282,6 +282,8 @@ The rule reports `現在` only in the forms that point at the time of writing, a
 `まもなく`, `目下`, and `順次` were removed from the Japanese list. Of these, `順次` names the order of processing, as in `順次実行する`. The English list is unchanged.
 
 The severity of `maint/time-dependent` is info; it was changed from error. As a result, a finding of this rule does not affect whether a check passes. In addition, the built-in profiles `oss` and `service` do not apply the rule to the `readme` and `column` types. D-98 records the reasoning.
+
+The rule reports nothing for a document that states a date at its beginning or at its end. The beginning is the front matter and the blocks from the title to the heading that follows it, and the end is the last block of the document. A date contains a year and a month, as in `2026-12-06`, `2026/12`, `2026年12月6日`, `2026年12月`, `December 6, 2026`, `6 Dec 2026`, and `December 2026`; a year alone does not qualify, and neither does a date in a section in the middle of the document. A date in parentheses directly after the word, as in `currently (as of December 2026)`, is covered by the per-sentence check that "Skipping sentences with an absolute anchor" describes. In the measurement of 2026-12-06, the share of documents in which the rule is reported fell from 45.5% to 23.6% in the 123 documents of `adrs_ja`, and from 34.0% to 27.3% in the 150 documents of `ai_docs_ja`. The values before the change were measured without `直近` in the Japanese list.
 
 ### Unanchored relative time spans
 

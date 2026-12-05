@@ -43,6 +43,8 @@ pub struct Document {
     pub non_empty_lines: usize,
     /// コードブロックがあった行。前処理で取り除くため、本文の有無を見る規則が要る。
     pub code_lines: Vec<usize>,
+    /// フロントマターの原文。無ければ空である。
+    pub front_matter: String,
 }
 
 macro_rules! re {
@@ -310,6 +312,9 @@ impl Document {
             blocks,
             non_empty_lines: non_empty,
             code_lines,
+            front_matter: re_frontmatter()
+                .find(source)
+                .map_or_else(String::new, |m| m.as_str().to_string()),
         }
     }
 

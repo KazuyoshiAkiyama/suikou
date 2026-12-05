@@ -15,6 +15,7 @@ const {
     RE_M6_JA,
     RE_M6_EN,
     RE_ANCHOR,
+    RE_DATE,
     RE_RELATIVE_PERIOD_JA,
     RE_RELATIVE_PERIOD_EN,
 } = require("../lib/patterns");
@@ -27,7 +28,17 @@ module.exports = function timeDependent(context) {
         [Syntax.Document](node) {
             const source = getSource(node);
             const lang = detectLang(source);
-            const { blocks } = parseDocument(source);
+            const { blocks, frontMatter } = parseDocument(source);
+            // 文書の冒頭か末尾に日付があれば、時点に依存する語の基準が読者に示されている。
+            // 冒頭は、フロントマターと、標題の次の見出しより前のブロックとする。
+            let leadEnd = blocks.findIndex((b, i) => b.kind === "Heading" && i > 0);
+            if (leadEnd < 0) {
+                leadEnd = blocks.length;
+            }
+            const stamped = blocks.slice(0, leadEnd).concat(blocks.slice(-1));
+            if (RE_DATE.test(frontMatter) || stamped.some((b) => RE_DATE.test(b.text))) {
+                return;
+            }
             const message = messageFor("time-dependent", lang);
             const words = lang === "ja" ? RE_M6_JA : RE_M6_EN;
             const period = lang === "ja" ? RE_RELATIVE_PERIOD_JA : RE_RELATIVE_PERIOD_EN;
