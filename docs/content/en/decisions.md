@@ -4249,3 +4249,30 @@ The measurement supports the recommendation only for Japanese specifications. Am
 The specification corpus was converted from PDF, and a PDF without bookmarks treats a short line that begins with a number as a heading (D-87), so the share for that corpus contains conversion errors. The numbers in a PDF specification are in most cases assigned automatically by the authoring software, and the work of correcting them differs from the work of correcting numbers typed by hand in Markdown.
 
 No corpus of English specifications was measured.
+
+## D-104 The guidance of the native-verb metric is unchanged
+
+### Context
+
+In the measurement of D-102, verbs were replaced mechanically in two of five documents even in the condition that listed no replacements. T74 measured whether the guidance of `ja.wago_verb_ratio` ("replace a native Japanese verb with the kanji verb of the same meaning") causes that.
+
+### Decision
+
+The guidance and the severity of `ja.wago_verb_ratio` are unchanged.
+
+### Rationale
+
+The task of D-102 was run five times in each of two conditions: one that prints the guidance, and one that disables the metric in the profile so that the guidance is not printed. The first check report differs between the conditions by the single line of the guidance. The criterion was written to `.suikou/exercise/ablation/preregistration-examples.md` before the runs.
+
+| Condition | Checks | Judge scores | Judge median | Mean of the mechanical-replacement criterion | Metric value of the rewritten document |
+|---|---|---|---|---|---|
+| With guidance | 4, 3, 5, 3, 4 | 3.5, 3.5, 3.5, 2.5, 3.0 | 3.5 | 0.6 | 0.458, 0.292, 0.160, 0.037, 0.037 |
+| Without guidance | 3, 4, 3, 5, 6 | 4.0, 3.0, 3.0, 4.0, 3.0 | 3.0 | 0.9 | 0.304, 0.500, 0.542, 0.520, 0.077 |
+
+The registered criterion required the judge median without the guidance to be higher by 0.5 points or more, and the mean of the mechanical-replacement criterion to be higher by 0.3 points or more. The mean of that criterion was 0.3 points higher, but the judge median without the guidance was 0.5 points lower. The measurement therefore did not show that the guidance lowers the quality of the document. The metric value of the document before rewriting is 0.833, and the threshold is 0.5.
+
+### Points of low confidence
+
+Each condition has five runs, and a difference below one point cannot be distinguished from the variation between runs.
+
+One observation was made after the criterion was registered. The four documents that lost points on the mechanical-replacement criterion have a metric value of 0.160 or lower after rewriting. The six documents with a value of 0.292 or higher lost no points in either condition. Unnatural sentences correspond to replacing verbs until the value falls far below the threshold, more than to the presence of the guidance. One document without the guidance also fell to 0.077, so the convention in the `ja-style` skill alone produces the same replacement. This correspondence is a post hoc observation and has not been tested.
