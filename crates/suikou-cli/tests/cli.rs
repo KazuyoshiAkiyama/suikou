@@ -148,3 +148,36 @@ fn the_report_follows_the_locale_and_not_the_language_of_the_document() {
         );
     }
 }
+
+fn check_report(test_name: &str, source: &str) -> String {
+    let document = empty_dir(test_name).join("document.md");
+    std::fs::write(&document, source).unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_suikou"))
+        .arg("check")
+        .arg(&document)
+        .args(["--lang", "en"])
+        .env("SUIKOU_LANG", "en_US.UTF-8")
+        .output()
+        .unwrap();
+    String::from_utf8_lossy(&output.stdout).into_owned()
+}
+
+const BODY_WITH_A_SKIPPED_SECTION_NUMBER: &str =
+    "# Title\n\nThe tool reads one file.\n\n## 1. Summary\n\nIt reads a file.\n\n## 3. Design\n\nIt writes a file.\n";
+
+#[test]
+fn a_design_document_gets_its_section_numbers_checked_instead_of_forbidden() {
+    let report = check_report(
+        "section-numbers-design",
+        &format!("---\ndoctype: design\n---\n{BODY_WITH_A_SKIPPED_SECTION_NUMBER}"),
+    );
+    assert!(report.contains("maint/section-number-order"), "{report}");
+    assert!(!report.contains("maint/numbered-heading"), "{report}");
+}
+
+#[test]
+fn a_document_that_must_not_number_headings_gets_no_section_number_check() {
+    let report = check_report("section-numbers-other", BODY_WITH_A_SKIPPED_SECTION_NUMBER);
+    assert!(report.contains("maint/numbered-heading"), "{report}");
+    assert!(!report.contains("maint/section-number-order"), "{report}");
+}

@@ -185,7 +185,14 @@ pub(crate) fn analyze(
             .local
             .extend(suikou_core::structure::check_plot(&doc, &heads));
     }
-    report.local.retain(|f| !silenced.contains(&f.rule_id));
+    let headings_may_be_numbered =
+        silenced.contains(&suikou_core::rules::RULE_NUMBERED_HEADING.to_string());
+    report.local.retain(|f| {
+        let checks_section_numbers = f.rule_id
+            == suikou_core::section_numbers::RULE_SECTION_NUMBER_ORDER
+            || f.rule_id == suikou_core::section_numbers::RULE_SECTION_REFERENCE;
+        !silenced.contains(&f.rule_id) && (headings_may_be_numbered || !checks_section_numbers)
+    });
     if crate::locale::message_language() == crate::locale::MessageLanguage::English {
         report = report.into_english();
     }

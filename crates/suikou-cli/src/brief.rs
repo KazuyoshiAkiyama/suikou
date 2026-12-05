@@ -315,7 +315,7 @@ fn render_ja(detail: Detail) -> String {
             out.push_str("- 同じ箇条書きの項目は末尾の形をそろえる。\n");
             out.push_str("- 列挙を「など」「等」で終えない。\n");
             out.push_str(&format!("- 次の語を使わない。{words}\n"));
-            out.push_str("- 時点に触れる場合は、同じ文に西暦かバージョン番号を置く。\n");
+            out.push_str("- 時点に触れる場合は、同じ文に西暦かバージョン番号を置く。時点に依存する語は、基準の日付を文書の冒頭か末尾、または直後の括弧に示せば使える。\n");
             out.push_str(
                 "- 先頭の段落は主題を主語にして、何であるかを述べる。背景や経緯から始めない。\n\
                  - 著者の備忘は本文に混ぜない。進行の状態、試して判明したことである。\n\
@@ -490,7 +490,8 @@ fn render_en(detail: Detail) -> String {
             out.push_str(&format!("- Do not use: {words}\n"));
             out.push_str(
                 "- Anchor any reference to a moment with a year or a version in the same \
-                 sentence.\n",
+                 sentence. A time-dependent word may be used when its date is shown at the \
+                 beginning or end of the document, or in parentheses directly after the word.\n",
             );
         }
         Detail::Balanced => {

@@ -4315,3 +4315,47 @@ The extent of the beginning and the end, and the forms of a date, were defined b
 The rate for documents written by AI also falls (from 34.0% to 27.3% in Japanese, and from 20.5% to 12.0% in English). The rule exists to keep a document from going out of date and is not a metric that separates human documents from AI documents, but the number of findings decreases.
 
 The convention of writing the condition in place of the moment (not "currently A" but "A when B") remains the preferred form, because it does not go out of date.
+
+## D-106 Section numbers and their references are checked, and the native-verb guidance says the threshold is enough
+
+### Context
+
+D-103 set aside the check of consecutive numbers and of reference targets. D-104 recorded, as a post hoc observation, that unnatural sentences appeared in the documents whose native verbs were replaced until the value fell far below the threshold. On 2026-12-06 the user decided to carry out both.
+
+### Decision
+
+The rules `maint/section-number-order` and `maint/section-reference` are added with severity warning. The first reports a heading whose section number does not follow the numbers before it. The second reports a reference in the body to a section number that the document does not have.
+
+Both apply only to a document for which `maint/numbered-heading` is not reported, which is the `design` type with the built-in profiles. In other documents `maint/numbered-heading` reports the numbers themselves. The textlint preset does not implement the two rules.
+
+The guidance of `ja.wago_verb_ratio` now says that a value below the threshold is enough, and that a verb is not replaced when the replacement changes the meaning or reads unnaturally.
+
+The concise bullets of `brief` also carry the date convention of D-105.
+
+### Rationale
+
+Heading numbers are reported because adding or removing a section forces the author to correct the numbers and the references. In a document where numbers are allowed, a check that detects a missed correction answers that reason.
+
+The number of documents in which each rule is reported was measured without restricting the document type.
+
+| Corpus | Documents | Number order | Reference target |
+|---|---|---|---|
+| `typed_ja/design` | 25 | 0 | 0 |
+| `pre_llm/design` | 27 | 0 | 0 |
+| `keps` | 265 | 0 | 0 |
+| `pro_ja` | 798 | 0 | 0 |
+| `pre_llm/spec_pdf_ja` | 28 | 7 | 6 |
+| `ai_docs` | 200 | 3 | 5 |
+| `ai_docs_ja` | 150 | 2 | 0 |
+
+The rules are silent on design documents and professional documentation. The findings in `ai_docs` include missed corrections, such as a heading numbered `13.` that follows `11.`.
+
+To keep a version heading (`## 0.7.0`) from being read as a section number, a dotted number such as `1.1` counts only when its parent number (`1`) appears in an earlier heading.
+
+### Points of low confidence
+
+The findings in `pre_llm/spec_pdf_ja` were, as far as they were examined, a table of contents duplicated as headings by the conversion from PDF, and references to another part of a multi-part standard. Specifications written in Markdown were not measured.
+
+A reference to a section of another document is skipped when the same block contains a name with a number such as `RFC` or `ISO`, a file name such as one ending in `.md`, or a part marker such as "第2部". A reference without such a marker is reported by mistake, and the reference findings in `ai_docs` include this error.
+
+The change to the native-verb guidance rests on the post hoc observation of D-104. Its effect was not measured.

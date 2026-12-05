@@ -30,6 +30,14 @@ const ENGLISH_BY_JAPANESE: &[(&str, &str)] = &[
         "Headings carry section numbers. They must be renumbered when a section is added or removed",
     ),
     (
+        "見出しの節の番号が連続していない。番号を振り直す",
+        "Section numbers in the headings are not consecutive. Renumber the sections",
+    ),
+    (
+        "参照している番号の節が文書に無い。参照を修正する",
+        "A reference names a section number that the document does not have. Correct the reference",
+    ),
+    (
         "同じ箇条書きの中で項目の末尾の形が揃っていない",
         "Items in one list do not end in the same form",
     ),
@@ -134,8 +142,8 @@ const ENGLISH_BY_JAPANESE: &[(&str, &str)] = &[
         "Turn Sino-Japanese nominalizations back into native forms such as 「〜すること」",
     ),
     (
-        "和語の動詞を、同じ意味の漢語の動詞へ置換する（選ぶ→選択する、使う→使用する、確かめる→確認する）",
-        "Replace native Japanese verbs with Sino-Japanese verbs of the same meaning (選ぶ→選択する, 使う→使用する, 確かめる→確認する)",
+        "和語の動詞を、同じ意味の漢語の動詞へ置換する（選ぶ→選択する、使う→使用する、確かめる→確認する）。値が閾値を下回れば十分であり、それ以上は置換しない。漢語の動詞にすると意味が変わる動詞と、不自然になる動詞は置換しない",
+        "Replace native Japanese verbs with Sino-Japanese verbs of the same meaning (選ぶ→選択する, 使う→使用する, 確かめる→確認する). It is enough for the value to fall below the threshold; do not replace further. Do not replace a verb when the Sino-Japanese verb changes the meaning or reads unnaturally",
     ),
     (
         "定着したカタカナ語を使う。和語の動詞に置き換えてはならない",

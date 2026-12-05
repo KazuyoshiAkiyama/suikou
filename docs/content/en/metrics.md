@@ -251,7 +251,44 @@ Count every heading line where `#` is followed by a number and then `.`, `、`, 
 
 Document titles are excluded. Architecture decision records use titles such as `# 3. Title`, where the number identifies the record rather than a section sequence that changes when sections move. Because 155 of 190 published ADRs triggered false positives, the leading level-one heading is exempt.
 
-The rule is not reported for a document whose document type is `design`. Numbering the section headings is recommended in design documents and specifications, and suikou treats a specification as a document of the `design` type. Two or more headings other than the title contain a section number in 23 of 27 Japanese specifications that organizations publish as PDF (85.2%), and in none of 200 Rust RFCs. The count for the specifications includes conversion errors, because the conversion from PDF to Markdown treats a short line that begins with a number as a heading when the PDF has no bookmarks. The measurement supports the recommendation for Japanese specifications, whereas applying the recommendation to the entire `design` type is a decision of the user and not a result of the measurement. suikou does not check that the numbers are consecutive, and does not check that a reference such as "see Section 3.2" points to an existing section.
+The rule is not reported for a document whose document type is `design`. Numbering the section headings is recommended in design documents and specifications, and suikou treats a specification as a document of the `design` type. Two or more headings other than the title contain a section number in 23 of 27 Japanese specifications that organizations publish as PDF (85.2%), and in none of 200 Rust RFCs. The count for the specifications includes conversion errors, because the conversion from PDF to Markdown treats a short line that begins with a number as a heading when the PDF has no bookmarks. The measurement supports the recommendation for Japanese specifications, whereas applying the recommendation to the entire `design` type is a decision of the user and not a result of the measurement. The rules that "maint/section-number-order and maint/section-reference: Section numbers and references" describes check that the numbers follow one another, and that a reference such as "see Section 3.2" points to an existing section.
+
+### maint/section-number-order and maint/section-reference: Section numbers and references
+
+`maint/section-number-order` and `maint/section-reference` check the section numbers in the headings and the references that the body makes to those numbers. Both rules have the severity warning. They were added because numbering the section headings was allowed for the `design` type (D-103). The reason for forbidding numbers is the work of correcting the numbers and the references when a section is added or removed, and these rules detect a correction that was missed.
+
+The rules are reported only for a document in which headings may contain section numbers, that is, a document for which `maint/numbered-heading` is not reported. With the built-in profiles, this is a document of the `design` type. For other documents, `maint/numbered-heading` reports the numbers themselves, and `maint/section-number-order` and `maint/section-reference` report nothing. In addition, the rules are checked only when the document has two or more numbered headings other than the title.
+
+The table below lists the forms that count as a section number in a heading.
+
+| Form | Condition | Example |
+|---|---|---|
+| A single number | The number is followed by `.`, `、`, `)`, `章`, or `節`. These are the same forms as in `maint/numbered-heading`, and `第` may precede the number | `## 1. 概要`, `## 第2章 設計` |
+| A dotted number | The parent number appeared in an earlier heading. The parent number is `1` for `1.1` and `2.3` for `2.3.1` | `1.1`, `2.3.1` |
+
+A heading such as `## 0.7.0` in a change log is therefore not a section number.
+
+`maint/section-number-order` reports a heading whose number does not follow the numbers before it. A number follows when it is the first child of the previous number, or when it is the next sibling of the previous number or of one of its ancestors. The first case is `1` followed by `1.1`, and the child starts at `0` or `1`. The second case is `1.2` followed by `1.3`, or `1.2` followed by `2`.
+
+Single numbers may restart at `1` under each parent heading when the subsections are at a deeper heading level. In contrast, a skipped number, as in `1.` followed by `3.`, and a repeated number, as in `1.` followed by `1.`, are reported. The report displays the previous number.
+
+`maint/section-reference` reports a reference in the body to a section number that no heading of the document has. The rule recognizes the Japanese forms `3.2 節`, `3.2節`, `第3章`, and `3章`, and the English forms `Section 3.2`, `Chapter 3`, and `§3.2`.
+
+`maint/section-reference` skips a block that names another document. A block names another document when it contains `RFC`, `KEP`, `ADR`, `ISO`, `IEC`, `IEEE`, or `JIS` followed by a number, a file name that ends in `.md`, `.pdf`, or `.html`, or `第N部` or `第N編`. In contrast, a reference to a section of another document that is written without such a marker is reported. This is a known false positive.
+
+The table below lists the number of documents in which each rule is reported.
+
+| Corpus | Documents | `maint/section-number-order` | `maint/section-reference` |
+|---|---|---|---|
+| Design documents (`typed_ja/design`) | 25 | 0 | 0 |
+| Design documents (`pre_llm/design`) | 27 | 0 | 0 |
+| Kubernetes enhancement proposals | 265 | 0 | 0 |
+| `pro_ja` | 798 | 0 | 0 |
+| Japanese specifications converted from PDF (`pre_llm/spec_pdf_ja`) | 28 | 7 | 6 |
+
+The examples examined in the Japanese specifications converted from PDF are conversion artifacts, in which a table of contents is repeated as headings, and references to another part of a multi-part standard.
+
+The textlint preset does not implement `maint/section-number-order` or `maint/section-reference`.
 
 ### M4: Manual list numbering
 
@@ -365,6 +402,8 @@ The rules that read heading text live in `crates/suikou-core/src/headings.rs`. W
 |---|---|
 | `structure/heading-form` | Chapter titles only |
 | `maint/numbered-heading` | Every heading except the title |
+| `maint/section-number-order` | Every heading except the title |
+| `maint/section-reference` | No heading; the rule reads every block except headings |
 | `maint/time-dependent` | Every heading, title included |
 | `glossary/defined-name` | Every heading, judged together with the body |
 
@@ -677,7 +716,7 @@ The context window extends fourteen characters to each side in Japanese and twen
 
 ## 書き直しの方針
 
-- 和語の動詞を、同じ意味の漢語の動詞へ置換する（選ぶ→選択する、使う→使用する、確かめる→確認する）
+- 和語の動詞を、同じ意味の漢語の動詞へ置換する（選ぶ→選択する、使う→使用する、確かめる→確認する）。値が閾値を下回れば十分であり、それ以上は置換しない。漢語の動詞にすると意味が変わる動詞と、不自然になる動詞は置換しない
   - 送る ×3 (L9, L41, L54) → 送信する
   - 移す ×3 (L46, L68, L72) → 移動する
   - 入れる ×1 (L27) → 追加する、挿入する
