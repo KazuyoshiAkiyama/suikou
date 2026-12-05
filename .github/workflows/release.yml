@@ -96,7 +96,7 @@ jobs:
           fi
           "$bin" --version
           "$bin" selftest
-          "$bin" selftest | grep -q "UniDic 同梱"
+          SUIKOU_LANG=ja "$bin" selftest | grep -q "UniDic 同梱"
 
       - name: 梱包
         shell: bash
