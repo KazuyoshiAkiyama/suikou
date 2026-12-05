@@ -29,25 +29,21 @@ pub const RULE_TRAILING_ETC: &str = "maint/trailing-etc";
 
 /// M6。厳格版に絞る。new / now / future / existing を含めると偽陽性が多い。
 pub const TIME_DEPENDENT_JA: &[&str] = &[
-    "現在",
+    "現在のところ",
+    "現在は",
+    "現在では",
+    "現在でも",
+    "現在も",
+    "現在、",
     "現時点",
-    "最新の",
-    "新しい",
     "今後",
     "将来的に",
-    "まもなく",
-    "既存の",
-    "目下",
     "現行の",
-    // 書いた時点を起点にする語。Google の timeless documentation が
-    // recently と soon と new を挙げており、その日本語側にあたる。
     "最近",
     "近年",
-    "直近",
     "先日",
     "従来",
     "当面",
-    "順次",
 ];
 
 /// M6 の英語版。語の一覧は `TIME_DEPENDENT_JA` と対になる。
@@ -57,9 +53,6 @@ pub const TIME_DEPENDENT_EN: &[&str] = &[
     "presently",
     "eventually",
     "soon",
-    "latest",
-    "newest",
-    "newer",
     "as of this writing",
     "at present",
     "in the future",
@@ -561,7 +554,7 @@ pub fn check_all(doc: &Document, lang: Lang, morph: &dyn Morphology) -> Vec<Loca
 
     out.extend(finding(
         RULE_LIST_LEAD_IN,
-        Severity::Error,
+        Severity::Info,
         "箇条書きの導入文が項目と文法的に結合している。項目を増減すると壊れる",
         m1,
     ));
@@ -579,13 +572,13 @@ pub fn check_all(doc: &Document, lang: Lang, morph: &dyn Morphology) -> Vec<Loca
     ));
     out.extend(finding(
         RULE_PARALLEL_ITEMS,
-        Severity::Error,
+        Severity::Info,
         "同じ箇条書きの中で項目の末尾の形が揃っていない",
         m5,
     ));
     out.extend(finding(
         RULE_TIME_DEPENDENT,
-        Severity::Error,
+        Severity::Info,
         "時点に依存する語を使っている。文書が古びる",
         m6,
     ));
@@ -670,7 +663,7 @@ mod tests {
     // 箇条書きの項目の中の時点に依存する単語も検出する。参照実装は箇条書きの行を対象から除く。
     #[test]
     fn detects_a_time_dependent_word_inside_a_list_item() {
-        let d = Document::parse("次の値を設定する。\n\n- 現在の値を確認する\n- 値を変更する\n");
+        let d = Document::parse("次の値を設定する。\n\n- 現時点の値を確認する\n- 値を変更する\n");
         let f = check_all(&d, Lang::Ja, &morph());
         assert!(f.iter().any(|x| x.rule_id == RULE_TIME_DEPENDENT));
     }
@@ -745,8 +738,87 @@ mod tests {
     }
 
     #[test]
+    fn list_conventions_that_human_documents_break_as_often_are_reported_as_info() {
+        let lead_in = Document::parse("以下の目的で使います:\n\n- 検証\n- 手順\n");
+        let uneven =
+            Document::parse("導入である。\n\n- 構文を検証する。\n- サービスを再読み込み\n");
+        for (doc, rule) in [(lead_in, RULE_LIST_LEAD_IN), (uneven, RULE_PARALLEL_ITEMS)] {
+            let found = check_all(&doc, Lang::Ja, &morph());
+            let finding = found.iter().find(|x| x.rule_id == rule).expect(rule);
+            assert_eq!(finding.severity, Severity::Info, "{rule}");
+        }
+    }
+
+    #[test]
+    fn words_relative_to_an_operation_are_not_time_dependent() {
+        for src in [
+            "アプリケーションは新しいファイルへ書き始める。\n",
+            "既存の設定は残る。\n",
+        ] {
+            let f = check_all(&Document::parse(src), Lang::Ja, &morph());
+            assert!(!f.iter().any(|x| x.rule_id == RULE_TIME_DEPENDENT), "{src}");
+        }
+    }
+
+    #[test]
+    fn a_word_that_points_at_whatever_is_newest_when_read_is_not_time_dependent() {
+        let ja = Document::parse("最新のリリースへ更新する。\n");
+        let f = check_all(&ja, Lang::Ja, &morph());
+        assert!(!f.iter().any(|x| x.rule_id == RULE_TIME_DEPENDENT));
+        for src in [
+            "Update to the latest release of the tool.\n",
+            "Install only when the release is newer than the installed one.\n",
+            "The newest entry is listed at the top.\n",
+        ] {
+            let f = check_all(&Document::parse(src), Lang::En, &morph());
+            assert!(!f.iter().any(|x| x.rule_id == RULE_TIME_DEPENDENT), "{src}");
+        }
+    }
+
+    #[test]
+    fn genzai_that_points_at_the_time_of_an_operation_is_not_time_dependent() {
+        for src in [
+            "現在選択されている行を削除する。\n",
+            "現在の値を返す。\n",
+            "現在時刻をミリ秒で返す。\n",
+        ] {
+            let f = check_all(&Document::parse(src), Lang::Ja, &morph());
+            assert!(!f.iter().any(|x| x.rule_id == RULE_TIME_DEPENDENT), "{src}");
+        }
+    }
+
+    #[test]
+    fn genzai_that_points_at_the_time_of_writing_is_time_dependent() {
+        for src in [
+            "現在のところ、この形式には対応していない。\n",
+            "この形式は現在は未対応である。\n",
+            "現在、この API は2つの型を持つ。\n",
+            "現在では別の方式が使われる。\n",
+            "この制限は現在も残る。\n",
+        ] {
+            let f = check_all(&Document::parse(src), Lang::Ja, &morph());
+            assert!(f.iter().any(|x| x.rule_id == RULE_TIME_DEPENDENT), "{src}");
+        }
+    }
+
+    #[test]
+    fn a_word_for_the_order_of_processing_is_not_time_dependent() {
+        let d = Document::parse("ジョブを順次実行する。\n");
+        let f = check_all(&d, Lang::Ja, &morph());
+        assert!(!f.iter().any(|x| x.rule_id == RULE_TIME_DEPENDENT));
+    }
+
+    #[test]
+    fn a_time_dependent_word_is_reported_as_information() {
+        let d = Document::parse("今後の版では挙動が変わる。\n");
+        let f = check_all(&d, Lang::Ja, &morph());
+        let t = f.iter().find(|x| x.rule_id == RULE_TIME_DEPENDENT).unwrap();
+        assert_eq!(t.severity, Severity::Info);
+    }
+
+    #[test]
     fn detects_time_dependent_words() {
-        let d = Document::parse("現在の実装では反映されない。\n");
+        let d = Document::parse("現時点の実装では反映されない。\n");
         let f = check_all(&d, Lang::Ja, &morph());
         assert!(f.iter().any(|x| x.rule_id == RULE_TIME_DEPENDENT));
     }
@@ -773,7 +845,7 @@ mod tests {
     // 位置の上限 MAX_POSITIONS_PER_RULE が producer ごとになる。
     #[test]
     fn time_dependent_findings_from_prose_and_headings_are_one() {
-        let d = Document::parse("## 現在の構成\n\n最新の版では挙動が変わる。\n");
+        let d = Document::parse("## 現時点の構成\n\n今後の版では挙動が変わる。\n");
         let f = check_all(&d, Lang::Ja, &morph());
         let n = f
             .iter()
@@ -788,7 +860,7 @@ mod tests {
     #[test]
     fn an_absolute_anchor_suppresses_the_finding() {
         for src in [
-            "lindera 6.0.0 で現在の素性の順序を確認した。\n",
+            "lindera 6.0.0 で現時点の素性の順序を確認した。\n",
             "2026年3月の計測では、直近3ヶ月で倍になっていた。\n",
             "RFC 7322 は現在も必須の節を定めている。\n",
         ] {
@@ -804,7 +876,7 @@ mod tests {
     // 係留は文ごとに見る。同じ段落の別の文の係留を借りてはならない。
     #[test]
     fn an_anchor_does_not_carry_to_another_sentence() {
-        let d = Document::parse("2026年3月に計測した。現在の実装では反映されない。\n");
+        let d = Document::parse("2026年3月に計測した。現時点の実装では反映されない。\n");
         let f = check_all(&d, Lang::Ja, &morph());
         let t = f.iter().find(|x| x.rule_id == RULE_TIME_DEPENDENT).unwrap();
         assert_eq!(t.positions.len(), 1, "{:?}", t.positions);
@@ -812,9 +884,18 @@ mod tests {
 
     #[test]
     fn an_anchor_does_not_carry_to_another_block() {
-        let d = Document::parse("2026年3月に計測した。\n\n現在の実装では反映されない。\n");
+        let d = Document::parse("2026年3月に計測した。\n\n現時点の実装では反映されない。\n");
         let f = check_all(&d, Lang::Ja, &morph());
         assert!(f.iter().any(|x| x.rule_id == RULE_TIME_DEPENDENT));
+    }
+
+    // `直近` は、「直近の3件」のように操作の時点を指す用法があるため、単語としては報告しない。
+    // 数を伴う期間（`直近3ヶ月`）は、期間の型が報告する。
+    #[test]
+    fn the_word_chokkin_alone_is_not_reported() {
+        let d = Document::parse("履歴から直近の3件を表示する。\n");
+        let f = check_all(&d, Lang::Ja, &morph());
+        assert!(!f.iter().any(|x| x.rule_id == RULE_TIME_DEPENDENT), "{f:?}");
     }
 
     // 語の一覧と期間の型が同じ箇所に当たっても、示す位置はひとつとする。
@@ -865,7 +946,7 @@ mod tests {
     #[test]
     fn counts_every_occurrence_on_one_line() {
         // 1行に2語あるとき、2件として位置を持つ。列が異なる。
-        let d = Document::parse("現在の実装は、今後の版で変わる。\n");
+        let d = Document::parse("現時点の実装は、今後の版で変わる。\n");
         let f = check_all(&d, Lang::Ja, &morph());
         let t = f.iter().find(|x| x.rule_id == RULE_TIME_DEPENDENT).unwrap();
         assert_eq!(t.positions.len(), 2, "{:?}", t.positions);
@@ -876,7 +957,7 @@ mod tests {
     fn truncates_positions_at_the_cap() {
         let mut src = String::new();
         for _ in 0..30 {
-            src.push_str("現在の実装では反映されない。\n\n");
+            src.push_str("現時点の実装では反映されない。\n\n");
         }
         let d = Document::parse(&src);
         let f = check_all(&d, Lang::Ja, &morph());

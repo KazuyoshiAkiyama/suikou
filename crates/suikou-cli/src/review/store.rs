@@ -44,25 +44,53 @@ pub struct Review {
 }
 
 pub fn load(path: &Path) -> Result<Review> {
-    let raw = std::fs::read_to_string(path)
-        .with_context(|| format!("レビューの記録を読めない: {}", path.display()))?;
-    toml::from_str(&raw)
-        .with_context(|| format!("レビューの記録を解釈できない: {}", path.display()))
+    let raw = std::fs::read_to_string(path).with_context(|| {
+        crate::tr!(
+            "レビューの記録を読めない: {}",
+            "cannot read the review record: {}",
+            path.display()
+        )
+    })?;
+    toml::from_str(&raw).with_context(|| {
+        crate::tr!(
+            "レビューの記録を解釈できない: {}",
+            "cannot parse the review record: {}",
+            path.display()
+        )
+    })
 }
 
 pub fn save(path: &Path, review: &Review) -> Result<()> {
     if let Some(dir) = path.parent() {
-        std::fs::create_dir_all(dir)
-            .with_context(|| format!("ディレクトリを作れない: {}", dir.display()))?;
+        std::fs::create_dir_all(dir).with_context(|| {
+            crate::tr!(
+                "ディレクトリを作れない: {}",
+                "cannot create the directory: {}",
+                dir.display()
+            )
+        })?;
     }
-    let body = toml::to_string_pretty(review).context("レビューの記録を組み立てられない")?;
+    let body = toml::to_string_pretty(review).context(crate::tr!(
+        "レビューの記録を組み立てられない",
+        "cannot serialize the review record"
+    ))?;
     // 作業用のファイルへ書いてから置き換える。書き込みの最中に中断すると、
     // そのまま書く形では記録が途中で切れる。
     let tmp = path.with_extension("toml.writing");
-    std::fs::write(&tmp, body)
-        .with_context(|| format!("レビューの記録を書けない: {}", tmp.display()))?;
-    std::fs::rename(&tmp, path)
-        .with_context(|| format!("レビューの記録を置き換えられない: {}", path.display()))
+    std::fs::write(&tmp, body).with_context(|| {
+        crate::tr!(
+            "レビューの記録を書けない: {}",
+            "cannot write the review record: {}",
+            tmp.display()
+        )
+    })?;
+    std::fs::rename(&tmp, path).with_context(|| {
+        crate::tr!(
+            "レビューの記録を置き換えられない: {}",
+            "cannot replace the review record: {}",
+            path.display()
+        )
+    })
 }
 
 /// まだ使われていない `dir/<年月日-時分>.toml` を返す。

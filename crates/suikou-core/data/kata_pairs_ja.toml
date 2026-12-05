@@ -39,7 +39,6 @@ sources = ["k8s", "mdn", "react", "rustbook", "vue"]
 "工具" = "ツール"  # 漢語 0 / カタカナ 447  k8s=0/143 mdn=0/160 react=0/43 rustbook=0/41 vue=0/60
 "網" = "ネットワーク"  # 漢語 0 / カタカナ 429  k8s=0/386 mdn=0/2 react=0/33 rustbook=0/2 vue=0/6
 "記録" = "ログ"  # 漢語 76 / カタカナ 285  k8s=46/223 mdn=13/16 react=13/39 rustbook=4/3 vue=0/4
-"経路" = "パス"  # 漢語 8 / カタカナ 248  k8s=6/103 mdn=1/7 react=1/1 rustbook=0/128 vue=0/9
 "段階" = "ステップ"  # 漢語 84 / カタカナ 169  k8s=24/46 mdn=16/14 react=26/67 rustbook=11/9 vue=7/33
 "事例" = "ケース"  # 漢語 3 / カタカナ 247  k8s=1/92 mdn=1/14 react=0/37 rustbook=0/46 vue=1/58
 "規模" = "スケール"  # 漢語 44 / カタカナ 165  k8s=25/152 mdn=1/8 react=3/5 rustbook=6/0 vue=9/0

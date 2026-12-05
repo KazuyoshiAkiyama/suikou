@@ -11,6 +11,16 @@ pub enum Severity {
     Info,
 }
 
+impl Severity {
+    pub fn most_severe(all: impl IntoIterator<Item = Severity>) -> Option<Severity> {
+        all.into_iter().min_by_key(|s| match s {
+            Severity::Error => 0,
+            Severity::Warning => 1,
+            Severity::Info => 2,
+        })
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Direction {
@@ -52,28 +62,20 @@ pub struct LocalFinding {
 pub struct Report {
     pub document: Vec<DocumentMetric>,
     pub local: Vec<LocalFinding>,
+    #[serde(skip)]
+    pub headings_in_english: bool,
 }
 
 impl Report {
     pub const MAX_POSITIONS_PER_RULE: usize = 20;
 
     pub fn worst_severity(&self) -> Option<Severity> {
-        let mut worst = None;
-        for s in self
-            .local
-            .iter()
-            .map(|f| f.severity)
-            .chain(self.document.iter().map(|m| m.severity))
-        {
-            worst = Some(match worst {
-                None => s,
-                Some(Severity::Error) => Severity::Error,
-                Some(Severity::Warning) if s == Severity::Error => s,
-                Some(Severity::Info) if s != Severity::Info => s,
-                Some(w) => w,
-            });
-        }
-        worst
+        Severity::most_severe(
+            self.local
+                .iter()
+                .map(|f| f.severity)
+                .chain(self.document.iter().map(|m| m.severity)),
+        )
     }
 
     /// 出力のトークン数の見積もり。
@@ -122,7 +124,11 @@ impl Report {
     pub fn to_markdown(&self) -> String {
         let mut out = String::new();
         if !self.document.is_empty() {
-            out.push_str("## 書き直しの方針\n\n");
+            out.push_str(if self.headings_in_english {
+                "## Rewriting policy\n\n"
+            } else {
+                "## 書き直しの方針\n\n"
+            });
             for m in &self.document {
                 out.push_str("- ");
                 out.push_str(&m.guidance);
@@ -131,14 +137,18 @@ impl Report {
             out.push('\n');
         }
         if !self.local.is_empty() {
-            out.push_str("## 直す箇所\n\n");
+            out.push_str(if self.headings_in_english {
+                "## Places to fix\n\n"
+            } else {
+                "## 直す箇所\n\n"
+            });
             for f in &self.local {
-                out.push_str(&format!(
-                    "### {} — {}（{}件）\n\n",
-                    f.message,
-                    f.rule_id,
-                    f.positions.len() + f.truncated
-                ));
+                let count = f.positions.len() + f.truncated;
+                out.push_str(&if self.headings_in_english {
+                    format!("### {} — {} ({count})\n\n", f.message, f.rule_id)
+                } else {
+                    format!("### {} — {}（{count}件）\n\n", f.message, f.rule_id)
+                });
                 for p in &f.positions {
                     // 同じ行に複数ある指摘を見分けられるように、列を持つものは列も出す。
                     if p.column > 1 {
@@ -148,7 +158,11 @@ impl Report {
                     }
                 }
                 if f.truncated > 0 {
-                    out.push_str(&format!("- ほか{}件\n", f.truncated));
+                    out.push_str(&if self.headings_in_english {
+                        format!("- {} more\n", f.truncated)
+                    } else {
+                        format!("- ほか{}件\n", f.truncated)
+                    });
                 }
                 out.push('\n');
             }
@@ -182,6 +196,7 @@ mod tests {
         let r = Report {
             document: vec![],
             local: vec![finding(Severity::Info, 1), finding(Severity::Error, 1)],
+            ..Report::default()
         };
         assert_eq!(r.worst_severity(), Some(Severity::Error));
     }
@@ -196,6 +211,7 @@ mod tests {
         let mut r = Report {
             document: vec![],
             local: vec![finding(Severity::Info, 10), finding(Severity::Error, 10)],
+            ..Report::default()
         };
         let before = r.estimated_tokens();
         r.trim_to(before / 2);
@@ -208,6 +224,7 @@ mod tests {
         let mut r = Report {
             document: vec![],
             local: vec![finding(Severity::Info, 10)],
+            ..Report::default()
         };
         r.trim_to(10);
         let kept: usize = r.local.iter().map(|f| f.positions.len()).sum();

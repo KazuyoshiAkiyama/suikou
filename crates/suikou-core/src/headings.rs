@@ -374,7 +374,7 @@ mod moved_tests {
 
     #[test]
     fn a_time_dependent_word_in_a_heading_yields_a_position() {
-        let d = Document::parse("# 標題\n\n## 現在の仕様\n\n本文である。\n");
+        let d = Document::parse("# 標題\n\n## 現時点の仕様\n\n本文である。\n");
         let p = time_dependent_positions(&d, Lang::Ja);
         assert_eq!(p.len(), 1, "{p:?}");
         assert_eq!(p[0].line, 3);
@@ -383,14 +383,14 @@ mod moved_tests {
     #[test]
     fn a_time_dependent_word_in_the_title_yields_a_position() {
         // 移動前の挙動を保つ。標題も古びる。
-        let d = Document::parse("# 現在の仕様\n\n本文である。\n");
+        let d = Document::parse("# 現時点の仕様\n\n本文である。\n");
         assert_eq!(time_dependent_positions(&d, Lang::Ja).len(), 1);
     }
 
     #[test]
     fn an_anchored_heading_yields_no_position() {
         let d =
-            Document::parse("# 標題\n\n## lindera 6.0.0 で確認した現在の順序\n\n本文である。\n");
+            Document::parse("# 標題\n\n## lindera 6.0.0 で確認した現時点の順序\n\n本文である。\n");
         assert!(time_dependent_positions(&d, Lang::Ja).is_empty());
     }
 }

@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+
+plugin_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+installed="${SUIKOU_INSTALL_DIR:-$HOME/.local/bin}/suikou"
+
+if [ ! -x "$installed" ]; then
+  sh "$plugin_root/install.sh" --dir "$(dirname -- "$installed")" >&2
+fi
+exec "$installed" "$@"

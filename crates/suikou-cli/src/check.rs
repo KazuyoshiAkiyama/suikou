@@ -13,22 +13,13 @@ use suikou_core::report::{Report, Severity};
 
 use crate::morphology;
 
-/// 1つの文書を解析してレポートを作る。
-///
-/// `run` のループと `mcp` サブコマンドの `check` ツールから共有して使う。
-/// 判定のロジックを CLI と MCP で二重に書かないための関数である。
 #[derive(serde::Deserialize, Default)]
 struct AllowFile {
     #[serde(default)]
     words: Vec<String>,
 }
 
-/// 文体の指摘から外す語を集める。
-///
-/// `.suikou/terms.toml` は `suikou terms` が作る分野の語である。
-/// `.suikou/register-allow.toml` は、参照コーパスに無いが正しいと
-/// プロジェクトが判断した語を書く。参照コーパスの分野が偏っている分を補う。
-fn glossary() -> std::collections::HashSet<String> {
+fn read_words_exempt_from_style_rules() -> std::collections::HashSet<String> {
     let mut out = std::collections::HashSet::new();
     if let Ok(src) = std::fs::read_to_string(".suikou/terms.toml") {
         if let Ok(t) = toml::from_str::<suikou_core::terms::Terms>(&src) {
@@ -41,6 +32,24 @@ fn glossary() -> std::collections::HashSet<String> {
         }
     }
     out
+}
+
+/// 作業ディレクトリの `.suikou/` にある設定。
+#[derive(Default)]
+pub(crate) struct Env {
+    words_exempt_from_style_rules: std::collections::HashSet<String>,
+    structure: StructureCfg,
+    profile_override: Option<suikou_core::profile::ProfileOverride>,
+}
+
+impl Env {
+    pub(crate) fn load() -> Result<Self> {
+        Ok(Self {
+            words_exempt_from_style_rules: read_words_exempt_from_style_rules(),
+            structure: read_structure_cfg(),
+            profile_override: read_override()?,
+        })
+    }
 }
 
 /// `.suikou/structure.toml` の中身。
@@ -66,7 +75,7 @@ struct FrontMatterCfg {
     map: std::collections::HashMap<String, String>,
 }
 
-fn structure_cfg() -> StructureCfg {
+fn read_structure_cfg() -> StructureCfg {
     std::fs::read_to_string(".suikou/structure.toml")
         .ok()
         .and_then(|s| toml::from_str(&s).ok())
@@ -75,6 +84,7 @@ fn structure_cfg() -> StructureCfg {
 
 pub fn front_matter(src: &str) -> Option<&str> {
     src.strip_prefix("---\n")
+        .or_else(|| src.strip_prefix("---\r\n"))
         .and_then(|r| r.split_once("\n---"))
         .map(|x| x.0)
 }
@@ -87,77 +97,78 @@ pub fn field_value<'a>(fm: &'a str, field: &str) -> Option<&'a str> {
     })
 }
 
-/// 文書の型を決める。近いところから順に見る。
-///
-/// フロントマターの `doctype:`、ほかの道具が付けた宣言の読み替え、
-/// `.suikou/structure.toml` のパスの表、そしてプロットが宣言した型の順とする。
-///
-/// プロットは `--doctype` を与えて作るため、型を既に持っている。
-/// 文書の側に書き足さなくても、プロットがあれば型が決まる。
-///
-/// どこにも無ければ型に依る規則は当てない。
-/// 型を宣言していない文書に、後から規則が増えて落ちることがないようにするためである。
-fn resolve_doctype(src: &str, path: &std::path::Path) -> Option<String> {
-    declared_doctype(&structure_cfg(), src, path).or_else(|| crate::plot::plot_doctype(path))
+pub(crate) fn resolve_doctype(env: &Env, src: &str, path: Option<&Path>) -> Option<String> {
+    declared_doctype(&env.structure, src, path).or_else(|| path.and_then(crate::plot::plot_doctype))
 }
 
-/// 文書と設定だけから型を決める部分。プロットを読む前の段階にあたる。
-fn declared_doctype(cfg: &StructureCfg, src: &str, path: &std::path::Path) -> Option<String> {
+fn declared_doctype(cfg: &StructureCfg, src: &str, path: Option<&Path>) -> Option<String> {
     if let Some(fm) = front_matter(src) {
-        if let Some(v) = field_value(fm, "doctype") {
+        if let Some(v) = field_value(fm, "doctype").filter(|v| !v.is_empty()) {
             return Some(v.to_string());
         }
         if !cfg.front_matter.field.is_empty() {
             if let Some(v) = field_value(fm, &cfg.front_matter.field) {
-                // 表に無い値は型を決めない。知らない値を黙って落とすほうが、
-                // こちらの見立てで割り当てるより安全である。
                 if let Some(name) = cfg.front_matter.map.get(v) {
                     return Some(name.clone());
                 }
             }
         }
     }
-    doctype_from_paths(cfg, path)
+    path.and_then(|p| doctype_from_paths(cfg, p))
 }
 
-fn doctype_from_paths(cfg: &StructureCfg, path: &std::path::Path) -> Option<String> {
-    let p = path.to_string_lossy();
-    // 長い接頭辞を先に見る。細かい指定が大まかな指定に勝つ。
-    let mut keys: Vec<&String> = cfg.paths.keys().collect();
-    keys.sort_by_key(|k| std::cmp::Reverse(k.len()));
-    keys.into_iter()
-        .find(|k| p.starts_with(k.as_str()))
-        .map(|k| cfg.paths[k].clone())
+fn relative_to_working_directory(path: &Path) -> &Path {
+    let working_directory = std::env::current_dir().unwrap_or_default();
+    let without_leading_dot = path.strip_prefix(".").unwrap_or(path);
+    without_leading_dot
+        .strip_prefix(&working_directory)
+        .unwrap_or(without_leading_dot)
+}
+
+fn doctype_from_paths(cfg: &StructureCfg, path: &Path) -> Option<String> {
+    let path = relative_to_working_directory(path);
+    cfg.paths
+        .iter()
+        .filter(|(file_or_directory, _)| path.starts_with(file_or_directory))
+        .max_by_key(|(file_or_directory, _)| file_or_directory.len())
+        .map(|(_, doctype)| doctype.clone())
 }
 
 pub(crate) fn analyze(
     src: &str,
     lang_spec: &str,
     profile: &Profile,
-    path: Option<&std::path::Path>,
+    path: Option<&Path>,
+    env: &Env,
 ) -> Result<(Lang, Report)> {
     let doc = Document::parse(src);
     let lang = resolve_lang(lang_spec, src)?;
-    let morph = morphology::load(lang)?;
 
-    // 型は指標より先に解決する。型ごとに閾値が変わるためである。
-    // 入り口の README と参照の文書で硬さが違う。経緯は D-41 にある。
-    let declared = path.and_then(|p| resolve_doctype(src, p));
-    let dt = match (&declared, path) {
-        (Some(name), Some(p)) => Some(known_doctype(name, p)?),
-        _ => None,
+    let declared = resolve_doctype(env, src, path);
+    let dt = match &declared {
+        Some(name) => Some(crate::doctype::lookup(name).map_err(|e| match path {
+            Some(p) => anyhow::anyhow!("{}: {e}", p.display()),
+            None => e,
+        })?),
+        None => None,
     };
     let (tuned, silenced) = match &declared {
-        Some(name) => profile.for_doctype(name, read_override()?.as_ref()),
+        Some(name) => profile.for_doctype(name, env.profile_override.as_ref()),
         None => (profile.clone(), Vec::new()),
     };
 
-    let mut report = evaluate_with_glossary(&doc, lang, morph.as_ref(), &tuned, &glossary());
-    // 構造の規則は言語を問わない。型を宣言していない文書にも段落と節の規則は当てる。
+    let mut report = morphology::with_loaded_once_per_thread(lang, |morph| {
+        evaluate_with_glossary(
+            &doc,
+            lang,
+            morph,
+            &tuned,
+            &env.words_exempt_from_style_rules,
+        )
+    })?;
     report
         .local
         .extend(suikou_core::structure::check_universal(&doc, lang));
-    // 書き出しの規則も型を問わない。実測で0件だった形だけを見るため、型で分けない。
     report
         .local
         .extend(suikou_core::structure::check_lead(&doc, lang));
@@ -165,51 +176,49 @@ pub(crate) fn analyze(
         report
             .local
             .extend(suikou_core::structure::check_doctype(&doc, lang, dt));
-        // 作業について述べた文は、型によって中身になるか混ざり物になるかが変わる。
-        // 型を宣言していない文書では判定できないため、ここに置く。
         report
             .local
             .extend(suikou_core::structure::check_work_notes(&doc, lang, dt));
     }
-    if let Some(path) = path {
-        if let Some(heads) = crate::plot::plot_headings(path) {
-            report
-                .local
-                .extend(suikou_core::structure::check_plot(&doc, &heads));
-        }
+    if let Some(heads) = path.and_then(crate::plot::plot_headings) {
+        report
+            .local
+            .extend(suikou_core::structure::check_plot(&doc, &heads));
     }
-    // 型で黙らせた局所の規則を落とす。指標と違い、閾値では緩められない。
-    if !silenced.is_empty() {
-        report.local.retain(|f| !silenced.contains(&f.rule_id));
+    report.local.retain(|f| !silenced.contains(&f.rule_id));
+    if crate::locale::message_language() == crate::locale::MessageLanguage::English {
+        report = report.into_english();
     }
     Ok((lang, report))
 }
 
-/// 宣言された型の名前を引く。知らない名前は落とす。
-///
-/// 黙って読み飛ばすと、綴りを誤ったときに検査が消える。
-/// 較正で同じ失敗をした経緯が D-22 にある。
-fn known_doctype(
-    name: &str,
-    path: &std::path::Path,
-) -> Result<&'static suikou_core::structure::DocType> {
-    suikou_core::structure::doctypes().get(name).ok_or_else(|| {
-        let mut names: Vec<&str> = suikou_core::structure::doctypes()
-            .keys()
-            .map(String::as_str)
-            .collect();
-        names.sort_unstable();
-        anyhow::anyhow!(
-            "{} が宣言したドキュメントタイプ {name} を知らない。使えるのは {}",
-            path.display(),
-            names.join("、")
-        )
-    })
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Format {
+    Md,
+    Json,
+    Text,
+}
+
+impl Format {
+    pub fn parse(name: &str) -> Result<Self> {
+        match name {
+            "md" => Ok(Self::Md),
+            "json" => Ok(Self::Json),
+            "text" => Ok(Self::Text),
+            other => bail!(
+                "{}",
+                crate::tr!(
+                    "--format は md、json、text のいずれかとする。与えられた値は {other}",
+                    "--format must be md, json or text. Got {other}"
+                )
+            ),
+        }
+    }
 }
 
 pub struct Options {
     pub paths: Vec<String>,
-    pub format: String,
+    pub format: Format,
     pub lang: String,
     pub profile: String,
     pub budget: Option<usize>,
@@ -231,7 +240,13 @@ impl FailOn {
         match name {
             "error" => Ok(Self::Error),
             "warning" => Ok(Self::Warning),
-            other => bail!("--fail-on は error か warning とする。与えられた値は {other}"),
+            other => bail!(
+                "{}",
+                crate::tr!(
+                    "--fail-on は error か warning とする。与えられた値は {other}",
+                    "--fail-on must be error or warning. Got {other}"
+                )
+            ),
         }
     }
 }
@@ -257,11 +272,18 @@ pub(crate) fn load_profile(name: &str) -> Result<Profile> {
         None => {
             let path = Path::new(name);
             if !path.exists() {
-                bail!("プロファイル {name} が見つからない。組み込みは oss と service");
+                bail!(
+                    "{}",
+                    crate::tr!(
+                        "プロファイル {name} が見つからない。組み込みは oss と service",
+                        "profile {name} not found. The built-in profiles are oss and service"
+                    )
+                );
             }
-            let src =
-                std::fs::read_to_string(path).with_context(|| format!("{name} を読めない"))?;
-            toml::from_str(&src).with_context(|| format!("{name} を解釈できない"))?
+            let src = std::fs::read_to_string(path)
+                .with_context(|| crate::tr!("{name} を読めない", "cannot read {name}"))?;
+            toml::from_str(&src)
+                .with_context(|| crate::tr!("{name} を解釈できない", "cannot parse {name}"))?
         }
     };
     apply_override(&mut profile)?;
@@ -280,7 +302,12 @@ fn read_override() -> Result<Option<suikou_core::profile::ProfileOverride>> {
     let Ok(src) = std::fs::read_to_string(OVERRIDE_PATH) else {
         return Ok(None);
     };
-    let ov = toml::from_str(&src).with_context(|| format!("{OVERRIDE_PATH} を解釈できない"))?;
+    let ov = toml::from_str(&src).with_context(|| {
+        crate::tr!(
+            "{OVERRIDE_PATH} を解釈できない",
+            "cannot parse {OVERRIDE_PATH}"
+        )
+    })?;
     Ok(Some(ov))
 }
 
@@ -301,7 +328,13 @@ pub(crate) fn resolve_lang(spec: &str, text: &str) -> Result<Lang> {
         "auto" => Ok(detect_lang(text)),
         "ja" => Ok(Lang::Ja),
         "en" => Ok(Lang::En),
-        other => bail!("--lang は auto、ja、en のいずれかとする。与えられた値は {other}"),
+        other => bail!(
+            "{}",
+            crate::tr!(
+                "--lang は auto、ja、en のいずれかとする。与えられた値は {other}",
+                "--lang must be auto, ja or en. Got {other}"
+            )
+        ),
     }
 }
 
@@ -316,14 +349,18 @@ pub(crate) fn collect(paths: &[String]) -> Result<Vec<PathBuf>> {
         }
     }
     if out.is_empty() {
-        bail!("対象のファイルがない");
+        bail!(
+            "{}",
+            crate::tr!("対象のファイルがない", "no files to check")
+        );
     }
     out.sort();
     Ok(out)
 }
 
 fn collect_dir(dir: &Path, out: &mut Vec<PathBuf>) -> Result<()> {
-    for entry in std::fs::read_dir(dir).with_context(|| format!("{} を読めない", dir.display()))?
+    for entry in std::fs::read_dir(dir)
+        .with_context(|| crate::tr!("{} を読めない", "cannot read {}", dir.display()))?
     {
         let path = entry?.path();
         if path.is_dir() {
@@ -360,64 +397,133 @@ fn text_format(path: &Path, report: &Report) -> String {
     out
 }
 
+struct Checked {
+    worst: Option<Severity>,
+    output: Output,
+}
+
+enum Output {
+    Quiet,
+    Json(serde_json::Value),
+    Rendered(String),
+}
+
+fn check_file(
+    path: &Path,
+    opts: &Options,
+    profile: &Profile,
+    env: &Env,
+    budget_per_file: Option<usize>,
+    heading_per_file: bool,
+) -> Result<Checked> {
+    let src = std::fs::read_to_string(path)
+        .with_context(|| crate::tr!("{} を読めない", "cannot read {}", path.display()))?;
+    let (_lang, mut report) = analyze(&src, &opts.lang, profile, Some(path), env)?;
+    if let Some(budget) = budget_per_file {
+        report.trim_to(budget);
+    }
+    let output = match opts.format {
+        _ if opts.quiet => Output::Quiet,
+        Format::Json => Output::Json(
+            serde_json::to_value(&report)
+                .context(crate::tr!("JSON にできない", "cannot serialize to JSON"))?,
+        ),
+        Format::Text => Output::Rendered(text_format(path, &report)),
+        Format::Md => {
+            let body = report.to_markdown();
+            if heading_per_file && !body.is_empty() {
+                Output::Rendered(format!("# {}\n\n{body}", path.display()))
+            } else {
+                Output::Rendered(body)
+            }
+        }
+    };
+    Ok(Checked {
+        worst: report.worst_severity(),
+        output,
+    })
+}
+
+fn in_parallel_keeping_order<T: Send>(
+    files: &[PathBuf],
+    check: impl Fn(&Path) -> T + Sync,
+) -> Vec<T> {
+    let workers = std::thread::available_parallelism()
+        .map_or(1, |n| n.get())
+        .min(files.len());
+    if workers <= 1 {
+        return files.iter().map(|path| check(path)).collect();
+    }
+    let next_file = std::sync::atomic::AtomicUsize::new(0);
+    let mut results: Vec<Option<T>> = files.iter().map(|_| None).collect();
+    std::thread::scope(|scope| {
+        let handles: Vec<_> = (0..workers)
+            .map(|_| {
+                scope.spawn(|| {
+                    let mut checked = Vec::new();
+                    loop {
+                        let i = next_file.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                        let Some(path) = files.get(i) else {
+                            return checked;
+                        };
+                        checked.push((i, check(path)));
+                    }
+                })
+            })
+            .collect();
+        for handle in handles {
+            for (i, result) in handle.join().expect("検査のスレッドが異常終了した") {
+                results[i] = Some(result);
+            }
+        }
+    });
+    results
+        .into_iter()
+        .map(|result| result.expect("すべてのファイルを検査した"))
+        .collect()
+}
+
 pub fn run(opts: Options) -> Result<i32> {
     let profile = load_profile(&opts.profile)?;
+    let env = Env::load()?;
     let files = collect(&opts.paths)?;
-    let many = files.len() > 1;
+    let budget_per_file = opts.budget.map(|budget| budget / files.len());
+    let heading_per_file = files.len() > 1;
+
+    let checked = in_parallel_keeping_order(&files, |path| {
+        check_file(
+            path,
+            &opts,
+            &profile,
+            &env,
+            budget_per_file,
+            heading_per_file,
+        )
+    });
 
     let mut worst: Option<Severity> = None;
     let mut json = serde_json::Map::new();
     let mut rendered = String::new();
-
-    for path in &files {
-        let src = std::fs::read_to_string(path)
-            .with_context(|| format!("{} を読めない", path.display()))?;
-        let (_lang, mut report) = analyze(&src, &opts.lang, &profile, Some(path))?;
-        if let Some(b) = opts.budget {
-            report.trim_to(b / files.len().max(1));
-        }
-
-        if let Some(s) = report.worst_severity() {
-            worst = Some(match worst {
-                None => s,
-                Some(Severity::Error) => Severity::Error,
-                Some(_) if s == Severity::Error => Severity::Error,
-                Some(Severity::Info) => s,
-                Some(w) => w,
-            });
-        }
-
-        match opts.format.as_str() {
-            "json" => {
-                json.insert(
-                    path.display().to_string(),
-                    serde_json::to_value(&report).context("JSON にできない")?,
-                );
+    for (path, checked) in files.iter().zip(checked) {
+        let checked = checked?;
+        worst = Severity::most_severe(worst.into_iter().chain(checked.worst));
+        match checked.output {
+            Output::Quiet => {}
+            Output::Json(report) => {
+                json.insert(path.display().to_string(), report);
             }
-            "text" => rendered.push_str(&text_format(path, &report)),
-            "md" => {
-                let body = report.to_markdown();
-                if body.is_empty() {
-                    continue;
-                }
-                if many {
-                    rendered.push_str(&format!("# {}\n\n", path.display()));
-                }
-                rendered.push_str(&body);
-            }
-            other => bail!("--format は md、json、text のいずれかとする。与えられた値は {other}"),
+            Output::Rendered(text) => rendered.push_str(&text),
         }
     }
 
     if !opts.quiet {
-        if opts.format == "json" {
+        if opts.format == Format::Json {
             println!("{}", serde_json::to_string_pretty(&json)?);
         } else {
             print!("{rendered}");
         }
     }
 
-    // 既定では error があるときだけ 1 を返す。warning と info では差し戻さない。
     Ok(exit_code(worst, opts.fail_on))
 }
 
@@ -427,6 +533,63 @@ mod tests {
 
     fn cfg(src: &str) -> StructureCfg {
         toml::from_str(src).unwrap()
+    }
+
+    #[test]
+    fn results_of_parallel_checks_keep_the_order_of_the_files() {
+        let files: Vec<PathBuf> = (0..200).map(|i| PathBuf::from(i.to_string())).collect();
+        let names = in_parallel_keeping_order(&files, |path| path.display().to_string());
+        let expected: Vec<String> = (0..200).map(|i| i.to_string()).collect();
+        assert_eq!(names, expected);
+    }
+
+    #[test]
+    fn a_path_entry_matches_whole_directory_names_only() {
+        let c = cfg("[paths]\n\"docs/ja\" = \"howto\"\n\"README.md\" = \"readme\"\n");
+        assert_eq!(
+            doctype_from_paths(&c, Path::new("docs/ja/x.md")).as_deref(),
+            Some("howto")
+        );
+        assert_eq!(
+            doctype_from_paths(&c, Path::new("./docs/ja/x.md")).as_deref(),
+            Some("howto")
+        );
+        assert_eq!(
+            doctype_from_paths(&c, Path::new("docs/japanese/x.md")),
+            None
+        );
+        assert_eq!(doctype_from_paths(&c, Path::new("README.md.bak")), None);
+        let absolute = std::env::current_dir().unwrap().join("docs/ja/x.md");
+        assert_eq!(doctype_from_paths(&c, &absolute).as_deref(), Some("howto"));
+    }
+
+    #[test]
+    fn an_empty_doctype_field_declares_nothing() {
+        let src = "---\ndoctype:\n---\n# T\n";
+        assert_eq!(declared_doctype(&StructureCfg::default(), src, None), None);
+    }
+
+    #[test]
+    fn front_matter_with_crlf_line_endings_declares_the_doctype() {
+        let src = "---\r\ndoctype: howto\r\n---\r\n# T\r\n";
+        assert_eq!(
+            field_value(front_matter(src).unwrap(), "doctype"),
+            Some("howto")
+        );
+    }
+
+    #[test]
+    fn text_without_a_path_still_declares_its_doctype() {
+        let profile = Profile::builtin("oss").unwrap();
+        let src = "---\ndoctype: nope\n---\n# T\n\nBody text.\n";
+        let err = analyze(src, "en", &profile, None, &Env::default()).expect_err("知らないタイプ");
+        assert!(err.to_string().contains("nope"), "{err}");
+    }
+
+    #[test]
+    fn an_unknown_format_is_rejected_before_any_file_is_read() {
+        assert!(Format::parse("xml").is_err());
+        assert_eq!(Format::parse("json").unwrap(), Format::Json);
     }
 
     // 既定では error があるときだけ失敗を返す。`--fail-on warning` は warning でも失敗を返す。
@@ -457,7 +620,7 @@ mod tests {
     fn the_front_matter_doctype_wins() {
         let c = cfg("[paths]\n\"docs/\" = \"reference\"\n");
         let src = "---\ntitle: \"x\"\ndoctype: \"design\"\n---\n\n本文。\n";
-        let got = declared_doctype(&c, src, Path::new("docs/x.md"));
+        let got = declared_doctype(&c, src, Some(Path::new("docs/x.md")));
         assert_eq!(got.as_deref(), Some("design"));
     }
 
@@ -465,7 +628,7 @@ mod tests {
     fn the_path_table_applies_when_the_front_matter_is_silent() {
         let c = cfg("[paths]\n\"docs/\" = \"reference\"\n\"docs/how/\" = \"howto\"\n");
         // 長い接頭辞が勝つ。
-        let got = declared_doctype(&c, "本文。\n", Path::new("docs/how/x.md"));
+        let got = declared_doctype(&c, "本文。\n", Some(Path::new("docs/how/x.md")));
         assert_eq!(got.as_deref(), Some("howto"));
     }
 
@@ -475,7 +638,7 @@ mod tests {
         let c = cfg("[front_matter]\nfield = \"content_type\"\n\n\
              [front_matter.map]\ntask = \"howto\"\n");
         let src = "---\ntitle: \"x\"\ncontent_type: task\n---\n\nBody.\n";
-        let got = declared_doctype(&c, src, Path::new("x.md"));
+        let got = declared_doctype(&c, src, Some(Path::new("x.md")));
         assert_eq!(got.as_deref(), Some("howto"));
     }
 
@@ -485,7 +648,7 @@ mod tests {
         let c = cfg("[front_matter]\nfield = \"content_type\"\n\n\
              [front_matter.map]\ntask = \"howto\"\n");
         let src = "---\ncontent_type: feature_gate\n---\n\nBody.\n";
-        assert_eq!(declared_doctype(&c, src, Path::new("x.md")), None);
+        assert_eq!(declared_doctype(&c, src, Some(Path::new("x.md"))), None);
     }
 
     #[test]
@@ -493,14 +656,18 @@ mod tests {
         let c = cfg("[front_matter]\nfield = \"content_type\"\n\n\
              [front_matter.map]\ntask = \"howto\"\n");
         let src = "---\ncontent_type: task\ndoctype: \"reference\"\n---\n\nBody.\n";
-        let got = declared_doctype(&c, src, Path::new("x.md"));
+        let got = declared_doctype(&c, src, Some(Path::new("x.md")));
         assert_eq!(got.as_deref(), Some("reference"));
     }
 
     #[test]
     fn a_document_declaring_nothing_gets_no_doctype() {
         assert_eq!(
-            declared_doctype(&StructureCfg::default(), "本文。\n", Path::new("x.md")),
+            declared_doctype(
+                &StructureCfg::default(),
+                "本文。\n",
+                Some(Path::new("x.md"))
+            ),
             None
         );
     }

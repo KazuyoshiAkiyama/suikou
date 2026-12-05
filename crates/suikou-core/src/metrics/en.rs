@@ -4,7 +4,7 @@
 //! 現在分詞節と名詞化は人間帯と重なったため採用しない。
 //! Reinhart らが報告した5.3倍という効果量は、文書作成というタスクに転移しなかった。
 
-use crate::metrics::{mattr, per_1k};
+use crate::metrics::{mattr, per_1k, MATTR_WINDOW};
 use serde::Serialize;
 
 /// AI は隠喩的な語彙を使う一方で、比喩であることを標識しない。
@@ -72,7 +72,7 @@ pub fn analyze(_prose: &str, body: &str) -> EnMetrics {
         hits += lower.matches(m).count();
     }
     EnMetrics {
-        mattr100: mattr(&words, 100),
+        mattr100: mattr(&words, MATTR_WINDOW),
         simile_marker_per_1k: per_1k(hits, words.len()),
         words: words.len(),
     }

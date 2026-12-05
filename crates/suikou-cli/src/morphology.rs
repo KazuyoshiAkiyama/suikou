@@ -28,6 +28,24 @@ pub fn load(lang: Lang) -> Result<Box<dyn Morphology>> {
     }
 }
 
+pub fn with_loaded_once_per_thread<R>(
+    lang: Lang,
+    analyze: impl FnOnce(&dyn Morphology) -> R,
+) -> Result<R> {
+    thread_local! {
+        static JA: std::cell::OnceCell<Box<dyn Morphology>> = const { std::cell::OnceCell::new() };
+    }
+    match lang {
+        Lang::En => Ok(analyze(&UnusedMorphology)),
+        Lang::Ja => JA.with(|loaded| {
+            if loaded.get().is_none() {
+                let _ = loaded.set(load_ja()?);
+            }
+            Ok(analyze(loaded.get().expect("直前に読み込んだ").as_ref()))
+        }),
+    }
+}
+
 #[cfg(feature = "lindera-unidic")]
 fn load_ja() -> Result<Box<dyn Morphology>> {
     use suikou_core::tokenizer::LinderaMorphology;
@@ -37,10 +55,16 @@ fn load_ja() -> Result<Box<dyn Morphology>> {
 #[cfg(not(feature = "lindera-unidic"))]
 fn load_ja() -> Result<Box<dyn Morphology>> {
     anyhow::bail!(
-        "このビルドは辞書を含まないため日本語を解析できない。\n\
-         辞書を同梱した版を GitHub Releases から取得するか、\n\
-         `cargo install --git https://github.com/KazuyoshiAkiyama/suikou suikou-cli --features lindera-unidic` \
-         で入れ直すこと。"
+        "{}",
+        crate::tr!(
+            "このビルドは辞書を含まないため日本語を解析できない。\n\
+             辞書を同梱した版を GitHub Releases から取得するか、\n\
+             `cargo install --git https://github.com/KazuyoshiAkiyama/suikou suikou-cli --features lindera-unidic` \
+             で入れ直すこと。",
+            "This build has no dictionary and cannot analyze Japanese.\n\
+             Get a release with the bundled dictionary from GitHub Releases, or reinstall with\n\
+             `cargo install --git https://github.com/KazuyoshiAkiyama/suikou suikou-cli --features lindera-unidic`."
+        )
     )
 }
 
@@ -60,7 +84,7 @@ mod tests {
             Ok(_) => panic!("辞書なしのビルドで日本語が通ってしまった"),
             Err(e) => e.to_string(),
         };
-        assert!(e.contains("辞書を含まない"), "{e}");
+        assert!(e.contains("--features lindera-unidic"), "{e}");
     }
 
     #[cfg(feature = "lindera-unidic")]

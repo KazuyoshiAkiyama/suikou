@@ -12,10 +12,10 @@
 //! 入れない。M6（時点依存語）だけは簡潔な指示では守られないと実測で分かって
 //! いるため、水準によらず禁じる語をすべて列挙する。
 
-use anyhow::{bail, Context, Result};
+use anyhow::{bail, Result};
 use suikou_core::lang::Lang;
 use suikou_core::rules::{TIME_DEPENDENT_EN, TIME_DEPENDENT_JA};
-use suikou_core::structure::{doctypes, writing_rules, DocType};
+use suikou_core::structure::{writing_rules, DocType};
 
 use crate::check::load_profile;
 
@@ -45,20 +45,25 @@ impl Detail {
             "concise" => Ok(Detail::Concise),
             "balanced" => Ok(Detail::Balanced),
             "detailed" => Ok(Detail::Detailed),
-            other => bail!(
-                "--detail は concise、balanced、detailed のいずれかとする。与えられた値は {other}"
-            ),
+            other => bail!("{}", crate::tr!("--detail は concise、balanced、detailed のいずれかとする。与えられた値は {other}", "--detail must be concise, balanced or detailed. Got {other}"
+            )),
         }
     }
 }
 
 /// brief は入力ファイルを取らないため、`auto` では文面から言語を判定できない。
 /// 既定を日本語とする。
-fn resolve_lang(spec: &str) -> Result<Lang> {
+pub(crate) fn resolve_lang(spec: &str) -> Result<Lang> {
     match spec {
         "auto" | "ja" => Ok(Lang::Ja),
         "en" => Ok(Lang::En),
-        other => bail!("--lang は auto、ja、en のいずれかとする。与えられた値は {other}"),
+        other => bail!(
+            "{}",
+            crate::tr!(
+                "--lang は auto、ja、en のいずれかとする。与えられた値は {other}",
+                "--lang must be auto, ja or en. Got {other}"
+            )
+        ),
     }
 }
 
@@ -70,7 +75,7 @@ pub fn run(opts: Options) -> Result<String> {
     let lang = resolve_lang(&opts.lang)?;
     let detail = Detail::parse(&opts.detail)?;
     let dt = match &opts.doctype {
-        Some(name) => Some(lookup_doctype(name)?),
+        Some(name) => Some(crate::doctype::lookup(name)?),
         None => None,
     };
     let mut out = String::new();
@@ -181,30 +186,6 @@ fn render_samples(samples: &[&suikou_core::phrases::Sample], lang: Lang, limit: 
     out
 }
 
-fn lookup_doctype(name: &str) -> Result<&'static DocType> {
-    doctypes().get(name).with_context(|| {
-        let mut names: Vec<&str> = doctypes().keys().map(String::as_str).collect();
-        names.sort_unstable();
-        format!(
-            "ドキュメントタイプ {name} を知らない。使えるのは {}",
-            names.join("、")
-        )
-    })
-}
-
-/// 節の型枠と書き方の指針。禁止の一覧より前に置く。
-///
-/// 禁止だけを渡すと、避けるべき形は分かっても書くべき形が決まらない。
-/// 節ごとに、読者がその節で知りたいことと、何を書くかを示す。
-/// `suikou plot` が出すものと同じ内容であり、指針は一か所から取る。
-/// 考えの筋道を説明するドキュメントタイプかどうか。
-///
-/// 手順書と参照は定型であることが求められるため、この指示を出さない。
-/// 計測は `research/coherence/` にある。
-fn explains(dt: &DocType) -> bool {
-    dt.explains_reasoning
-}
-
 fn render_structure(dt: &DocType, lang: Lang) -> String {
     let mut out = String::new();
     match lang {
@@ -237,7 +218,7 @@ fn render_structure(dt: &DocType, lang: Lang) -> String {
                     out.push_str(&format!("- {n}。\n"));
                 }
             }
-            if explains(dt) {
+            if dt.explains_reasoning {
                 out.push_str(
                     "\n# 考えの筋道を見せる\n\n\
                      結論だけでなく、そこへ至る筋道を書く。抽象的な主張の後には例を置き、\
@@ -285,7 +266,7 @@ fn render_structure(dt: &DocType, lang: Lang) -> String {
                     out.push_str(&format!("- {n}.\n"));
                 }
             }
-            if explains(dt) {
+            if dt.explains_reasoning {
                 out.push_str(
                     "\n# Show the line of thought\n\n\
                      Write the path to the conclusion, not only the conclusion. An abstract \
@@ -323,7 +304,10 @@ fn render(lang: Lang, detail: Detail) -> String {
 }
 
 fn render_ja(detail: Detail) -> String {
-    let words = TIME_DEPENDENT_JA.join("、");
+    let words: String = TIME_DEPENDENT_JA
+        .iter()
+        .map(|word| format!("「{word}」"))
+        .collect();
     let mut out = String::from("# 生成するときに守ること\n\n");
     match detail {
         Detail::Concise => {
@@ -368,7 +352,7 @@ fn render_ja(detail: Detail) -> String {
                  - 同じ対象は同じ語で呼ぶ。言い換えない。\n  \
                  読者は2つの語が同じものを指すと判断できない。\n\
                  - 段落の冒頭で直前の段落の主題を名詞で繰り返さない。この、その、これら で指す。\n\
-                 - 次の語はカタカナ語で書く。記録→ログ、版→バージョン、経路→パス。\n  \
+                 - 次の語はカタカナ語で書く。記録→ログ、版→バージョン、道具→ツール。\n  \
                  ここに無い語は置き換えない。仕様や設計が与えた語をそのまま使う。\n\
                  - 出典は文書または章の末尾にまとめ、本文の途中に一覧を挟まない。\n  \
                  URL を持つ出典には必ずリンクを添える。読者が原典へ到達できない\
@@ -467,7 +451,7 @@ fn render_ja(detail: Detail) -> String {
                  同じ意味の漢語とカタカナ語のうち、プロの技術文書ではカタカナ語が優勢な組がある。\
                  AI の執筆は漢語の側を選ぶ。AI の執筆150件では「記録」が 34.7%、\
                  「版」が 24.0% の文書に現れ、プロの日本語訳693件ではそれぞれ 6.6%、2.9% である。\n\n\
-                 記録→ログ、版→バージョン、経路→パス。\n\n\
+                 記録→ログ、版→バージョン、道具→ツール。\n\n\
                  ここに無い語は置き換えない。仕様や設計が与えた語をそのまま使う。\
                  この指示を一般化すると、与えられた術語まで別の語に変わる。\n\n\
                  複合語の一部になっている漢語も置き換えない。\
@@ -744,9 +728,10 @@ mod tests {
     fn balanced_and_detailed_prefer_katakana_over_kango() {
         for d in [Detail::Balanced, Detail::Detailed] {
             let ja = render_ja(d);
-            for pair in ["記録→ログ", "版→バージョン", "経路→パス"] {
+            for pair in ["記録→ログ", "版→バージョン", "道具→ツール"] {
                 assert!(ja.contains(pair), "{d:?} に {pair} が無い");
             }
+            assert!(!ja.contains("経路→パス"));
         }
         assert!(!render_ja(Detail::Concise).contains("記録→ログ"));
     }
@@ -858,6 +843,23 @@ mod tests {
     }
 
     #[test]
+    fn the_design_brief_recommends_numbered_headings() {
+        let opts = |lang: &str, dt: Option<&str>| Options {
+            profile: "oss".to_string(),
+            lang: lang.to_string(),
+            detail: "balanced".to_string(),
+            doctype: dt.map(str::to_string),
+        };
+        let ja = run(opts("ja", Some("design"))).unwrap();
+        assert!(ja.contains("見出しに節の番号"), "{ja}");
+        let en = run(opts("en", Some("design"))).unwrap();
+        assert!(en.contains("Number the section headings"), "{en}");
+        assert!(!run(opts("ja", Some("howto")))
+            .unwrap()
+            .contains("見出しに節の番号"));
+    }
+
+    #[test]
     fn m2_m3_m4_are_left_out() {
         // M2（項目数）、M3（見出しの連番）、M4（手動番号）は指示がなくても
         // 起きないため brief に入れない。規則名や説明が出ないことで確かめる。
@@ -922,7 +924,7 @@ mod tests {
             .unwrap();
             // 書くべき形を先に示し、禁止はその後に置く。
             assert!(out.starts_with(head), "{lang:?}: {out}");
-            for s in &doctypes()["design"].sections {
+            for s in &suikou_core::structure::doctypes()["design"].sections {
                 assert!(
                     out.contains(&s.names(lang)[0].to_string()),
                     "{lang:?} section"

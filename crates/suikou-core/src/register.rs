@@ -35,7 +35,7 @@ pub const RULE_RARE_WAGO: &str = "register/rare-wago";
 ///
 /// 見つからない場合はスキャン位置をそのまま返す。
 /// 位置が不正確になるより、直前に見つけた語の近くを示す方が読み取れる。
-fn seek(text: &str, cursor: usize, surface: &str) -> usize {
+pub(crate) fn seek(text: &str, cursor: usize, surface: &str) -> usize {
     if surface.is_empty() || cursor >= text.len() {
         return cursor.min(text.len());
     }
@@ -66,6 +66,8 @@ pub const G2_CRITICAL: f64 = 15.13;
 pub const LOG_RATIO_MIN: f64 = 7.0;
 
 const CONTENT: [&str; 5] = ["名詞", "動詞", "形容詞", "形状詞", "副詞"];
+const PARTS_OF_SPEECH_WHERE_A_KANGO_COULD_REPLACE_THE_WAGO: [&str; 4] =
+    ["動詞", "形容詞", "形状詞", "副詞"];
 
 #[derive(Debug, Deserialize)]
 struct RawReference {
@@ -97,7 +99,7 @@ pub fn katakana_pairs() -> &'static std::collections::HashMap<String, String> {
 ///
 /// UniDic の語彙素は「為る」「出来る」である。語彙素を持たない解析器のために、表層形でも判定する。
 fn is_light_verb(t: &crate::tokenizer::Token) -> bool {
-    t.pos1 == "動詞" && matches!(t.lemma.as_str(), "為る" | "出来る" | "する" | "できる")
+    t.pos1 == "動詞" && matches!(t.lemma, "為る" | "出来る" | "する" | "できる")
 }
 
 /// 対応表に載る漢語を見つけて、カタカナ語を示す。
@@ -110,9 +112,41 @@ pub fn check_katakana(
     pairs: &std::collections::HashMap<String, String>,
     allow: &HashSet<String>,
 ) -> Option<LocalFinding> {
+    prefer_katakana(&tokenize_body_blocks(doc, morph), pairs, allow)
+}
+
+pub(crate) type TokenizedBlock<'a> = (&'a crate::markdown::Block, Vec<crate::tokenizer::Token>);
+
+pub(crate) fn tokenize_body_blocks<'a>(
+    doc: &'a Document,
+    morph: &dyn Morphology,
+) -> Vec<TokenizedBlock<'a>> {
+    body_blocks(doc)
+        .map(|b| (b, morph.tokenize(&b.text)))
+        .collect()
+}
+
+pub fn check_rare_wago_and_katakana(
+    doc: &Document,
+    morph: &dyn Morphology,
+    reference: &Reference,
+    pairs: &std::collections::HashMap<String, String>,
+    allow: &HashSet<String>,
+) -> Vec<LocalFinding> {
+    let blocks = tokenize_body_blocks(doc, morph);
+    rare_wago(&blocks, reference, allow)
+        .into_iter()
+        .chain(prefer_katakana(&blocks, pairs, allow))
+        .collect()
+}
+
+fn prefer_katakana(
+    blocks: &[TokenizedBlock],
+    pairs: &std::collections::HashMap<String, String>,
+    allow: &HashSet<String>,
+) -> Option<LocalFinding> {
     let mut positions = Vec::new();
-    for b in body_blocks(doc) {
-        let tokens = morph.tokenize(&b.text);
+    for (b, tokens) in blocks {
         // 位置は見送る語でも前進させる。前進させないと、
         // 後の語を探すときに同じ表層形の古い出現に当たる。
         let mut cursor = 0usize;
@@ -132,15 +166,11 @@ pub fn check_katakana(
             if tokens.get(i + 1).is_some_and(is_light_verb) {
                 continue;
             }
-            let lemma = if t.lemma.is_empty() {
-                &t.surface
-            } else {
-                &t.lemma
-            };
+            let lemma = t.lemma_or_surface();
             if allow.contains(lemma) || allow.contains(&t.surface) {
                 continue;
             }
-            if let Some(kata) = pairs.get(lemma.as_str()) {
+            if let Some(kata) = pairs.get(lemma) {
                 let n = t.surface.chars().count();
                 let excerpt = crate::rules::context_at(&b.text, at, n, crate::lang::Lang::Ja);
                 positions.push(Position {
@@ -235,8 +265,8 @@ impl Reference {
     }
 }
 
-fn is_target(pos1: &str, pos2: &str, goshu: &str, surface: &str) -> bool {
-    if goshu != "和" || !CONTENT.contains(&pos1) || pos2 == "数詞" {
+fn is_target(pos1: &str, goshu: &str, surface: &str) -> bool {
+    if goshu != "和" || !PARTS_OF_SPEECH_WHERE_A_KANGO_COULD_REPLACE_THE_WAGO.contains(&pos1) {
         return false;
     }
     // 表層がすべてカタカナの語は、未知の外来語が割れた断片である。
@@ -270,26 +300,30 @@ pub fn check(
     reference: &Reference,
     allow: &HashSet<String>,
 ) -> Option<LocalFinding> {
+    rare_wago(&tokenize_body_blocks(doc, morph), reference, allow)
+}
+
+fn rare_wago(
+    blocks: &[TokenizedBlock],
+    reference: &Reference,
+    allow: &HashSet<String>,
+) -> Option<LocalFinding> {
     let mut hits: Vec<(String, Position)> = Vec::new();
     let mut counts: std::collections::BTreeMap<String, u64> = Default::default();
     let mut doc_words: u64 = 0;
-    for b in body_blocks(doc) {
+    for (b, tokens) in blocks {
         // 位置は見送る語でも前進させる。理由は check_katakana と同じである。
         let mut cursor = 0usize;
-        for t in morph.tokenize(&b.text) {
+        for t in tokens {
             let at = seek(&b.text, cursor, &t.surface);
             cursor = (at + t.surface.len()).min(b.text.len());
-            if CONTENT.contains(&t.pos1.as_str()) {
+            if CONTENT.contains(&t.pos1) {
                 doc_words += 1;
             }
-            if !is_target(&t.pos1, &t.pos2, &t.goshu, &t.surface) {
+            if !is_target(t.pos1, t.goshu, &t.surface) {
                 continue;
             }
-            let lemma = if t.lemma.is_empty() {
-                t.surface.clone()
-            } else {
-                t.lemma.clone()
-            };
+            let lemma = t.lemma_or_surface().to_string();
             if allow.contains(&lemma) || allow.contains(&t.surface) {
                 continue;
             }
@@ -406,6 +440,12 @@ mod tests {
         );
         let d = Document::parse("イトをする。\n\nイトをする。\n\nイトをする。\n");
         assert!(check(&d, &m, &reference(), &HashSet::new()).is_none());
+    }
+
+    #[test]
+    fn a_noun_is_not_reported_even_when_it_is_absent_from_the_reference() {
+        let doc = doc_of("癖。癖。癖。癖。\n");
+        assert!(check(&doc, &morph(), &reference(), &HashSet::new()).is_none());
     }
 
     #[test]

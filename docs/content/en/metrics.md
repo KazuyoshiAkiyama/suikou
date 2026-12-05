@@ -129,6 +129,31 @@ Human writing ranges from 0.326 to 0.397, while AI output ranges from 0.455 to 0
 
 This value must not be lowered by swapping in native Japanese verbs; D-27 records that failure. Where the kango ratio does need to come down, use an established loanword: writing `ログ` for `記録` lowers the ratio and leaves the register intact.
 
+### ja.wago_verb_ratio
+
+Divide the count of native Japanese (wago) verbs of the verb table by the combined count of native verbs and Sino-Japanese (kango) verbs of the same table. The metric is measured on `Document::body()`. The verb table is the table titled 和語の動詞と漢語の動詞 in the `ja-style` skill, and it pairs verbs such as `選ぶ` with `選択する`, `使う` with `使用する`, and `確かめる` with `確認する`.
+
+A native verb is counted when a token is a verb and its dictionary lemma is in the verb table. A Sino-Japanese verb is counted when a noun of the verb table, such as `選択` or `変更`, is directly followed by a verb of the する family. A verb of the する family is a token whose part of speech is 動詞 and whose subcategory is 非自立可能, which covers `する`, `した`, `される`, and `できる`. The verb `異なる` is counted as the Sino-Japanese side of `違う`.
+
+The pair of `要る` is not counted, because `必要` is not a verb. `出す` and `合わせる` are not counted either; D-92 rejected them.
+
+The metric is not measured when a document has fewer than 20 verbs of the verb table in total. The threshold is 0.5, and values above it are reported. The severity is info. The metric is not applied to the `column` document type.
+
+The table below lists the values measured for each document. The fire rate is the share of the judged documents whose value is above 0.5.
+
+| Corpus | Median | Fire rate at 0.5 |
+|---|---|---|
+| `pro_ja` (product documentation) | 0.14 | 3.5% |
+| `howto_ja` | 0.12 | 16.0% |
+| `readmes_ja` | 0.35 | 32.1% |
+| `zenn_ja` | 0.43 | 40.2% |
+| `native_ja` | 0.48 | 44.2% |
+| `qiita_ja` | 0.58 | 60.1% |
+| `ai_columns_ja` | 0.69 | 75.6% |
+| `ai_docs_ja` | 0.83 | 85.7% |
+
+The metric separates product documentation from AI documents. However, articles and READMEs written by people also exceed 0.5 in 32% to 60% of cases. The metric therefore marks a register closer to speech, not AI authorship, which is why the severity is info. D-94 records this measurement.
+
 ### ja.kanji_ratio
 
 Divide the count of kanji characters (U+4E00 through U+9FFF) by the total count of Japanese characters (hiragana, katakana, and kanji).
@@ -194,6 +219,8 @@ A stricter check would verify the presence of a finite verb. Even without that c
 
 The violation rate is `ng / (ok + ng)`.
 
+The severity of `maint/list-lead-in` is info; it was changed from error. The rule fires on documents written by people as often as on AI documents. In Japanese it fires on 21.8% of the human documents and 9.3% of the AI documents, and in English on 44.8% and 42.0%. The detection conditions are unchanged. D-93 and D-94 record the reasoning.
+
 ### M2: Item counts in prose
 
 In prose outside headings, match the patterns below.
@@ -224,6 +251,8 @@ Count every heading line where `#` is followed by a number and then `.`, `、`, 
 
 Document titles are excluded. Architecture decision records use titles such as `# 3. Title`, where the number identifies the record rather than a section sequence that changes when sections move. Because 155 of 190 published ADRs triggered false positives, the leading level-one heading is exempt.
 
+The rule is not reported for a document whose document type is `design`. Numbering the section headings is recommended in design documents and specifications, and suikou treats a specification as a document of the `design` type. Two or more headings other than the title contain a section number in 23 of 27 Japanese specifications that organizations publish as PDF (85.2%), and in none of 200 Rust RFCs. The count for the specifications includes conversion errors, because the conversion from PDF to Markdown treats a short line that begins with a number as a heading when the PDF has no bookmarks. The measurement supports the recommendation for Japanese specifications, whereas applying the recommendation to the entire `design` type is a decision of the user and not a result of the measurement. suikou does not check that the numbers are consecutive, and does not check that a reference such as "see Section 3.2" points to an existing section.
+
 ### M4: Manual list numbering
 
 Count every list item using `-`, `*`, or `+` whose body starts with a number followed by `.` or `)`.
@@ -236,15 +265,23 @@ Japanese separates items into three groups: those ending with a full stop, those
 
 A list containing items from two or more groups is classified as mixed. The mixed rate divides the count of mixed lists by the total count of lists containing two or more items.
 
+The severity of `maint/parallel-items` is info; it was changed from error. The rule fires on documents written by people as often as on AI documents. In Japanese it fires on 44.4% of the human documents and 62.0% of the AI documents, and in English on 51.8% and 43.5%. The detection conditions are unchanged. D-93 and D-94 record the reasoning.
+
 ### M6: Time-dependent expressions
 
 Count every occurrence of the expressions below. Two occurrences on the same line count as two findings. The scope is headings including the title, plus prose, list items, tables, and quotes. The body loop excludes `BlockKind::Heading` and nothing else, so text inside a block quote is checked too. The heading judgment lives in `headings.rs`, and its positions join the body positions in a single finding.
 
-In Japanese, match `現在`, `現時点`, `最新の`, `新しい`, `今後`, `将来的に`, `まもなく`, `既存の`, `目下`, and `現行の`, plus `最近`, `近年`, `直近`, `先日`, `従来`, `当面`, and `順次`.
+In Japanese, match `現在のところ`, `現在は`, `現在では`, `現在でも`, `現在も`, `現在、`, `現時点`, `今後`, `将来的に`, and `現行の`, plus `最近`, `近年`, `先日`, `従来`, and `当面`.
 
-In English, match `currently`, `presently`, `eventually`, `soon`, `latest`, `newest`, `newer`, `as of this writing`, `at present`, `in the future`, `in the near future`, and `for now`, plus `recently`, `lately`, `these days`, `nowadays`, `so far`, `for the time being`, and `up to now`.
+In English, match `currently`, `presently`, `eventually`, `soon`, `as of this writing`, `at present`, `in the future`, `in the near future`, and `for now`, plus `recently`, `lately`, `these days`, `nowadays`, `so far`, `for the time being`, and `up to now`.
 
 Both groups exhibit the same issue: each expression takes the time of writing as its reference point. Google's guidelines on timeless documentation single out `recently`, `soon`, and `new`, and the remaining items complete that set.
+
+The rule reports `現在` only in the forms that point at the time of writing, and `現在` alone is not in the list. `現在の値` and `現在選択されている` point at the time of an operation and are not reported, whereas `現在は未対応である` and `現在、この API は2つの型を持つ` point at the time of writing and are reported. Of the 664 occurrences of `現在` in `pro_ja`, 56% are followed by `の` and a noun, 30% directly by a verb or a noun, 7% by `、`, 3% by `は`, and 2% by `のところ`.
+
+`まもなく`, `目下`, and `順次` were removed from the Japanese list. Of these, `順次` names the order of processing, as in `順次実行する`. The English list is unchanged.
+
+The severity of `maint/time-dependent` is info; it was changed from error. As a result, a finding of this rule does not affect whether a check passes. In addition, the built-in profiles `oss` and `service` do not apply the rule to the `readme` and `column` types. D-98 records the reasoning.
 
 ### Unanchored relative time spans
 
@@ -260,8 +297,8 @@ Referring to a point in time is not an error; the error is phrasing whose meanin
 | Version number | `verified against lindera 6.0.0` |
 | Numbered document | `RFC 7322 states` |
 
-`Verified against lindera 6.0.0` states a past fact that remains accurate over time, whereas `The current
-feature order is this` changes truth value depending on when it is read. What distinguishes them is the anchor, not the grammatical tense.
+`Verified against lindera 6.0.0` states a past fact that remains accurate over time, whereas `Currently, the feature
+order is this` changes truth value depending on when it is read. What distinguishes them is the anchor, not the grammatical tense.
 
 Anchors apply only within the same sentence; a year in an adjacent sentence of the same paragraph does not exempt the sentence being checked. Only a `v`-prefixed version or a three-part version number qualifies as a version anchor, preventing expressions such as `2.5 times` from matching.
 
@@ -278,6 +315,43 @@ This is the single rule that a brief instruction fails to enforce. Applying it i
 In Japanese, match lines ending with `など` or `等`. In English, match lines ending with `etc.`, `and so on`, or `and more`.
 
 Both prose and list items are evaluated.
+
+### maint/inconsistent-notation: Mixed notations
+
+This rule emits a warning when one document writes a noun in two notations. The rule runs on Japanese documents only.
+
+The reported positions are those of the rarer notation. The text of each position displays the two notations in the form `rarer→more frequent`, as in `サーバ→サーバー`. When the counts tie, the longer notation is treated as the one to retain.
+
+The table below lists the nouns in scope.
+
+| Scope | Condition | Example |
+|---|---|---|
+| Katakana nouns that differ only by a final long vowel mark | The stem has at least two characters | `サーバ` and `サーバー` |
+| Nouns made of kanji and hiragana | Both notations have the same kanji in the same order, at least two kanji, and the same word origin (語種), and one notation is the other with characters removed | `割当` and `割り当て`, `呼出し` and `呼び出し` |
+
+The pairs below are not reported.
+
+| Pair not reported | Example |
+|---|---|
+| Kanji against hiragana | `時` and `とき` |
+| A long vowel mark inside a word | `パス` and `パース` |
+| A Sino-Japanese word against a native word | `置換` and `置き換え` |
+| Katakana against the original English | `ホットストア` and `hot store` |
+
+Kanji against hiragana is not reported because both notations occur in 142 documents of `pro_ja`, and a convention separates them by use.
+
+The rule is measured on the blocks that `Document::body()` returns, the same blocks that the register rules read. Code is excluded.
+
+The table below lists the fire rate per document.
+
+| Corpus | Documents | Fire rate |
+|---|---|---|
+| `pro_ja` | 798 | 4.6% |
+| `ai_docs_ja` | 150 | 8.0% |
+| `zenn_ja` | 702 | 9.4% |
+| `native_ja` | 223 | 16.6% |
+
+The rule rests on the [JTF 日本語標準スタイルガイド（翻訳用）](https://www.jtf.jp/tips/styleguide), version 4.0 (2026). D-95 records the reasoning. The rule is not ported to the textlint preset.
 
 ## Heading rules
 
@@ -321,6 +395,8 @@ See D-52 in [Decision record](decisions.md) for the reasoning.
 ### register/rare-wago: Overused native Japanese words
 
 This rule flags native Japanese content words that occur much more frequently in the target text than in professional Japanese technical translation. It inspects only content words of native origin and skips numerals and single katakana characters. Because domain terminology relies primarily on Sino-Japanese words and loanwords, restricting the check to native words keeps technical terms out of the results.
+
+The rule reports only verbs, adjectives, adjectival nouns (形状詞), and adverbs; nouns are not reported. The problem the rule addresses is an action or a state written with a native word where technical documents use a Sino-Japanese word. Most of the nouns reported before this restriction were subject-matter nouns such as `角`, `波`, `枠`, and `切り替え`. With the restriction, the fire rate fell from 21.6% to 11.8% on 798 human documents and from 68.0% to 50.7% on 150 AI documents. D-93 records this measurement.
 
 A word must occur three or more times to trigger a finding, because a single occurrence cannot be distinguished from an isolated phrasing choice.
 
@@ -582,6 +658,8 @@ At the default threshold, `ja.mattr100` fires on 48.4% of the Qiita articles. Th
 
 The `column` type does not apply `structure/heading-form` or `register/rare-wago`. They fire on 30.6% and 73.9% of the Qiita articles. For English, the type sets `en.mattr100` to 0.76. On 240 English blog posts from before 2022-11-30, the default of 0.71 fires on 49.6%, and 0.76 fires on 8.8%, against 36.8% of 144 English articles written by AI. The type does not apply `en.prose_ratio`, which fires on 15.8% of the human articles and 12.5% of the AI articles and so does not separate them. D-73 to D-75 record these measurements.
 
+The `column` type does not apply `maint/time-dependent` either, and neither does the `readme` type.
+
 ## Context excerpts in diagnostics
 
 Each diagnostic location displays the matched text first, followed by a narrow surrounding excerpt.
@@ -594,6 +672,33 @@ Placing the match first lets the reader see immediately which word requires edit
 Extracting a fixed prefix from the start of the line would omit matches occurring later in the line and print identical excerpts when multiple matches share a line.
 
 The context window extends fourteen characters to each side in Japanese and twenty characters to each side in English, reflecting the greater information density of Japanese characters.
+
+## 書き直しの方針
+
+- 和語の動詞を、同じ意味の漢語の動詞へ置換する（選ぶ→選択する、使う→使用する、確かめる→確認する）
+  - 送る ×3 (L9, L41, L54) → 送信する
+  - 移す ×3 (L46, L68, L72) → 移動する
+  - 入れる ×1 (L27) → 追加する、挿入する
+```
+
+The table below lists the metrics that list items and what an item is for each of them.
+
+| Metric | What an item is |
+|---|---|
+| `ja.wago_verb_ratio` | A native Japanese verb of the verb table that the document uses, with the number of uses, the lines, and after `→` the Sino-Japanese verb or verbs to use |
+| `ja.list_ratio` | An unordered list, given as its line range and the start of its first item, with the largest list first. Numbered lists are not listed |
+| `ja.topic_shift_ratio` | A sentence whose topic differs from the topic of the sentence before it, with its topic and its line |
+| `ja.renyo_per_1k` and `ja.renyo_te_ratio` | A clause that ends in a continuative form before a comma (`〜し、`), with its line. When both metrics are out of range, the clauses are listed once |
+
+For `ja.wago_verb_ratio`, the verbs after `→` are read from the `verbs` section of `skills/ja-style/examples.md`. That section is embedded in the binary, and it is the single source of the replacements.
+
+A metric that is not in the table lists no items. For example, `ja.keishiki_meishi_per_1k` reports that a kind of word is too rare, and the document therefore contains no item to name.
+
+The report lists at most 20 items for one metric and at most 5 lines for one item. The number of items beyond the limit is printed as `N more` (`ほかN件` in Japanese), and the number of lines beyond the limit as `+N`. With `--budget`, the report drops items before it drops metrics.
+
+The form of the items depends on the output format. The Markdown report uses a nested list. The text format prints lines of the form `path: metric - item`. The JSON format adds `items` and `items_omitted` to the metric object, and both are absent when the metric has no item.
+
+A writer changes the words, sentences and lists that the items name. Where an item contains `→`, use the form on its right if it fits the meaning of the sentence. The items do not change the existing rules: do not replace a verb when the replacement changes the meaning, and do not split or shorten sentences to move a metric.
 
 ## Golden tests
 
@@ -631,6 +736,23 @@ It checks the following.
 - Orthographic variants, normalizing `サーバ` to `サーバー`.
 - Multi-character calques, normalizing `根因` to `根本原因`.
 - Preferred terms: for native verbs that evoke a bodily motion and for words whose meaning is broad, it offers the term to use, such as `除外する` for `外す` and `採用する` for `採る`.
+- Nouns that only generated documents use: for short kanji nouns that compress a meaning into one word, it offers the form to use, such as `唯一の参照元` for `正本`.
+
+A noun that only generated documents use is included when at least 4 owners of AI documents and at most 2 owners of human documents use it. The count covers 2,454 owners of human documents and 80 owners of AI documents. For example, 9 owners of AI documents (11.2%) use `正本`, and no owner of human documents uses it. The selection is recorded in D-96 of the decision records.
+
+Among the nouns that do not meet this condition, `実測`, `文言`, `文面`, `入口`, `点検`, `見本`, and `実害` are included on the difference in the share of documents that contain them. At least one of them occurs in 94 of 4,031 human documents (2.3%) and in 64 of the 150 documents of `ai_docs_ja` (42.7%), a difference of 18 times. The human documents counted are the corpora `pro_ja`, `native_ja`, `zenn_ja`, `qiita_ja`, and `readmes_ja`. The nouns of D-96, `正本`, `撤去`, `改名`, and `新設`, remain in the glossary, and the eleven nouns together fire on 50.0% of `ai_docs_ja`. The following table lists the form that the rule offers for each added noun.
+
+| Reported noun | Offered form | Not reported inside |
+|---|---|---|
+| `実測` | `計測` | |
+| `文言` | `メッセージ` | `本文言語` |
+| `文面` | `文章` | |
+| `入口` | `エントリーポイント` | `出入口` |
+| `点検` | `確認` | |
+| `見本` | `サンプル` | `見本市` |
+| `実害` | `実際の問題` | |
+
+The built-in glossary does not include `既定`, because product documentation uses it: it occurs in 9.9% of `pro_ja`. A project can add the noun in `.suikou/glossary.toml`, and this repository does, with `デフォルト` as the offered form. D-98 records the reasoning.
 
 Preferred terms share a rule with spelling because both can be expressed as a table of which string to write for one thing. Their grounds differ, however, so the glossary file keeps them apart as `[[term]]` and `[[orthography]]`. The selection procedure and its measurements are in [Writing](writing.md).
 

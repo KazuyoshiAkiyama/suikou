@@ -67,6 +67,53 @@ rules:
   - expected: 根本原因
     patterns:
       - 根因
+  # single source of truth: 所有者の数で AI 9/80、人間 0/2454。文脈に合わせて「正規の〜」「〜を正とする」とも書く
+  - expected: 唯一の参照元
+    patterns:
+      - 正本
+  # removal: 所有者の数で AI 4/80、人間 1/2454。参照コーパスで削除は 189 件の文書に現れる
+  - expected: 削除
+    patterns:
+      - 撤去
+  # rename: 所有者の数で AI 4/80、人間 2/2454。人間の文書の数でリネーム 45、名前を変更 17、改名 4
+  - expected: リネーム
+    patterns:
+      - 改名
+  # newly added: 所有者の数で AI 4/80、人間 2/2454。参照コーパスで追加は 360 件の文書に現れる
+  - expected: 追加
+    patterns:
+      - 新設
+    # 文字どおりの意味は残す: 最新設定
+  # measured value: 文書の数で AI の設計文書 18/150、人間 9/4031。人間の文書で計測は 155 件に現れる
+  - expected: 計測
+    patterns:
+      - 実測
+  # wording shown to a user: 文書の数で AI の設計文書 31/150、人間 38/4031。人間の文書でメッセージは 576 件に現れる
+  - expected: メッセージ
+    patterns:
+      - 文言
+  # text of a message: 文書の数で AI の設計文書 9/150、人間 11/4031。人間の文書で文章は 282 件に現れる
+  - expected: 文章
+    patterns:
+      - 文面
+  # entry point: 文書の数で AI の設計文書 30/150、人間 18/4031。人間の文書でエントリーポイントは 29 件に現れる
+  - expected: エントリーポイント
+    patterns:
+      - 入口
+    # 文字どおりの意味は残す: 出入口
+  # inspection: 文書の数で AI の設計文書 8/150、人間 4/4031。人間の文書で確認は 1854 件に現れる
+  - expected: 確認
+    patterns:
+      - 点検
+  # sample: 文書の数で AI の設計文書 9/150、人間 12/4031。人間の文書でサンプルは 711 件に現れる
+  - expected: サンプル
+    patterns:
+      - 見本
+    # 文字どおりの意味は残す: 見本市
+  # actual harm: 文書の数で AI の設計文書 5/150、人間 7/4031。人間の文書で実際の問題は 7 件に現れる
+  - expected: 実際の問題
+    patterns:
+      - 実害
   # time window: 参照コーパスで時間窓 0 / 時間枠 1。PLaMo は時間枠と時間幅を出す
   - expected: 時間枠
     patterns:
@@ -134,3 +181,11 @@ rules:
   - expected: プロファイルを作成する
     patterns:
       - プロファイルを作る
+  # word: 参照 0.009 / このリポジトリ 1.764（千字あたり）。196倍
+  - expected: 単語
+    patterns:
+      - 語
+  # adopt: 参照 0.02 / このリポジトリ 2.40（万字あたり）。120倍。採用は参照 0.23
+  - expected: 採用する
+    patterns:
+      - 採る

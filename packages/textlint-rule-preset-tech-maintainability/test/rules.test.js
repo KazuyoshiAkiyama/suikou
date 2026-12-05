@@ -125,11 +125,11 @@ test("parallel-items: a single-item list is never mixed", async () => {
 });
 
 test("time-dependent: ja single occurrence", async () => {
-    await expectCount("現在の実装では反映されない。\n", "time-dependent", 1);
+    await expectCount("現時点の実装では反映されない。\n", "time-dependent", 1);
 });
 
 test("time-dependent: ja two occurrences on one line count as two", async () => {
-    await expectCount("現在の実装は、今後の版で変わる。\n", "time-dependent", 2);
+    await expectCount("現時点の実装は、今後の版で変わる。\n", "time-dependent", 2);
 });
 
 test("time-dependent: en single occurrence", async () => {
@@ -166,14 +166,18 @@ test("time-dependent: ja relative period", async () => {
     await expectCount("先週の計測では収まっていた。\n", "time-dependent", 1);
 });
 
+test("time-dependent: the word 直近 alone is not reported", async () => {
+    await expectCount("履歴から直近の3件を表示する。\n", "time-dependent", 0);
+});
+
 test("time-dependent: an absolute anchor suppresses the finding", async () => {
-    await expectCount("lindera 6.0.0 で現在の素性の順序を確認した。\n", "time-dependent", 0);
+    await expectCount("lindera 6.0.0 で現時点の素性の順序を確認した。\n", "time-dependent", 0);
     await expectCount("2026年3月の計測では、直近3ヶ月で倍になっていた。\n", "time-dependent", 0);
     await expectCount("RFC 7322 は現在も必須の節を定めている。\n", "time-dependent", 0);
 });
 
 test("time-dependent: an anchor does not carry to another sentence", async () => {
-    await expectCount("2026年3月に計測した。現在の実装では反映されない。\n", "time-dependent", 1);
+    await expectCount("2026年3月に計測した。現時点の実装では反映されない。\n", "time-dependent", 1);
 });
 
 test("time-dependent: a decimal is not an anchor", async () => {

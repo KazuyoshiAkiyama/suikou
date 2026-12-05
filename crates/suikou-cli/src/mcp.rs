@@ -31,7 +31,10 @@ pub fn run() -> Result<()> {
     let mut stdout = std::io::stdout();
 
     for line in stdin.lock().lines() {
-        let line = line.context("標準入力を読めない")?;
+        let line = line.context(crate::tr!(
+            "標準入力を読めない",
+            "cannot read standard input"
+        ))?;
         let line = line.trim();
         if line.is_empty() {
             continue;
@@ -44,7 +47,7 @@ pub fn run() -> Result<()> {
             Err(e) => Some(json!({
                 "jsonrpc": "2.0",
                 "id": Value::Null,
-                "error": { "code": -32700, "message": format!("JSON を解釈できない: {e}") }
+                "error": { "code": -32700, "message": crate::tr!("JSON を解釈できない: {e}", "cannot parse JSON: {e}") }
             })),
         };
 
@@ -87,7 +90,13 @@ fn handle_method(method: &str, params: &Value) -> Result<Value, RpcError> {
         "tools/call" => tools_call_result(params),
         // ping はクライアントが疎通を確かめるために送ることがある。空でよい。
         "ping" => Ok(json!({})),
-        other => Err((-32601, format!("メソッドが見つからない: {other}"))),
+        other => Err((
+            -32601,
+            crate::tr!(
+                "メソッドが見つからない: {other}",
+                "method not found: {other}"
+            ),
+        )),
     }
 }
 
@@ -143,7 +152,7 @@ fn tools_list_result() -> Value {
                         "lang": {
                             "type": "string",
                             "enum": ["auto", "ja", "en"],
-                            "description": "auto は ja として扱う。入力文書を持たないため文面から判定できない",
+                            "description": "auto は ja として扱う。入力文書を持たないため本文から判定できない",
                             "default": "auto"
                         },
                         "detail": {
@@ -157,7 +166,7 @@ fn tools_list_result() -> Value {
                         },
                         "doctype": {
                             "type": "string",
-                            "enum": ["design", "decision", "howto", "reference", "overview"],
+                            "enum": crate::doctype::sorted_names(),
                             "description": "与えると、節の型枠と書き方の指針を制約より前に置く"
                         }
                     }
@@ -180,7 +189,10 @@ fn tools_call_result(params: &Value) -> Result<Value, RpcError> {
         other => {
             return Err((
                 -32602,
-                format!("ツール {other} は存在しない。check か brief を渡す"),
+                crate::tr!(
+                    "ツール {other} は存在しない。check か brief を渡す",
+                    "tool {other} does not exist. Pass check or brief"
+                ),
             ))
         }
     };
@@ -200,22 +212,47 @@ fn call_check(args: &Value) -> Result<String> {
     let text_arg = args.get("text").and_then(Value::as_str);
     let path_arg = args.get("path").and_then(Value::as_str);
     let src = match (text_arg, path_arg) {
-        (Some(_), Some(_)) => bail!("text と path は同時に渡せない。どちらか一方にする"),
+        (Some(_), Some(_)) => bail!(
+            "{}",
+            crate::tr!(
+                "text と path は同時に渡せない。どちらか一方にする",
+                "text and path cannot be passed together. Pass one of them"
+            )
+        ),
         (Some(t), None) => t.to_string(),
-        (None, Some(p)) => std::fs::read_to_string(p).with_context(|| format!("{p} を読めない"))?,
-        (None, None) => bail!("text か path のどちらかが要る"),
+        (None, Some(p)) => std::fs::read_to_string(p)
+            .with_context(|| crate::tr!("{p} を読めない", "cannot read {p}"))?,
+        (None, None) => bail!(
+            "{}",
+            crate::tr!(
+                "text か path のどちらかが要る",
+                "either text or path is required"
+            )
+        ),
     };
     let lang = args.get("lang").and_then(Value::as_str).unwrap_or("auto");
     let profile_name = args.get("profile").and_then(Value::as_str).unwrap_or("oss");
     let format = args.get("format").and_then(Value::as_str).unwrap_or("md");
 
     let profile = check::load_profile(profile_name)?;
-    let (_lang, report) = check::analyze(&src, lang, &profile, path_arg.map(std::path::Path::new))?;
+    let (_lang, report) = check::analyze(
+        &src,
+        lang,
+        &profile,
+        path_arg.map(std::path::Path::new),
+        &check::Env::load()?,
+    )?;
 
     match format {
         "json" => Ok(serde_json::to_string_pretty(&report)?),
         "md" => Ok(report.to_markdown()),
-        other => bail!("format は md か json のいずれかとする。与えられた値は {other}"),
+        other => bail!(
+            "{}",
+            crate::tr!(
+                "format は md か json のいずれかとする。与えられた値は {other}",
+                "format must be md or json. Got {other}"
+            )
+        ),
     }
 }
 
@@ -274,6 +311,23 @@ mod tests {
     }
 
     #[test]
+    fn the_brief_tool_offers_every_doctype() {
+        let list = tools_list_result();
+        let offered: Vec<&str> = list["tools"][1]["inputSchema"]["properties"]["doctype"]["enum"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| v.as_str().unwrap())
+            .collect();
+        let mut known: Vec<&str> = suikou_core::structure::doctypes()
+            .keys()
+            .map(String::as_str)
+            .collect();
+        known.sort_unstable();
+        assert_eq!(offered, known);
+    }
+
+    #[test]
     fn unknown_method_is_a_jsonrpc_error() {
         let resp = call("no/such/method", 3, json!({}));
         assert_eq!(resp["error"]["code"], -32601);
@@ -308,7 +362,8 @@ mod tests {
         let via_mcp = resp["result"]["content"][0]["text"].as_str().unwrap();
 
         let profile = check::load_profile("oss").unwrap();
-        let (_lang, report) = check::analyze(text, "en", &profile, None).unwrap();
+        let (_lang, report) =
+            check::analyze(text, "en", &profile, None, &check::Env::default()).unwrap();
         assert_eq!(via_mcp, report.to_markdown());
     }
 
@@ -406,7 +461,8 @@ mod tests {
         assert_eq!(resp["result"]["isError"], false);
 
         let profile = check::load_profile("oss").unwrap();
-        let (_lang, report) = check::analyze(text, "ja", &profile, None).unwrap();
+        let (_lang, report) =
+            check::analyze(text, "ja", &profile, None, &check::Env::default()).unwrap();
         let via_mcp = resp["result"]["content"][0]["text"].as_str().unwrap();
         assert_eq!(via_mcp, report.to_markdown());
     }

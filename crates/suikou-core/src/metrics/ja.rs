@@ -2,7 +2,7 @@
 //! IPADIC では語種も活用形も得られないため、辞書は UniDic 系に限る。
 
 use crate::markdown::{count_chars, is_japanese_char, is_kanji, split_sentences_ja};
-use crate::metrics::{mattr, per_1k};
+use crate::metrics::{mattr, per_1k, MATTR_WINDOW};
 use crate::tokenizer::{Morphology, Token};
 use serde::Serialize;
 
@@ -47,6 +47,7 @@ pub const MIN_TE_FOR_RATIO: f64 = 0.05;
 #[derive(Debug, Clone, Default, Serialize)]
 pub struct JaMetrics {
     pub mattr100: f64,
+    pub tokens: usize,
     /// D3。人間は 2.0 前後、AI は 3.6 から 15.9。最も強く分離する。
     /// 分母が小さすぎる場合は None。
     pub renyo_te_ratio: Option<f64>,
@@ -59,6 +60,7 @@ pub struct JaMetrics {
     /// D7。自立語のうち語種が漢であるものの割合。
     pub kango_ratio: f64,
     pub kanji_ratio: f64,
+    pub wago_verb_ratio: Option<f64>,
     pub sentences: usize,
     pub prose_chars: usize,
     /// 密度の分母に使う本文の字数。
@@ -104,7 +106,7 @@ pub fn topic_shift_ratio(
             let topic = topic_of(&toks);
             let content: Vec<String> = toks
                 .iter()
-                .filter(|t| matches!(t.pos1.as_str(), "名詞" | "動詞" | "形容詞"))
+                .filter(|t| matches!(t.pos1, "名詞" | "動詞" | "形容詞"))
                 .map(|t| t.surface.clone())
                 .collect();
             if let Some((_, prev_content)) = &prev {
@@ -157,7 +159,7 @@ fn topic_of(toks: &[Token]) -> Option<String> {
     let mut parts: Vec<&str> = Vec::new();
     let mut before = at;
     for t in toks[..at].iter().rev() {
-        let joins = matches!(t.pos1.as_str(), "名詞" | "接尾辞" | "接頭辞")
+        let joins = matches!(t.pos1, "名詞" | "接尾辞" | "接頭辞")
             || (t.pos2 == "格助詞" && t.surface == "の" && !parts.is_empty());
         if !joins {
             break;
@@ -212,7 +214,7 @@ pub fn analyze(prose: &str, body: &str, morph: &dyn Morphology) -> JaMetrics {
     let mut goshu_total = 0usize;
     for t in &body_toks {
         if t.is_content_word() {
-            match t.goshu.as_str() {
+            match t.goshu {
                 "漢" => {
                     kango += 1;
                     goshu_total += 1;
@@ -260,12 +262,14 @@ pub fn analyze(prose: &str, body: &str, morph: &dyn Morphology) -> JaMetrics {
     };
 
     JaMetrics {
-        mattr100: mattr(&surfaces, 100),
+        mattr100: mattr(&surfaces, MATTR_WINDOW),
+        tokens: surfaces.len(),
         renyo_te_ratio: ratio,
         renyo_per_1k,
         te_per_1k,
         keishiki_meishi_per_1k: per_1k(keishiki, body_chars),
         demonstrative_per_1k: per_1k(demo, body_chars),
+        wago_verb_ratio: super::wago_verbs::count_table_verbs(&body_toks).wago_ratio(),
         kango_ratio: if goshu_total == 0 {
             0.0
         } else {

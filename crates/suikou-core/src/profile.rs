@@ -217,6 +217,21 @@ mod override_tests {
         }
     }
 
+    // 設計文書と仕様書では、節を番号で参照するため、見出しの番号を報告しない。
+    #[test]
+    fn numbered_headings_are_allowed_for_design_in_both_profiles() {
+        for p in ["oss", "service"] {
+            let profile = Profile::builtin(p).unwrap();
+            let (_, silenced) = profile.for_doctype("design", None);
+            assert!(
+                silenced.contains(&"maint/numbered-heading".to_string()),
+                "{p}: {silenced:?}"
+            );
+            let (_, silenced) = profile.for_doctype("howto", None);
+            assert!(!silenced.contains(&"maint/numbered-heading".to_string()));
+        }
+    }
+
     // コラムは気軽な記事であり、章タイトルの形と和語の文体を問わない。
     // Qiita の記事 2,158 件で、どちらも基準の 10% を大きく超えて発火する。
     // 語彙の多様性だけを既定より緩める。ほかの指標は既定の値で足りる。
@@ -241,7 +256,7 @@ mod override_tests {
             for metric in ["ja.demonstrative_per_1k", "ja.list_ratio", "ja.prose_ratio"] {
                 assert_eq!(
                     adjusted.thresholds[metric].value, profile.thresholds[metric].value,
-                    "{p}: {metric} が既定と違う"
+                    "{p}: {metric} がデフォルトと違う"
                 );
             }
         }
@@ -470,7 +485,9 @@ mod override_tests {
         )
         .unwrap();
         let (_, silenced) = base.for_doctype("readme", Some(&ov));
-        assert_eq!(silenced, vec!["structure/long-paragraph"]);
+        assert!(silenced.iter().any(|r| r == "structure/long-paragraph"));
+        let (_, builtin_only) = base.for_doctype("readme", None);
+        assert!(!builtin_only.iter().any(|r| r == "structure/long-paragraph"));
         // ほかのドキュメントタイプには及ばない。
         let (_, none) = base.for_doctype("reference", Some(&ov));
         assert!(none.is_empty());
@@ -515,5 +532,21 @@ mod override_tests {
         .unwrap();
         let (readme, _) = base.for_doctype("readme", Some(&ov));
         assert!(!readme.thresholds.contains_key("en.no_such_metric"));
+    }
+
+    #[test]
+    fn a_readme_and_a_column_do_not_report_time_dependent_words() {
+        for profile_name in ["oss", "service"] {
+            let profile = Profile::builtin(profile_name).unwrap();
+            for doctype in ["readme", "column"] {
+                let (_, silenced) = profile.for_doctype(doctype, None);
+                assert!(
+                    silenced.iter().any(|r| r == "maint/time-dependent"),
+                    "{profile_name} {doctype}"
+                );
+            }
+            let (_, silenced) = profile.for_doctype("design", None);
+            assert!(!silenced.iter().any(|r| r == "maint/time-dependent"));
+        }
     }
 }

@@ -7,9 +7,9 @@
 //! ツリーは `structure.toml` の `[[select]]` にある。
 //! ドキュメントタイプを足したらツリーも伸ばす。試験が両者の同期を確かめている。
 
-use anyhow::Result;
+use anyhow::{Context, Result};
 use suikou_core::lang::Lang;
-use suikou_core::structure::{doctypes, questions};
+use suikou_core::structure::{doctypes, questions, DocType};
 
 pub struct Options {
     pub lang: String,
@@ -18,12 +18,25 @@ pub struct Options {
 }
 
 pub fn run(opts: Options) -> Result<()> {
-    let lang = match opts.lang.as_str() {
-        "en" => Lang::En,
-        _ => Lang::Ja,
-    };
+    let lang = crate::brief::resolve_lang(&opts.lang)?;
     print!("{}", render(lang, opts.list));
     Ok(())
+}
+
+pub(crate) fn sorted_names() -> Vec<&'static str> {
+    let mut names: Vec<&str> = doctypes().keys().map(String::as_str).collect();
+    names.sort_unstable();
+    names
+}
+
+pub(crate) fn lookup(name: &str) -> Result<&'static DocType> {
+    doctypes().get(name).with_context(|| {
+        crate::tr!(
+            "ドキュメントタイプ {name} を知らない。使えるのは {}",
+            "unknown document type {name}. Available types: {}",
+            sorted_names().join("、")
+        )
+    })
 }
 
 fn render(lang: Lang, list_only: bool) -> String {
@@ -49,9 +62,7 @@ fn render(lang: Lang, list_only: bool) -> String {
         out.push('\n');
     }
     out.push_str(&list_heading(lang));
-    let mut names: Vec<&String> = doctypes().keys().collect();
-    names.sort();
-    for name in names {
+    for name in sorted_names() {
         let dt = &doctypes()[name];
         let sep = match lang {
             Lang::Ja => "…",
@@ -119,6 +130,21 @@ fn footer(lang: Lang) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_unknown_language_is_an_error() {
+        assert!(run(Options {
+            lang: "xx".into(),
+            list: true
+        })
+        .is_err());
+    }
+
+    #[test]
+    fn an_unknown_doctype_lists_the_known_ones_in_order() {
+        let err = lookup("nope").unwrap_err().to_string();
+        assert!(err.contains("column、decision、design"), "{err}");
+    }
 
     #[test]
     fn the_tree_and_the_list_both_appear() {

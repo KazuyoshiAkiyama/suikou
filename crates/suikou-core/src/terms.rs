@@ -102,7 +102,7 @@ pub fn count_ja(body: &str, morph: &dyn Morphology, counts: &mut BTreeMap<String
     let toks = morph.tokenize(body);
     let mut run: Vec<&str> = Vec::new();
     for t in &toks {
-        let qualifies = match t.pos1.as_str() {
+        let qualifies = match t.pos1 {
             "名詞" => t.pos2 != "数詞",
             "接尾辞" => !run.is_empty(),
             _ => false,

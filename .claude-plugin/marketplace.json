@@ -1,0 +1,11 @@
+{
+  "name": "suikou",
+  "owner": { "name": "KazuyoshiAkiyama" },
+  "plugins": [
+    {
+      "name": "suikou",
+      "source": "./",
+      "description": "Linter and authoring harness for Japanese and English technical writing."
+    }
+  ]
+}

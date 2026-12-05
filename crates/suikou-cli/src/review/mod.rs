@@ -81,21 +81,38 @@ pub fn run(opts: Options) -> Result<()> {
         next_id: 1,
     }));
 
-    let listener = TcpListener::bind(("127.0.0.1", opts.port))
-        .with_context(|| format!("{} 番で待ち受けられない", opts.port))?;
+    let listener = TcpListener::bind(("127.0.0.1", opts.port)).with_context(|| {
+        crate::tr!(
+            "{} 番で待ち受けられない",
+            "cannot listen on port {}",
+            opts.port
+        )
+    })?;
     // 0 番を指定された場合は OS が空いている番号を選ぶ。実際の番号を知らせる。
     let port = listener
         .local_addr()
-        .context("待ち受けている番号を取得できない")?
+        .context(crate::tr!(
+            "待ち受けている番号を取得できない",
+            "cannot get the listening port"
+        ))?
         .port();
-    eprintln!("レビューを受け付ける: http://127.0.0.1:{port}{base}");
+    eprintln!(
+        "{}",
+        crate::tr!(
+            "レビューを受け付ける: http://127.0.0.1:{port}{base}",
+            "serving the review at http://127.0.0.1:{port}{base}"
+        )
+    );
     for stream in listener.incoming() {
         let Ok(stream) = stream else { continue };
         let state = Arc::clone(&state);
         let base = base.clone();
         std::thread::spawn(move || {
             if let Err(e) = handle(stream, &state, &base) {
-                eprintln!("要求を処理できない: {e}");
+                eprintln!(
+                    "{}",
+                    crate::tr!("要求を処理できない: {e}", "cannot handle the request: {e}")
+                );
             }
         });
     }
@@ -118,8 +135,14 @@ const READ_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(5);
 fn handle(mut stream: TcpStream, state: &Arc<Mutex<State>>, base: &str) -> Result<()> {
     stream
         .set_read_timeout(Some(READ_TIMEOUT))
-        .context("読み取りの期限を設定できない")?;
-    let mut reader = BufReader::new(stream.try_clone().context("接続を複製できない")?);
+        .context(crate::tr!(
+            "読み取りの期限を設定できない",
+            "cannot set the read timeout"
+        ))?;
+    let mut reader = BufReader::new(stream.try_clone().context(crate::tr!(
+        "接続を複製できない",
+        "cannot clone the connection"
+    ))?);
     let Some(req) = http::read_request(&mut reader)? else {
         return Ok(());
     };
@@ -131,8 +154,12 @@ fn handle(mut stream: TcpStream, state: &Arc<Mutex<State>>, base: &str) -> Resul
     }
     let out = route(&req, state, base);
     let out = if head_only { head_of(&out) } else { out };
-    stream.write_all(&out).context("応答を書けない")?;
-    stream.flush().context("応答を送れない")
+    stream
+        .write_all(&out)
+        .context(crate::tr!("応答を書けない", "cannot write the response"))?;
+    stream
+        .flush()
+        .context(crate::tr!("応答を送れない", "cannot send the response"))
 }
 
 /// 応答から本文を落とし、頭だけを返す。
@@ -331,12 +358,16 @@ fn as_json(c: &Comment) -> Value {
 }
 
 fn add_comment(req: &Request, state: &Arc<Mutex<State>>, base: &str) -> Result<Comment> {
-    let v: Value = serde_json::from_slice(&req.body).context("JSON を解釈できない")?;
+    let v: Value = serde_json::from_slice(&req.body)
+        .context(crate::tr!("JSON を解釈できない", "cannot parse JSON"))?;
     let get = |k: &str| v.get(k).and_then(|x| x.as_str()).unwrap_or("").to_string();
     let page = get("page");
     let quote = get("quote");
     if quote.is_empty() {
-        anyhow::bail!("選択された文字列が無い");
+        anyhow::bail!(
+            "{}",
+            crate::tr!("選択された文字列が無い", "no text is selected")
+        );
     }
     let block = get("block");
 
@@ -381,12 +412,10 @@ fn add_comment(req: &Request, state: &Arc<Mutex<State>>, base: &str) -> Result<C
     if s.file.as_ref().is_some_and(|p| !p.exists()) {
         s.file = None;
         s.review.comment.clear();
-        s.review.comment.push(comment.clone());
         s.next_id = 2;
         comment.id = 1;
-    } else {
-        s.review.comment.push(comment.clone());
     }
+    s.review.comment.push(comment.clone());
     let path = match &s.file {
         Some(p) => p.clone(),
         None => {
@@ -425,7 +454,8 @@ fn page_rel(page: &str, base: &str) -> String {
 
 /// 置いたコメントを1件取り消す。
 fn delete_comment(req: &Request, state: &Arc<Mutex<State>>) -> Result<usize> {
-    let v: Value = serde_json::from_slice(&req.body).context("JSON を解釈できない")?;
+    let v: Value = serde_json::from_slice(&req.body)
+        .context(crate::tr!("JSON を解釈できない", "cannot parse JSON"))?;
     let id = v.get("id").and_then(|x| x.as_u64()).unwrap_or(0) as u32;
     let mut s = lock(state);
     s.review.comment.retain(|c| c.id != id);
@@ -438,7 +468,7 @@ fn delete_comment(req: &Request, state: &Arc<Mutex<State>>) -> Result<usize> {
 fn finish(state: &Arc<Mutex<State>>) -> Result<usize> {
     let mut s = lock(state);
     let Some(path) = s.file.clone() else {
-        anyhow::bail!("まだコメントが無い");
+        anyhow::bail!("{}", crate::tr!("まだコメントが無い", "no comments yet"));
     };
     s.review.status = "ready".into();
     store::save(&path, &s.review)?;
@@ -475,7 +505,11 @@ pub fn list(dir: &Path, content_root: &Path) -> Result<String> {
         let review = match store::load(&f) {
             Ok(r) => r,
             Err(e) => {
-                out.push_str(&format!("[壊れている] {} — {e}\n", f.display()));
+                out.push_str(&crate::tr!(
+                    "[壊れている] {} — {e}\n",
+                    "[broken] {} — {e}\n",
+                    f.display()
+                ));
                 continue;
             }
         };
@@ -506,8 +540,9 @@ fn line_for(status: &str, c: &Comment, content_root: &Path) -> String {
                     Some(n) => (format!("{file}:{n}:?"), String::new()),
                     None => (
                         format!("{file}:?"),
-                        format!(
+                        crate::tr!(
                             "（候補 {}）",
+                            " (candidates {})",
                             candidates
                                 .iter()
                                 .map(|n| n.to_string())

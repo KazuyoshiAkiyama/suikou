@@ -3498,3 +3498,754 @@ Few title forms were collected, because the content of a title differs from one 
 A tail form is cut by character count, so forms cut in the middle of a word, such as 「〜込み」, remain in the list. A person selects the bundled samples, and no such form is bundled.
 
 The `structure` rules define the required sections of each document type. The heading samples do not change the required sections.
+
+## D-89 MATTR is not judged below its window, and an empty document has no metrics
+
+### Context
+
+A review of the CLI in v0.7.0 found a `mattr100` finding on a document whose body was a single sentence. An empty file received a warning for `en.prose_ratio`.
+
+`mattr100` is the mean type-token ratio over windows of 100 tokens. For a document with fewer than 100 tokens, the code returned the type-token ratio of the whole document in its place. That value cannot be compared with a mean over windows, and it rises as the document shortens.
+
+### Decision
+
+`measure` omits `mattr100` for a document with fewer tokens than the window. For a document with an empty body, it omits every metric. A metric that is omitted is not compared with its threshold.
+
+The lower bound is the window size itself and does not come from a measurement. No lower bound is added to `kango_ratio` or `prose_ratio` for short documents that have a body, because no measurement exists to set one.
+
+### Consequences
+
+The thresholds in the bundled profiles do not change. A README of fewer than 100 words no longer receives the `en.mattr100` finding. The samples that `baseline` calibrates from also lose the `mattr100` of documents below the window.
+
+The same review fixed the defects below.
+
+- `plot` writes the plot inside `.suikou/plans/` even for a path that contains `..`.
+- The `doctype:` field of the front matter is read from a document with CRLF line endings.
+- The `check` tool of the MCP server reads the `doctype:` field when the body arrives as `text`.
+- The `doctype` argument of the `brief` tool of the MCP server offers every document type.
+- `plot` and `doctype` validate the value of `--lang`.
+- `check` validates the value of `--format` before it reads a file.
+
+## D-90 Tokenization is not repeated, and files are checked in parallel
+
+### Context
+
+The user asked for `check` to run faster and without wasted memory, and accepted memory that buys speed.
+
+A measurement of `check` in v0.7.0 showed that morphological analysis took about 60% of the run time on Japanese documents. For the decision record of 330,000 bytes, the tool analyzed 560,000 bytes for a body of 110,000 bytes. On English documents, the MATTR computation took most of the run time, because it counted the words of the window again for every step of the window.
+
+### Decision
+
+The changes below were adopted. None of them changes the output. The JSON before and after the changes is identical for a Japanese corpus of 2,159 documents and for the documents of this repository.
+
+| Change | What it does |
+|---|---|
+| Reuse of the analysis of each segment | lindera cuts its input after `。`, `、`, a newline or a tab, and analyzes each segment independently. The analysis is kept for each segment string, so a segment that appears in the body, the prose, a block and a sentence is analyzed once |
+| Reuse of features | The part of speech, the conjugation form, the word origin and the lemma are read once for each dictionary word and kept. `Token` holds them as `&'static str` |
+| MATTR | Only the word that enters the window and the word that leaves it are counted |
+| Block analysis | `register/rare-wago` and `register/prefer-katakana` analyze each block once between them |
+| Regular expressions | The rules for the lead and for work notes compile their expressions once |
+| Parallel checks | Several files are checked on as many threads as the machine has CPUs. Each thread loads the dictionary once |
+| Reports | A thread converts a report to its output form and drops it at once. With `--quiet`, no output is built |
+| Link-time optimization | The release build sets `lto = "fat"` and `codegen-units = 1`. The build grows from 6 s to 45 s |
+
+The table shows the measurements, taken on a machine with 20 cores as the shortest of seven runs.
+
+| Target | Before | After |
+|---|---|---|
+| Japanese corpus, 2,159 documents (42 MB) | 42.6 s, 218 MB | 1.7 s, 496 MB |
+| The same corpus on one core | not measured | 13.7 s, 206 MB |
+| Nine documents in `docs/content/ja` | 424 ms, 154 MB | 67 ms, 143 MB |
+| One Japanese decision record (330,000 bytes) | 188 ms, 150 MB | 63 ms, 109 MB |
+| Nine documents in `docs/content/en` | 96 ms | 14 ms |
+| One English decision record | 48 ms | 18 ms |
+
+The analysis of each segment is kept in a table for each thread. Of the bytes submitted for analysis, the table held 63% for the README, 73% for the decision record, and 66% for the corpus. The table is emptied when the segments it holds exceed 256 KB. With a limit of 8 MB, peak memory for the corpus reached 1.28 GB. The same segment seldom appears in two documents, so a large limit adds no speed.
+
+The reuse of features is a table for each thread, keyed by the number of the dictionary word. A word was found in the table in 89.6% of lookups for the README, 98.2% for the decision record, and 99.1% for the corpus on 20 threads.
+
+### Alternatives not adopted
+
+| Alternative | Reason |
+|---|---|
+| Concatenate the analyses of the blocks into the analysis of the body | The last segment of a block carries a newline inside the body. The analysis can differ with and without the newline. The segment table treats the two as different segments |
+| Store check results on disk for each file content | Nine documents take 94 ms, so the benefit is small against the invalidation that profiles, settings and versions would require |
+| Share the feature table between threads | Every lookup would need a lock. A table for each thread already finds 99.1% |
+
+### Consequences
+
+Peak memory rises when many files are checked in parallel. The increase is the analyzer and the two tables of each thread. The user accepted memory that buys speed. For one file or a few files, peak memory is lower than before.
+
+The feature fields of `Token` changed from `String` to `&'static str`. The strings stay allocated until the process exits. The dictionary vocabulary bounds their amount.
+
+The same work fixed the defects below.
+
+- The path table of `.suikou/structure.toml` matches whole directory names. `docs/ja` does not match `docs/japanese/`. A document passed as an absolute path also matches.
+- A `doctype:` field with an empty value declares no document type.
+- `hook` decides the document type by the same steps as `check`.
+- `review` stores the first comment after a record moved to `done/` under the same number as its response.
+
+## D-91 A Claude Code plugin and `install.sh` are the two ways to install
+
+### Context
+
+In v0.7.0 installation took three separate procedures. The binary came from `install.sh`. The skills were copied from `skills/` after fetching the repository. The hook was registered by hand, by appending the JSON that `suikou hook config` prints to `settings.json`. The more procedures a README shows, the more users stop partway through.
+
+What users expect is one command that installs everything, the CLI included. `npx skills add KazuyoshiAkiyama/suikou` recognizes the `skills/<name>/SKILL.md` layout as it is, but it only copies files. It installs no binary and registers no hook.
+
+### Decision
+
+The README shows two ways. With Claude Code, suikou is installed as a plugin. Outside Claude Code, `install.sh` installs the `suikou` command.
+
+The repository root is defined as both a plugin and a marketplace. `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` are added, and the skills are used from `skills/` as they are. The hook is defined in `hooks/hooks.json`, and the MCP server in `mcpServers` of `plugin.json`.
+
+`bin/suikou` is a shell script that the plugin adds to PATH. When `~/.local/bin/suikou` is missing it runs `install.sh`, and then it passes its arguments to the binary. A session-start hook runs the script in the background, so the download finishes before the first use.
+
+`suikou setup` stays as the way for users who do not use the plugin. The command places the skills bundled in the binary in `~/.claude/skills/` and registers the hook in `settings.json`. `install.sh` does not run it, because the hook would run twice alongside the plugin.
+
+Paths that assumed the layout of this repository were removed from the skill text. The `suikou` skill opens with a step in which the agent runs `install.sh` when the command is missing. That step serves an environment where only the skills were added with `npx skills add`.
+
+### Rationale
+
+A plugin is the standard Claude Code mechanism that adds skills, hooks, MCP servers and executables with one command. `claude plugin install suikou --marketplace KazuyoshiAkiyama/suikou` adds the marketplace and installs the plugin in one step.
+
+Distributing the binary as an npm package was not adopted. suikou is not an npm package, and users would see no reason for npm to be the distribution channel. Putting the MCP server definition in `.mcp.json` at the repository root was not adopted either. A Claude Code session that opens the repository reads that file as project configuration and cannot resolve the plugin variables.
+
+### Consequences
+
+Keeping the key order of `settings.json` required the `preserve_order` feature of `serde_json`. As a result, the key order in the output of `check --format json` changed from alphabetical order to the order of the struct definitions. The values are unchanged. On the 2,159 files of `corpus/cache/qiita_ja`, the output before and after the change was confirmed equal as JSON values.
+
+The plugin copies the whole repository. The binary version is the published release that `install.sh` fetches, and it can differ from the version of the skills. `bin/suikou` does not work on Windows.
+
+## D-92 A table of casual native verbs goes into the `ja-style` skill, and the README example is generated without context
+
+### Context
+
+The Before and After shown at the top of the README were generated in a separate session that had no skills and no settings. `claude -p` was run in an empty directory with skills disabled, no settings sources, no tools, and a replaced system prompt. The subject matter is the facts in `research/exercise/tsubame.md`.
+
+A short README drew almost no findings. The Sonnet output had one, and the Haiku output had none. For a design document, the Sonnet output had 47 findings and the Haiku output had 44. The English design document had 21.
+
+The After was produced by a separate session that had only the skills and the hook, placed with `suikou setup --project`, and that revised the same document. The Japanese document went from 47 findings to none, and the English one from 21 to 2. The counts are under the built-in profile.
+
+The revised Japanese document still contained casual native verbs such as `選ぶ` and `送る`. `register/rare-wago` detects only words that are nearly absent from the reference corpus. These verbs appear in the reference corpus, so they are not detected.
+
+### Decision
+
+A table that maps native verbs to Sino-Japanese verbs goes into the `ja-style` skill. It covers `選ぶ`, `送る`, `変える`, `直す`, `消す`, `作る`, `決める` and `使う`. It does not become a `check` rule.
+
+The README shows a passage of the design document generated by the procedure above as Before and After. The full texts and the prompts are in `examples/before-after/`, and a test confirms that the README excerpts match the full texts.
+
+### Rationale
+
+The table rests on the measurement in `research/lexshift/wago_verbs.py`.
+
+| Native verb | Sino-Japanese verb | Human documents (798): native and Sino-Japanese | AI documents (150): native and Sino-Japanese |
+|---|---|---|---|
+| `選ぶ` | `選択する` | 80 and 559 | 424 and 15 |
+| `送る` | `送信する` | 59 and 212 | 262 and 18 |
+| `変える` | `変更する` | 59 and 986 | 337 and 96 |
+| `直す` | `修正する` | 7 and 206 | 382 and 12 |
+| `消す` | `削除する` | 38 and 606 | 337 and 119 |
+| `作る` | `作成する` | 190 and 1,469 | 633 and 61 |
+| `決める` | `決定する` | 49 and 177 | 187 and 5 |
+| `使う` | `使用する`, `利用する` | 1,729 and 5,834 | 1,164 and 55 |
+
+It is not a `check` rule because the meaning of these verbs changes with context. `使う` appears 1,729 times in the human documents. Reporting every occurrence would fire on human documents.
+
+### Consequences
+
+The documents and the skill text of this repository use the native verbs of the table in places. They have not been rewritten. The effect of the table has not been confirmed in the exercise.
+
+### Further measurement
+
+Candidates came from `research/lexshift/colloquial_ja.py` and `research/lexshift/colloquial_en.py`. The scripts print words that the AI documents use at a far higher rate than the human documents and that at least 20% of the AI owners use. The candidates were then measured as pairs in `wago_verbs.py` and `plain_verbs_en.py`.
+
+A pair goes into the table when it meets either of two conditions. The first is that the human documents use the formal word in at least 75% of the cases and the AI documents in at most 50%. The second is that the plain word appears in the AI documents at least four times as often as in the human documents. The second condition was added by the user's decision to judge strictly. Under it, verbs that human documents also use often in the native form, such as `待つ` and `戻す`, are adopted. The rate is per 100,000 characters for Japanese and per 100,000 words for English.
+
+| Native verb | Sino-Japanese verb | Human: plain and formal | AI: plain and formal | Rate ratio (AI / human) | Verdict |
+|---|---|---|---|---|---|
+| `選ぶ` | `選択する` | 80 and 559 | 424 and 15 | 18.9x | adopted |
+| `送る` | `送信する` | 59 and 212 | 262 and 18 | 16.3x | adopted |
+| `変える` | `変更する` | 59 and 986 | 337 and 96 | 21.0x | adopted |
+| `直す` | `修正する` | 7 and 206 | 382 and 12 | 178.5x | adopted |
+| `消す` | `削除する` | 38 and 606 | 337 and 119 | 31.5x | adopted |
+| `作る` | `作成する` | 190 and 1,469 | 633 and 61 | 12.1x | adopted |
+| `決める` | `決定する` | 49 and 177 | 187 and 5 | 13.5x | adopted |
+| `使う` | `使用する`, `利用する` | 1,729 and 5,834 | 1,164 and 55 | 2.4x | adopted |
+| `確かめる` | `確認する` | 65 and 715 | 530 and 329 | 29.1x | adopted |
+| `足す` | `追加する` | 57 and 1,003 | 226 and 207 | 14.1x | adopted |
+| `残す` | `保持する` | 45 and 425 | 253 and 44 | 19.7x | adopted |
+| `止める` | `停止する` | 22 and 184 | 133 and 14 | 20.7x | adopted |
+| `止まる` | `停止する` | 6 and 184 | 63 and 14 | 29.5x | adopted |
+| `分ける` | `分割する` | 30 and 84 | 109 and 11 | 12.7x | adopted |
+| `比べる` | `比較する` | 24 and 107 | 111 and 31 | 17.3x | adopted |
+| `揃える` | `統一する` | 3 and 9 | 139 and 6 | 130.0x | adopted |
+| `要る` | `必要` | 1 and 3,429 | 93 and 210 | none in human | adopted |
+| `数える` | `集計する`, `カウントする` | 16 and 27 | 85 and 17 | 19.8x | adopted |
+| `作り直す` | `再作成する` | 1 and 55 | 86 and 1 | none in human | adopted |
+| `動かす` | `実行する` | 35 and 1,526 | 93 and 220 | 9.7x | adopted |
+| `移す` | `移動する` | 42 and 467 | 93 and 30 | 7.9x | adopted |
+| `待つ` | `待機する` | 81 and 37 | 210 and 2 | 9.3x | adopted |
+| `保つ` | `維持する` | 67 and 80 | 89 and 16 | 4.9x | adopted |
+| `描く` | `描画する` | 4 and 28 | 103 and 51 | 96.0x | adopted |
+| `戻す` | `復元する` | 68 and 6 | 410 and 29 | 22.5x | adopted |
+| `違う` | `異なる` | 248 and 864 | 237 and 22 | 3.5x | adopted |
+| `変わる` | `変化する` | 118 and 124 | 305 and 7 | 9.5x | adopted |
+| `入れる` | `追加する`, `挿入する` | 190 and 1,074 | 326 and 218 | 6.2x | adopted |
+| `出す` | `出力する` | 1,482 and 239 | 710 and 33 | 1.7x | rejected |
+| `纏める` | `集約する`, `統合する` | 111 and 91 | 196 and 25 | 6.3x | adopted |
+| `出る` | `出力される`, `表示される` | 107 and 628 | 616 and 74 | 20.5x | adopted |
+| `合わせる` | `一致させる`, `調整する` | 169 and 112 | 140 and 14 | 3.0x | rejected |
+| `外す` | `除外する`, `解除する` | 136 and 64 | 155 and 43 | 4.1x | adopted |
+| `届く` | `到達する` | 11 and 43 | 73 and 5 | 22.7x | adopted |
+| `落ちる` | `失敗する`, `異常終了する` | 4 and 243 | 32 and 146 | 30.0x | adopted |
+| `引き継ぐ` | `継承する` | 7 and 62 | 113 and 1 | 52.5x | adopted |
+| `差し替える` | `置換する` | 0 and 10 | 74 and 5 | none in human | adopted |
+| `壊れる` | `破損する` | 27 and 1 | 37 and 0 | 5.0x | adopted |
+| `使い回す` | `再利用する` | 0 and 76 | 23 and 8 | none in human | adopted |
+| `組み立てる` | `構築する` | 5 and 153 | 41 and 11 | 38.0x | adopted |
+| `起きる` | `発生する` | 61 and 412 | 46 and 8 | 2.7x | adopted |
+| `回す` | `実行する` | 16 and 1,526 | 73 and 220 | 17.0x | adopted |
+| `消える` | `削除される` | 30 and 243 | 80 and 16 | 9.4x | adopted |
+| `進める` | `実施する` | 25 and 20 | 62 and 10 | 9.7x | adopted |
+
+The English results are as follows.
+
+| Plain word | Formal word | Human: plain and formal | AI: plain and formal | Rate ratio (AI / human) | Verdict |
+|---|---|---|---|---|---|
+| `keeps` | `retains`, `maintains`, `preserves` | 134 and 144 | 1,024 and 79 | 7.7x | adopted |
+| `holds` | `contains`, `stores` | 60 and 586 | 584 and 312 | 9.8x | adopted |
+| `carries` | `contains`, `includes` | 36 and 1,179 | 378 and 216 | 10.6x | adopted |
+| `lives in` | `is located`, `resides`, `is stored` | 6 and 74 | 114 and 10 | 19.4x | adopted |
+| `picks` | `selects`, `chooses` | 41 and 651 | 200 and 278 | 4.9x | adopted |
+| `says` | `states`, `specifies`, `indicates` | 42 and 1,388 | 529 and 97 | 12.7x | adopted |
+| `shows` | `displays` | 232 and 211 | 975 and 68 | 4.2x | adopted |
+| `gives` | `provides` | 307 and 1,183 | 271 and 27 | 0.9x | adopted |
+| `stays` | `remains` | 33 and 114 | 510 and 55 | 15.5x | adopted |
+| `asks` | `prompts`, `requests` | 42 and 1,757 | 397 and 818 | 9.5x | adopted |
+| `refuses` | `rejects` | 6 and 125 | 552 and 139 | 94.2x | adopted |
+| `ends` | `terminates`, `completes` | 18 and 346 | 132 and 153 | 7.3x | adopted |
+| `comes from` | `is derived from`, `originates` | 34 and 21 | 135 and 23 | 4.0x | rejected |
+| `by hand` | `manually` | 3 and 107 | 66 and 11 | 22.6x | adopted |
+| `the whole` | `the entire` | 20 and 95 | 162 and 5 | 8.1x | adopted |
+| `with no` | `without` | 53 and 399 | 242 and 624 | 4.6x | adopted |
+| `so (clause)` | `therefore`, `as a result`, `thus` | 130 and 181 | 705 and 38 | 5.4x | adopted |
+| `gets` | `receives`, `obtains`, `retrieves` | 336 and 253 | 368 and 59 | 1.1x | rejected |
+| `needs` | `requires` | 902 and 790 | 521 and 256 | 0.6x | rejected |
+| `lets` | `allows`, `enables` | 175 and 1,562 | 113 and 203 | 0.6x | rejected |
+| `checks` | `verifies`, `validates` | 580 and 206 | 1,008 and 236 | 1.7x | rejected |
+| `makes sure` | `ensures` | 173 and 453 | 5 and 5 | 0.0x | rejected |
+| `fixes` | `resolves`, `corrects` | 67 and 155 | 279 and 209 | 4.2x | adopted |
+| `starts` | `begins`, `initiates`, `launches` | 432 and 113 | 716 and 219 | 1.7x | rejected |
+
+### Guidance that does not rest on measurement
+
+The preference for a noun followed by `後` (`リネーム後も`) went into the `ja-style` skill by the user's decision. The measurement favors neither form. For that reason it is a weak preference, limited to cases where both forms carry the meaning.
+
+Guidance against a noun that has lost its modifier went into the `ja-style`, `en-style` and `suikou` skills. The session that revised the README example changed `切り替えの方式は2つある` into `方式は、〜がある`. `register/rare-wago` reported `切り替え`, and the agent deleted the word in place of replacing it. This guidance is a step that keeps a revision from losing information, and it does not rest on a measurement of style.
+
+## D-93 Writing moves to the `suikou-writer` subagent, and the scope of the rules is revised
+
+### Context
+
+The README example was first written inside the conversation, and it turned out exaggerated in a way that real AI output is not. The words and the style used in a conversation carry over into the document written there. The text of the skills and of `brief` decides how suikou behaves, so this effect would reach the style of users' documents.
+
+In the same period, `register/rare-wago` reported the noun `切り替え`, and the session that revised the document deleted the word together with the modifier. The problem each rule solves was therefore reviewed, and the fire rate of each rule was measured on human and AI documents.
+
+### Decision
+
+The subagent definition is `agents/suikou-writer.md`. The plugin provides it as `suikou:suikou-writer`, and `suikou setup` places it in `~/.claude/agents/`. This repository links it from `.claude/agents/` and delegates the writing of documents and skill text to it. The definition sets `omitClaudeMd`, so the project CLAUDE.md is not loaded either.
+
+`register/rare-wago` is limited to verbs, adjectives, adjectival nouns and adverbs. Nouns are out of scope.
+
+`新しい` and `既存の` are removed from the Japanese word list of `maint/time-dependent`.
+
+### Rationale
+
+**Effect of the agent definition.** Sonnet with no context wrote a design document on one subject three times under each condition. The table verbs were counted with `research/exercise/verb_share.py`.
+
+| Condition | Share of native verbs | Findings |
+|---|---|---|
+| No guidance | 57% to 65% | 24 to 35 |
+| Agent definition | 0% to 6% | 8 to 11 |
+| Agent definition and the output of `brief` | 6% to 9% | 7 to 13 |
+| Agent definition and excerpts of human documents | 0% to 3% | 7 to 12 |
+| Excerpts of human documents alone | 48% to 57% | 8 to 12 |
+
+Reading human documents first cut the findings to a third of the unguided count. It barely changed the choice of verbs. What changed the verbs was the definition with the table spelled out. The definition therefore carries the table, and reading human documents first is a step it runs when such documents exist.
+
+This agrees with what the literature reports. The section "What the literature reports" gives the content.
+
+**Scope of `register/rare-wago`.** The problem this rule solves is an action written with a native verb where a Sino-Japanese verb belongs (D-27, D-37). The fire rates before and after the change are as follows.
+
+| | Human (798) | AI (150) |
+|---|---|---|
+| Before | 21.6% | 68.0% |
+| After | 11.8% | 50.7% |
+
+Before the change, the words most often reported in human documents were `角` (43 documents) and `波` (11), which are nouns of the subject matter. In AI documents `枠`, `切り替え`, `手元` and `日` were reported as well. After the change, the words most often reported in AI documents are `確かめる`, `足す`, `直す`, `出る` and `変える`.
+
+**Word list of `maint/time-dependent`.** `新しい` was reported in 36% of the human documents and `既存の` in 15%. These words mostly mark the state before or after an operation, as in `新しいファイルへ書き始める`, and do not depend on the day of writing. The English list leaves out `new` and `existing` because they cause many false positives. The Japanese list now matches it.
+
+### Rules reviewed
+
+The table gives the share of documents with a finding of warning or above, per rule.
+
+| Rule | Human (Japanese) | AI (Japanese) | Verdict |
+|---|---|---|---|
+| `ja.prose_ratio` | 25.6% | 84.7% | unchanged |
+| `maint/time-dependent` | 59.1% | 74.7% | words removed |
+| `ja.list_ratio` | 33.6% | 66.7% | unchanged |
+| `maint/parallel-items` | 44.4% | 62.0% | severity changed to info (D-94) |
+| `glossary/variant` | 23.4% | 51.3% | unchanged |
+| `register/rare-wago` | 11.8% | 50.7% | scope limited |
+| `register/prefer-katakana` | 12.7% | 40.0% | unchanged |
+| `ja.demonstrative_per_1k` | 5.8% | 39.3% | unchanged |
+| `ja.mattr100` | 1.3% | 34.0% | unchanged |
+| `maint/numbered-heading` | 0.6% | 17.3% | unchanged |
+| `maint/list-lead-in` | 21.8% | 9.3% | severity changed to info (D-94) |
+
+`maint/parallel-items` and `maint/list-lead-in` fire on more than 20% of the human documents. In English, `maint/parallel-items` fires on 51.8% of the human documents and 43.5% of the AI documents, and `maint/list-lead-in` on 44.8% and 42.0%. These rules rest on style guide conventions and do not separate AI documents.
+
+`ja.list_ratio` and `ja.prose_ratio` fired on an example a few lines long. In the human documents, however, none of the 31 documents under 300 characters fires. No basis for a lower bound was found.
+
+### What the literature reports
+
+The following was confirmed in the body of each paper. Only the appendix figures of Pucci et al. were confirmed from a summary.
+
+**Text in the context changes the words and the syntax of the text that follows.** Jumelet et al. measured, on 15,000 pairs of dative sentences, how far a prime raises the log likelihood of a sentence with the same structure. The factor that predicted the effect best was lexical overlap between prime and target. The coefficient of verb overlap was 1.491 and 1.535. Semantic similarity of the sentences did not predict the effect.
+
+Pucci et al. confirmed the same effect in generated text. When the prime and the target were coherent in topic, the lexical overlap between the generated sentence and the prime (Jaccard) rose from 0.12 to 0.24. The context of D-93, that the words of a conversation carry over into the document, agrees with this result.
+
+**A less expected structure primes more.** Zhou et al. confirmed, in Llama-2 13b and GPT-3, that a prime with a rarer structure has a larger effect. GPT-2 did not show it.
+
+Jumelet et al. also report that the surprisal of the prime predicts the effect. Larger models tend to show the effect more clearly, a point that Jumelet et al. call tentative.
+
+**Showing examples transfers a style only in part.** Wang et al. had models write after seeing five texts by one author, and judged the output with authorship classifiers. The rate at which the right author was among the top five rose from 28.62 to 59.65 for GPT-4o on Enron email, and from 17.22 to 39.39 on blogs. Changing the number of examples from 2 to 10 changed the result very little. Choosing examples on the same topic lowered attribution accuracy from 69.33 to 36.00.
+
+**Examples alone are copied.** Yang and Carpuat compared passing the examples as they are with first having the model describe the register of the examples. With the examples alone, the lexical overlap between output and examples (Rouge-1) was 0.864. With the described register it was 0.251. A feature list written by a person, passed alone, is not tested in that paper.
+
+From these results the agent definition takes the following policy. It writes without the conversation context. It states the choice of verbs in a table, not through examples. It limits the reading of human documents to a reference for structure and tells the agent not to copy their wording. It reads two or three documents.
+
+**Delegating to a subagent.** The Anthropic posts recommend that a delegation carry an objective, an output format, the tools and sources to use, and the task boundaries. A subagent works in its own context and returns only a summary, typically of 1,000 to 2,000 tokens. Examples should be few, diverse and canonical, not a list of edge cases. The section on writing with a subagent in CLAUDE.md follows this and fixes what a request contains.
+
+### References
+
+- Pucci, Li, Sinclair. [Patterns of Priming in Production: Lexical, Semantic and Structural Alignment in Language Model Generation](https://aclanthology.org/2026.findings-emnlp.1795/). Findings of EMNLP 2026.
+- Jumelet, Zuidema, Sinclair. [Do Language Models Exhibit Human-like Structural Priming Effects?](https://arxiv.org/abs/2406.04847). 2024.
+- Zhou, Frank, McCoy. [Is In-Context Learning a Type of Error-Driven Learning? Evidence from the Inverse Frequency Effect in Structural Priming](https://arxiv.org/abs/2406.18501). 2024.
+- [Catch Me If You Can? Not Yet: LLMs Still Struggle to Imitate the Implicit Writing Styles of Everyday Authors](https://arxiv.org/abs/2509.14543). 2025.
+- [Steering Large Language Models with Register Analysis for Arbitrary Style Transfer](https://arxiv.org/abs/2505.00679). 2025.
+- Anthropic. [Create custom subagents](https://code.claude.com/docs/en/sub-agents). 2026.
+- Anthropic. [Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents). 2025.
+
+## D-94 The list rules drop to info, and the share of native verbs becomes a document metric
+
+### Context
+
+The review in D-93 found that `maint/list-lead-in` and `maint/parallel-items` fire on human documents about as often as on AI documents. The same review found that the share of native verbs among the table verbs separates product documentation from AI documents.
+
+### Decision
+
+The severity of `maint/list-lead-in` and `maint/parallel-items` changes from error to info.
+
+The document metric `ja.wago_verb_ratio` is added. It is the count of native verbs of the table divided by the count of native and Sino-Japanese verbs of the table. Only documents with at least 20 table verbs are judged. The threshold is 0.5, the direction is above, and the severity is info. It does not apply to the `column` type.
+
+### Rationale
+
+**List rules.** `suikou check --fail-on warning` fails on a single finding of warning or above. At warning, the writing agent would still be forced to fix them. Nothing supports making a rule that fires on 20% to 50% of human documents a pass condition, so the level is info. The basis in style guides is unchanged, so the findings are still reported.
+
+**Share of native verbs.** The value per document was measured with the Rust implementation.
+
+| Corpus | Documents judged | Median | 90th percentile | Documents above 0.5 |
+|---|---|---|---|---|
+| `pro_ja` (product documentation) | 312 | 0.14 | 0.36 | 3.5% |
+| `howto_ja` | 94 | 0.12 | 0.64 | 16.0% |
+| `readmes_ja` | 56 | 0.35 | 0.74 | 32.1% |
+| `zenn_ja` | 296 | 0.43 | 0.75 | 40.2% |
+| `native_ja` | 129 | 0.48 | 0.71 | 44.2% |
+| `qiita_ja` | 1,377 | 0.58 | 0.84 | 60.1% |
+| `ai_columns_ja` | 41 | 0.69 | 0.93 | 75.6% |
+| `ai_docs_ja` | 63 | 0.83 | 0.96 | 85.7% |
+
+The metric separates product documentation from AI documents clearly. In articles and READMEs written by people, however, 32% to 60% of the documents exceed 0.5. A high share of native verbs is not specific to AI documents. It marks a register closer to speech than product documentation. The severity is therefore info. Because more than half of `qiita_ja` fires, the metric does not apply to the `column` type.
+
+The figures in D-93, 3.3% for humans and 79.6% for AI, came from a regular-expression count in which the human side was `pro_ja` alone. The table in this decision is the measurement with the implementation.
+
+### Consequences
+
+The verb table in the `ja-style` skill stays as guidance toward the register of product documentation. It cannot serve as evidence that a document was written by AI.
+
+A Sino-Japanese verb is counted where a noun is followed by a verb of the `する` family. `必要` is not a verb, so the pair of `要る` is not counted. `出す` and `合わせる` were rejected in D-92 and are not counted.
+
+## D-95 The review of the sample documents changes the default headings and the skill guidance
+
+### Context
+
+The user reviewed sample documents written by `suikou-writer` and recorded ten comments. The comments fell into heading names, word choice and the way a sequence is written.
+
+### Decision
+
+The headings that `suikou plot` and `suikou brief` propose in Japanese change. The motivation section of a design document or a proposal, and the context section of a decision record, default to `背景`. The consequences section of a decision record defaults to `結論`. The earlier headings are still recognised as the same sections. The guidance of the consequences section says `利点と欠点`.
+
+The guidance of `ja.list_ratio`, `ja.prose_ratio` and `en.prose_ratio` now says to keep sequential steps and phases as a numbered list.
+
+The `ja-style` skill, the `en-style` skill and the agent definition gain the following guidance.
+
+- The route that data or processing takes is written `経路`, and `パス` is limited to files and URLs.
+- A sequence of three or more steps, phases or stages is a numbered list. It is not joined with arrows and not packed into one sentence.
+- Words that refer to one thing take one notation across the document, whether the difference is katakana against English, a long vowel mark, or okurigana.
+- A sentence that announces the topic of a section or a document prefers `〜について説明する`.
+
+### Rationale
+
+The headings were counted in 123 decision records written in Japanese by people.
+
+| Section | Headings and the number of documents using them |
+|---|---|
+| Context | `背景` 33, `コンテキスト` 21, `文脈` 6, `コンテクスト` 0 |
+| Consequences | `結果` 24, `影響` 23, `結論` 6, `帰結` 5 |
+
+`結果` and `影響` are four times as frequent as `結論` in the count. The user saw this count and chose `結論` as the default. `結果` and `影響` are recognised as the same section.
+
+The words for advantages and drawbacks were counted in product documentation: `利点` 57, `欠点` 24, `長所` 7, `短所` 6, `良い面` 1, `悪い面` 0. The user proposed `長所` and `短所`. Following the count, the tool's guidance says `利点と欠点`, and the skill accepts both pairs.
+
+The guidance on numbered lists rests on the Google developer documentation style guide. The metric guidance said only to move bullet lists back into prose, and the agent had packed a list of phases into one sentence.
+
+`〜について説明する` and `〜を説明する` occur 101 and 130 times in product documentation and 25 and 23 times in native documents, so both are in use. This guidance is a preference decided by the user, not a rule. The use of `経路` is likewise guidance decided by the user.
+
+### A rule for mixed notation
+
+The rule `maint/inconsistent-notation` is added. It reports a noun written in two notations within one document, at the positions of the rarer notation. The severity is warning. It covers katakana nouns that differ only by a final long vowel mark (`サーバ` and `サーバー`) and nouns that differ only by okurigana (`割当` and `割り当て`).
+
+Consistent notation is a convention of the JTF Japanese style guide for translation. The fire rate per document is as follows.
+
+| Corpus | Documents | Fire rate |
+|---|---|---|
+| `pro_ja` | 798 | 4.6% |
+| `ai_docs_ja` | 150 | 8.0% |
+| `zenn_ja` | 702 | 9.4% |
+| `native_ja` | 223 | 16.6% |
+
+The first implementation compared the forms with every long vowel mark removed and with every hiragana removed. It reported `パス` and `パース`, `置換` and `置き換え`, and `入れ替え` and `入れ替わり` as one word. The rule therefore removes only a final long vowel mark, and for nouns with kanji it requires the same word origin and that one form be the other with characters removed.
+
+A difference between kanji and hiragana (`時` and `とき`) is not reported. Both occur in 142 documents of `pro_ja`, and a convention separates them by use. A mix of katakana and English (`ホットストア` and `hot store`) is not reported either. A katakana word and its English source both occur in 52.7% of `pro_ja` and 54.7% of `ai_docs_ja`, and the rule cannot tell this from English written as a product name or a label on screen. The skill guidance handles this mix. The rule is not ported to the textlint preset.
+
+### References
+
+- Google. [Lists](https://developers.google.com/style/lists). Google developer documentation style guide.
+- Japan Translation Federation. [JTF 日本語標準スタイルガイド（翻訳用）](https://www.jtf.jp/tips/styleguide). Version 4.0, 2026.
+
+## D-96 An `update` subcommand is added, and kanji nouns that only generated documents use enter the glossary
+
+### Context
+
+A user who had installed `suikou` had to fetch and run `install.sh` again for every release. The launcher that the Claude Code plugin installs runs the installer only when `suikou` is missing, so an installed binary stayed at its old version.
+
+The user also pointed out that generated documents overuse short kanji nouns such as `正本`. A word of this kind compresses a meaning into one word, where human documents describe it, as in 「唯一の参照元」, 「正規の〜」 and 「〜を正とする」. The user asked for a norm that rests on measurement.
+
+### Decision
+
+`suikou update` is added. The subcommand runs the `install.sh` bundled in the binary, with the directory of the running `suikou` as the destination. `install.sh` gains `--only-newer-than <version>` and installs only when the release has a higher version number than that version. `suikou update --version <tag>` installs the given release whether its version number is higher or lower. After the binary is replaced, the subcommand runs `suikou setup` with the installed binary when the skills are present in `.claude` under the home directory. On Windows the subcommand exits with an error.
+
+The `[[term]]` section of the glossary gains `正本`, `撤去`, `改名` and `新設`. `glossary/variant` suggests `唯一の参照元`, `削除`, `リネーム` and `追加` for them. `新設` inside `最新設定` is not reported.
+
+### Rationale
+
+`update` does not implement an HTTP client, archive extraction or checksum calculation in Rust. `install.sh` already implements them, and the checksum verification and the `selftest` run follow the same procedure. Versions are compared as numbers, component by component from the left. A string comparison would judge `0.9.0` higher than `0.10.0`.
+
+Skills in `.claude` under the working directory are not updated. In a repository that edits the skill sources in the working directory, as this repository does, overwriting them with the release would discard the edits.
+
+The nouns were selected by the number of owners. Because nouns depend on the subject matter, the comparison uses the share of owners who use a noun, not its number of occurrences. The targets are common nouns of two or more characters whose surface form is kanji only. The human documents are those of 2,454 owners in `pro_ja`, `native_ja`, `zenn_ja`, `qiita_ja` and `readmes_ja`. The AI documents are those of 80 owners in `ai_docs_ja` and `ai_columns_ja`.
+
+| Noun | AI owners | Human owners | Suggested form |
+|---|---|---|---|
+| `正本` | 9 (11.2%) | 0 | `唯一の参照元` |
+| `撤去` | 4 (5.0%) | 1 | `削除` |
+| `台帳` | 4 (5.0%) | 1 | not included |
+| `協働` | 5 (6.2%) | 2 | not included |
+| `新設` | 4 (5.0%) | 2 | `追加` |
+| `改名` | 4 (5.0%) | 2 | `リネーム` |
+
+A noun is included when at least four AI owners use it and at most two human owners use it. `協働` is not included because it is a word of the subject matter, the joint work of people and AI. `台帳` is not included because it corresponds to `一覧` in some contexts and to `記録` in others, so no single form can be suggested. The form suggested for `改名` was selected by the number of human documents. `リネーム` occurs in 45 documents, `名前を変更` in 17 and `改名` in 4.
+
+A document that contains any of the four included words is 10 of 4,034 human documents (0.2%), 22 of 151 in `ai_docs_ja` (14.6%) and 2 of 85 in `ai_columns_ja`.
+
+A general metric without a word list was also measured. A kanji-only noun that no other human owner uses was treated as an unknown noun, and the share of documents that use an unknown noun three times or more was compared.
+
+| Corpus | Documents | Documents that use an unknown noun three times or more |
+|---|---|---|
+| `pro_ja` | 343 | 3.5% |
+| `native_ja` | 119 | 5.9% |
+| `zenn_ja` | 253 | 5.5% |
+| `qiita_ja` | 1,306 | 7.7% |
+| `readmes_ja` | 67 | 7.5% |
+| `ai_docs_ja` | 75 | 20.0% |
+| `ai_columns_ja` | 60 | 5.0% |
+
+`ai_columns_ja` cannot be told from the human documents. Most unknown nouns are words of the subject matter, and a rule built on this metric would also have to bundle the whole vocabulary of the human documents. The metric is therefore not adopted. The part of descriptive writing that a word list cannot express is handled by the guidance in the `ja-style` skill.
+
+The nouns with a ratio of 10 or more also include `契機`, `実害`, `入口`, `実測`, `注記`, `文面`, `既定` and `文言`. They are not included because 0.1% or more of the human owners use them. The measurement script is `research/lexshift/compressed_nouns.py`.
+
+## D-97 Messages follow the locale, and words relative to the time of reading leave the time-dependent list
+
+### Context
+
+Every error, result message, help text and check report of `suikou` was Japanese. For an English document as well, the headings of the report and the rule descriptions were printed in Japanese. The user specified locale support, so that people whose first language is not Japanese can use the tool when they produce Japanese documents.
+
+The agent that wrote the description of `suikou update` wrote "the most recent release" for "the latest release", because `maint/time-dependent` reports `latest`. The user pointed out that `latest` is the better wording there.
+
+### Decision
+
+The message language is decided from the environment variables `SUIKOU_LANG`, `LC_ALL`, `LC_MESSAGES` and `LANG`, read in this order. When the language code of the first non-empty value is `ja`, messages are Japanese. Otherwise, and when no variable is set, they are English. This covers error and result messages, the output of `--help` and `--version`, the messages of `install.sh`, and the headings, rule descriptions and metric guidance of the `check` report.
+
+The message language is independent of the language of the checked document. A Japanese document checked under an English locale produces an English report.
+
+`最新の`, `latest`, `newest` and `newer` are removed from the list of `maint/time-dependent`.
+
+### Rationale
+
+English is the default because the users of environments without a locale, such as CI and containers, cannot be identified. Japanese users often have `LANG=ja_JP.UTF-8` set, and can otherwise specify `SUIKOU_LANG=ja`.
+
+No external crate for translation is added. There are only two languages, and writing both at the call site is sufficient. The English wording of the report is held in a table keyed by the Japanese description. Guidance overridden in a project's `.suikou/profile.toml` is not in the table and is printed as written.
+
+The following output does not follow the locale. The text that `brief`, `plot`, `doctype` and the hook print matches the language of the document being written, and `--lang` selects it. Within the report, the notes attached to positions (`3文`, `推奨する順序より前にある`) and the guidance for a missing section also remain Japanese.
+
+`最新の` refers to whatever is most recent at the time of reading, so its meaning does not change as the document ages. It occurs in 5.6% of the documents in `pro_ja`, 4.9% in `native_ja`, 7.4% in `zenn_ja`, 10.6% in `qiita_ja` and 14.7% in `ai_docs_ja`. In `pro_ja` the words that follow it are `props`, `state`, `ログファイル`, `値` and `安定版`, all relative to the time of execution. `newer` also fired on the comparison `newer than`.
+
+A document that contains any word of the `maint/time-dependent` list is 41.0% of `pro_ja` and 52.0% of `ai_docs_ja`. The rule does not separate human from AI documents, and its basis is the Google style guide. The remaining words and the severity will be decided after the user reviews the measurement for each word, which is collected in `.suikou/exercise/borderline/words.md`.
+
+## D-98 The review changes the time-dependent rule and adds nouns to the glossary
+
+### Background
+
+D-97 left the remaining words of `maint/time-dependent` and its severity to be decided after the user's review. D-96 limited the kanji nouns that fail the owner condition to skill guidance. On 2026-12-05 the user reviewed the page that lists the measurement for each word (`.suikou/exercise/borderline/words.md`).
+
+### Decision
+
+`maint/time-dependent` changes as follows.
+
+- The severity changes from error to info.
+- `現在` is reported only in the forms that point at the time of writing: `現在のところ`, `現在は`, `現在では`, `現在でも`, `現在も`, and `現在、`. `現在の値` and `現在選択されている` are not reported.
+- `まもなく`, `目下`, and `順次` leave the list.
+- The rule does not apply to the `readme` and `column` types.
+
+`glossary/variant` gains the following nouns.
+
+| Reported noun | Offered form | AI design documents | Human documents |
+|---|---|---|---|
+| `実測` | `計測` | 18 (12.0%) | 9 (0.2%) |
+| `文言` | `メッセージ` | 31 (20.7%) | 38 (0.9%) |
+| `文面` | `文章` | 9 (6.0%) | 11 (0.3%) |
+| `入口` | `エントリーポイント` | 30 (20.0%) | 18 (0.4%) |
+| `点検` | `確認` | 8 (5.3%) | 4 (0.1%) |
+| `見本` | `サンプル` | 9 (6.0%) | 12 (0.3%) |
+| `実害` | `実際の問題` | 5 (3.3%) | 7 (0.2%) |
+
+Each number is the count of documents that contain the noun. The AI design documents are the 150 documents of `ai_docs_ja`, and the human documents are the 4,031 documents of `pro_ja`, `native_ja`, `zenn_ja`, `qiita_ja`, and `readmes_ja`. `文言` inside `本文言語`, `入口` inside `出入口`, and `見本` inside `見本市` are not reported.
+
+`既定` does not enter the bundled glossary. `.suikou/glossary.toml` of this repository replaces it with `デフォルト`.
+
+The following words become guidance in the `ja-style` skill and not rules.
+
+- `台帳`: state what the record holds. Do not write `台帳` alone.
+- `契機`: not reported. Prefer `トリガー` when writing.
+- `断定`: no replacement is fixed, and the sentence is reviewed. The word to use differs between treating an inference as settled and making a hasty judgment.
+- `エラーの文言`: write `エラーメッセージ`, not `エラーのメッセージ`.
+- `入口`: `エントリー` is also acceptable.
+- `パス`: limited to file paths and URL paths. Other routes use `経路`.
+
+`凍結`, `注記`, `可否`, `混入`, and `定型` are accepted. `協働`, `目視`, `照合`, `根拠`, `件数`, and `経路` are not included.
+
+### Reasons
+
+A document contains one of the listed words in 41.0% of `pro_ja` and 52.0% of `ai_docs_ja`. Nothing supports a severity that fails the check for a rule that fires on four in ten human documents.
+
+Of the 664 places where `現在` occurs in `pro_ja`, `の` and a noun follow in 56%, and a verb or a noun follows directly in 30%. These point at the time of an operation, as in "現在の値" and "現在選択されている". `、` follows in 7%, `は` in 3%, and `のところ` in 2%, and these point at the time of writing, as in "現在、API は2つの型を持つ". A document contains one of the reported forms in 9.1% of `pro_ja`, 10.3% of `native_ja`, 9.0% of `zenn_ja`, 13.4% of `qiita_ja`, 4.7% of `ai_docs_ja`, and 6.0% of `ai_columns_ja`. The forms do not lean toward AI documents. The basis of the rule stays the Google style guide.
+
+`順次` mainly names the order of processing, as in "順次実行する". `まもなく` and `目下` occur in at most 0.1% of the documents of every corpus and never fire.
+
+An article and a README describe the situation at the time of writing. `最近` occurs in 27.3% of `qiita_ja` and 14.0% of `zenn_ja`, where it opens an article. The user decided that the rule does not apply to the `readme` and `column` types.
+
+A document contains one of the seven added nouns in 94 human documents (2.3%), 64 documents of `ai_docs_ja` (42.7%), and 19 documents of `ai_columns_ja` (22.6%). By corpus, the human values are 0.3% for `pro_ja`, 2.2% for `native_ja`, 1.4% for `zenn_ja`, 3.0% for `qiita_ja`, and 8.0% for `readmes_ja`. The nouns fail the condition of D-96 (at most 2 human owners), but the share of documents differs by a factor of 18. Together with the four nouns of D-96, the entries fire on 50.0% of `ai_docs_ja`.
+
+`既定` stays out of the bundled glossary because product documentation uses it. It occurs in 79 documents of `pro_ja` (9.9%) and 50 documents of `ai_docs_ja` (33.3%). D-26 also rejected the replacement of `既定` with `デフォルト` because MDN uses `既定`. Adding it would fire on one in ten product documents. `デフォルト` occurs in 232 documents of `pro_ja` (29.1%) and 7 documents of `ai_docs_ja` (4.7%).
+
+The Japanese documents of this repository replace the added nouns and `既定`: `実測` became `計測`, `既定` became `デフォルト`, `文面` became `文章`, and `点検` became `確認`. The same words inside the decision records were replaced too, so the wording of the records before D-97 differs from the wording at the time they were written.
+
+The golden input `ja_maintainability.md` contains "現在の実装では". That form is no longer reported, so the expected count of M6 changed from 1 to 0. The input is unchanged.
+
+### Open items
+
+`直近` occurs in 9.3% of `ai_docs_ja` and in 0.6% to 1.9% of the human corpora, so it leans toward AI documents. It also covers uses that point at the time of an operation, as in "直近の3件". The review gave no judgment, so the word stays in the list.
+
+`maint/numbered-heading` is unchanged, because the review selected none of the options.
+
+## D-99 The style skills state general rules, and the examples move to one file
+
+### Background
+
+D-98 added the words raised in the review to the `ja-style` skill as one bullet for each word. The user pointed out that adding instructions word by word makes `SKILL.md` grow, and asked for general rules that rest on measurement.
+
+### Decision
+
+`SKILL.md` states the rules and keeps only the most frequent examples. The remaining examples and tables are collected in one `examples.md` for each skill, and `SKILL.md` refers to a section by its key. `examples.sh` in the same directory reads a section of `examples.md`. Without an argument it prints the list of sections, and with a key it prints only that section.
+
+The bullets for individual words were replaced with the following rules.
+
+- A concept that has an established katakana word is written with that word and is not translated into a kanji noun.
+- A noun that does not tell what it holds takes a modifier that states its content.
+- A word whose replacement depends on the meaning of the sentence is not swapped. The sentence is rewritten.
+- The phrase that results from a replacement is counted in the reference corpus too, and an established compound is used when one exists.
+- A kanji noun that human documents also use is not replaced.
+
+`suikou setup` places `examples.md` and `examples.sh` in the same directory as `SKILL.md`.
+
+### Reasons
+
+The katakana rule rests on the number of documents that contain each word. In 4,031 human documents and the 150 documents of `ai_docs_ja`, `既定` occurs in 131 and 50, and `デフォルト` in 1,089 and 7. `契機` occurs in 8 and 6, and `トリガー` in 146 and 8. `文言` occurs in 38 and 31, and `メッセージ` in 576 and 28. `見本` occurs in 12 and 9, and `サンプル` in 711 and 18.
+
+The compound rule rests on the same count. In human documents, `エラーメッセージ` occurs in 135 and `エラーのメッセージ` in 4. Writing `確認する` for `見る` in the sense of checking a condition rests on `かを確認` occurring in 209 human documents and `かを見る` in 12.
+
+The script uses only `sh`, `sed`, and `awk` because `suikou` needs neither Node.js nor Python. The examples are in one file so that they have one location. A skill is placed as its own directory, so each skill carries its own file.
+
+## D-100 The text for agents is evaluated by ablation, and the report lists the places that a document metric applies to
+
+### Context
+
+The user asked for an audit of the text that agents read (`CLAUDE.md`, the skills and the agent definition), for the conventions that code can enforce to move into tests, and for a measurement of the effect of the text that remains. The conditions, the scoring and the rule for deletion were recorded in `.suikou/exercise/ablation/preregistration.md` before the runs.
+
+### Decision
+
+`CLAUDE.md` no longer states the conventions that tests and `suikou check` enforce, and keeps only the conventions that require judgment. The tests in `crates/suikou-core/tests/invariants.rs` and the document check in CI enforce the conventions that were removed.
+
+The `suikou` skill changes as follows.
+
+- When no user can answer, the agent does not wait for the approval of the plot. It records its choices in the plot file and writes the body.
+- Before writing the body, the agent must load the style skill for the language of the document (`ja-style` or `en-style`).
+
+When a document metric is out of range, `suikou check` lists under the guidance line the words, sentences and lists of that document that the metric applies to, with their line numbers. The metrics are `ja.wago_verb_ratio`, `ja.list_ratio`, `ja.topic_shift_ratio`, `ja.renyo_per_1k` and `ja.renyo_te_ratio`. The replacements for native Japanese verbs are read from the `verbs` section of `skills/ja-style/examples.md`.
+
+### Rationale
+
+In the evaluation, a Sonnet agent ran the same task three times for each condition, and the results were scored by automatic checks and by a blind judge on another model. The conditions were the full `CLAUDE.md` with the skills, a minimal `CLAUDE.md` with the skills, and a minimal `CLAUDE.md` alone.
+
+The condition with the full `CLAUDE.md` did not score above the condition with the minimal `CLAUDE.md` on any task. Under the rule recorded in advance, the part of `CLAUDE.md` beyond the minimal content was to be deleted. The user judged that this deletion went too far and asked to keep the conventions that require judgment, because the two tasks of the evaluation did not test the judgment about adding a rule from a measurement or about relaxing a threshold.
+
+On the task of writing a design document, the conditions with the skills stopped after creating the plot in 4 of 6 runs and waited for approval. In additional runs whose request stated that no user was present, the median total score was 8.0 and 9.5 for the conditions with the skills and 6.5 for the condition without them. These additional runs were not recorded in advance, so they were not used for the rule for deletion.
+
+In the 15 runs that had the skills, the only skill invoked was `suikou`. The 3 runs that did not load `ja-style` all carried a working label from the facts file into the document. After the loading became a required step, all 3 runs loaded `ja-style`, wrote the document to the end, and left no label.
+
+On the task of changing a rule, the conditions did not differ. In all 9 runs the reference implementation (`research/mcheck.py`) and `metrics.md` were not updated. For this reason, invariant tests check that the list of words is the same in Rust, in textlint, in the reference implementation and in `metrics.md`.
+
+No run executed the script that prints the examples (`examples.sh`). In the 16 runs that wrote a design document, the agent ran `suikou check` 5.25 times on average. Every finding of a rule that shows the replacement was resolved by the last check, and the findings that remained were document metrics, because the guidance of a document metric states only a direction and does not state which places of the document to change.
+
+Three implementations of delivering the examples were compared by running each three times on the same task. The rule for the comparison is recorded in `.suikou/exercise/ablation/preregistration-examples.md`.
+
+| Method | Median number of checks | Median number of remaining document metrics | Median cost (USD) | Median judge score |
+|---|---|---|---|---|
+| No delivery | 6 | 0 | 0.30 | 3.5 |
+| One line in the report that names the command to read the examples | 12 | 1 | 0.36 | 3.5 |
+| The report lists the places that the metric applies to | 3 | 0 | 0.22 | 3.5 |
+| A hook runs the check and delivers the result | 9 | 0 | 0.25 | 3.5 |
+
+The command to read the examples was not executed once, even when the report named it. With the hook, the agent ran `suikou check` 7 to 11 times in addition to the hook. Only the method that lists the places in the report met the criterion that the number of checks decreases by 2 or more.
+
+### Alternatives not adopted
+
+- Replacing `CLAUDE.md` with the minimal content. The rule recorded in advance pointed to this alternative, and the user did not adopt it.
+- Adding a subcommand `suikou examples <key>`. It was not executed even when the report named it.
+- A hook that runs the check. The number of checks did not decrease.
+
+### Points of low confidence
+
+Each condition had 3 runs, and the number of checks varied from 2 to 12 even without delivery. In 2 of the 3 runs of the method that lists the places, no document metric fired at the first check, so the decrease in the number of checks cannot be attributed entirely to this method. `ja.keishiki_meishi_per_1k` reports that a kind of word is too rare and has no place to list, so it is unchanged.
+
+## D-101 The script that prints the examples is removed, and the examples file stays as the record of what was examined
+
+### Context
+
+D-99 moved the examples of the style skills into `examples.md` and added `examples.sh` to print the section that a writer needs. In the evaluation of D-100, no run executed this script.
+
+### Decision
+
+`skills/ja-style/examples.sh` and `skills/en-style/examples.sh` are deleted. `suikou setup` no longer installs them.
+
+`examples.md` stays. The file is the record of the words and forms that were examined. Each section holds the words to replace, the words that were examined and are kept as they are, and the counts behind each decision. When a new word is examined, the result is added to the matching section. `SKILL.md` refers to a section by its key.
+
+### Rationale
+
+The script is removed because a script that is not executed, together with its explanation, adds to the length of `SKILL.md`. In the comparison of D-100, the command to read the examples was not executed even when the report named it.
+
+`examples.md` stays so that the discussion about a word is not repeated. The review of D-98 decided to keep some words as they are after examining them, for example `凍結`, `注記` and `可否`. Without a record of such a decision, a later review examines the same word again.
+
+## D-102 The list of the places that a document metric applies to is withdrawn
+
+### Context
+
+D-100 decided that, when a document metric is out of range, the report of `suikou check` lists the places of the document that the metric applies to. The evidence was that the median number of checks decreased from 6 to 3, with three runs for each method. D-100 recorded, as a point of low confidence, that this difference could come from the small number of runs.
+
+### Decision
+
+The list of places is withdrawn. The report of `suikou check` returns to its form before D-100. The explanations added to `metrics.md`, to the `suikou` skill and to the agent definition are removed. The implementation is kept in `.suikou/exercise/ablation/arena/inline.patch`.
+
+### Rationale
+
+A task in which a document metric always fires at the first check was run five times with the list and five times without it. The task was to rewrite a design document in which `ja.wago_verb_ratio` fires, without changing its content, so that it passes the check. The conditions and the criterion were recorded in `.suikou/exercise/ablation/preregistration-examples.md` before the runs.
+
+| Condition | Number of checks | Median number of checks | Judge scores | Median judge score |
+|---|---|---|---|---|
+| Without the list | 3, 3, 4, 6, 3 | 3 | 3.5, 4.0, 2.0, 4.0, 3.0 | 3.5 |
+| With the list | 3, 3, 3, 4, 4 | 3 | 3.0, 2.5, 2.0, 2.5, 2.5 | 2.5 |
+
+The median number of checks did not differ. In the blind judgment by another model, the median of the condition with the list was 1.0 lower. Of the four criteria of the judgment, the difference arose in the criterion that no word is replaced mechanically so that a sentence becomes unnatural. The mean of this criterion was 0.7 without the list and 0.1 with it. The judge named `続きから実施`, `に比較して` and `標準出力へ出力する` as unnatural replacements.
+
+A list that pairs each word with its replacement leads the agent to replace words without confirming the meaning of the sentence. This is the same kind of result as D-27, in which the style degraded because minimizing a metric became the goal.
+
+### Points of low confidence
+
+The only document metric that fired in this task was `ja.wago_verb_ratio`. Neither the benefit nor the harm of listing bullet lists, topic shifts and continuative clauses was measured. A form that lists only line numbers without replacements was not measured either.
+
+## D-103 `直近` leaves the list of time-dependent words, and numbered headings are not reported in design documents
+
+### Context
+
+The review recorded in D-98 left two questions open: whether `maint/time-dependent` reports `直近`, and how `maint/numbered-heading` treats section numbers. On 2026-12-06 the user decided to allow `直近`, and decided that section numbers in headings are recommended in documents of a stiffer kind, such as design documents and specifications. The user also confirmed the writing examples and heading examples that D-85 and D-88 bundled into `brief`, and excluded none of them.
+
+### Decision
+
+`直近` is removed from the word list of `maint/time-dependent`, and from the list of the textlint preset. A duration with a number, such as `直近3ヶ月`, is still reported by the pattern for relative durations.
+
+`maint/numbered-heading` is not reported for a document whose document type is `design`. The built-in profiles list the rule under `rules` in `[doctype.design]`. suikou has no document type for specifications, and a specification uses `design`. `suikou brief --doctype design` shows the numbering of section headings as a note of the document type. The rule is unchanged for a document that declares no document type and for every other document type.
+
+### Rationale
+
+`直近` occurs in 9.3% of `ai_docs_ja` and in 0.6% to 1.9% of the human corpora, so it leans toward AI documents. However, the word also points at the time of an operation instead of the time of writing, as in "直近の3件" (the three most recent items), and that use keeps its meaning when the document ages.
+
+Heading numbers were measured as the share of documents in which two or more headings other than the title carry a section number.
+
+| Corpus | Documents | With numbers |
+|---|---|---|
+| Japanese specifications that organizations publish as PDF (`pre_llm/spec_pdf_ja`) | 27 | 23 (85.2%) |
+| Japanese design documents from before 2022-11-30 (`pre_llm/design`) | 26 | 1 (3.8%) |
+| Japanese design documents found by heading (`typed_ja/design`) | 25 | 5 (20.0%) |
+| Rust RFCs (`rfcs`) | 200 | 0 (0.0%) |
+| Kubernetes enhancement proposals (`keps`) | 265 | 10 (3.8%) |
+| Professional Japanese documentation (`pro_ja`) | 648 | 5 (0.8%) |
+| Japanese documents written by AI (`ai_docs_ja`) | 141 | 26 (18.4%) |
+
+Most Japanese specifications carry numbers. A specification refers to its sections by number, so reporting the numbers contradicts the practice of that field.
+
+### Alternatives not adopted
+
+Allowing the numbers and checking them was not implemented: a check that the numbers are consecutive, and that a reference such as "see Section 3.2" points to an existing section. The rule reports numbers because adding or removing a section forces the author to correct the numbers and the references, and such a check would detect a correction that was missed. It will be handled as a separate decision when it is needed.
+
+Reporting a design document that has no numbers was rejected, because most design documents on GitHub and all the measured Rust RFCs carry none.
+
+### Points of low confidence
+
+The measurement supports the recommendation only for Japanese specifications. Among design documents written in Markdown, documents without numbers are the majority. Recommending numbers for the whole `design` type rests on the user's decision, not on the measurement.
+
+The specification corpus was converted from PDF, and a PDF without bookmarks treats a short line that begins with a number as a heading (D-87), so the share for that corpus contains conversion errors. The numbers in a PDF specification are in most cases assigned automatically by the authoring software, and the work of correcting them differs from the work of correcting numbers typed by hand in Markdown.
+
+No corpus of English specifications was measured.

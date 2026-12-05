@@ -48,16 +48,14 @@ fn breadth(dir: &Path, morph: &dyn Morphology) -> HashMap<String, Breadth> {
             if w[0].pos1 != "名詞" || w[1].surface != "を" || w[2].pos1 != "動詞" {
                 continue;
             }
-            let noun = if w[0].lemma.is_empty() {
-                &w[0].surface
-            } else {
-                &w[0].lemma
-            };
-            let e = out.entry(w[2].lemma.clone()).or_insert_with(|| Breadth {
-                nouns: std::collections::HashSet::new(),
-                total: 0,
-            });
-            e.nouns.insert(noun.clone());
+            let noun = w[0].lemma_or_surface();
+            let e = out
+                .entry(w[2].lemma.to_string())
+                .or_insert_with(|| Breadth {
+                    nouns: std::collections::HashSet::new(),
+                    total: 0,
+                });
+            e.nouns.insert(noun.to_string());
             e.total += 1;
         }
     }
@@ -85,12 +83,8 @@ fn collect(dir: &Path, morph: &dyn Morphology) -> HashMap<String, usize> {
                 continue;
             }
             // 「する」が続く場合は複合動詞として扱う。担保する、実施する。
-            let verb = w[2].lemma.as_str();
-            let noun = if w[0].lemma.is_empty() {
-                &w[0].surface
-            } else {
-                &w[0].lemma
-            };
+            let verb = w[2].lemma;
+            let noun = w[0].lemma_or_surface();
             *out.entry(format!("{noun}を{verb}")).or_default() += 1;
         }
     }

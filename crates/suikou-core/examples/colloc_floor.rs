@@ -45,11 +45,7 @@ fn pairs_per_doc(dir: &str, morph: &dyn Morphology) -> Vec<Vec<(String, String)>
             if w[0].pos1 != "名詞" || w[1].surface != "を" || w[2].pos1 != "動詞" {
                 continue;
             }
-            let verb = if w[2].lemma.is_empty() {
-                w[2].surface.clone()
-            } else {
-                w[2].lemma.clone()
-            };
+            let verb = w[2].lemma_or_surface().to_string();
             found.push((w[0].surface.clone(), verb));
         }
         out.push(found);

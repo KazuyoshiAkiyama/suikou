@@ -1,0 +1,1 @@
+../../agents/suikou-writer.md

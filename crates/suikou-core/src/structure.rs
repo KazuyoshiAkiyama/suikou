@@ -529,22 +529,49 @@ fn mask_quoted(text: &str, lang: Lang) -> String {
         .into_owned()
 }
 
+type CompiledTable = OnceLock<Vec<(regex::Regex, &'static str)>>;
+
+fn compiled(
+    cell: &'static CompiledTable,
+    patterns_and_messages: &[(&str, &'static str)],
+) -> &'static [(regex::Regex, &'static str)] {
+    cell.get_or_init(|| {
+        patterns_and_messages
+            .iter()
+            .map(|(pattern, message)| {
+                let re = regex::Regex::new(pattern).expect("同梱した正規表現");
+                (re, *message)
+            })
+            .collect()
+    })
+}
+
 /// 作業について述べた文を、読み手に向けたドキュメントタイプの文書で検出する。
 pub fn check_work_notes(doc: &Document, lang: Lang, dt: &DocType) -> Vec<LocalFinding> {
     // 設計と決定の記録では、何を試したかが伝えるべき中身である。
     if dt.work_notes_ok {
         return Vec::new();
     }
+    static JA: CompiledTable = OnceLock::new();
+    static EN: CompiledTable = OnceLock::new();
     let table = match lang {
-        Lang::Ja => WORK_NOTE_JA,
-        _ => WORK_NOTE_EN,
+        Lang::Ja => compiled(&JA, WORK_NOTE_JA),
+        _ => compiled(&EN, WORK_NOTE_EN),
     };
+    let paragraphs: Vec<(usize, String, String)> = doc
+        .paragraphs()
+        .into_iter()
+        .map(|(line, text)| {
+            let masked = mask_quoted(&text, lang);
+            (line, text, masked)
+        })
+        .collect();
     let mut out = Vec::new();
-    for (pat, msg) in table {
-        let re = regex::Regex::new(pat).expect("作業の形の正規表現");
+    for (re, msg) in table {
         let mut positions = Vec::new();
-        for (line, text) in doc.paragraphs() {
-            if let Some(m) = re.find(&mask_quoted(&text, lang)) {
+        for (line, text, masked) in &paragraphs {
+            let line = *line;
+            if let Some(m) = re.find(masked) {
                 let excerpt: String = text[m.start()..].chars().take(36).collect();
                 positions.push(pos(line, excerpt));
             }
@@ -613,12 +640,13 @@ pub fn check_lead(doc: &Document, lang: Lang) -> Vec<LocalFinding> {
         return Vec::new();
     };
     let head = text.trim_start();
+    static JA: CompiledTable = OnceLock::new();
+    static EN: CompiledTable = OnceLock::new();
     let table = match lang {
-        Lang::Ja => LEAD_AVOID_JA,
-        _ => LEAD_AVOID_EN,
+        Lang::Ja => compiled(&JA, LEAD_AVOID_JA),
+        _ => compiled(&EN, LEAD_AVOID_EN),
     };
-    for (pat, msg) in table {
-        let re = regex::Regex::new(pat).expect("書き出しの正規表現");
+    for (re, msg) in table {
         if re.is_match(head) {
             let excerpt: String = head.chars().take(40).collect();
             return finding(
@@ -787,8 +815,8 @@ mod tests {
         assert_eq!(m.severity, Severity::Error);
         assert_eq!(m.positions.len(), 1);
         // 欠落を告げるだけでなく、その節に何を書くかまで示す。
-        assert!(m.positions[0].text.contains("帰結"));
-        assert!(m.positions[0].text.contains("良い面と悪い面"));
+        assert!(m.positions[0].text.contains("結論"));
+        assert!(m.positions[0].text.contains("利点と欠点"));
     }
 
     #[test]
@@ -978,7 +1006,7 @@ mod tests {
             .unwrap();
         // 導入は summary を代える。残る必須は motivation だけである。
         assert_eq!(m.positions.len(), 1);
-        assert!(m.positions[0].text.starts_with("動機"));
+        assert!(m.positions[0].text.starts_with("背景"));
     }
 
     // 標題のすぐ後に節が続く文書には導入が無い。

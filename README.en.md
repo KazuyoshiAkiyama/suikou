@@ -11,6 +11,36 @@ suikou is a linter and authoring harness for Japanese and English technical writ
 
 ![The suikou review screen. Changed words are red, hovering shows what stood there before, and the list of comments is at the lower right](docs/images/review.png)
 
+## Before/After
+
+**Before** (20 findings)
+
+````markdown
+## 5. Rotation Triggers
+
+`tsubame run` evaluates the trigger configured in `tsubame.toml`:
+
+- **Size:** rotate when the active log file reaches the configured rotation size (default 100 MiB).
+- **Date:** rotate when the configured date boundary has passed since the last rotation.
+
+If the condition is not met, `run` exits without changing anything. `tsubame status` reports the same condition so that an operator can see when the next rotation will occur.
+````
+
+**After** (0 findings)
+
+````markdown
+## Rotation Triggers
+
+The trigger is set in `tsubame.toml`, and `tsubame run` evaluates it. The available triggers are listed here.
+
+- **Size:** rotate when the active log file reaches the configured rotation size (default 100 MiB).
+- **Date:** rotate when the configured date boundary has passed since the last rotation.
+
+If the condition is not met, `run` exits without changing anything. `tsubame status` reports the same condition so that an operator can see when the next rotation will occur.
+````
+
+Before is a passage of a design document that Claude Sonnet wrote with no skills and no context. After is the same document, revised by a separate session that had only the suikou skills. The full texts and the prompts are in [`examples/before-after/`](examples/before-after/).
+
 ## Highlights
 
 - **Only rules that rest on measurement.** Every rule is grounded in measurements of human and AI documents or in a published style guide. Metrics that were not adopted are recorded with their reasons.
@@ -22,13 +52,30 @@ suikou is a linter and authoring harness for Japanese and English technical writ
 
 ## Installation
 
+With Claude Code, install suikou as a plugin. The one command below adds the `suikou` command, the skills, the hook and the MCP server.
+
 ```sh
-curl -fsSL https://raw.githubusercontent.com/KazuyoshiAkiyama/suikou/main/install.sh | sh
+claude plugin install suikou --marketplace KazuyoshiAkiyama/suikou
 ```
 
-The script picks the build that matches the machine, verifies the checksum, and places the binary in `~/.local/bin`. Linux, macOS, and Windows are supported.
+After that, a request to Claude Code such as "check this document with suikou and fix it" is enough.
 
-See the [installation documentation](https://kazuyoshiakiyama.github.io/suikou/en/install/) for choosing a version, verifying where the artifacts came from, installing by hand, and building from source.
+Outside Claude Code, the script below installs the `suikou` command. The binary is self-contained, with the Japanese dictionary bundled, so it needs neither Node.js nor Python to run.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/KazuyoshiAkiyama/suikou/main/install.sh | sh
+suikou check README.md
+```
+
+The command below updates an installed `suikou` to the latest release.
+
+```sh
+suikou update
+```
+
+Messages and the `check` report are in English unless the locale is Japanese, and the environment variable `SUIKOU_LANG` overrides the locale. A Japanese document can therefore be checked with an English report, as the [installation documentation](https://kazuyoshiakiyama.github.io/suikou/en/install/) describes.
+
+See the [installation documentation](https://kazuyoshiakiyama.github.io/suikou/en/install/) for installing on Windows, choosing a version, verifying where the artifacts came from, and building from source.
 
 ## Usage
 
@@ -75,14 +122,28 @@ See the [design documentation](https://kazuyoshiakiyama.github.io/suikou/en/desi
 
 ## Working with agents
 
-With Claude Code, skills and hooks are used together. The skills under `skills/` give the steps for writing and review, and the hook prompts a check of paragraph intent right after a write.
+The Claude Code plugin adds the items below.
+
+| What it adds | What it gives |
+|---|---|
+| `suikou` command | Fetches the build that matches the machine on its first run |
+| `suikou` skill | The steps for writing a technical document, checking it and applying review comments |
+| `ja-style` skill | The style conventions for Japanese technical documents |
+| `en-style` skill | The style conventions for English technical documents |
+| `figures` skill | The conventions for figures in technical documents |
+| `suikou-writer` agent | Writes a document from a clean context and checks it |
+| hook | A prompt to check paragraph intent right after a write |
+| MCP server | `check` and `brief` as tools |
+
+To use `suikou-writer`, type `@agent-suikou:suikou-writer`, or ask for it by name, as in "write the README with suikou-writer".
+
+For an agent other than Claude Code, the skills alone can be added. Install the `suikou` command with `install.sh` first.
 
 ```sh
-suikou hook config   # print the JSON to register in .claude/settings.json
-suikou mcp           # run as an MCP server
+npx skills add KazuyoshiAkiyama/suikou
 ```
 
-The MCP server exposes `check` and `brief` as tools. See the [design documentation](https://kazuyoshiakiyama.github.io/suikou/en/design/) for how the layers divide the work.
+See the [design documentation](https://kazuyoshiakiyama.github.io/suikou/en/design/) for how the layers divide the work.
 
 ## Documentation
 

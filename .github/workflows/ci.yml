@@ -13,6 +13,14 @@ jobs:
       - run: cargo fmt --all -- --check
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test --all
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.98.1
+      - run: cargo build --release --features lindera-unidic
+      - run: SUIKOU_LANG=ja ./target/release/suikou check --fail-on warning --quiet docs/content/ja docs/content/en skills TASKS.md NOTICE.md CLAUDE.md README.md README.en.md
+      - run: ./target/release/suikou check --fail-on warning --quiet --lang en agents/suikou-writer.md
   python:
     runs-on: ubuntu-latest
     steps:

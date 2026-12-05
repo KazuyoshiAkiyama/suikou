@@ -44,10 +44,10 @@ fn join(tokens: &[Token]) -> String {
             format!(
                 "{}/{}/{}/{}/{}",
                 field(&t.surface),
-                field(&t.pos1),
-                field(&t.pos2),
-                field(&t.cform),
-                field(&t.lemma)
+                field(t.pos1),
+                field(t.pos2),
+                field(t.cform),
+                field(t.lemma)
             )
         })
         .collect::<Vec<_>>()

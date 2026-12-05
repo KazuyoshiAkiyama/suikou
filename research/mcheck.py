@@ -59,8 +59,8 @@ def m2_points_forward(lines, i, s, lang):
     return False
 M3_RE = re.compile(r'^#{1,6}\s*(?:第?\s*[0-9０-９]+\s*[.．、)）章節]|[0-9０-９]+\s*[-–]\s)')
 M4_RE = re.compile(r'^\s*[-*+]\s+[0-9０-９]+\s*[.)．）、]\s')
-M6_JA = re.compile(r'現在|現時点|最新の|新しい|今後|将来的に|まもなく|既存の|目下|現行の')
-M6_EN = re.compile(r'\b(currently|presently|eventually|soon|latest|newest|newer|'
+M6_JA = re.compile(r'現在(?:のところ|は|では|でも|も|、)|現時点|今後|将来的に|現行の')
+M6_EN = re.compile(r'\b(currently|presently|eventually|soon|'
                    r'as of this writing|at present|in the (?:near )?future|for now)\b', re.I)
 M7_JA = re.compile(r'(?:など|等)[。、）\)]?\s*$')
 M7_EN = re.compile(r'\b(etc\.|and so on|and more)\s*[.)]?\s*$', re.I)

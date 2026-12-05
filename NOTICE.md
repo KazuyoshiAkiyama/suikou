@@ -27,7 +27,7 @@ suikou 本体は MIT と Apache-2.0 の二重ライセンスで配布する。`L
 
 ### 参照コーパス
 
-`corpus/baselines.toml` の実測値は、次のリポジトリの文書を計測して得た。これらの文書そのものは本リポジトリへ含めない。`corpus/fetch.sh` が取得し、`corpus/cache/` へ展開する。同ディレクトリは `.gitignore` の対象である。
+`corpus/baselines.toml` の計測値は、次のリポジトリの文書を計測して得た。これらの文書そのものは本リポジトリへ含めない。`corpus/fetch.sh` が取得し、`corpus/cache/` へ展開する。同ディレクトリは `.gitignore` の対象である。
 
 | 取得元 | 用途 |
 |---|---|

@@ -1,0 +1,15 @@
+{
+  "name": "suikou",
+  "description": "Linter and authoring harness for Japanese and English technical writing. Adds the suikou CLI, writing skills, a post-write hook and an MCP server.",
+  "homepage": "https://kazuyoshiakiyama.github.io/suikou/",
+  "repository": "https://github.com/KazuyoshiAkiyama/suikou",
+  "license": "MIT OR Apache-2.0",
+  "mcpServers": {
+    "suikou": {
+      "command": "${CLAUDE_PLUGIN_ROOT}/bin/suikou",
+      "args": [
+        "mcp"
+      ]
+    }
+  }
+}

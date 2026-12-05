@@ -9,7 +9,9 @@ __pycache__/
 !/.suikou/structure.toml
 !/.suikou/profile.toml
 !/.suikou/defined.toml
-/.claude/
+!/.suikou/glossary.toml
+/.claude/*
+!/.claude/agents/
 /.superpowers/
 /docs/site/
 

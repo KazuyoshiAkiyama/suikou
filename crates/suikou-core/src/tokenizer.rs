@@ -11,24 +11,42 @@
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Token {
     pub surface: String,
-    /// 品詞大分類。名詞、動詞、助詞、補助記号など。
-    pub pos1: String,
-    /// 品詞中分類。接続助詞、普通名詞など。
-    pub pos2: String,
-    /// 活用形。連用形-一般、終止形-一般など。活用しない語は空。
-    pub cform: String,
-    /// 語種。和、漢、外、混、記号、固。
-    pub goshu: String,
-    /// 語彙素。
-    pub lemma: String,
+    pub pos1: &'static str,
+    pub pos2: &'static str,
+    pub cform: &'static str,
+    pub goshu: &'static str,
+    pub lemma: &'static str,
+}
+
+pub fn intern(text: &str) -> &'static str {
+    use std::collections::HashSet;
+    use std::sync::{Mutex, OnceLock};
+    static INTERNED: OnceLock<Mutex<HashSet<&'static str>>> = OnceLock::new();
+    let mut interned = INTERNED
+        .get_or_init(Default::default)
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    match interned.get(text) {
+        Some(known) => known,
+        None => {
+            let leaked: &'static str = Box::leak(text.into());
+            interned.insert(leaked);
+            leaked
+        }
+    }
 }
 
 impl Token {
+    pub fn lemma_or_surface(&self) -> &str {
+        if self.lemma.is_empty() {
+            &self.surface
+        } else {
+            self.lemma
+        }
+    }
+
     pub fn is_content_word(&self) -> bool {
-        matches!(
-            self.pos1.as_str(),
-            "名詞" | "動詞" | "形容詞" | "副詞" | "形状詞"
-        )
+        matches!(self.pos1, "名詞" | "動詞" | "形容詞" | "副詞" | "形状詞")
     }
 
     pub fn is_renyo_verb(&self) -> bool {
@@ -41,7 +59,7 @@ impl Token {
 
     /// 体言として文や項目を止められる品詞かどうか。
     pub fn is_taigen(&self) -> bool {
-        matches!(self.pos1.as_str(), "名詞" | "接尾辞" | "代名詞" | "形状詞")
+        matches!(self.pos1, "名詞" | "接尾辞" | "代名詞" | "形状詞")
     }
 
     /// 用言として文や見出しを止めている品詞かどうか。
@@ -49,7 +67,7 @@ impl Token {
     /// `is_taigen` の裏ではない。補助記号や助詞で終わる見出しがあり、
     /// そのどちらでもない形が残る。`## JSON` の最後は記号である。
     pub fn is_yougen(&self) -> bool {
-        matches!(self.pos1.as_str(), "動詞" | "助動詞" | "形容詞")
+        matches!(self.pos1, "動詞" | "助動詞" | "形容詞")
     }
 }
 
@@ -72,11 +90,11 @@ impl FakeMorphology {
             let f: Vec<&str> = item.split('|').collect();
             table.push(Token {
                 surface: f.first().copied().unwrap_or_default().to_string(),
-                pos1: f.get(1).copied().unwrap_or_default().to_string(),
-                pos2: f.get(2).copied().unwrap_or_default().to_string(),
-                cform: f.get(3).copied().unwrap_or_default().to_string(),
-                goshu: f.get(4).copied().unwrap_or_default().to_string(),
-                lemma: f.first().copied().unwrap_or_default().to_string(),
+                pos1: intern(f.get(1).copied().unwrap_or_default()),
+                pos2: intern(f.get(2).copied().unwrap_or_default()),
+                cform: intern(f.get(3).copied().unwrap_or_default()),
+                goshu: intern(f.get(4).copied().unwrap_or_default()),
+                lemma: intern(f.first().copied().unwrap_or_default()),
             });
         }
         Self { table }
@@ -123,11 +141,11 @@ impl Morphology for FakeMorphology {
                     };
                     out.push(Token {
                         surface: c.to_string(),
-                        pos1: pos1.to_string(),
-                        pos2: pos2.to_string(),
-                        cform: String::new(),
-                        goshu: String::new(),
-                        lemma: c.to_string(),
+                        pos1,
+                        pos2,
+                        cform: "",
+                        goshu: "",
+                        lemma: intern(c.encode_utf8(&mut [0; 4])),
                     });
                 }
             }
@@ -141,7 +159,7 @@ pub use lindera_impl::LinderaMorphology;
 
 #[cfg(feature = "lindera-unidic")]
 mod lindera_impl {
-    use super::{Morphology, Token};
+    use super::{intern, Morphology, Token};
     use anyhow::{anyhow, Result};
     use lindera::dictionary::{load_embedded_dictionary, DictionaryKind};
     use lindera::mode::Mode;
@@ -162,13 +180,45 @@ mod lindera_impl {
     const IDX_GOSHU: usize = 12;
     const MIN_DETAILS: usize = 13;
 
+    #[derive(Clone, Copy)]
+    struct Features {
+        pos1: &'static str,
+        pos2: &'static str,
+        cform: &'static str,
+        goshu: &'static str,
+        lemma: &'static str,
+    }
+
+    impl Features {
+        fn into_token(self, surface: &str) -> Token {
+            Token {
+                surface: surface.to_string(),
+                pos1: self.pos1,
+                pos2: self.pos2,
+                cform: self.cform,
+                goshu: self.goshu,
+                lemma: self.lemma,
+            }
+        }
+    }
+
+    #[derive(PartialEq, Eq, Hash)]
+    struct WordKey {
+        id_in_its_lexicon: u32,
+        from_unknown_word_lexicon: bool,
+    }
+
+    thread_local! {
+        static FEATURES_BY_WORD: std::cell::RefCell<std::collections::HashMap<WordKey, Features>> =
+            Default::default();
+    }
+
     pub struct LinderaMorphology {
         segmenter: Segmenter,
     }
 
     impl LinderaMorphology {
         /// 辞書は埋め込み版を使う。読み込みは重いので、プロセスにつき一度だけ行う。
-        /// hooks から高頻度で起動される用途では daemon モードを使う。
         pub fn new() -> Result<Self> {
             let dictionary = load_embedded_dictionary(DictionaryKind::UniDic)
                 .map_err(|e| anyhow!("UniDic の読み込みに失敗した: {e}"))?;
@@ -179,23 +229,38 @@ mod lindera_impl {
             Ok(me)
         }
 
-        fn field(f: &[&str], i: usize) -> String {
+        fn field(f: &[&str], i: usize) -> &'static str {
             match f.get(i) {
-                Some(&"*") | None => String::new(),
-                Some(v) => v.to_string(),
+                Some(&"*") | None => "",
+                Some(v) => intern(v),
             }
         }
 
-        /// 素性列から Token を組み立てる。ここだけがバージョンに依存する。
-        pub fn token_from_features(surface: &str, f: &[&str]) -> Token {
-            Token {
-                surface: surface.to_string(),
+        fn features_from_details(f: &[&str]) -> Features {
+            let has_every_feature_column = f.len() >= MIN_DETAILS;
+            Features {
                 pos1: Self::field(f, IDX_POS1),
                 pos2: Self::field(f, IDX_POS2),
-                cform: Self::field(f, IDX_CFORM),
-                goshu: Self::field(f, IDX_GOSHU),
-                lemma: Self::field(f, IDX_LEMMA),
+                cform: if has_every_feature_column {
+                    Self::field(f, IDX_CFORM)
+                } else {
+                    ""
+                },
+                goshu: if has_every_feature_column {
+                    Self::field(f, IDX_GOSHU)
+                } else {
+                    ""
+                },
+                lemma: if has_every_feature_column {
+                    Self::field(f, IDX_LEMMA)
+                } else {
+                    ""
+                },
             }
+        }
+
+        pub fn token_from_features(surface: &str, f: &[&str]) -> Token {
+            Self::features_from_details(f).into_token(surface)
         }
 
         /// 素性の並びが想定どおりかを起動時に確かめる。
@@ -237,38 +302,122 @@ mod lindera_impl {
         }
     }
 
+    impl LinderaMorphology {
+        pub(super) fn analyze_without_reusing_segments(&self, text: &str) -> Vec<Token> {
+            let Ok(tokens) = self.segmenter.segment(Cow::Borrowed(text)) else {
+                return Vec::new();
+            };
+            FEATURES_BY_WORD.with_borrow_mut(|features_by_word| {
+                tokens
+                    .into_iter()
+                    .map(|mut t| {
+                        let word = WordKey {
+                            id_in_its_lexicon: t.word_id.id(),
+                            from_unknown_word_lexicon: t.word_id.is_unknown(),
+                        };
+                        features_by_word
+                            .entry(word)
+                            .or_insert_with(|| Self::features_from_details(&t.details()))
+                            .into_token(&t.surface)
+                    })
+                    .collect()
+            })
+        }
+    }
+
+    const LINDERA_ANALYZES_INDEPENDENTLY_AFTER: [char; 4] = ['\n', '\t', '。', '、'];
+    const MAX_CACHED_SEGMENT_BYTES: usize = 256 << 10;
+
+    #[derive(Default)]
+    struct TokensBySegment {
+        tokens: std::collections::HashMap<Box<str>, Box<[Token]>>,
+        cached_segment_bytes: usize,
+    }
+
+    thread_local! {
+        static TOKENS_BY_SEGMENT: std::cell::RefCell<TokensBySegment> = Default::default();
+    }
+
     impl Morphology for LinderaMorphology {
         fn tokenize(&self, text: &str) -> Vec<Token> {
-            let mut out = Vec::new();
-            let tokens = match self.segmenter.segment(Cow::Borrowed(text)) {
-                Ok(t) => t,
-                Err(_) => return out,
-            };
-            for mut t in tokens {
-                let surface = t.surface.to_string();
-                let details = t.details();
-                if details.len() < MIN_DETAILS {
-                    // 未知語は素性が短い。品詞だけ拾って残りは空にする。
-                    out.push(Token {
-                        surface,
-                        pos1: Self::field(&details, IDX_POS1),
-                        pos2: Self::field(&details, IDX_POS2),
-                        cform: String::new(),
-                        goshu: String::new(),
-                        lemma: String::new(),
-                    });
-                    continue;
+            TOKENS_BY_SEGMENT.with_borrow_mut(|cache| {
+                let mut out = Vec::new();
+                for segment in text.split_inclusive(LINDERA_ANALYZES_INDEPENDENTLY_AFTER) {
+                    if let Some(tokens) = cache.tokens.get(segment) {
+                        out.extend_from_slice(tokens);
+                        continue;
+                    }
+                    let tokens = self.analyze_without_reusing_segments(segment);
+                    out.extend_from_slice(&tokens);
+                    if cache.cached_segment_bytes >= MAX_CACHED_SEGMENT_BYTES {
+                        cache.tokens.clear();
+                        cache.cached_segment_bytes = 0;
+                    }
+                    cache.cached_segment_bytes += segment.len();
+                    cache.tokens.insert(segment.into(), tokens.into());
                 }
-                out.push(Self::token_from_features(&surface, &details));
-            }
-            out
+                out
+            })
         }
+    }
+}
+
+#[cfg(test)]
+mod intern_tests {
+    use super::*;
+
+    #[test]
+    fn equal_texts_share_one_allocation() {
+        let first = intern(&String::from("名詞"));
+        let second = intern(&String::from("名詞"));
+        assert!(std::ptr::eq(first, second));
+        assert_eq!(first, "名詞");
     }
 }
 
 #[cfg(all(test, feature = "lindera-unidic"))]
 mod lindera_tests {
     use super::*;
+
+    #[test]
+    fn analyzing_segment_by_segment_equals_analyzing_the_whole_text() {
+        let m = LinderaMorphology::new().unwrap();
+        let longer_than_one_lattice = "設定を変更して確認する".repeat(400);
+        for text in [
+            "設定を変更し、確認する。次に、値を読む。",
+            "一行目の末尾\n二行目、三行目。\n\n空行の後\t桁区切り",
+            "閉じない文！続く文？最後は句点なし",
+            "",
+            "。、\n",
+            longer_than_one_lattice.as_str(),
+        ] {
+            assert_eq!(
+                m.tokenize(text),
+                m.analyze_without_reusing_segments(text),
+                "{text:?}"
+            );
+            assert_eq!(
+                m.tokenize(text),
+                m.analyze_without_reusing_segments(text),
+                "二度目 {text:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_word_seen_before_gets_the_same_features() {
+        let m = LinderaMorphology::new().unwrap();
+        let first = m.tokenize("設定を変更し、確認する。");
+        let again = m.tokenize("設定を変更し、確認する。");
+        assert_eq!(first, again);
+        let known = first.iter().find(|t| t.surface == "設定").unwrap();
+        assert_eq!(
+            (known.pos1, known.goshu, known.lemma),
+            ("名詞", "漢", "設定")
+        );
+        let unknown_word = m.tokenize("zzqqxx");
+        assert!(unknown_word.iter().all(|t| t.goshu.is_empty()));
+    }
 
     /// 素性の並びが想定どおりであることを実際の辞書で確かめる。
     /// `new` が `verify_schema` を呼ぶため、構築が通ること自体が自己診断の通過を意味する。

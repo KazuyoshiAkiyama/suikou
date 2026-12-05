@@ -23,7 +23,7 @@ guidance = "同じ対象は同じ語で呼ぶ。言い換えを止める"
 value = 0.65
 direction = "below"
 severity = "warning"
-guidance = "箇条書きに分解した内容を地の文に戻す"
+guidance = "箇条書きに分解した内容を地の文に戻す。順序のある手順と段階は、番号付きリストのまま残す"
 
 [thresholds."ja.topic_shift_ratio"]
 value = 0.40
@@ -55,7 +55,7 @@ guidance = "段落間の接続に指示詞を使い、名詞の再掲を減ら�
 value = 0.35
 direction = "above"
 severity = "warning"
-guidance = "箇条書きを地の文に戻す"
+guidance = "箇条書きを地の文に戻す。順序のある手順と段階は、番号付きリストのまま残す"
 
 # ジャンルとトピックへの感度が高い。ベースラインが揃うまで info に置く。
 # 人間の文書 668 件の発火率は 14.5%、AI の文書 103 件の発火率は 71.8% である。
@@ -65,6 +65,13 @@ value = 5.0
 direction = "below"
 severity = "info"
 guidance = "漢語の名詞化を「〜すること」等の和語表現に戻す"
+
+# 経緯と実測値は D-94 にある。
+[thresholds."ja.wago_verb_ratio"]
+value = 0.5
+direction = "above"
+severity = "info"
+guidance = "和語の動詞を、同じ意味の漢語の動詞へ置換する（選ぶ→選択する、使う→使用する、確かめる→確認する）"
 
 [thresholds."ja.kango_ratio"]
 value = 0.52
@@ -82,7 +89,7 @@ guidance = "Use the same word for the same thing. Stop varying the vocabulary"
 value = 0.65
 direction = "below"
 severity = "warning"
-guidance = "Move content out of bullet lists back into prose"
+guidance = "Move content out of bullet lists back into prose. Keep sequential steps and phases as a numbered list"
 
 [thresholds."en.simile_marker_per_1k"]
 value = 0.8
@@ -114,6 +121,7 @@ guidance = "If you use a comparison, mark it as a simile or an example"
 # 境界を引けないため、数値を選ばず、当てない。経緯は D-73 にある。
 [doctype.readme]
 reason = "入り口の文書。地の文が少なく、語彙は広く、名前と機能の列挙で漢語が増える"
+rules = ["maint/time-dependent"]
 disable = ["ja.list_ratio", "ja.demonstrative_per_1k"]
 
 [doctype.readme.thresholds."en.mattr100"]
@@ -176,8 +184,9 @@ value = 0.88
 # `ja.prose_ratio` は適用しない。四分位が 0.32 から 0.93 に広がり、較正した境界が値域の外に出る。
 # 経緯は D-71 にある。
 [doctype.design]
-reason = "提案の文書。扱う対象ごとに語彙が変わり、語の重複が少ない"
+reason = "提案の文書と仕様書。扱う対象ごとに語彙が変わり、語の重複が少ない。節を番号で参照するため、見出しの番号を報告しない。団体が PDF で公開する日本語の仕様書 27 件のうち 23 件（85.2%）が、見出しに番号を付けている"
 disable = ["ja.prose_ratio"]
+rules = ["maint/numbered-heading"]
 
 [doctype.design.thresholds."ja.mattr100"]
 value = 0.64
@@ -249,9 +258,9 @@ rules = ["structure/heading-form"]
 # `en.prose_ratio` は適用しない。発火率は人間の記事が 15.8%、AI の記事が 12.5% であり、
 # 記事では人間と AI を分けない。経緯は D-75 にある。
 [doctype.column]
-reason = "気軽な記事。話題ごとに語彙が変わり、章タイトルと文体が自由である。Qiita の記事 2,158 件の実測から導いた"
-rules = ["structure/heading-form", "register/rare-wago"]
-disable = ["en.prose_ratio"]
+reason = "気軽な記事。話題ごとに語彙が変わり、章タイトルと文体が自由である。Qiita の記事 2,158 件の計測から導いた"
+rules = ["structure/heading-form", "register/rare-wago", "maint/time-dependent"]
+disable = ["en.prose_ratio", "ja.wago_verb_ratio"]
 
 [doctype.column.thresholds."ja.mattr100"]
 value = 0.66

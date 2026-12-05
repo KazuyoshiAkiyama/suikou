@@ -34,9 +34,15 @@ work_notes_ok = true
 description = "提案と設計。何を作るか、なぜ要るか、どこまでやるかを示す"
 description_en = "A proposal or design: what is being built, why it is needed, and how far it goes"
 explains_reasoning = true
+notes = [
+  "タイトルより下のすべての見出しに節の番号を `1.`、`1.1`、`1.1.1` の形式で付け、ほかの節は「3.2 節『再送の制御』を参照」のように番号と見出しの両方で参照する。節を追加または削除した場合は、同じ変更の中で後続の節の番号を振り直し、参照を修正する",
+]
+notes_en = [
+  "Number the section headings below the title in the form `1.`, `1.1`, `1.1.1`, and refer to another section by its number together with its heading, as in \"see Section 3.2, Retransmission control\". When a section is added or removed, renumber the following sections and correct the references in the same change",
+]
 sections = [
   { id = "summary",      required = true, lead_ok = true,  ja = ["概要", "要約", "サマリー", "何を作るか"], en = ["Summary", "Overview", "Abstract"] , question = "何についての文書か", writes = "読み手が最初の数行で主題をつかめるように、一段落で書く。詳細は後の節に置く" , question_en = "What is this document about?", writes_en = "Give the subject in one paragraph, so the reader has it within a few lines. Leave the detail to the later sections" },
-  { id = "motivation",   required = true,  ja = ["動機", "背景", "解こうとしている問題", "目的"], en = ["Motivation", "Background", "Problem"] , question = "なぜ必要なのか", writes = "解こうとしている問題と、放置した場合に何が困るかを書く。解き方はここでは書かない" , question_en = "Why is it needed?", writes_en = "State the problem and what goes wrong if it is left alone. Do not give the solution here" },
+  { id = "motivation",   required = true,  ja = ["背景", "動機", "解こうとしている問題", "目的"], en = ["Motivation", "Background", "Problem"] , question = "なぜ必要なのか", writes = "解こうとしている問題と、放置した場合に何が困るかを書く。解き方はここでは書かない" , question_en = "Why is it needed?", writes_en = "State the problem and what goes wrong if it is left alone. Do not give the solution here" },
   { id = "scope",        required = false, ja = ["扱う範囲", "スコープ", "目標", "適用範囲"], en = ["Scope", "Goals", "What is covered"] , question = "どこまでやるのか", writes = "扱う対象と、どの場面で使うかを書く" , question_en = "How far does it go?", writes_en = "State what it covers and where it applies" },
   { id = "non_goals",    required = false, ja = ["扱わない範囲", "非目標", "やらないこと"], en = ["Non-goals", "Non-Goals", "Out of scope"] , question = "何をやらないのか", writes = "扱わないものを明示する。境界を書かないと、読み手が期待を広げる" , question_en = "What does it not do?", writes_en = "Name what is left out. Without the boundary the reader will expand the expectation" },
   { id = "design",       required = true,  ja = ["設計", "仕組み", "構成", "どう動くか", "実装", "提案", "アーキテクチャ"], en = ["Design", "Design details", "How it works", "Architecture", "Explanation", "Detailed design", "Implementation", "Proposal", "Proposed solution"] , question = "どう動くのか", writes = "構成と動き方を書く。判断の根拠は代替案の節に置く" , question_en = "How does it work?", writes_en = "Describe the structure and the behaviour. Keep the reasoning in the alternatives section" },
@@ -47,13 +53,13 @@ sections = [
 [doctype.decision]
 # 何を試して何が駄目だったかは、このドキュメントタイプでは伝えるべき中身である。
 work_notes_ok = true
-description = "決定の記録。文脈、決定、帰結を残す"
+description = "決定の記録。背景、決定、結論を残す"
 description_en = "A decision record: the context, the decision, and the consequences"
 explains_reasoning = true
 sections = [
-  { id = "context",      required = true,  ja = ["文脈", "コンテキスト", "背景", "経緯"], en = ["Context", "Background"] , question = "どういう状況で決めたのか", writes = "決定を迫った事情を書く。決定そのものはここでは書かない" , question_en = "What situation forced the decision?", writes_en = "Describe the circumstances. Do not state the decision itself here" },
-  { id = "decision",     required = true,  ja = ["決定", "決めたこと"], en = ["Decision"] , question = "何を決めたのか", writes = "決めたことを一文で言い切る。理由は文脈の節に置く" , question_en = "What was decided?", writes_en = "State the decision in one sentence. Keep the reasoning in the context section" },
-  { id = "consequences", required = true,  ja = ["帰結", "影響", "結果"], en = ["Consequences", "Impact"] , question = "決めた結果どうなるのか", writes = "良い面と悪い面の両方を書く。悪い面を書かない決定記録は信用されない" , question_en = "What follows from the decision?", writes_en = "Give both the good and the bad. A decision record without the bad side is not trusted" },
+  { id = "context",      required = true,  ja = ["背景", "コンテキスト", "コンテクスト", "文脈", "経緯"], en = ["Context", "Background"] , question = "どういう状況で決めたのか", writes = "決定を迫った事情を書く。決定そのものはここでは書かない" , question_en = "What situation forced the decision?", writes_en = "Describe the circumstances. Do not state the decision itself here" },
+  { id = "decision",     required = true,  ja = ["決定", "決めたこと"], en = ["Decision"] , question = "何を決めたのか", writes = "決めたことを一文で言い切る。理由は背景の節に置く" , question_en = "What was decided?", writes_en = "State the decision in one sentence. Keep the reasoning in the context section" },
+  { id = "consequences", required = true,  ja = ["結論", "結果", "影響", "帰結"], en = ["Consequences", "Impact"] , question = "決めた結果どうなるのか", writes = "利点と欠点の両方を書く。欠点を書かない決定記録は信用されない" , question_en = "What follows from the decision?", writes_en = "Give both the good and the bad. A decision record without the bad side is not trusted" },
 ]
 
 # howto の必須の節は前提だけとする。
@@ -107,7 +113,7 @@ notes = [
   "エージェントが既に知っていることを説明しない。段落ごとに、その記述が無いとエージェントが誤るかどうかを確認し、誤らないなら削る",
   "経緯、試した案、計測の過程を本文に書かない。根拠が必要な場合は別のファイルへ置き、本文からは経路だけを示す",
   "手順は番号付きで並べ、各手順に実行するコマンドか具体例を添える。確認の手順を入れ、失敗した場合に戻る先を示す",
-  "同じ対象は同じ単語で呼ぶ。選択肢を並べず、既定の方法を1つ示す",
+  "同じ対象は同じ単語で呼ぶ。選択肢を並べず、デフォルトの方法を1つ示す",
   "本文は500行以内に収める。超える場合は詳細を別のファイルへ分け、SKILL.md から1段だけで参照する",
   "時点に依存する情報を書かない",
 ]
@@ -190,7 +196,7 @@ sections = [
 # 足しても 41% にしか届かない。必須にできる水準ではない。
 # 経緯は D-39 にある。
 [doctype.overview]
-description = "入口の文書。何であるかから始める"
+description = "エントリーポイントとなる文書。何であるかから始める"
 description_en = "An entry point: it starts by saying what the thing is"
 explains_reasoning = true
 sections = [
@@ -228,7 +234,7 @@ description_en = "A staged proposal: it carries the test plan, the graduation cr
 explains_reasoning = true
 sections = [
   { id = "summary",      required = true, lead_ok = true, ja = ["概要", "要約", "サマリー"], en = ["Summary", "Overview", "Abstract"] , question = "何についての提案か", writes = "提案の中身を一段落で述べる。詳細は後の節に置く" , question_en = "What is the proposal?", writes_en = "Give the proposal in one paragraph; leave the detail to the later sections" },
-  { id = "motivation",   required = true, ja = ["動機", "背景", "目的"], en = ["Motivation", "Background"] , question = "なぜ必要なのか", writes = "解こうとしている問題と、放置した場合に何が困るかを書く" , question_en = "Why is it needed?", writes_en = "State the problem and what goes wrong if it is left alone" },
+  { id = "motivation",   required = true, ja = ["背景", "動機", "目的"], en = ["Motivation", "Background"] , question = "なぜ必要なのか", writes = "解こうとしている問題と、放置した場合に何が困るかを書く" , question_en = "Why is it needed?", writes_en = "State the problem and what goes wrong if it is left alone" },
   { id = "goals",        required = true, ja = ["目標", "達成すること", "ゴール"], en = ["Goals"] , question = "何を達成すれば完了なのか", writes = "達成を判定できる形で書く。判定できない目標は完了を決められない" , question_en = "What counts as done?", writes_en = "Write each goal so that it can be judged met; a goal that cannot be judged cannot be finished" },
   { id = "non_goals",    required = false, ja = ["扱わない範囲", "非目標", "やらないこと"], en = ["Non-Goals", "Non-goals", "Out of scope"] , question = "何をやらないのか", writes = "扱わないものを明示する。境界を書かないと、読者が期待を広げる" , question_en = "What does it not do?", writes_en = "Name what is left out; without the boundary the reader will expand the expectation" },
   { id = "proposal",     required = true, ja = ["提案", "提案の内容"], en = ["Proposal"] , question = "何をどう変えるのか", writes = "利用者から見た変化を書く。実装の詳細は設計の節に置く" , question_en = "What changes, and how?", writes_en = "Describe the change as the user sees it; keep the implementation in the design section" },
@@ -304,7 +310,7 @@ doctype = "notice"
 
 [[select]]
 id = "proposal"
-ja = "これから作るものの提案か、既にあるものの入口か"
+ja = "これから作るものの提案か、既にあるもののエントリーポイントか"
 en = "A proposal for what will be built, or an entry point to what exists?"
 
 [[select.options]]
@@ -313,7 +319,7 @@ en = "A proposal for what will be built"
 next = "staged"
 
 [[select.options]]
-ja = "既にあるものの入口"
+ja = "既にあるもののエントリーポイント"
 en = "An entry point to what exists"
 doctype = "overview"
 

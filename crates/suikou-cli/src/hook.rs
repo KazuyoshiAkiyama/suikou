@@ -25,7 +25,7 @@ pub fn run(event: &str) -> Result<()> {
             let mut raw = String::new();
             std::io::stdin()
                 .read_to_string(&mut raw)
-                .context("標準入力を読めない")?;
+                .context(crate::tr!("標準入力を読めない", "cannot read standard input"))?;
             let context = match target_path(&raw) {
                 Some(path) => match std::fs::read_to_string(&path) {
                     Ok(src) => question(&path, &src, written(&raw).as_deref()),
@@ -37,9 +37,8 @@ pub fn run(event: &str) -> Result<()> {
             println!("{}", envelope(context));
             Ok(())
         }
-        other => bail!(
-            "hook のイベントは post-tool-use と config のいずれかとする。与えられた値は {other}"
-        ),
+        other => bail!("{}", crate::tr!("hook のイベントは post-tool-use と config のいずれかとする。与えられた値は {other}", "the hook event must be post-tool-use or config. Got {other}"
+        )),
     }
 }
 
@@ -121,11 +120,11 @@ fn question(path: &str, src: &str, written: Option<&str>) -> Option<String> {
         "{path} で、複数の文を持つ段落は {}{tail}。\n\
          それぞれの段落について、2文目以降が前の文に対して何であるかを確認する。\
          条件、目的、手段、理由、帰結、逆接、対比、例示、換言のいずれかであれば、\
-         関係を示す単語を置く。表は `skills/ja-style/SKILL.md` にある。\n\
+         関係を示す単語を置く。表は `ja-style` スキルにある。\n\
          いずれにも当たらない段落はそのままでよい。意図が決まらない段落は利用者へ問う。",
         shown.join("、")
     );
-    if explains(src) {
+    if explains_reasoning(path, src) {
         text.push_str(
             "\nこの文書は考えの筋道を説明するドキュメントタイプである。各段落について、\
              抽象的な主張には例示を、密度の高い主張には言い換えを追加できないかを\
@@ -135,18 +134,11 @@ fn question(path: &str, src: &str, written: Option<&str>) -> Option<String> {
     Some(text)
 }
 
-/// 考えの筋道を説明するドキュメントタイプかどうか。
-///
-/// 手順書と参照は定型であることが求められるため、例と言い換えを問わない。
-/// 人間の文書では、関係を示す単語のうち例示が 8.5% から 19.6% を占める。
-/// AI の文書では 0.0% である。計測は `research/coherence/` にある。
-fn explains(src: &str) -> bool {
-    let Some(fm) = crate::check::front_matter(src) else {
-        return false;
-    };
-    crate::check::field_value(fm, "doctype")
-        .and_then(|id| suikou_core::structure::doctypes().get(id))
-        .is_some_and(|dt| dt.explains_reasoning)
+fn explains_reasoning(path: &str, src: &str) -> bool {
+    let env = crate::check::Env::load().unwrap_or_default();
+    crate::check::resolve_doctype(&env, src, Some(std::path::Path::new(path)))
+        .and_then(|name| suikou_core::structure::doctypes().get(&name))
+        .is_some_and(|doctype| doctype.explains_reasoning)
 }
 
 /// hook の応答を組む。問うことが無ければ空の対象を返す。
@@ -167,17 +159,18 @@ fn envelope(context: Option<String>) -> String {
 ///
 /// 利用者が JSON を手で写す必要をなくす。`plamo-translate` の `show-claude-config`
 /// が同じ構えを取っている。
+pub(crate) const POST_TOOL_USE_COMMAND: &str = "suikou hook post-tool-use";
+
+pub(crate) fn post_tool_use_entry() -> serde_json::Value {
+    serde_json::json!({
+        "matcher": "Write|Edit",
+        "hooks": [{ "type": "command", "command": POST_TOOL_USE_COMMAND }],
+    })
+}
+
 fn config_json() -> String {
     serde_json::to_string_pretty(&serde_json::json!({
-        "hooks": {
-            "PostToolUse": [{
-                "matcher": "Write|Edit",
-                "hooks": [{
-                    "type": "command",
-                    "command": "suikou hook post-tool-use",
-                }],
-            }],
-        }
+        "hooks": { "PostToolUse": [post_tool_use_entry()] }
     }))
     .expect("組み立てた JSON")
 }

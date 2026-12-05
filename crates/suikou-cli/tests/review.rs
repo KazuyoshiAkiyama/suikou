@@ -379,6 +379,14 @@ fn 反映して退けた記録を書き戻さない() {
         "退けた指摘が戻っている: {toml}"
     );
     assert!(toml.contains("新しい指摘"), "{toml}");
+
+    assert_eq!(post(s.port, "/__review/delete", r#"{"id":1}"#).status, 200);
+    let after_delete = get(s.port, "/__review/comments");
+    assert!(
+        !after_delete.body.contains("新しい指摘"),
+        "新しい記録の最初のコメントを id 1 で消せない: {}",
+        after_delete.body
+    );
 }
 
 /// 作業用のリポジトリを作り、素材の原文を入れて1回コミットする。

@@ -23,7 +23,7 @@
   "m4": 0,
   "m5_blocks": 2,
   "m5_mixed": 1,
-  "m6": 2,
+  "m6": 1,
   "m7": 1,
   "name": "input/en_maintainability.md"
  },
@@ -51,7 +51,7 @@
   "m4": 0,
   "m5_blocks": 3,
   "m5_mixed": 1,
-  "m6": 2,
+  "m6": 0,
   "m7": 0,
   "name": "input/ja_maintainability.md"
  },

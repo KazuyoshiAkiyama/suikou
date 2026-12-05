@@ -294,6 +294,65 @@ mod tests {
 
     // 単字は部分一致で誤る。`問題` の中の `題` を拾ってはならない。
     #[test]
+    fn a_noun_that_only_generated_documents_use_is_flagged_with_a_descriptive_phrase() {
+        let d = Document::parse(
+            "設定ファイルを正本とする。古い設定は撤去した。関数を改名した。検査を新設した。\n",
+        );
+        let f = check(&d, &none()).unwrap();
+        let shown: Vec<&str> = f
+            .positions
+            .iter()
+            .filter_map(|p| p.text.split('｜').next())
+            .collect();
+        assert_eq!(
+            shown,
+            [
+                "正本→唯一の参照元",
+                "撤去→削除",
+                "改名→リネーム",
+                "新設→追加"
+            ]
+        );
+    }
+
+    #[test]
+    fn a_noun_that_generated_documents_use_far_more_often_is_flagged() {
+        let d = Document::parse(
+            "実測で決める。エラーの文言を直す。依頼の文面を読む。処理の入口を探す。実装を点検する。見本の文書を置く。実害は無い。\n",
+        );
+        let f = check(&d, &none()).unwrap();
+        let shown: Vec<&str> = f
+            .positions
+            .iter()
+            .filter_map(|p| p.text.split('｜').next())
+            .collect();
+        assert_eq!(
+            shown,
+            [
+                "実測→計測",
+                "文言→メッセージ",
+                "文面→文章",
+                "入口→エントリーポイント",
+                "点検→確認",
+                "見本→サンプル",
+                "実害→実際の問題"
+            ]
+        );
+    }
+
+    #[test]
+    fn a_trade_fair_and_a_doorway_are_not_flagged() {
+        let d = Document::parse("見本市の出入口に立つ。本文言語を判定する。\n");
+        assert!(check(&d, &none()).is_none());
+    }
+
+    #[test]
+    fn a_word_that_only_spans_two_other_words_is_not_flagged() {
+        let d = Document::parse("最新設定を読み込む。\n");
+        assert!(check(&d, &none()).is_none());
+    }
+
+    #[test]
     fn a_single_character_kana_entry_is_left_to_the_morphological_rule() {
         // 単字でも、漢字1文字なら前後を見て複合語を外せる。仮名1文字は助詞と
         // 区別できないため、いまも項目にしない。

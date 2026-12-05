@@ -25,13 +25,12 @@ const EXPECTED = {
         "item-count": 1,
         "numbered-heading": 1,
         "parallel-items": 1,
-        "time-dependent": 2,
     },
     "en_maintainability.md": {
         "list-lead-in": 1,
         "numbered-heading": 1,
         "parallel-items": 1,
-        "time-dependent": 2,
+        "time-dependent": 1,
         "trailing-etc": 1,
     },
     // M2 は数が前方参照しているときだけ当てる（D-45）。

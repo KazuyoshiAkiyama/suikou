@@ -33,7 +33,7 @@ pub fn run(opts: Options) -> Result<()> {
 
     for path in &files {
         let src = std::fs::read_to_string(path)
-            .with_context(|| format!("{} を読めない", path.display()))?;
+            .with_context(|| crate::tr!("{} を読めない", "cannot read {}", path.display()))?;
         let doc = Document::parse(&src);
         let lang = resolve_lang(&opts.lang, &src)?;
         match lang {
@@ -52,22 +52,29 @@ pub fn run(opts: Options) -> Result<()> {
     list.extend(terms::build_terms(&en_counts, Lang::En, opts.min_count));
     let out = Terms { terms: list }.sorted();
 
-    let body = toml::to_string_pretty(&out).context("TOML にできない")?;
+    let body = toml::to_string_pretty(&out)
+        .context(crate::tr!("TOML にできない", "cannot serialize to TOML"))?;
     let out_path = Path::new(&opts.out);
     if let Some(parent) = out_path.parent() {
         if !parent.as_os_str().is_empty() {
-            std::fs::create_dir_all(parent)
-                .with_context(|| format!("{} を作れない", parent.display()))?;
+            std::fs::create_dir_all(parent).with_context(|| {
+                crate::tr!("{} を作れない", "cannot create {}", parent.display())
+            })?;
         }
     }
-    std::fs::write(out_path, body).with_context(|| format!("{} に書けない", out_path.display()))?;
+    std::fs::write(out_path, body)
+        .with_context(|| crate::tr!("{} に書けない", "cannot write to {}", out_path.display()))?;
 
     println!(
-        "{} 語を {} に書いた（下限 {} 回、対象 {} ファイル）",
-        out.terms.len(),
-        out_path.display(),
-        opts.min_count,
-        files.len()
+        "{}",
+        crate::tr!(
+            "{} 語を {} に書いた（下限 {} 回、対象 {} ファイル）",
+            "wrote {} words to {} (minimum {} occurrences, {} files)",
+            out.terms.len(),
+            out_path.display(),
+            opts.min_count,
+            files.len()
+        )
     );
     Ok(())
 }

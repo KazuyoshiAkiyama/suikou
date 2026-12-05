@@ -136,6 +136,80 @@ preferred = "根本原因"
 rejected = ["根因"]
 evidence = "参照コーパスで根因 0 / 根本原因 2。PLaMo も根本原因と訳す"
 
+# 生成された文書だけが使う漢語の名詞。意味を短い漢語へ詰めた形であり、人間の文書は説明する形で書く。
+# 収録の条件は、AI の文書の所有者 80 人のうち4人以上が使い、人間の文書の所有者 2,454 人のうち
+# 使う人が2人以下であることである。計測は research/lexshift/compressed_nouns.py で行う。経緯は D-96 にある。
+
+[[term]]
+concept = "single source of truth"
+preferred = "唯一の参照元"
+rejected = ["正本"]
+evidence = "所有者の数で AI 9/80、人間 0/2454。文脈に合わせて「正規の〜」「〜を正とする」とも書く"
+
+[[term]]
+concept = "removal"
+preferred = "削除"
+rejected = ["撤去"]
+evidence = "所有者の数で AI 4/80、人間 1/2454。参照コーパスで削除は 189 件の文書に現れる"
+
+[[term]]
+concept = "rename"
+preferred = "リネーム"
+rejected = ["改名"]
+evidence = "所有者の数で AI 4/80、人間 2/2454。人間の文書の数でリネーム 45、名前を変更 17、改名 4"
+
+[[term]]
+concept = "newly added"
+preferred = "追加"
+rejected = ["新設"]
+keep = ["最新設定"]
+evidence = "所有者の数で AI 4/80、人間 2/2454。参照コーパスで追加は 360 件の文書に現れる"
+
+[[term]]
+concept = "measured value"
+preferred = "計測"
+rejected = ["実測"]
+evidence = "文書の数で AI の設計文書 18/150、人間 9/4031。人間の文書で計測は 155 件に現れる"
+
+[[term]]
+concept = "wording shown to a user"
+preferred = "メッセージ"
+rejected = ["文言"]
+keep = ["本文言語"]
+evidence = "文書の数で AI の設計文書 31/150、人間 38/4031。人間の文書でメッセージは 576 件に現れる"
+
+[[term]]
+concept = "text of a message"
+preferred = "文章"
+rejected = ["文面"]
+evidence = "文書の数で AI の設計文書 9/150、人間 11/4031。人間の文書で文章は 282 件に現れる"
+
+[[term]]
+concept = "entry point"
+preferred = "エントリーポイント"
+rejected = ["入口"]
+keep = ["出入口"]
+evidence = "文書の数で AI の設計文書 30/150、人間 18/4031。人間の文書でエントリーポイントは 29 件に現れる"
+
+[[term]]
+concept = "inspection"
+preferred = "確認"
+rejected = ["点検"]
+evidence = "文書の数で AI の設計文書 8/150、人間 4/4031。人間の文書で確認は 1854 件に現れる"
+
+[[term]]
+concept = "sample"
+preferred = "サンプル"
+rejected = ["見本"]
+keep = ["見本市"]
+evidence = "文書の数で AI の設計文書 9/150、人間 12/4031。人間の文書でサンプルは 711 件に現れる"
+
+[[term]]
+concept = "actual harm"
+preferred = "実際の問題"
+rejected = ["実害"]
+evidence = "文書の数で AI の設計文書 5/150、人間 7/4031。人間の文書で実際の問題は 7 件に現れる"
+
 [[term]]
 concept = "time window"
 preferred = "時間枠"

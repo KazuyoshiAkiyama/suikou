@@ -40,6 +40,26 @@ Call one thing by one name to keep the lexical variety down. Do not vary a term 
 
 Do not add sentences to meet a value. A document padded to move a ratio carries sentences the reader does not need.
 
+## Reading the examples and the record of examined words
+
+`examples.md`, in the directory of this skill, is the record of the words and forms that were examined, with one section for each convention that refers to it. The record states which word is replaced by which, which words were examined and left unchanged, and the counts behind each decision. It exists to prevent the same discussion about a word from being repeated.
+
+Read a section when you apply a convention that names a key and the examples in `SKILL.md` do not settle the case, and also before you propose a replacement for a word. A section starts at a heading of the form `## key: title`. To read one, open `examples.md`, search for the heading of the key, for example `## verbs:`, and read the section under that heading. Do not load the entire file.
+
+When a new word is examined, add the result to the matching section of `examples.md` and not to `SKILL.md`.
+
+## Writing out the meaning
+
+Do not compress information too far. Write descriptively: state the thing, what it does, and how it relates to other things, in words the reader can read without decoding. This convention is a general one, and the following conventions are typical cases of it.
+
+- A noun without the modifier that identifies it, such as `the method` for `the rotation method`, is the most typical case. "Expressions to avoid" covers it.
+- A run of short sentences, made by cutting the clauses that give a reason or a condition, is a second case. "Keeping sentences whole" covers it.
+- A list of conclusions without the reasoning and the example that lead to them is a third case. "Showing the line of thought" covers it.
+
+Separate the language of thinking from the language of writing. The short labels, abbreviations and coined names that a writer uses in notes, in a conversation or in reasoning are for the writer, and the reader was not present when they were coined. Before a sentence goes into the document, replace each such label with the description of what it stands for.
+
+When writing or revising, check for each noun and each label whether a reader who did not take part in the work can tell what it refers to from the document alone. If the reader cannot, write the description. When a description is long and is needed repeatedly, define a term once at its first occurrence and then use that one term. This convention does not call for padding. Descriptive means that the meaning is written out, and a word that only supports a sentence and has no meaning of its own is still removed, as "Cutting the scaffolding" specifies. The measurements of short sentences and of documents without an example are in "Links between sentences" in the evidence.
+
 ## The lead and the headings
 
 The first paragraph makes the subject its grammatical subject and says what the subject is. It does not open on background, intent, or history.
@@ -48,7 +68,7 @@ The first paragraph makes the subject its grammatical subject and says what the 
 suikou is a linter and authoring harness for Japanese and English technical writing.
 ```
 
-Do not number headings. Let a reader who follows the headings alone see the line of the document.
+Do not number headings, except in a design document or a specification (document type `design`), where numbering the section headings is recommended. Let a reader who follows the headings alone see the line of the document.
 
 ## Building a paragraph
 
@@ -98,10 +118,10 @@ Remove the words that only hold a sentence up, and keep the words that carry its
 
 | Wordy form | Condensed form |
 |---|---|
-| conduct an analysis of the data | analyze the data |
-| make a decision | decide |
-| provide support for | support |
-| perform an inspection | inspect |
+| `conduct an analysis of the data` | `analyze the data` |
+| `make a decision` | `decide` |
+
+The full table is in the `wordy` section of the examples.
 
 Leave a phrase alone where the shorter form changes the meaning. Read each case; do not replace by pattern.
 
@@ -125,12 +145,25 @@ The same output has a section named "Headings to draw on". It lists the forms of
 - Keep the grammatical ending of every item in one list the same.
 - Do not state the number of items in the prose. `The following three points` breaks when an item is added.
 - Do not close an enumeration with `etc.` or `and so on`. If the list is not exhaustive, say so in the lead-in.
+- Write a sequence of three or more steps, phases or stages as a numbered list, with one step, phase or stage in each item. Do not join them with arrows, as in `device → gateway → controller`, and do not pack them into one sentence separated by commas.
+- Leave that numbered list in place when `suikou check` reports `en.prose_ratio`. In that case, turn the other lists, such as unordered lists of attributes or reasons, into prose.
 
 ## Expressions to avoid
 
-- Do not use words that depend on the moment of writing: `currently`, `latest`, `recently`, `so far`, `in the future`, `for now`. Give a year or a version in the same sentence, or write the condition in place of the moment: not `currently A` but `A when B`.
+- Do not use words that depend on the moment of writing: `currently`, `recently`, `so far`, `in the future`, `for now`. Give a year or a version in the same sentence, or write the condition in place of the moment: not `currently A` but `A when B`.
 - Do not use a metaphor. Where a comparison helps, mark it as one with `like` or `for example`.
 - Do not leave the state of the work, or what turned out on trying something, in the body. Move it to the decision record.
+- Do not describe what software does with conversational words. AI documents written without guidance use these words far more often than human technical documents do. The table below lists the frequent ones, and the full table is in the `verbs` section of the examples. Keep the conversational word where the replacement would change the meaning.
+
+| Conversational | Use |
+|---|---|
+| `keeps` | `retains`, `maintains`, `preserves` |
+| `holds` | `contains`, `stores` |
+| `says` | `states`, `specifies`, `indicates` |
+| `shows` | `displays` |
+| `gives` | `provides` |
+
+- Do not use a noun without the modifier that identifies it. `The rotation method` shortened to `the method` leaves the reader asking which method. When a word in the modifier is reported, replace that word and keep the modifier.
 
 ## When a threshold does not fit
 
@@ -164,3 +197,11 @@ Across 831 lead paragraphs of READMEs, Rust RFCs, ADRs, and the reference corpus
 ### Wordy forms
 
 Wordy forms such as `in order to` and `there is` are rarer in AI documents than in human ones. Removing them is advice for a draft that overuses them, and their presence is not a mark of AI writing.
+
+### Lists
+
+The convention for sequences follows the Google developer documentation style guide, which specifies a numbered list for sequential steps ([Lists](https://developers.google.com/style/lists)).
+
+### Conversational words
+
+The table of conversational words rests on counts in 652 human documents (`corpus/cache/pro_en`) and 200 AI documents (`corpus/cache/ai_docs`). For example, `says` and `states`, `specifies` or `indicates` appear 42 and 1,388 times in the human documents, and 529 and 97 times in the AI documents. A pair is in the table when the human documents use the word on the right in at least 75% of the cases and the AI documents in at most 50%, or when the AI documents use the conversational word at least four times as often per word as the human documents. `gets`, `needs`, `lets`, `checks` and `starts` are not in the table, because the human documents use them as often as the AI documents do. The procedure is in `research/lexshift/plain_verbs_en.py` of the suikou repository, and the history is in D-92 of the decision record.

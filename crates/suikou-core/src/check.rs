@@ -20,10 +20,15 @@ pub fn measure(doc: &Document, lang: Lang, morph: &dyn Morphology) -> BTreeMap<S
     let mut out = BTreeMap::new();
     let prose = doc.prose();
     let body = doc.body();
+    if body.trim().is_empty() {
+        return out;
+    }
     match lang {
         Lang::Ja => {
             let m = metrics::ja::analyze(&prose, &body, morph);
-            out.insert("ja.mattr100".into(), m.mattr100);
+            if m.tokens >= metrics::MATTR_WINDOW {
+                out.insert("ja.mattr100".into(), m.mattr100);
+            }
             out.insert("ja.renyo_per_1k".into(), m.renyo_per_1k);
             out.insert("ja.te_per_1k".into(), m.te_per_1k);
             // 指示詞と形式名詞の密度は下限を当てる指標であり、短い文書では分解能が無い。
@@ -33,6 +38,9 @@ pub fn measure(doc: &Document, lang: Lang, morph: &dyn Morphology) -> BTreeMap<S
                 out.insert("ja.keishiki_meishi_per_1k".into(), m.keishiki_meishi_per_1k);
             }
             out.insert("ja.kango_ratio".into(), m.kango_ratio);
+            if let Some(r) = m.wago_verb_ratio {
+                out.insert("ja.wago_verb_ratio".into(), r);
+            }
             out.insert("ja.kanji_ratio".into(), m.kanji_ratio);
             out.insert("ja.prose_ratio".into(), doc.prose_ratio());
             out.insert("ja.list_ratio".into(), doc.list_ratio());
@@ -50,7 +58,9 @@ pub fn measure(doc: &Document, lang: Lang, morph: &dyn Morphology) -> BTreeMap<S
         }
         Lang::En => {
             let m = metrics::en::analyze(&prose, &body);
-            out.insert("en.mattr100".into(), m.mattr100);
+            if m.words >= metrics::MATTR_WINDOW {
+                out.insert("en.mattr100".into(), m.mattr100);
+            }
             // 比喩の標識は密度に下限を当てる指標であり、語数が少ないと分解能が無い。
             // 値は計算できるが、閾値と比べる意味が無い。経緯は D-43 にある。
             if m.words >= metrics::en::MIN_WORDS_FOR_SIMILE {
@@ -116,17 +126,22 @@ pub fn evaluate_with_glossary(
     // 文体の規則は日本語だけに当てる。
     // 同じ方法を英語で試したが、話題の語と文体の語を分けられず成立しなかった（D-28）。
     if lang == Lang::Ja {
-        local.extend(register::check(doc, morph, Reference::builtin(), glossary));
-        local.extend(register::check_katakana(
+        local.extend(register::check_rare_wago_and_katakana(
             doc,
             morph,
+            Reference::builtin(),
             register::katakana_pairs(),
             glossary,
         ));
+        local.extend(crate::notation::check(doc, morph));
         // 用語集の表記。形態素解析を要しないため、辞書のない版でも当てられる。
         local.extend(crate::glossary::check(doc, glossary));
     }
-    Report { document, local }
+    Report {
+        document,
+        local,
+        ..Report::default()
+    }
 }
 
 #[cfg(test)]
@@ -140,6 +155,27 @@ mod tests {
              し|動詞|非自立可能|連用形-一般|和 て|助詞|接続助詞||和 \
              こと|名詞|普通名詞||和 これ|代名詞|||和 する|動詞|非自立可能|終止形-一般|和",
         )
+    }
+
+    #[test]
+    fn a_document_shorter_than_the_mattr_window_has_no_mattr() {
+        let short = measure(&Document::parse("Short note.\n"), Lang::En, &morph());
+        assert!(!short.contains_key("en.mattr100"), "{short:?}");
+        let long_src = "word ".repeat(120) + ".\n";
+        let long = measure(&Document::parse(&long_src), Lang::En, &morph());
+        assert!(long.contains_key("en.mattr100"), "{long:?}");
+        let ja = measure(&Document::parse("設定を変更する。\n"), Lang::Ja, &morph());
+        assert!(!ja.contains_key("ja.mattr100"), "{ja:?}");
+    }
+
+    #[test]
+    fn an_empty_document_has_no_ratios() {
+        for (lang, prefix) in [(Lang::En, "en"), (Lang::Ja, "ja")] {
+            let m = measure(&Document::parse(""), lang, &morph());
+            assert!(!m.contains_key(&format!("{prefix}.prose_ratio")), "{m:?}");
+            assert!(!m.contains_key(&format!("{prefix}.list_ratio")), "{m:?}");
+            assert!(!m.contains_key("ja.kango_ratio"), "{m:?}");
+        }
     }
 
     #[test]
@@ -219,7 +255,7 @@ mod tests {
 
     #[test]
     fn local_findings_are_collected() {
-        let d = Document::parse("現在の実装では反映されない。\n");
+        let d = Document::parse("現時点の実装では反映されない。\n");
         let p = Profile::builtin("oss").unwrap();
         let r = evaluate(&d, Lang::Ja, &morph(), &p);
         assert!(r
@@ -239,6 +275,30 @@ mod tests {
         let v = measure(&long, Lang::Ja, &morph());
         assert!(v.contains_key("ja.demonstrative_per_1k"));
         assert!(v.contains_key("ja.keishiki_meishi_per_1k"));
+    }
+
+    #[test]
+    fn a_word_spelled_two_ways_is_reported_in_a_japanese_document() {
+        let m = FakeMorphology::from_spec(
+            "サーバー|名詞|普通名詞||外 サーバ|名詞|普通名詞||外 を|助詞|格助詞||和 \
+             読む|動詞|一般|終止形-一般|和",
+        );
+        let d = Document::parse("サーバーを読む。サーバーを読む。サーバを読む。\n");
+        let r = evaluate(&d, Lang::Ja, &m, &Profile::builtin("oss").unwrap());
+        assert!(r
+            .local
+            .iter()
+            .any(|f| f.rule_id == crate::notation::RULE_INCONSISTENT_NOTATION));
+    }
+
+    #[test]
+    fn the_wago_verb_ratio_is_measured_once_enough_table_verbs_appear() {
+        let few = Document::parse("設定を変更する。\n");
+        assert!(!measure(&few, Lang::Ja, &morph()).contains_key("ja.wago_verb_ratio"));
+
+        let many = Document::parse(&"設定を変更する。".repeat(20));
+        let v = measure(&many, Lang::Ja, &morph());
+        assert_eq!(v.get("ja.wago_verb_ratio"), Some(&0.0));
     }
 
     #[test]

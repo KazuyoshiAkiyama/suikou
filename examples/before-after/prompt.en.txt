@@ -1,0 +1,9 @@
+Write a design document in English for a tool called tsubame. Its subject is "how log files are rotated, and how an interrupted run resumes". Output only the Markdown body. The facts are as follows.
+
+- tsubame is a CLI that rotates the log files of an application. It is a single binary written in Rust and runs on Linux and macOS.
+- It rotates a log file by size or by date, compresses each rotated generation with zstd, and deletes old generations.
+- Configuration lives in `tsubame.toml`. The defaults are a rotation size of 100 MiB, 14 generations kept, and compression level 3.
+- The commands are `tsubame run` (rotate), `tsubame check` (validate the configuration), `tsubame status` (list generations and show the next rotation condition), and `tsubame cat <generation>` (decompress a generation to standard output).
+- The problem: logrotate assumes root privileges and cron. An application inside a container has no cron. tsubame runs as a sidecar or as a one-shot job.
+- There are two rotation methods. The default renames the file and then sends SIGHUP to the application so that it reopens the file. For an application that cannot reopen, tsubame copies the contents and then truncates the original file. The latter loses lines written between the copy and the truncation.
+- To resume after an interruption, state is recorded in `.tsubame-state.json`. A lock file prevents two instances from running at once.

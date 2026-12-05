@@ -32,10 +32,10 @@ pub fn header(req: &Request, name: &str) -> Option<String> {
 /// 1件の要求を読む。接続が閉じていれば `None` を返す。
 pub fn read_request(stream: &mut impl BufRead) -> Result<Option<Request>> {
     let mut first = String::new();
-    if stream
-        .read_line(&mut first)
-        .context("要求の1行目を読めない")?
-        == 0
+    if stream.read_line(&mut first).context(crate::tr!(
+        "要求の1行目を読めない",
+        "cannot read the request line"
+    ))? == 0
     {
         return Ok(None);
     }
@@ -49,7 +49,11 @@ pub fn read_request(stream: &mut impl BufRead) -> Result<Option<Request>> {
     let mut headers = Vec::new();
     loop {
         let mut line = String::new();
-        if stream.read_line(&mut line).context("ヘッダを読めない")? == 0 {
+        if stream
+            .read_line(&mut line)
+            .context(crate::tr!("ヘッダを読めない", "cannot read the headers"))?
+            == 0
+        {
             break;
         }
         let line = line.trim_end_matches(['\r', '\n']);
@@ -69,7 +73,9 @@ pub fn read_request(stream: &mut impl BufRead) -> Result<Option<Request>> {
         .min(MAX_BODY);
     let mut body = vec![0u8; len];
     if len > 0 {
-        stream.read_exact(&mut body).context("本文を読めない")?;
+        stream
+            .read_exact(&mut body)
+            .context(crate::tr!("本文を読めない", "cannot read the body"))?;
     }
     Ok(Some(Request {
         method,
@@ -261,13 +267,17 @@ pub fn origin_ok(req: &Request) -> bool {
     }
 }
 
-fn host_is_local(value: &str) -> bool {
-    let v = value
+fn host_is_local(host_or_origin: &str) -> bool {
+    let v = host_or_origin
         .trim()
         .trim_start_matches("http://")
         .trim_start_matches("https://");
-    let host = v.split(['/', ':']).next().unwrap_or("");
-    host == "127.0.0.1" || host == "localhost" || host == "[::1]"
+    let authority = v.split('/').next().unwrap_or("");
+    let host = match authority.strip_prefix('[') {
+        Some(ipv6) => ipv6.split(']').next().unwrap_or(""),
+        None => authority.split(':').next().unwrap_or(""),
+    };
+    host == "127.0.0.1" || host == "localhost" || host == "::1"
 }
 
 /// 本文の終端の直前へ様式と script を入れる。
@@ -402,6 +412,8 @@ mod tests {
         assert!(!origin_ok(&req(&[("Host", "suikou.example")])));
         // Origin を持たない要求は Host で判定する。
         assert!(origin_ok(&req(&[("Host", "127.0.0.1:1414")])));
+        assert!(origin_ok(&req(&[("Host", "[::1]:1414")])));
+        assert!(origin_ok(&req(&[("Origin", "http://[::1]:1414")])));
     }
 
     #[test]

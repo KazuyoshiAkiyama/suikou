@@ -15,25 +15,23 @@ const KANJI_DIGITS = "一二三四五六七八九十";
 
 /** M6。厳格版に絞る。new / now / future / existing を含めると偽陽性が多い。 */
 const TIME_DEPENDENT_JA = [
-    "現在",
+    "現在のところ",
+    "現在は",
+    "現在では",
+    "現在でも",
+    "現在も",
+    "現在、",
     "現時点",
-    "最新の",
-    "新しい",
     "今後",
     "将来的に",
-    "まもなく",
-    "既存の",
-    "目下",
     "現行の",
     // 書いた時点を起点にする語。Google の timeless documentation が
     // recently と soon と new を挙げており、その日本語側にあたる。
     "最近",
     "近年",
-    "直近",
     "先日",
     "従来",
     "当面",
-    "順次",
 ];
 
 /**
@@ -61,7 +59,7 @@ const RE_M3 = new RegExp(
 const RE_M4 = new RegExp(`^\\s*[-*+]\\s+[0-9${FULLWIDTH_DIGITS}]+\\s*[.)．）、]\\s`);
 
 const RE_M6_EN =
-    /\b(currently|presently|eventually|soon|latest|newest|newer|as of this writing|at present|in the (?:near )?future|for now|recently|lately|these days|nowadays|so far|for the time being|up to now)\b/gi;
+    /\b(currently|presently|eventually|soon|as of this writing|at present|in the (?:near )?future|for now|recently|lately|these days|nowadays|so far|for the time being|up to now)\b/gi;
 
 /**
  * 絶対の係留。これがある文では M6 を見送る。

@@ -27,6 +27,12 @@ ai = [3.62, 15.94]
 human_native = [2.289, 2.711]
 ai = [4.805, 6.747]
 
+[ja.wago_verb_ratio]
+human_native = [0.43, 0.58]
+human_translated = [0.14, 0.14]
+ai = [0.69, 0.83]
+note = "2026-12-03 に Rust の実装で計測した文書ごとの値の中央値。human_native は zenn_ja と qiita_ja、human_translated は pro_ja、ai は ai_columns_ja と ai_docs_ja である"
+
 [ja.keishiki_meishi_per_1k]
 human_native = [11.095, 11.163]
 ai = [4.990, 6.953]

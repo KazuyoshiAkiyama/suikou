@@ -12,6 +12,17 @@ orthography,,プロパティ,プロパティー,,measured,長音 3 / 長音な�
 orthography,,メモリ,メモリー,,measured,長音 75 / 長音なし 402
 orthography,,ディレクトリ,ディレクトリー,,measured,長音 9 / 長音なし 227
 term,root cause,根本原因,根因,,measured,参照コーパスで根因 0 / 根本原因 2。PLaMo も根本原因と訳す
+term,single source of truth,唯一の参照元,正本,,measured,所有者の数で AI 9/80、人間 0/2454。文脈に合わせて「正規の〜」「〜を正とする」とも書く
+term,removal,削除,撤去,,measured,所有者の数で AI 4/80、人間 1/2454。参照コーパスで削除は 189 件の文書に現れる
+term,rename,リネーム,改名,,measured,所有者の数で AI 4/80、人間 2/2454。人間の文書の数でリネーム 45、名前を変更 17、改名 4
+term,newly added,追加,新設,最新設定,measured,所有者の数で AI 4/80、人間 2/2454。参照コーパスで追加は 360 件の文書に現れる
+term,measured value,計測,実測,,measured,文書の数で AI の設計文書 18/150、人間 9/4031。人間の文書で計測は 155 件に現れる
+term,wording shown to a user,メッセージ,文言,,measured,文書の数で AI の設計文書 31/150、人間 38/4031。人間の文書でメッセージは 576 件に現れる
+term,text of a message,文章,文面,,measured,文書の数で AI の設計文書 9/150、人間 11/4031。人間の文書で文章は 282 件に現れる
+term,entry point,エントリーポイント,入口,出入口,measured,文書の数で AI の設計文書 30/150、人間 18/4031。人間の文書でエントリーポイントは 29 件に現れる
+term,inspection,確認,点検,,measured,文書の数で AI の設計文書 8/150、人間 4/4031。人間の文書で確認は 1854 件に現れる
+term,sample,サンプル,見本,見本市,measured,文書の数で AI の設計文書 9/150、人間 12/4031。人間の文書でサンプルは 711 件に現れる
+term,actual harm,実際の問題,実害,,measured,文書の数で AI の設計文書 5/150、人間 7/4031。人間の文書で実際の問題は 7 件に現れる
 term,time window,時間枠,時間窓,,measured,参照コーパスで時間窓 0 / 時間枠 1。PLaMo は時間枠と時間幅を出す
 term,baseline,ベースライン,基準線,基準の実装,measured,参照コーパスで基準線 0 / ベースライン 12。PLaMo は文によってベースラインと基準値に分かれた
 term,background job,バックグラウンドジョブ,背景実行,,measured,参照コーパスで背景実行 0 / バックグラウンド 20。PLaMo もバックグラウンドジョブと訳す
@@ -27,5 +38,5 @@ term,establish as a norm,規範とする,規範を置く 規範を敷く,,measur
 term,create a document,文書を作成する,文書を作る,,measured,参照 0 / このリポジトリ 1。動詞は参照 作成する 1.20 / を作る 0.14
 term,build a table,対応表を作成する,対応表を作る,,measured,参照 0 / このリポジトリ 1。同じ
 term,generate a profile,プロファイルを作成する,プロファイルを作る,,measured,参照 0 / このリポジトリ 1。同じ
-term,word,単語,語,日本語 英語 漢語 和語 外来語 混種語 用語 語彙 語種 語基 語形 語順 自立語 内容語 機能語 主語 述語 訳語 略語 造語 言語 熟語 口語 文語 敬語 禁止語 類語 標語 国語,measured,参照 0.009 / このリポジトリ 1.764（千字あたり）。196倍
-term,adopt,採用する,採る,,measured,参照 0.02 / このリポジトリ 2.40（万字あたり）。120倍
+term,word,単語,語,,measured,参照 0.009 / このリポジトリ 1.764（千字あたり）。196倍
+term,adopt,採用する,採る,,measured,参照 0.02 / このリポジトリ 2.40（万字あたり）。120倍。採用は参照 0.23

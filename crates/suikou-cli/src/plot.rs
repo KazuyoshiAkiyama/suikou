@@ -10,7 +10,7 @@
 use anyhow::{bail, Context, Result};
 use std::path::{Path, PathBuf};
 use suikou_core::lang::Lang;
-use suikou_core::structure::{doctypes, writing_rules, DocType};
+use suikou_core::structure::{writing_rules, DocType};
 
 pub struct Options {
     pub path: String,
@@ -19,25 +19,15 @@ pub struct Options {
     pub force: bool,
 }
 
-/// 成果物のパスから、対応するプロットのパスを作る。
-///
-/// 絶対パスは、作業ディレクトリからの相対パスに直してから繋ぐ。`Path::join` は
-/// 絶対パスを渡すと元のパスを捨てるため、そのまま繋ぐと成果物そのものを指す。
-/// 作業ディレクトリの外にある成果物は、ルートを除いた経路を使う。
 pub fn plan_path(target: &Path) -> PathBuf {
-    let relative: PathBuf = if target.is_absolute() {
-        let cwd = std::env::current_dir().unwrap_or_default();
-        match target.strip_prefix(&cwd) {
-            Ok(rest) => rest.to_path_buf(),
-            Err(_) => target
-                .components()
-                .filter(|c| matches!(c, std::path::Component::Normal(_)))
-                .collect(),
-        }
-    } else {
-        target.to_path_buf()
-    };
-    Path::new(".suikou/plans").join(relative)
+    let cwd = std::env::current_dir().unwrap_or_default();
+    let without_parent_or_root: PathBuf = target
+        .strip_prefix(&cwd)
+        .unwrap_or(target)
+        .components()
+        .filter(|c| matches!(c, std::path::Component::Normal(_)))
+        .collect();
+    Path::new(".suikou/plans").join(without_parent_or_root)
 }
 
 /// プロットの先頭に置く、ドキュメントタイプの id の印。
@@ -124,35 +114,33 @@ fn render_en(dt: &DocType, dt_id: &str, target: &str) -> String {
 }
 
 pub fn run(opts: Options) -> Result<()> {
-    let dt = doctypes().get(&opts.doctype).with_context(|| {
-        let names: Vec<&str> = doctypes().keys().map(String::as_str).collect();
-        format!(
-            "ドキュメントタイプ {} を知らない。使えるのは {}",
-            opts.doctype,
-            names.join("、")
-        )
-    })?;
-    let lang = match opts.lang.as_str() {
-        "en" => Lang::En,
-        _ => Lang::Ja,
-    };
+    let dt = crate::doctype::lookup(&opts.doctype)?;
+    let lang = crate::brief::resolve_lang(&opts.lang)?;
     let target = Path::new(&opts.path);
     let dest = plan_path(target);
     if dest.exists() && !opts.force {
         bail!(
-            "{} が既にある。作り直すなら --force を付ける",
-            dest.display()
+            "{}",
+            crate::tr!(
+                "{} が既にある。作り直すなら --force を付ける",
+                "{} already exists. Pass --force to recreate it",
+                dest.display()
+            )
         );
     }
     if let Some(parent) = dest.parent() {
         std::fs::create_dir_all(parent)
-            .with_context(|| format!("{} を作れない", parent.display()))?;
+            .with_context(|| crate::tr!("{} を作れない", "cannot create {}", parent.display()))?;
     }
     std::fs::write(&dest, render(dt, &opts.doctype, lang, &opts.path))
-        .with_context(|| format!("{} に書けない", dest.display()))?;
+        .with_context(|| crate::tr!("{} に書けない", "cannot write to {}", dest.display()))?;
     println!(
-        "{} を作った。主張を書き込んで、承認を得てから本文に進む。",
-        dest.display()
+        "{}",
+        crate::tr!(
+            "{} を作った。主張を書き込んで、承認を得てから本文に進む。",
+            "created {}. Fill in the claims and get approval before writing the body.",
+            dest.display()
+        )
     );
     Ok(())
 }
@@ -192,7 +180,31 @@ mod tests {
     use super::*;
 
     fn dt(name: &str) -> &'static DocType {
-        doctypes().get(name).unwrap()
+        suikou_core::structure::doctypes().get(name).unwrap()
+    }
+
+    #[test]
+    fn a_plan_stays_inside_the_plans_directory() {
+        assert_eq!(
+            plan_path(Path::new("../../x.md")),
+            Path::new(".suikou/plans/x.md")
+        );
+        assert_eq!(
+            plan_path(Path::new("./docs/../x.md")),
+            Path::new(".suikou/plans/docs/x.md")
+        );
+    }
+
+    #[test]
+    fn an_unknown_language_is_an_error() {
+        let err = run(Options {
+            path: "x.md".into(),
+            doctype: "design".into(),
+            lang: "xx".into(),
+            force: false,
+        })
+        .unwrap_err();
+        assert!(err.to_string().contains("--lang"), "{err}");
     }
 
     #[test]

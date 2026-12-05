@@ -500,7 +500,7 @@ The hook makes no verdict. It lists the paragraphs and prompts a check of whethe
     "local": [
       {
         "rule_id": "maint/list-lead-in",
-        "severity": "error",
+        "severity": "info",
         "message": "...",
         "positions": [{ "line": 12, "column": 1, "text": "..." }],
         "truncated": 0

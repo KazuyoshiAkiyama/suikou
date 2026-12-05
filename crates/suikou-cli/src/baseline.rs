@@ -34,7 +34,7 @@ fn collect_samples(paths: &[String], lang_spec: &str) -> Result<Samples> {
     let mut samples: Samples = BTreeMap::new();
     for path in &files {
         let src = std::fs::read_to_string(path)
-            .with_context(|| format!("{} を読めない", path.display()))?;
+            .with_context(|| crate::tr!("{} を読めない", "cannot read {}", path.display()))?;
         let doc = Document::parse(&src);
         let lang = resolve_lang(lang_spec, &src)?;
         let morph = morphology::load(lang)?;
@@ -63,15 +63,19 @@ fn build_profile(name: String, spec: &Profile, samples: &Samples) -> Profile {
         let value = match calibrate(values, t.direction) {
             Ok(value) => value,
             Err(CalibrationError::TooFewSamples { count }) => {
-                eprintln!(
-                    "{metric}: 標本が {count} 件しかなく較正できない。最低 {MIN_SAMPLES} 件が要る"
-                );
+                eprintln!("{}", crate::tr!("{metric}: 標本が {count} 件しかなく較正できない。最低 {MIN_SAMPLES} 件が要る", "{metric}: only {count} samples, cannot calibrate. At least {MIN_SAMPLES} are required"
+                ));
                 continue;
             }
             Err(CalibrationError::Unreachable { threshold }) => {
                 eprintln!(
-                    "{metric}: 較正した境界 {threshold} が値域の外に出て、\
-                     この閾値は永久に発火しない。較正しない"
+                    "{}",
+                    crate::tr!(
+                        "{metric}: 較正した境界 {threshold} が値域の外に出て、\
+                         この閾値は永久に発火しない。較正しない",
+                        "{metric}: the calibrated bound {threshold} falls outside the value range, \
+                         so the threshold would never fire. Not calibrated"
+                    )
                 );
                 continue;
             }
@@ -102,10 +106,14 @@ pub fn run(opts: Options) -> Result<()> {
     let spec = Profile::builtin("oss").expect("組み込みの oss プロファイルを読めない");
     let profile = build_profile(opts.name, &spec, &samples);
 
-    let rendered = toml::to_string_pretty(&profile).context("プロファイルを TOML にできない")?;
+    let rendered = toml::to_string_pretty(&profile).context(crate::tr!(
+        "プロファイルを TOML にできない",
+        "cannot serialize the profile to TOML"
+    ))?;
     match opts.out {
         Some(path) => {
-            std::fs::write(&path, &rendered).with_context(|| format!("{path} に書けない"))?;
+            std::fs::write(&path, &rendered)
+                .with_context(|| crate::tr!("{path} に書けない", "cannot write to {path}"))?;
         }
         None => {
             std::io::stdout().write_all(rendered.as_bytes())?;
