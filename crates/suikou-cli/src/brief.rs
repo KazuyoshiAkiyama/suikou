@@ -314,8 +314,9 @@ fn render_ja(detail: Detail) -> String {
             out.push_str("- 箇条書きの導入文は完全な文で書き、項目と文法的につなげない。\n");
             out.push_str("- 同じ箇条書きの項目は末尾の形をそろえる。\n");
             out.push_str("- 列挙を「など」「等」で終えない。\n");
+            out.push_str("- 同じ種類の値が3つ以上ある場合は、値を表に書く。\n");
             out.push_str(&format!("- 次の語を使わない。{words}\n"));
-            out.push_str("- 時点に触れる場合は、同じ文に西暦かバージョン番号を置く。時点に依存する語は、基準の日付を文書の冒頭か末尾、または直後の括弧に示せば使える。\n");
+            out.push_str("- 時点に触れる場合は、同じ文に西暦かバージョン番号を置く。時点に依存する語は、括弧で囲んだ基準の日付を文書の冒頭か末尾、または直後に示せば使える。\n");
             out.push_str(
                 "- 先頭の段落は主題を主語にして、何であるかを述べる。背景や経緯から始めない。\n\
                  - 著者の備忘は本文に混ぜない。進行の状態、試して判明したことである。\n\
@@ -334,6 +335,11 @@ fn render_ja(detail: Detail) -> String {
             out.push_str(
                 "- 列挙を「など」「等」で終えない。網羅していないことは導入文の側で示す。\n",
             );
+            out.push_str(
+                "- 項目間の比較、変更の前後、内訳のように、同じ種類の値を複数示す場合は、値を表に書く。\n  \
+                 地の文には、読者が覚えるべき値と、表が何を示すかだけを書く。\n  \
+                 1つか2つの値は文に書き、表を作成しない。\n",
+            );
             out.push_str("- 次の語は時点に依存し、文書を風化させる。基準となる日付を示さない場合は使わない。\n");
             out.push_str(&format!("  {words}\n"));
             out.push_str(
@@ -343,7 +349,7 @@ fn render_ja(detail: Detail) -> String {
                  読む側はそれを必要としない。決定の記録か作業の一覧へ回す。\n\
                  - 時点ではなく条件で書く。「現時点では A」ではなく「B の場合は A」とする。\n\
                  - 時点に触れる必要がある場合は、同じ文に西暦かバージョン番号を置いて係留する。\n  \
-                 時点に依存する語は、基準となる日付を文書の冒頭か末尾、またはその語の直後の括弧に示せば使える。\n\
+                 時点に依存する語は、括弧で囲んだ基準となる日付を文書の冒頭か末尾、またはその語の直後に示せば使える。\n\
                  - 意味の狭い語を選ぶ。和語か漢語かではなく、意味が限定されるかで選ぶ。\n  \
                  置く・作る・行うは複数の動作を兼ねる。替えた先が同じくらい広ければ得がない。\n\
                  - 名詞と動詞の組を確かめる。規範を置く→規範とする。\n  \
@@ -391,6 +397,12 @@ fn render_ja(detail: Detail) -> String {
                 "同じ箇条書きの中で、項目の文法的な終わり方をそろえる。文で終える項目と\
                  体言で終える項目が混在すると、読み手が箇条書き全体の構造を読み違える。\n\n",
             );
+            out.push_str("## 同じ種類の値は表に書く\n\n");
+            out.push_str(
+                "項目間の比較、変更の前後、内訳のように、同じ種類の値を複数示す場合は、\
+                 値を表に書く。地の文には、読者が覚えるべき値と、表が何を示すかだけを書く。\n\n\
+                 1つか2つの値は文に書く。その場合は表を作成しない。\n\n",
+            );
             out.push_str("## 冗長さの除去\n\n");
             out.push_str(
                 "支えの単語を外して凝縮する。意味を担う単語は残す。意味を1つの単語へ\
@@ -434,10 +446,10 @@ fn render_ja(detail: Detail) -> String {
                  時点に触れること自体は誤りではない。読む時点で意味が変わることが誤りである。\
                  触れる必要がある場合は、同じ文に西暦かバージョン番号を置いて係留する。\
                  「lindera 6.0.0 で確認した」は過去の事実であり、風化しない。\n\n\
-                 上の語は、基準となる日付を文書が示す場合に使える。日付は、文書の冒頭、\
-                 文書の末尾、その語の直後の括弧のいずれかに置く。冒頭では、タイトルの下に\
-                 「最終更新: 2026-12-06」のような行を書くか、フロントマターの `date:` に書く。\
-                 末尾では、最後の行に「（2026年12月6日時点）」と書く。語の直後では\
+                 上の語は、基準となる日付を文書が示す場合に使える。日付は括弧で囲んで、文書の冒頭、\
+                 文書の末尾、その語の直後のいずれかに置く。冒頭では、タイトルの下に\
+                 「（最終更新: 2026-12-06）」のような行を書くか、フロントマターの `date:` に書く。\
+                 フロントマターの日付は括弧で囲まなくてよい。末尾では、最後の行に「（2026年12月6日時点）」と書く。語の直後では\
                  「直近（2026-12-06 時点）の3件を表示する」と書く。冒頭と末尾の日付には\
                  年と月を含める。年だけでは、文書の日付として扱われない。\n\n\
                  日付を示せる場合も、時点ではなく条件で書く形を優先する。条件は風化しない\
@@ -487,11 +499,12 @@ fn render_en(detail: Detail) -> String {
             );
             out.push_str("- Keep list items parallel in form.\n");
             out.push_str("- Do not end an enumeration with \"etc.\" or \"and so on\".\n");
+            out.push_str("- Put three or more values of the same kind in a table.\n");
             out.push_str(&format!("- Do not use: {words}\n"));
             out.push_str(
                 "- Anchor any reference to a moment with a year or a version in the same \
-                 sentence. A time-dependent word may be used when its date is shown at the \
-                 beginning or end of the document, or in parentheses directly after the word.\n",
+                 sentence. A time-dependent word may be used when its date is shown in parentheses \
+                 at the beginning or end of the document, or directly after the word.\n",
             );
         }
         Detail::Balanced => {
@@ -508,6 +521,13 @@ fn render_en(detail: Detail) -> String {
                  incompleteness in the lead-in instead.\n",
             );
             out.push_str(
+                "- When a passage presents several values of the same kind, such as a \
+                 comparison across items, the values before and after a change, or a breakdown, \
+                 put the values in a table. In the prose, state only the values that the reader \
+                 should remember and what the table contains. Leave one or two values in the \
+                 sentence, without a table.\n",
+            );
+            out.push_str(
                 "- The words below are time-dependent and make the document go stale. Do not \
                  use them unless the document shows the date that they are measured from.\n",
             );
@@ -516,8 +536,8 @@ fn render_en(detail: Detail) -> String {
                 "- Write the condition rather than the moment: not \"currently A\" but \"A \
                  when B\".\n\
                  - Where a moment has to be named, anchor it with a year or a version in the \
-                 same sentence. A time-dependent word may be used when its date is shown at the \
-                 beginning of the document, at the end of the document, or in parentheses \
+                 same sentence. A time-dependent word may be used when its date is shown in \
+                 parentheses at the beginning of the document, at the end of the document, or \
                  directly after the word.\n\
                  - Call one thing by the same name throughout; a reader cannot tell from the \
                  words alone that two of them denote the same thing.\n\
@@ -563,6 +583,14 @@ fn render_en(detail: Detail) -> String {
                 "Keep the grammatical ending of every item in one list the same. Mixing \
                  sentence-ending items with noun-phrase items in a single list makes the \
                  structure of the list hard to read at a glance.\n\n",
+            );
+            out.push_str("## Values of the same kind go in a table\n\n");
+            out.push_str(
+                "When a passage presents several values of the same kind, such as a comparison \
+                 across items, the values before and after a change, or a breakdown, put the \
+                 values in a table. In the prose, state only the values that the reader should \
+                 remember and what the table contains.\n\n\
+                 Leave one or two values in the sentence. A table is not made for them.\n\n",
             );
             out.push_str("## Cut the scaffolding\n\n");
             out.push_str(
@@ -617,11 +645,11 @@ fn render_en(detail: Detail) -> String {
                  anchor it with a year or a version in the same sentence. \"Verified against \
                  lindera 6.0.0\" states a past fact and never goes stale.\n\n\
                  The words above may be used when the document shows the date that they are \
-                 measured from. Put the date at the beginning of the document, at the end of \
-                 the document, or in parentheses directly after the word. At the beginning, \
-                 write a line under the title such as \"Last updated: December 6, 2026\", or a \
-                 `date:` field in the front matter. At the end, write the date in the last \
-                 line. After the word, write \"currently (as of December 2026)\". A date at the \
+                 measured from. Put the date in parentheses at the beginning of the document, at \
+                 the end of the document, or directly after the word. At the beginning, \
+                 write a line under the title such as \"(Last updated: December 6, 2026)\", or a \
+                 `date:` field in the front matter, which needs no parentheses. At the end, \
+                 write \"(As of December 6, 2026)\" in the last line. After the word, write \"currently (as of December 2026)\". A date at the \
                  beginning or at the end contains a year and a month; a year alone does not \
                  date the document.\n\n\
                  Writing the condition rather than the moment remains the first choice, \

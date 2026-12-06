@@ -16,6 +16,7 @@ const {
     RE_M6_EN,
     RE_ANCHOR,
     RE_DATE,
+    RE_PARENTHESIZED_DATE,
     RE_RELATIVE_PERIOD_JA,
     RE_RELATIVE_PERIOD_EN,
 } = require("../lib/patterns");
@@ -36,7 +37,7 @@ module.exports = function timeDependent(context) {
                 leadEnd = blocks.length;
             }
             const stamped = blocks.slice(0, leadEnd).concat(blocks.slice(-1));
-            if (RE_DATE.test(frontMatter) || stamped.some((b) => RE_DATE.test(b.text))) {
+            if (RE_DATE.test(frontMatter) || stamped.some((b) => RE_PARENTHESIZED_DATE.test(b.text))) {
                 return;
             }
             const message = messageFor("time-dependent", lang);

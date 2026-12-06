@@ -272,8 +272,8 @@ mod override_tests {
                 profile.thresholds["ja.demonstrative_per_1k"].value, 1.5,
                 "{p}"
             );
-            assert_eq!(profile.thresholds["ja.prose_ratio"].value, 0.65, "{p}");
-            assert_eq!(profile.thresholds["ja.list_ratio"].value, 0.35, "{p}");
+            assert_eq!(profile.thresholds["ja.prose_ratio"].value, 0.50, "{p}");
+            assert_eq!(profile.thresholds["ja.list_ratio"].value, 0.50, "{p}");
         }
     }
 

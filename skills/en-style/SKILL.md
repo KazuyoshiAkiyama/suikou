@@ -147,10 +147,11 @@ The same output has a section named "Headings to draw on". It lists the forms of
 - Do not close an enumeration with `etc.` or `and so on`. If the list is not exhaustive, say so in the lead-in.
 - Write a sequence of three or more steps, phases or stages as a numbered list, with one step, phase or stage in each item. Do not join them with arrows, as in `device → gateway → controller`, and do not pack them into one sentence separated by commas.
 - Leave that numbered list in place when `suikou check` reports `en.prose_ratio`. In that case, turn the other lists, such as unordered lists of attributes or reasons, into prose.
+- Put the values in a table when a passage presents several values of the same kind, such as a comparison across items, the values before and after a change, or a breakdown. In the prose, state only the values that the reader should remember and what the table contains, and leave one or two values in the sentence without a table.
 
 ## Expressions to avoid
 
-- Do not use words that depend on the moment of writing: `currently`, `recently`, `so far`, `in the future`, `for now`. Give a year or a version in the same sentence, or write the condition in place of the moment: not `currently A` but `A when B`. These words may be used when the document shows the date that they are measured from at its beginning, at its end, or in parentheses directly after the word.
+- Do not use words that depend on the moment of writing: `currently`, `recently`, `so far`, `in the future`, `for now`. Give a year or a version in the same sentence, or write the condition in place of the moment: not `currently A` but `A when B`. These words may be used when the document shows, in parentheses, the date that they are measured from at its beginning, at its end, or directly after the word.
 - Do not use a metaphor. Where a comparison helps, mark it as one with `like` or `for example`.
 - Do not leave the state of the work, or what turned out on trying something, in the body. Move it to the decision record.
 - Do not describe what software does with conversational words. AI documents written without guidance use these words far more often than human technical documents do. The table below lists the frequent ones, and the full table is in the `verbs` section of the examples. Keep the conversational word where the replacement would change the meaning.

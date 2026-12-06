@@ -13,6 +13,7 @@ jobs:
       - run: cargo fmt --all -- --check
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test --all
+      - run: .claude/hooks/deny-git-stash.test.sh
   docs:
     runs-on: ubuntu-latest
     steps:

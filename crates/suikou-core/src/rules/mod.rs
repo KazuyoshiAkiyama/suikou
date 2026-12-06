@@ -150,20 +150,36 @@ fn re_anchor() -> &'static Regex {
     })
 }
 
-re!(
-    re_date,
-    r"(?x)
-      (19|20)\d{2}\s*[-/年]\s*\d{1,2}
-    | \b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2},?\s+)?(19|20)\d{2}
-    | \b\d{1,2}\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(19|20)\d{2}
-    "
-);
+const MONTH_NAME: &str = r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?";
+
+fn date_pattern() -> String {
+    format!(
+        r"(?:(?:19|20)\d{{2}}\s*[-/年]\s*\d{{1,2}}|\b{MONTH_NAME}\s+(?:\d{{1,2}},?\s+)?(?:19|20)\d{{2}}|\b\d{{1,2}}\s+{MONTH_NAME}\s+(?:19|20)\d{{2}})"
+    )
+}
+
+fn re_date() -> &'static Regex {
+    static R: OnceLock<Regex> = OnceLock::new();
+    R.get_or_init(|| Regex::new(&date_pattern()).unwrap())
+}
+
+fn re_parenthesized_date() -> &'static Regex {
+    static R: OnceLock<Regex> = OnceLock::new();
+    R.get_or_init(|| {
+        Regex::new(&format!(
+            r"[（(][^（）()]*{}[^（）()]*[）)]",
+            date_pattern()
+        ))
+        .unwrap()
+    })
+}
 
 /// 文書の冒頭か末尾に、年と月を含む日付があるかどうか。
 ///
 /// 日付があれば、読者は時点に依存する単語の基準をその日付から読み取れる。
 /// 冒頭は、フロントマターと、標題の次の見出しより前のブロックとする。末尾は最後のブロックとする。
-/// 年だけの記載は日付として扱わない。経緯は D-105 にある。
+/// 本文のブロックでは、括弧の中の日付だけを対象とする。年だけの記載は日付として扱わない。
+/// 経緯は D-105 と D-107 にある。
 fn is_dated(doc: &Document) -> bool {
     if re_date().is_match(&doc.front_matter) {
         return true;
@@ -177,7 +193,7 @@ fn is_dated(doc: &Document) -> bool {
     doc.blocks[..lead_end]
         .iter()
         .chain(doc.blocks.last())
-        .any(|b| re_date().is_match(&b.text))
+        .any(|b| re_parenthesized_date().is_match(&b.text))
 }
 
 /// 係留のない相対の期間。語の一覧では拾えない形をここで見る。
@@ -950,7 +966,7 @@ mod tests {
     #[test]
     fn a_date_at_the_beginning_of_the_document_suppresses_the_finding() {
         assert!(!fires_m6(
-            "# 題\n\n最終更新: 2026-12-06\n\n## 概要\n\n現在は gzip で圧縮する。\n\n## 今後の予定\n\n検討する。\n"
+            "# 題\n\n（最終更新: 2026-12-06）\n\n## 概要\n\n現在は gzip で圧縮する。\n\n## 今後の予定\n\n検討する。\n"
         ));
         assert!(!fires_m6(
             "---\ntitle: 題\ndate: 2026-12-06\n---\n# 題\n\n概要である。\n\n## 節\n\n現在は gzip で圧縮する。\n"
@@ -961,6 +977,18 @@ mod tests {
     fn a_date_at_the_end_of_the_document_suppresses_the_finding() {
         assert!(!fires_m6(
             "# 題\n\n概要である。\n\n## 節\n\n現在は gzip で圧縮する。\n\n（2026年12月6日時点）\n"
+        ));
+    }
+
+    // 冒頭と末尾の日付は、括弧の中にある場合だけ文書の日付として扱う。
+    // 本文の文に偶然含まれる日付は、単語の基準にならない。
+    #[test]
+    fn a_date_outside_parentheses_does_not_date_the_document() {
+        assert!(fires_m6(
+            "# 題\n\n最終更新: 2026-12-06\n\n## 概要\n\n現在は gzip で圧縮する。\n\n## 終わり\n\n以上である。\n"
+        ));
+        assert!(fires_m6(
+            "# 題\n\n概要である。\n\n## 節\n\n現在は gzip で圧縮する。\n\n## 予定\n\n閾値は、2026 年 1 月の 4 週間のテスト運用で判断する。\n"
         ));
     }
 
@@ -975,7 +1003,7 @@ mod tests {
 
     #[test]
     fn an_english_date_at_the_beginning_suppresses_the_finding() {
-        let d = Document::parse("# Title\n\nLast updated: December 6, 2026.\n\n## Design\n\nThe tool currently compresses with gzip.\n\n## End\n\nDone.\n");
+        let d = Document::parse("# Title\n\n(Last updated: December 6, 2026)\n\n## Design\n\nThe tool currently compresses with gzip.\n\n## End\n\nDone.\n");
         assert!(!check_all(&d, Lang::En, &morph())
             .iter()
             .any(|x| x.rule_id == RULE_TIME_DEPENDENT));

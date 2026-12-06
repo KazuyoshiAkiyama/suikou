@@ -30,7 +30,6 @@ sources = ["k8s", "mdn", "react", "rustbook", "vue"]
 "鍵" = "キー"  # 漢語 66 / カタカナ 630  k8s=47/149 mdn=11/251 react=2/22 rustbook=4/144 vue=2/64
 "見出し語" = "キー"  # 漢語 0 / カタカナ 630  k8s=0/149 mdn=0/251 react=0/22 rustbook=0/144 vue=0/64
 "版" = "バージョン"  # 漢語 76 / カタカナ 477  k8s=42/298 mdn=8/20 react=7/32 rustbook=18/99 vue=1/28
-"負荷" = "ロード"  # 漢語 52 / カタカナ 465  k8s=46/420 mdn=0/10 react=1/6 rustbook=1/10 vue=4/19
 "実例" = "インスタンス"  # 漢語 3 / カタカナ 477  k8s=2/61 mdn=0/67 react=0/6 rustbook=1/225 vue=0/118
 "実体" = "インスタンス"  # 漢語 2 / カタカナ 477  k8s=1/61 mdn=0/67 react=0/6 rustbook=1/225 vue=0/118
 "道具" = "ツール"  # 漢語 10 / カタカナ 447  k8s=0/143 mdn=0/160 react=1/43 rustbook=9/41 vue=0/60

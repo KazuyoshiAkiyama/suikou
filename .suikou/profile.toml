@@ -22,11 +22,9 @@
 #
 #   suikou baseline CLAUDE.md README.md docs/content/ja/*.md --lang ja
 #
-# `ja.list_ratio`、`ja.prose_ratio`、`ja.demonstrative_per_1k` は、D-74 より前の既定の値
-# （0.25、0.75、2.5）を保つ。D-74 は利用者の文書に対する既定を 0.35、0.65、1.5 に緩めた。
-# このリポジトリの文書は以前の値を満たしており（実測は 0.167 と 0.870）、
-# `skills/ja-style/SKILL.md` の「満たす値」もその値を基準にしている。
-# 満たしている基準を緩めると、根拠の無い緩和になる。
+# `ja.demonstrative_per_1k` は、D-74 より前の既定の値 2.5 を保つ。D-74 は利用者の文書に対する既定を 1.5 に変更した。
+# `ja.list_ratio` と `ja.prose_ratio` は、2026-12-06 に上書きを削除して、既定の 0.50 に従う。
+# 利用者が、箇条書きの比率をすべての文書で緩和すると決定したためである。経緯は D-109 にある。
 # `ja.mattr100` は下の 0.64 のままであり、D-74 の既定 0.62 より緩い。
 
 reason = """
@@ -62,12 +60,6 @@ value = 0.64
 value = 0.59
 
 # D-74 より前の既定の値を保つ。理由は冒頭に書いた。
-[thresholds."ja.list_ratio"]
-value = 0.25
-
-[thresholds."ja.prose_ratio"]
-value = 0.75
-
 [thresholds."ja.demonstrative_per_1k"]
 value = 2.5
 

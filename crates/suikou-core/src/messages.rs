@@ -30,6 +30,10 @@ const ENGLISH_BY_JAPANESE: &[(&str, &str)] = &[
         "Headings carry section numbers. They must be renumbered when a section is added or removed",
     ),
     (
+        "1つの文に同じ単位の数値が3個以上ある。読者に覚えてほしい値だけを文に残して、ほかの値は表に移す",
+        "One sentence holds three or more values of one unit. Keep the values the reader should remember in the sentence and move the others to a table",
+    ),
+    (
         "見出しの節の番号が連続していない。番号を振り直す",
         "Section numbers in the headings are not consecutive. Renumber the sections",
     ),

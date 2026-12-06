@@ -23,7 +23,7 @@ curl -fsSL https://raw.githubusercontent.com/KazuyoshiAkiyama/suikou/main/instal
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/KazuyoshiAkiyama/suikou/main/install.sh \
-  | sh -s -- --version v0.7.0 --dir ~/bin
+  | sh -s -- --version v0.7.1 --dir ~/bin
 ```
 
 パイプで直接渡すと、取得した内容をそのまま実行することになる。スクリプトの内容を読んでから実行する場合は、いったん保存する。
@@ -36,7 +36,7 @@ sh install.sh
 
 ### Claude Code のプラグインとして導入する
 
-Claude Code では、プラグインとして導入する。次のコマンドは、`suikou` コマンド、スキル、`suikou-writer` エージェント、hook、MCP サーバーを追加する。Claude Code のセッションの中では、同じ引数で `/plugin install` を実行する。
+Claude Code では、プラグインとして導入する。次のコマンドは、`suikou` コマンド、スキル、`suikou-writer` エージェント、hook、MCP サーバーを追加する。`suikou-writer` エージェントは、エージェントの定義を変更しない限り、Sonnet のモデルで動作する。Claude Code のセッションの中では、同じ引数で `/plugin install` を実行する。
 
 ```sh
 claude plugin install suikou --marketplace KazuyoshiAkiyama/suikou
@@ -60,7 +60,7 @@ Claude Code 以外のエージェントへは、`npx skills add KazuyoshiAkiyama
 配布物がこのリポジトリのワークフローでビルドされたものであることは、GitHub のビルドの証明で検証できる。
 
 ```sh
-gh attestation verify suikou-v0.7.0-x86_64-unknown-linux-gnu.tar.xz --repo KazuyoshiAkiyama/suikou
+gh attestation verify suikou-v0.7.1-x86_64-unknown-linux-gnu.tar.xz --repo KazuyoshiAkiyama/suikou
 ```
 
 ### アーカイブから手動で導入する
@@ -73,7 +73,12 @@ cd suikou-v<バージョン>-<ターゲット>
 install -m 755 suikou ~/.local/bin/
 ```
 
-Linux では glibc 版と musl 版を配布している。glibc がある環境では glibc 版を選ぶ。musl のメモリ割り当ては速度の面で不利になるためである。Alpine のように glibc が無い環境では musl 版を選ぶ。スクリプトで導入する場合は、この選択が自動で行われる。
+Linux では glibc 版と musl 版を配布している。環境に応じて、次のように選択する。
+
+- glibc がある環境では、glibc 版を選択する。musl のメモリ割り当ては速度の面で不利になるためである。
+- Alpine のように glibc が無い環境では、musl 版を選択する。
+
+スクリプトで導入する場合は、この選択が自動で行われる。
 
 Windows では zip アーカイブを展開し、`suikou.exe` を PATH に含まれるディレクトリへ配置する。
 

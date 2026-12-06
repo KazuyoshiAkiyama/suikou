@@ -94,7 +94,13 @@ Take the two sentences `設定を読む。検査する。` ("Read the settings. 
 
 When a sentence is split to reduce renyo joins, the work does not end with the split. Splitting removes the order or the causation the original sentence carried, so the relation has to be restored afterwards with a subordinate clause or a relation word. A run of short sentences is itself a mark of AI writing: the median sentence in human documents is about 49 characters, against 25 to 27 in AI documents.
 
-Relation words should not lean on a single word. Chaining sentences with `そのため` alone flattens the flow. In human-written procedures, `例えば` makes up 15.1% of relation words, `しかし` 9.2%, and `ただし` 8.6%, with none of them dominating.
+Relation words should not lean on a single word. Chaining sentences with `そのため` alone flattens the flow. In human-written procedures, `例えば` makes up 15.1% of relation words, and no single word dominates. The following table gives the share of each word.
+
+| Relation word | Share of relation words |
+|---|---|
+| `例えば` | 15.1% |
+| `しかし` | 9.2% |
+| `ただし` | 8.6% |
 
 ### Carrying the topic over
 
@@ -106,13 +112,27 @@ When a later sentence of a paragraph states a topic, that topic should link to t
 
 The form to avoid is a topic made of a word the previous sentence never used. In `閾値の較正は外れ値境界を使う。標本の数は少ない。` the topic of the second sentence appears nowhere in the first, so the reader has to supply the relation between the two. `この較正は標本が少ないと破綻する。` picks the topic up from the sentence before.
 
-The share of sentences whose topic has no such link is 20.8% to 25.7% at the median for human documents and 31.1% for AI documents. AI prose sets up a topic, closes the sentence at once, and opens the next on a different topic, whereas human writing keeps one subject in view and develops it. `ja.topic_shift_ratio` reports a finding when the share exceeds 0.40.
+The share of sentences whose topic has no such link is 31.1% for AI documents, which is higher than for human documents. The following table gives both values.
+
+| Documents | Share of sentences whose topic has no link to the previous sentence |
+|---|---|
+| Human documents (median) | 20.8% to 25.7% |
+| AI documents | 31.1% |
+
+AI prose sets up a topic, closes the sentence at once, and opens the next on a different topic, whereas human writing keeps one subject in view and develops it. `ja.topic_shift_ratio` reports a finding when the share exceeds 0.40.
 
 ### Examples and restatements along the line of reasoning
 
 In types meant to explain, such as design, decision, and overview, write the route to the conclusion as well as the conclusion. Put a concrete example after an abstract claim, and a restatement in other words after a dense one.
 
-In human technical writing, 8.5% to 19.6% of relation words introduce an example, against 0.0% in AI writing. AI documents state a claim and move on to the next, which leaves the reader unable to confirm what the claim refers to.
+The share of relation words that introduce an example is 0.0% in AI writing, which differs widely from human technical writing. The following table gives both values.
+
+| Documents | Share of relation words that introduce an example |
+|---|---|
+| Human technical writing | 8.5% to 19.6% |
+| AI writing | 0.0% |
+
+AI documents state a claim and move on to the next, which leaves the reader unable to confirm what the claim refers to.
 
 Examples and restatements belong only where the reader needs them, however. Adding sentences in order to reach a share produces sentences that give the reader nothing. The guidance does not apply to procedures and references either: where a fixed form is expected, examples and restatements interrupt the steps.
 
@@ -136,7 +156,13 @@ The table is not to be applied mechanically. Changing `実験において観測�
 
 ### Commas after the topic and the conjunction
 
-In human documents most commas come directly after the topic: 30.3% of them in translation and 26.8% in procedures, while those after a renyo form stay at 10.6% to 14.5%.
+In human documents most commas come directly after the topic. The share reaches 30.3% in translation, which is higher than the share of commas after a renyo form. The following table gives the share by position of the comma.
+
+| Documents | Position of the comma | Share |
+|---|---|---|
+| Translation | Directly after the topic | 30.3% |
+| Procedures | Directly after the topic | 26.8% |
+| Human documents | After a renyo form | 10.6% to 14.5% |
 
 Prose should therefore not lean on chaining clauses with renyo forms. A run of sentences shaped like `設定を読み、検査し、結果を返す。` grows long without stating how its clauses relate. Rewrite such a sentence into a form that shows the relation, as in `設定を読んでから検査し、その結果を返す。`.
 
@@ -297,7 +323,13 @@ The headings are not required, but the questions of the reader are the same acro
 
 ### Per-doctype formality thresholds
 
-Applying the same thresholds to a README and to a reference document is not appropriate. The share of prose differs widely: 17% in READMEs, 43% in reference documents, and 54% in Rust RFCs.
+Applying the same thresholds to a README and to a reference document is not appropriate. The share of prose differs widely, from 17% in READMEs to 54% in Rust RFCs. The following table gives the share for each document.
+
+| Documents | Share of prose |
+|---|---|
+| READMEs | 17% |
+| Reference documents | 43% |
+| Rust RFCs | 54% |
 
 Write the setting for each document type in `.suikou/profile.toml`.
 
@@ -337,7 +369,7 @@ Documentation in this repository adheres to the same rules that suikou checks. B
 - Precede every bullet list with a complete sentence that does not connect grammatically to the list items.
 - Omit item counts from surrounding prose.
 - Omit sequential numbers from section headings.
-- Avoid time-dependent expressions unless qualified by a specific year or version, or unless the document states the date at its beginning, at its end, or in parentheses after the expression.
+- Avoid time-dependent expressions unless qualified by a specific year or version, or unless the document states the date in parentheses at its beginning, at its end, or directly after the expression.
 - Avoid bare metaphors; use an explicit simile or a concrete example instead.
 - Do not repeat rare native Japanese words avoided in professional technical writing.
 - Limit each paragraph to a single claim, and split any paragraph exceeding six sentences.

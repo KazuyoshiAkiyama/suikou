@@ -4359,3 +4359,178 @@ The findings in `pre_llm/spec_pdf_ja` were, as far as they were examined, a tabl
 A reference to a section of another document is skipped when the same block contains a name with a number such as `RFC` or `ISO`, a file name such as one ending in `.md`, or a part marker such as "第2部". A reference without such a marker is reported by mistake, and the reference findings in `ai_docs` include this error.
 
 The change to the native-verb guidance rests on the post hoc observation of D-104. Its effect was not measured.
+
+## D-107 The date of a document counts only inside parentheses
+
+### Context
+
+D-105 decided that `maint/time-dependent` is not reported for a document with a date in its first or last block. A comparison in which three models wrote one content found this test wrong. The last sentence of a design document was "この閾値は、2026 年 1 月の 4 週間のテスト運用で判断する。", and the date in that sentence was treated as the date of the document. As a result, `直近 15 分` in the same document was not reported. D-105 had recorded this case as a concern.
+
+### Decision
+
+In the first and last blocks, only a date inside parentheses is treated as the date of the document. `（最終更新: 2026-12-06）` and `（2026年12月6日時点）` qualify. Full-width and half-width parentheses both count. A line `最終更新: 2026-12-06` without parentheses does not qualify. A date in the front matter qualifies without parentheses. The user decided this on 2026-12-06.
+
+### Rationale
+
+A date in parentheses is information attached to the document and not part of a claim in the body. A date inside a sentence of the body is the date of the event that the sentence describes, and it is not the reference for the words of other sentences.
+
+The share of documents in which the rule is reported is as follows.
+
+| Corpus | Documents | Before D-105 | D-105 | This decision |
+|---|---|---|---|---|
+| `adrs_ja` | 123 | 45.5% | 23.6% | 39.0% |
+| `ai_docs_ja` | 150 | 34.0% | 27.3% | 31.3% |
+| `native_ja` | 223 | 28.7% | 24.2% | 29.6% |
+| `pro_ja` | 798 | 16.9% | 17.0% | 17.2% |
+| `ai_docs` | 200 | 20.5% | 12.0% | 16.5% |
+| `pro_en` | 652 | 25.5% | 25.2% | 25.5% |
+
+The values before D-105 have no `直近` in the list.
+
+### Points of low confidence
+
+An ADR states its date near the title on a line without parentheses, such as `Date: 2024-01-05`. That form no longer qualifies, and the rate for `adrs_ja` returned from 23.6% to 39.0%. Accepting a line that holds only a date without parentheses was not adopted.
+
+## D-108 Remove the pair 「負荷」 and 「ロード」 from the table
+
+### Context
+
+The table of `register/prefer-katakana` offered 「ロード」 for 「負荷」. In a comparison in which three models wrote one content, Haiku replaced 「負荷の低い時間帯」 with 「ロードの低い時間帯」.
+
+### Decision
+
+The pair 「負荷」 and 「ロード」 is deleted from `kata_pairs_ja.toml`. The user decided this on 2026-12-06.
+
+### Rationale
+
+The count for 「ロード」 did not count uses with the meaning of 「負荷」. 「ロード」 occurs 592 times in `pro_ja`: 342 in 「ワークロード」, 67 in 「ロードバランサー」 and 47 in 「ダウンロード」. No occurrence uses the word for load on a system, as in 「ロードが高い」 or 「ロードを分散する」. The measurement behind the table counts occurrences of a string, and so it counted parts of compound words.
+
+### Points of low confidence
+
+Other pairs in the table may also count parts of compound words. The other pairs were not examined.
+
+## D-109 Relax the thresholds for the share of lists
+
+### Context
+
+In a comparison in which three models wrote one content, the user judged the document with more lists to be easier to read. Its `ja.list_ratio` was 0.296, and the document written mainly in prose had 0.122. The guidance of `ja.list_ratio` and `ja.prose_ratio` asks the writer to turn lists into prose.
+
+### Decision
+
+The threshold of `ja.list_ratio` changes from 0.35 to 0.50, and the threshold of `ja.prose_ratio` changes from 0.65 to 0.50. The change is made to the defaults of the two built-in profiles, and so it applies to every document type. The overrides of 0.25 and 0.75 in the `.suikou/profile.toml` of this repository are deleted. The user decided this on 2026-12-06.
+
+### Rationale
+
+A list often makes a technical document easier to read. This is the judgment of the user.
+
+`ja.prose_ratio` changes at the same time because the share of prose falls when the list lines increase. If only `ja.list_ratio` changed, the same document would be reported by `ja.prose_ratio`.
+
+The share of all documents in which each metric is reported is as follows.
+
+| Corpus | Documents | `ja.list_ratio` 0.35 | `ja.list_ratio` 0.50 | `ja.prose_ratio` 0.65 | `ja.prose_ratio` 0.50 |
+|---|---|---|---|---|---|
+| `pro_ja` | 798 | 33.5% | 8.5% | 25.4% | 7.3% |
+| `native_ja` | 223 | 31.4% | 17.9% | 30.0% | 19.3% |
+| `ai_docs_ja` | 150 | 65.3% | 29.3% | 84.7% | 62.7% |
+
+D-74 recorded that no value puts the rate for human documents between 10% and 15%. With the new values, `native_ja` is still outside that range.
+
+### Points of low confidence
+
+The share of AI documents that `ja.list_ratio` reports fell from 65.3% to 29.3%. The power of this metric to detect AI documents has fallen. The English `en.prose_ratio` was not changed.
+
+## D-110 Report values that crowd one sentence, and point the writer to a table
+
+### Context
+
+The user said that a document with numbers is easier to read when it uses tables, and asked for a rule based on measurement. The user proposed this way of writing: explain in a sentence the values the reader should remember, and show the other values in a table.
+
+### Measurement
+
+The hypothesis that a document with many numbers uses a table held as a tendency, but it was not strong enough for a rule. Among Japanese documents with five or more values that carry a unit, the share with a table is as follows.
+
+| Corpus | Documents that qualify | Share with a table |
+|---|---|---|
+| `pro_ja` | 29 | 13.8% |
+| `pre_llm` | 33 | 18.2% |
+| `native_ja` | 18 | 33.3% |
+| `qiita_ja` | 232 | 38.8% |
+| `zenn_ja` | 32 | 43.8% |
+| `adrs_ja` | 12 | 83.3% |
+| `ai_docs_ja` | 38 | 89.5% |
+
+In `qiita_ja`, the share with a table is 18.8% for documents with fewer than five values and 61.3% for documents with 20 or more. In the human corpora other than `adrs_ja`, however, most documents with many numbers have no table.
+
+A sentence with three or more values of one unit is rare in human documents. The share of documents with such a sentence, measured with the implemented rule, is as follows.
+
+| Corpus | Documents | Share |
+|---|---|---|
+| `pro_ja` | 798 | 1.1% |
+| `native_ja` | 223 | 0.4% |
+| `adrs_ja` | 123 | 2.4% |
+| `qiita_ja` | 2,158 | 1.3% |
+| `zenn_ja` | 702 | 0.9% |
+| `ai_docs_ja` | 150 | 8.7% |
+| `pro_en` | 652 | 0.0% |
+| `rfcs` | 200 | 1.0% |
+| `keps` | 265 | 1.5% |
+| `blog_en` | 240 | 2.5% |
+| `readmes` | 240 | 2.5% |
+| `ai_docs` | 200 | 3.5% |
+| `ai_columns_en` | 144 | 5.6% |
+
+Of the nine Japanese documents of this repository, four have such a sentence.
+
+### Decision
+
+The rule `structure/numbers-in-sentence` is added. It reads prose and list items, and reports a sentence with three or more values of one unit. The severity is info. The guidance asks the writer to keep in the sentence only the values the reader should remember and to move the other values to a table. The same way of writing is stated in `brief` and in the style skills.
+
+A rule that reports a document with many numbers and no table was not adopted, because it would be reported for most human documents with many numbers.
+
+### Points of low confidence
+
+A value is detected by matching a list of units. A value with a unit outside the list is not counted. In English, the difference between human documents and AI documents is small. The textlint preset does not implement the rule, because the preset holds only the `maint/` rules.
+
+## D-111 The model of `suikou-writer` is the middle model
+
+### Context
+
+Opus, Sonnet and Haiku each wrote one content as `suikou-writer`. The user judged the document by Sonnet the easiest to read. The document by Opus had much prose, and the document by Haiku lacked facts and replaced words unnaturally. Sonnet took 87 seconds, less than the 210 seconds of Opus and the 223 seconds of Haiku.
+
+### Decision
+
+The front matter of `agents/suikou-writer.md` states `model: sonnet`. Without a model, the agent inherits the model of the calling session. When another service is supported, the middle model of that service is the default there as well.
+
+For a document that an agent reads and a person does not, such as a skill or an agent definition, Opus is the standard. An agent definition can state only one model, and so the caller sets the model to `opus`. This instruction is stated in the `description` of the agent definition, which the caller reads.
+
+The user decided both on 2026-12-06.
+
+### Points of low confidence
+
+The comparison is one run per model. Claude Code is the only service that suikou supports, and no configuration for another service exists.
+
+## D-112 `git stash` is not used
+
+### Context
+
+On 2026-12-06, `git stash -q` was attached by mistake to the end of a check command and ran. The uncommitted changes of the working tree, in 37 files, were stashed. At that moment two writer agents were rewriting documents in the same working tree. The changes were restored with `git stash pop` a few seconds later, and no conflict occurred. Before that, every request to a writer agent had carried the instruction not to run `git stash`.
+
+### Decision
+
+In this repository, `git stash` is not used to put the working tree away. `git stash list` and `git stash show` may be used, and so may `git stash pop` and `git stash apply`, which restore stashed changes. The committed content is read with `git show HEAD:<path>` or `git diff`, and isolated work is done with `git worktree add`.
+
+The rule is enforced by `.claude/hooks/deny-git-stash.sh`, a PreToolUse hook of Claude Code. When a Bash command contains such a `git stash`, the hook refuses the command and names the alternatives. `.claude/hooks/deny-git-stash.test.sh` checks the decisions of the hook, and CI runs the same script.
+
+### Rationale
+
+The working tree is shared by the agents that run in parallel. `git stash` puts away the uncommitted changes of every agent, not only those of the session that runs it. If an agent reads a file while the changes are stashed, it rewrites the file from the old content, and uncommitted changes are lost.
+
+A hook was chosen over a written instruction because this run was not a violation of an instruction but a mistake in composing a command. An instruction acts only on the intention of the agent that reads it.
+
+### Points of low confidence
+
+`.claude/settings.json` is not under version control, and so the registration of the hook depends on the settings of each person. `development.md` states how to register it.
+
+The hook reads the whole text of a command. It therefore also refuses a command that only mentions the words, such as the body of a here-document. The command that appended this record was the first one refused.
+
+`git checkout`, `git restore` and `git reset --hard` also lose uncommitted changes, but the hook does not cover them, because they are also used to discard changes on purpose.

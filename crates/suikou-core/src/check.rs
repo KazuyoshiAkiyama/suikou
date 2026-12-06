@@ -118,6 +118,7 @@ pub fn evaluate_with_glossary(
     // CLI 側に置くと library の利用者から `maint/numbered-heading` が消える。
     local.extend(crate::headings::check(doc, lang, morph));
     local.extend(crate::section_numbers::check(doc, lang));
+    local.extend(crate::numbers::check(doc, lang));
     // プロジェクトが定義した名前。本文と見出しの双方を1件に束ねる。
     // `.suikou/defined.toml` が無ければ空の一覧が返り、何も報告しない。
     local.extend(crate::glossary::check_defined(

@@ -23,7 +23,7 @@ Pass arguments to the script to install a different version or to install in a d
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/KazuyoshiAkiyama/suikou/main/install.sh \
-  | sh -s -- --version v0.7.0 --dir ~/bin
+  | sh -s -- --version v0.7.1 --dir ~/bin
 ```
 
 Piping the script into a shell runs the script as it arrives. To read the script before it runs, save the script first.
@@ -36,7 +36,7 @@ sh install.sh
 
 ### Install as a Claude Code plugin
 
-With Claude Code, install suikou as a plugin. The command below adds the `suikou` command, the skills, the `suikou-writer` agent, the hook and the MCP server. Inside a Claude Code session, run `/plugin install` with the same arguments.
+With Claude Code, install suikou as a plugin. The command below adds the `suikou` command, the skills, the `suikou-writer` agent, the hook and the MCP server. The `suikou-writer` agent runs on the Sonnet model unless the definition of the agent is changed. Inside a Claude Code session, run `/plugin install` with the same arguments.
 
 ```sh
 claude plugin install suikou --marketplace KazuyoshiAkiyama/suikou
@@ -60,7 +60,7 @@ For an agent other than Claude Code, `npx skills add KazuyoshiAkiyama/suikou` ad
 GitHub's build provenance verifies that the archive was built by the workflow of this repository.
 
 ```sh
-gh attestation verify suikou-v0.7.0-x86_64-unknown-linux-gnu.tar.xz --repo KazuyoshiAkiyama/suikou
+gh attestation verify suikou-v0.7.1-x86_64-unknown-linux-gnu.tar.xz --repo KazuyoshiAkiyama/suikou
 ```
 
 ### Install from an archive by hand
@@ -73,7 +73,12 @@ cd suikou-v<version>-<target>
 install -m 755 suikou ~/.local/bin/
 ```
 
-Linux has two archives, a glibc archive and a musl archive. Install the glibc archive where glibc is present, because the musl allocator is slower. Install the musl archive where glibc is absent, as on Alpine. The install script selects the archive automatically.
+Linux has two archives, a glibc archive and a musl archive. Select the archive as follows.
+
+- Where glibc is present, install the glibc archive, because the musl allocator is slower.
+- Where glibc is absent, as on Alpine, install the musl archive.
+
+The install script selects the archive automatically.
 
 On Windows, unpack the zip archive and install `suikou.exe` in a directory on PATH.
 

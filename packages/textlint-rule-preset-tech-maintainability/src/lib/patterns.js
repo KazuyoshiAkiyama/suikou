@@ -70,12 +70,14 @@ const RE_M6_EN =
  */
 // 年と月を含む日付。文書の冒頭か末尾にあれば、時点に依存する語の基準になる。
 // crates/suikou-core/src/rules/mod.rs の re_date と対になる。
-const MONTH = "(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\\.?";
-const RE_DATE = new RegExp(
-    "(19|20)\\d{2}\\s*[-/年]\\s*\\d{1,2}" +
-        `|\\b${MONTH}\\s+(\\d{1,2},?\\s+)?(19|20)\\d{2}` +
-        `|\\b\\d{1,2}\\s+${MONTH}\\s+(19|20)\\d{2}`,
-);
+const MONTH = "(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\\.?";
+const DATE =
+    "(?:(?:19|20)\\d{2}\\s*[-/年]\\s*\\d{1,2}" +
+    `|\\b${MONTH}\\s+(?:\\d{1,2},?\\s+)?(?:19|20)\\d{2}` +
+    `|\\b\\d{1,2}\\s+${MONTH}\\s+(?:19|20)\\d{2})`;
+const RE_DATE = new RegExp(DATE);
+// 本文のブロックでは、括弧の中の日付だけを文書の日付として扱う。
+const RE_PARENTHESIZED_DATE = new RegExp(`[（(][^（）()]*${DATE}[^（）()]*[）)]`);
 
 const RE_ANCHOR = /(19|20)\d{2}\s*(年|-|\/)|v\d+\.\d+|\d+\.\d+\.\d+|(RFC|KEP|ADR|D-)\s*\d+/;
 
@@ -119,6 +121,7 @@ module.exports = {
     RE_M6_EN,
     RE_ANCHOR,
     RE_DATE,
+    RE_PARENTHESIZED_DATE,
     RE_RELATIVE_PERIOD_JA,
     RE_RELATIVE_PERIOD_EN,
     RE_M6_JA,

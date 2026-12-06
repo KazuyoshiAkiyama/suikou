@@ -285,13 +285,13 @@ Tool findings divide into binary checks evaluated at the sentence or line level,
 | ID | Target | Language | Threshold | Preventable | Severity | Stability |
 |---|---|---|---|---|---|---|
 | D1 | High MATTR | ja, en | ja >0.62 / en >0.71 | Partly | warning | High |
-| D2 | Low prose ratio | ja, en | ja <0.65 / en <0.65 | Yes | warning | High |
+| D2 | Low prose ratio | ja, en | ja <0.50 / en <0.65 | Yes | warning | High |
 | D3 | Renyo over te-form | ja | >3.0 | No | warning | High |
 | D4 | Renyo density | ja | >4.0 per 1k | No | warning | High |
 | D5 | Scarce formal nouns | ja | <5.0 per 1k | Yes | info | Low |
 | D6 | Scarce demonstratives | ja | <1.5 per 1k | No | warning | High |
 | D7 | High kango ratio | ja | >0.42 | No | info | Low |
-| D8 | High list ratio | ja | >0.35 | Yes | warning | Medium |
+| D8 | High list ratio | ja | >0.50 | Yes | warning | Medium |
 | D9 | Scarce simile markers | en | <0.8 per 1k | No | warning | Medium |
 | D10 | Topic unlinked to the previous sentence | ja | >0.40 | No | warning | High |
 
@@ -453,7 +453,12 @@ brief emits only the requirements that measurement showed an instruction given b
 
 The formatting experiment showed that prompt instructions eliminate formatting artifacts completely while leaving vocabulary and syntax unchanged. Placing ineffective constraints in a prompt wastes tokens and risks over-correction.
 
-With `--doctype`, the questions each section answers and the guidance on how to write come before the list of prohibitions, because prohibitions alone tell a writer what to avoid without settling what to write. For the design, decision, and overview types a section on showing the line of reasoning is added, asking for an example after an abstract claim and a restatement after a dense one. Its ground is a measurement: in human technical writing 8.5% to 19.6% of relation words introduce an example, against 0.0% in AI writing.
+With `--doctype`, the questions each section answers and the guidance on how to write come before the list of prohibitions, because prohibitions alone tell a writer what to avoid without settling what to write. For the design, decision, and overview types a section on showing the line of reasoning is added, asking for an example after an abstract claim and a restatement after a dense one. Its ground is a measurement of the share of relation words that introduce an example. Human technical writing contains such words at a substantial share, against 0.0% in AI writing. The table gives the shares.
+
+| Writer | Share of relation words that introduce an example |
+|---|---|
+| Human (technical writing) | 8.5% to 19.6% |
+| AI | 0.0% |
 
 Maintainability instructions require different lengths depending on rule type. Structural rules are stated concisely, whereas time-dependent words must be listed explicitly. Rules that never trigger without prompting are excluded from brief.
 
@@ -743,7 +748,15 @@ The design draws on the following quantitative studies of AI-generated text.
 - Freeburg, "The Last Fingerprint: How Markdown Training Shapes LLM Prose", arXiv:2603.27006, 2026. <https://arxiv.org/abs/2603.27006>
 - Sakasegawa, "How engineering prose changed before and after generative AI: counting 70,000 Qiita articles", 2026. The URL is unconfirmed. `research/jametrics.py` reproduces its metrics.
 
-Kobak et al. analyzed 15.1 million PubMed abstracts and found that 66 percent of excess words in 2024 were verbs and 14 percent were adjectives, reversing the COVID-period pattern in which 79 percent were nouns. Reinhart et al. compared texts across Biber's 66 features and demonstrated that instruction tuning drives the stylistic divergence, leaving base models closer to human writing. Markey et al. characterized the ChatGPT register as dense and disconnected.
+Kobak et al. analyzed 15.1 million PubMed abstracts and found that the excess words in 2024 were mostly verbs, reversing the COVID-period pattern in which they were mostly nouns. The table gives the shares.
+
+| Period | Part of speech | Share of excess words |
+|---|---|---|
+| 2024 | Verbs | 66 percent |
+| 2024 | Adjectives | 14 percent |
+| COVID period | Nouns | 79 percent |
+
+Reinhart et al. compared texts across Biber's 66 features and demonstrated that instruction tuning drives the stylistic divergence, leaving base models closer to human writing. Markey et al. characterized the ChatGPT register as dense and disconnected.
 
 Geng and Trotta showed that a word's usage frequency drops immediately after it is publicly called out. Zhang et al. demonstrated that preferences for lists and bold text are embedded in the reward model. Freeburg showed that formatting habits can be suppressed while the em dash persists in some models. Sakasegawa compared 70,000 Qiita articles before and after generative AI, representing the only quantitative study of its kind in Japanese.
 

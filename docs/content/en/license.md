@@ -11,8 +11,6 @@ This page states the terms suikou is distributed under and lists the third-party
 
 suikou is dual-licensed under MIT and Apache-2.0. The texts are in `LICENSE-MIT` and `LICENSE-APACHE`.
 
-The npm package `packages/textlint-rule-preset-tech-maintainability` is produced here, and its only dependency is `kuromojin`.
-
 ## Third-party material
 
 ### The test fixture
@@ -59,11 +57,22 @@ The measured values in `corpus/baselines.toml` come from documents in the reposi
 | mixi-inc/iOSTraining, mixi-inc/AndroidTraining, mixi-inc/JavaScriptTraining | Japanese original writing |
 | cookpad/styleguide | Japanese original writing |
 
-Only the statistics computed from them are recorded in `corpus/baselines.toml`. No passage is reproduced. `corpus/phrases/ja.toml` records only set phrases of seven morphemes or fewer that at least five owners share. `corpus/phrases/en.toml` records, under the same condition, only sentence openings of four words or fewer. `corpus/frames/ja.toml` and `corpus/frames/en.toml` record only sentence patterns in which a placeholder replaces the specific words. Check each repository at its source for its own license.
+Only the statistics computed from them are recorded in `corpus/baselines.toml`. No passage is reproduced. The other records are as follows.
 
-`research/corpus/fetch_native_ja.py` fetches the Japanese original writing as it was at a commit before 2022-11-30. `research/corpus/fetch_pre_llm_ja.py` finds design documents, how-to guides, and overviews with GitHub code search and fetches their content at a commit before the same date. `research/corpus/fetch_spec_pdf_ja.py` fetches specifications and guidelines that organizations publish as PDF files. The sources are the public pages of the ECHONET Consortium, the Digital Agency of Japan, the Information-technology Promotion Agency (IPA), and SESSAME, and only documents whose PDF creation date precedes the same date are kept. `corpus/headings/` records only the forms of headings and titles.
+- `corpus/phrases/ja.toml` records only set phrases of seven morphemes or fewer that at least five owners share.
+- `corpus/phrases/en.toml` records, under the same condition, only sentence openings of four words or fewer.
+- `corpus/frames/ja.toml` and `corpus/frames/en.toml` record only sentence patterns in which a placeholder replaces the specific words.
+- `corpus/headings/` records only the forms of headings and titles.
 
-`research/corpus/fetch_snowball_ja.py` fetches documents from known owners, `research/corpus/fetch_qiita_ja.py` fetches Qiita articles, and `research/corpus/fetch_zenn_ja.py` fetches Zenn articles. `research/corpus/fetch_typed_ja.py` looks for Japanese decision records and design documents through the repository search. The Qiita articles come from the search API and are limited to those last updated before 2022-11-30. `research/corpus/fetch_ai_columns_ja.py` and `research/corpus/fetch_ai_columns_en.py` fetch Japanese and English articles written by AI, and `research/corpus/fetch_blog_en.py` fetches English blog posts. The sources of the documents fetched this way are recorded in `provenance.tsv` under `corpus/cache/` on each fetch and are not part of this repository.
+Check each repository at its source for its own license.
+
+`research/corpus/fetch_native_ja.py` fetches the Japanese original writing as it was at a commit before 2022-11-30. `research/corpus/fetch_pre_llm_ja.py` finds design documents, how-to guides, and overviews with GitHub code search and fetches their content at a commit before the same date.
+
+`research/corpus/fetch_spec_pdf_ja.py` fetches specifications and guidelines that organizations publish as PDF files. The sources are the public pages of the ECHONET Consortium, the Digital Agency of Japan, the Information-technology Promotion Agency (IPA), and SESSAME, and only documents whose PDF creation date precedes the same date are kept.
+
+`research/corpus/fetch_snowball_ja.py` fetches documents from known owners, `research/corpus/fetch_qiita_ja.py` fetches Qiita articles, and `research/corpus/fetch_zenn_ja.py` fetches Zenn articles. `research/corpus/fetch_typed_ja.py` looks for Japanese decision records and design documents through the repository search. The Qiita articles come from the search API and are limited to those last updated before 2022-11-30. `research/corpus/fetch_ai_columns_ja.py` and `research/corpus/fetch_ai_columns_en.py` fetch Japanese and English articles written by AI, and `research/corpus/fetch_blog_en.py` fetches English blog posts.
+
+The sources of the documents fetched this way are recorded in `provenance.tsv` under `corpus/cache/` on each fetch and are not part of this repository.
 
 ### Prior work the rules draw on
 

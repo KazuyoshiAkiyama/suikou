@@ -35,4 +35,8 @@ suikou review docs/site --content docs/content
 
 Start with [Writing](writing.md), which covers the writing standards and the writing workflow. If the findings do not fit your documents, read [Tuning](tuning.md), which covers how to set the thresholds from measurements of your documents.
 
-To learn how suikou works, read [Design](design.md). Design starts with the background on the Japanese language and with figures, so the reader needs no knowledge of linguistics. The definition of each metric is in [Metrics](metrics.md), the reason for each decision is in [Decisions](decisions.md), and the license and the third-party material are in [License](license.md).
+To learn how suikou works, read [Design](design.md). Design starts with the background on the Japanese language and with figures, so the reader needs no knowledge of linguistics. The other documents cover the following content.
+
+- [Metrics](metrics.md): the definition of each metric
+- [Decisions](decisions.md): the reason for each decision
+- [License](license.md): the license and the third-party material

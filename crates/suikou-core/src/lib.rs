@@ -18,6 +18,7 @@ pub mod markdown;
 pub mod messages;
 pub mod metrics;
 pub mod notation;
+pub mod numbers;
 pub mod phrases;
 pub mod profile;
 pub mod register;

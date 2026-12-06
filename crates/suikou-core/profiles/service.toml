@@ -12,6 +12,8 @@ name = "service"
 # | `ja.demonstrative_per_1k` | 2.5 | 1.5 | 19.7% | 20.9% | 36.9% |
 #
 # `ja.prose_ratio` と `ja.list_ratio` は、人間の文書の分布が広く、どの値でも 10% から 15% に収まらない。
+# この2つは、その後 0.50 と 0.50 に変更した。箇条書きは技術文書の読みやすさを高める場合が多いためである。
+# 経緯と変更後の発火率は D-109 にある。
 # `ja.demonstrative_per_1k` の発火率は、字数の下限を超えた文書に対する割合である。経緯は D-74 にある。
 [thresholds."ja.mattr100"]
 value = 0.62
@@ -20,7 +22,7 @@ severity = "warning"
 guidance = "同じ対象は同じ語で呼ぶ。言い換えを止める"
 
 [thresholds."ja.prose_ratio"]
-value = 0.65
+value = 0.50
 direction = "below"
 severity = "warning"
 guidance = "箇条書きに分解した内容を地の文に戻す。順序のある手順と段階は、番号付きリストのまま残す"
@@ -52,7 +54,7 @@ severity = "warning"
 guidance = "段落間の接続に指示詞を使い、名詞の再掲を減らす"
 
 [thresholds."ja.list_ratio"]
-value = 0.35
+value = 0.50
 direction = "above"
 severity = "warning"
 guidance = "箇条書きを地の文に戻す。順序のある手順と段階は、番号付きリストのまま残す"

@@ -39,7 +39,15 @@ The definition of each metric is in [Metrics](metrics.md), and the role of each 
 
 Each built-in threshold comes from measurements of documents by professional writers, and each threshold is set between the human range and the AI range.
 
-The ratio of renyo to te-form is an example. The ratio is 2.00 for documents written natively by people and 1.79 for human translation, while the ratio for AI documents ranges from 3.62 to 15.94. The threshold of 3.0 is a value between those two ranges.
+The ratio of renyo to te-form is an example. The range of this ratio for human documents is separate from the range for AI documents.
+
+| Type of document | Ratio of renyo to te-form |
+|---|---|
+| Documents written natively by people | 2.00 |
+| Human translation | 1.79 |
+| AI documents | 3.62 to 15.94 |
+
+The threshold of 3.0 is a value between the two human values and the AI range.
 
 A threshold that is changed by feel loses this separation between human documents and AI documents. Before you change a threshold, measure your own corpus and use that measurement as the reason for the change.
 
@@ -87,7 +95,12 @@ The format of the settings file and the order in which settings apply are under 
 suikou baseline docs/ --lang ja > .suikou/profile.toml
 ```
 
-A metric that cannot be calibrated is left out of the output, and the reason is printed to standard error. This happens for a metric with too few samples, and for a metric whose computed threshold falls outside the range of the metric so that the metric would never fire. The output does not fill such a metric with 0 or with a placeholder value, so no threshold without a measurement enters the settings.
+A metric that cannot be calibrated is left out of the output, and the reason is printed to standard error. Two kinds of metric are affected.
+
+- A metric with too few samples.
+- A metric whose computed threshold falls outside the range of the metric, so that the metric would never fire.
+
+The output does not fill such a metric with 0 or with a placeholder value, so no threshold without a measurement enters the settings.
 
 ### Check the firing rate
 

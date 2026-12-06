@@ -69,7 +69,14 @@ Use a moving window of one hundred tokens across the text, divide the count of d
 
 The window exists to remove the effect of length. Counting distinct words across a whole document drives the figure down as the document grows, so the same writer scores differently on a ten-thousand-character text and a two-thousand-character one.
 
-Human writing ranges from 0.559 to 0.581, and AI output ranges from 0.629 to 0.665. The threshold is 0.62. Measured for each document, the earlier threshold of 0.60 fired on 36.7% of 166 teaching documents and 33.1% of 151 product documents written before 2022-11-30. At 0.62 the rates are 18.1% and 15.9%, and 50.0% for 150 AI documents. D-74 records this measurement.
+Human writing ranges from 0.559 to 0.581, and AI output ranges from 0.629 to 0.665. The threshold is 0.62. Measured for each document, the earlier threshold of 0.60 fires more often than 0.62 on the teaching documents and the product documents written before 2022-11-30. The table below lists the fire rates at the two thresholds.
+
+| Documents | Count | Fire rate at 0.60 | Fire rate at 0.62 |
+|---|---|---|---|
+| Teaching documents (before 2022-11-30) | 166 | 36.7% | 18.1% |
+| Product documents (before 2022-11-30) | 151 | 33.1% | 15.9% |
+
+For the 150 AI documents, the fire rate at 0.62 is 50.0%. D-74 records this measurement.
 
 ### ja.renyo_per_1k
 
@@ -105,7 +112,15 @@ Count every token whose surface form is `これ`, `それ`, `この`, `その`, 
 
 Over whole corpora, human writing ranges from 5.69 to 6.47, while AI output ranges from 1.38 to 3.39. The threshold is 1.5, and values below it are reported.
 
-The threshold comes from the distribution of the value of each document. The medians of the teaching documents and the product documents written before 2022-11-30 are 3.34 and 3.79, and the median of 103 AI documents is 1.92. At 1.5 the metric fires on 19.7% of the teaching documents, 20.9% of the product documents, and 36.9% of the AI documents. The value of 2.5 chosen in D-71 came from a corpus skewed toward 13 repositories, and it fired on 35.2% and 33.0% of these documents. D-74 records this measurement. This finding likewise indicates an absence and relates to zero anaphora in Japanese.
+The threshold comes from the distribution of the value of each document. The table below lists the median of the value of each document and the fire rate at 1.5.
+
+| Documents | Median | Fire rate at 1.5 |
+|---|---|---|
+| Teaching documents (before 2022-11-30) | 3.34 | 19.7% |
+| Product documents (before 2022-11-30) | 3.79 | 20.9% |
+| AI documents (103) | 1.92 | 36.9% |
+
+The value of 2.5 chosen in D-71 came from a corpus skewed toward 13 repositories, and it fired on 35.2% and 33.0% of these documents. D-74 records this measurement. This finding likewise indicates an absence and relates to zero anaphora in Japanese.
 
 A document with a body shorter than 1,000 characters is not judged. In a short document, one demonstrative more or less changes the value a great deal, and the metric fires on more than half of the documents written by people. The measured values are in D-70 of the [decision log](decisions.md).
 
@@ -164,7 +179,16 @@ The prose ratio divides the character count of prose by the combined character c
 
 Both counts exclude spaces.
 
-The prose ratio is reported below 0.65, and the list ratio above 0.35. On the teaching documents and the product documents written before 2022-11-30, the prose ratio fires on 22.9% and 33.1% and the list ratio on 21.1% and 31.1%, while the AI documents fire on 78.0% and 49.3%. The human distribution is wide, and no value brings the rate into the range of 10% to 15%. The earlier thresholds of 0.75 and 0.25 fired on 34.9% to 43.7% of these documents. D-74 records this measurement.
+The prose ratio is reported below 0.50, and the list ratio above 0.50. D-74 changed the thresholds from 0.75 and 0.25 to 0.65 and 0.35, based on a measurement of the teaching documents and the product documents written before 2022-11-30. On 2026-12-06, the threshold of the list ratio was relaxed to 0.50 for every document type, because a list often makes a technical document easier to read. The threshold of the prose ratio was changed to 0.50 at the same time, because the share of prose falls when list lines increase. With this change, the share of documents in which the list ratio or the prose ratio is reported fell. The table below lists the shares before and after the change.
+
+| Metric | Corpus | Documents | Before | After |
+|---|---|---|---|---|
+| List ratio | `pro_ja` | 798 | 33.5% | 8.5% |
+| List ratio | `ai_docs_ja` | 150 | 65.3% | 29.3% |
+| Prose ratio | `pro_ja` | 798 | 25.4% | 7.3% |
+| Prose ratio | `ai_docs_ja` | 150 | 84.7% | 62.7% |
+
+D-109 records this change.
 
 ## English metrics
 
@@ -219,7 +243,14 @@ A stricter check would verify the presence of a finite verb. Even without that c
 
 The violation rate is `ng / (ok + ng)`.
 
-The severity of `maint/list-lead-in` is info; it was changed from error. The rule fires on documents written by people as often as on AI documents. In Japanese it fires on 21.8% of the human documents and 9.3% of the AI documents, and in English on 44.8% and 42.0%. The detection conditions are unchanged. D-93 and D-94 record the reasoning.
+The severity of `maint/list-lead-in` is info; it was changed from error. The rule fires on documents written by people as often as on AI documents. The table below lists the fire rate per document.
+
+| Language | Human documents | AI documents |
+|---|---|---|
+| Japanese | 21.8% | 9.3% |
+| English | 44.8% | 42.0% |
+
+The detection conditions are unchanged. D-93 and D-94 record the reasoning.
 
 ### M2: Item counts in prose
 
@@ -251,7 +282,14 @@ Count every heading line where `#` is followed by a number and then `.`, `、`, 
 
 Document titles are excluded. Architecture decision records use titles such as `# 3. Title`, where the number identifies the record rather than a section sequence that changes when sections move. Because 155 of 190 published ADRs triggered false positives, the leading level-one heading is exempt.
 
-The rule is not reported for a document whose document type is `design`. Numbering the section headings is recommended in design documents and specifications, and suikou treats a specification as a document of the `design` type. Two or more headings other than the title contain a section number in 23 of 27 Japanese specifications that organizations publish as PDF (85.2%), and in none of 200 Rust RFCs. The count for the specifications includes conversion errors, because the conversion from PDF to Markdown treats a short line that begins with a number as a heading when the PDF has no bookmarks. The measurement supports the recommendation for Japanese specifications, whereas applying the recommendation to the entire `design` type is a decision of the user and not a result of the measurement. The rules that "maint/section-number-order and maint/section-reference: Section numbers and references" describes check that the numbers follow one another, and that a reference such as "see Section 3.2" points to an existing section.
+The rule is not reported for a document whose document type is `design`. Numbering the section headings is recommended in design documents and specifications, and suikou treats a specification as a document of the `design` type. The table below lists the documents in which two or more headings other than the title contain a section number.
+
+| Corpus | Documents | Documents with section numbers |
+|---|---|---|
+| Japanese specifications that organizations publish as PDF | 27 | 23 (85.2%) |
+| Rust RFCs | 200 | 0 |
+
+The count for the specifications includes conversion errors, because the conversion from PDF to Markdown treats a short line that begins with a number as a heading when the PDF has no bookmarks. The measurement supports the recommendation for Japanese specifications, whereas applying the recommendation to the entire `design` type is a decision of the user and not a result of the measurement. The rules that "maint/section-number-order and maint/section-reference: Section numbers and references" describes check that the numbers follow one another, and that a reference such as "see Section 3.2" points to an existing section.
 
 ### maint/section-number-order and maint/section-reference: Section numbers and references
 
@@ -302,7 +340,14 @@ Japanese separates items into three groups: those ending with a full stop, those
 
 A list containing items from two or more groups is classified as mixed. The mixed rate divides the count of mixed lists by the total count of lists containing two or more items.
 
-The severity of `maint/parallel-items` is info; it was changed from error. The rule fires on documents written by people as often as on AI documents. In Japanese it fires on 44.4% of the human documents and 62.0% of the AI documents, and in English on 51.8% and 43.5%. The detection conditions are unchanged. D-93 and D-94 record the reasoning.
+The severity of `maint/parallel-items` is info; it was changed from error. The rule fires on documents written by people as often as on AI documents. The table below lists the fire rate per document.
+
+| Language | Human documents | AI documents |
+|---|---|---|
+| Japanese | 44.4% | 62.0% |
+| English | 51.8% | 43.5% |
+
+The detection conditions are unchanged. D-93 and D-94 record the reasoning.
 
 ### M6: Time-dependent expressions
 
@@ -314,13 +359,32 @@ In English, match `currently`, `presently`, `eventually`, `soon`, `as of this wr
 
 Both groups exhibit the same issue: each expression takes the time of writing as its reference point. Google's guidelines on timeless documentation single out `recently`, `soon`, and `new`, and the remaining items complete that set.
 
-The rule reports `現在` only in the forms that point at the time of writing, and `現在` alone is not in the list. `現在の値` and `現在選択されている` point at the time of an operation and are not reported, whereas `現在は未対応である` and `現在、この API は2つの型を持つ` point at the time of writing and are reported. Of the 664 occurrences of `現在` in `pro_ja`, 56% are followed by `の` and a noun, 30% directly by a verb or a noun, 7% by `、`, 3% by `は`, and 2% by `のところ`.
+The rule reports `現在` only in the forms that point at the time of writing, and `現在` alone is not in the list. `現在の値` and `現在選択されている` point at the time of an operation and are not reported, whereas `現在は未対応である` and `現在、この API は2つの型を持つ` point at the time of writing and are reported. The table below lists what follows the 664 occurrences of `現在` in `pro_ja`.
+
+| What follows `現在` | Share |
+|---|---|
+| `の` and a noun | 56% |
+| A verb or a noun directly | 30% |
+| `、` | 7% |
+| `は` | 3% |
+| `のところ` | 2% |
 
 `まもなく`, `目下`, and `順次` were removed from the Japanese list. Of these, `順次` names the order of processing, as in `順次実行する`. The English list is unchanged.
 
 The severity of `maint/time-dependent` is info; it was changed from error. As a result, a finding of this rule does not affect whether a check passes. In addition, the built-in profiles `oss` and `service` do not apply the rule to the `readme` and `column` types. D-98 records the reasoning.
 
-The rule reports nothing for a document that states a date at its beginning or at its end. The beginning is the front matter and the blocks from the title to the heading that follows it, and the end is the last block of the document. A date contains a year and a month, as in `2026-12-06`, `2026/12`, `2026年12月6日`, `2026年12月`, `December 6, 2026`, `6 Dec 2026`, and `December 2026`; a year alone does not qualify, and neither does a date in a section in the middle of the document. A date in parentheses directly after the word, as in `currently (as of December 2026)`, is covered by the per-sentence check that "Skipping sentences with an absolute anchor" describes. In the measurement of 2026-12-06, the share of documents in which the rule is reported fell from 45.5% to 23.6% in the 123 documents of `adrs_ja`, and from 34.0% to 27.3% in the 150 documents of `ai_docs_ja`. The values before the change were measured without `直近` in the Japanese list.
+The rule reports nothing for a document that states a date in its front matter, or a date in parentheses at its beginning or at its end. The beginning is the blocks from the title to the heading that follows it, and the end is the last block of the document. For example, the beginning contains `(Last updated: December 6, 2026)`, or the end contains `(As of December 6, 2026)`. Both full-width `（）` and half-width `()` parentheses qualify, and a front matter field such as `date:` needs no parentheses. A date outside parentheses in those blocks does not date the document; for example, a line `Last updated: December 6, 2026` does not qualify. The parentheses are required because a date in a sentence of the body is otherwise treated as the date of the document.
+
+A date contains a year and a month, as in `2026-12-06`, `2026/12`, `2026年12月6日`, `2026年12月`, `December 6, 2026`, `6 Dec 2026`, and `December 2026`; a year alone does not qualify, and neither does a date in a section in the middle of the document. A date in parentheses directly after the word, as in `currently (as of December 2026)`, is covered by the per-sentence check that "Skipping sentences with an absolute anchor" describes.
+
+The table below lists the share of documents in which the rule is reported, in the measurement of 2026-12-06.
+
+| Corpus | Documents | After the date of a document is taken into account | Before the date of a document is taken into account |
+|---|---|---|---|
+| `adrs_ja` | 123 | 39.0% | 45.5% |
+| `ai_docs_ja` | 150 | 31.3% | 34.0% |
+
+The values before the date of a document was taken into account were measured without `直近` in the Japanese list.
 
 ### Unanchored relative time spans
 
@@ -336,8 +400,7 @@ Referring to a point in time is not an error; the error is phrasing whose meanin
 | Version number | `verified against lindera 6.0.0` |
 | Numbered document | `RFC 7322 states` |
 
-`Verified against lindera 6.0.0` states a past fact that remains accurate over time, whereas `Currently, the feature
-order is this` changes truth value depending on when it is read. What distinguishes them is the anchor, not the grammatical tense.
+`Verified against lindera 6.0.0` states a past fact that remains accurate over time, whereas `Currently, the feature order is this` changes truth value depending on when it is read. What distinguishes them is the anchor, not the grammatical tense.
 
 Anchors apply only within the same sentence; a year in an adjacent sentence of the same paragraph does not exempt the sentence being checked. Only a `v`-prefixed version or a three-part version number qualifies as a version anchor, preventing expressions such as `2.5 times` from matching.
 
@@ -404,6 +467,7 @@ The rules that read heading text live in `crates/suikou-core/src/headings.rs`. W
 | `maint/numbered-heading` | Every heading except the title |
 | `maint/section-number-order` | Every heading except the title |
 | `maint/section-reference` | No heading; the rule reads every block except headings |
+| `structure/numbers-in-sentence` | No heading; the rule reads prose blocks and list items |
 | `maint/time-dependent` | Every heading, title included |
 | `glossary/defined-name` | Every heading, judged together with the body |
 
@@ -419,11 +483,25 @@ The tail is trimmed before the judgment. Punctuation goes, and a closing bracket
 
 The rule runs on Japanese documents only. English draws no line between a noun phrase and a predicate ending, and the English path never loads a tokenizer.
 
-Chapter titles end in a predicate in 3.34% of cases across 798 documents written by native Japanese authors, 1.78% across 123 published ADRs, 11.16% across 200 procedure documents, and 6.37% across 150 AI outputs. Human and AI distributions do not separate, so the figure cannot serve as a style signal; the rule rests instead on deviation from the convention that dominates the reference corpus.
+The table below lists how often chapter titles and the headings below the chapter level end in a predicate in the reference corpora.
 
-Below the chapter level the rate rises: 13.04% for native Japanese authors, 13.12% for procedure documents, 6.29% for published ADRs, and 22.80% for AI outputs. For native authors that is 3.9 times the 3.34% of chapter titles, so a predicate ending is a legitimate form at the lower levels. Only chapter titles are therefore in scope. Every figure comes from `examples/structure_rate.rs`.
+| Corpus | Documents | Chapter titles | Headings below the chapter level |
+|---|---|---|---|
+| Native Japanese authors | 798 | 3.34% | 13.04% |
+| Published ADRs | 123 | 1.78% | 6.29% |
+| Procedure documents | 200 | 11.16% | 13.12% |
+| AI outputs | 150 | 6.37% | 22.80% |
 
-The rule is off for the `howto` and `log` doctypes. A chapter of a procedure document is a single operation and a chapter of a work log is a task, so a predicate ending is correct in both. For example, `テーブルを作成する` names the step the reader performs. Even on how-to guides confirmed to be written by people, the rule fires far above the 10% that counts as a fit: 20.5% on 39 how-to guides fetched at a commit before 2022-11-30, and 44.1% on 111 Kubernetes task pages translated by people.
+For chapter titles, human and AI distributions do not separate, so the figure cannot serve as a style signal; the rule rests instead on deviation from the convention that dominates the reference corpus.
+
+Below the chapter level the rate rises. For native authors that is 3.9 times the 3.34% of chapter titles, so a predicate ending is a legitimate form at the lower levels. Only chapter titles are therefore in scope. Every figure comes from `examples/structure_rate.rs`.
+
+The rule is off for the `howto` and `log` doctypes. A chapter of a procedure document is a single operation and a chapter of a work log is a task, so a predicate ending is correct in both. For example, `テーブルを作成する` names the step the reader performs. Even on how-to guides confirmed to be written by people, the rule fires far above the 10% that counts as a fit. The table below lists the fire rates.
+
+| How-to guides | Count | Fire rate |
+|---|---|---|
+| Fetched at a commit before 2022-11-30 | 39 | 20.5% |
+| Kubernetes task pages translated by people | 111 | 44.1% |
 
 The `log` basis is this repository's `docs/content/ja/decisions.md`, where 49 of 50 chapter titles (98.00%) end in a predicate. Its sibling `TASKS.md` reaches only 2 (6.06%), because those chapter titles close with `（済み）` and trim down to a noun phrase. One doctype, two conventions. The `decision` doctype keeps the rule: a published ADR carries its decision statement in the level-one title, which `structure::sections` drops, leaving noun-phrase section names to be judged. That corpus fires at 4.9%, inside the target.
 
@@ -437,11 +515,23 @@ See D-52 in [Decision record](decisions.md) for the reasoning.
 
 This rule flags native Japanese content words that occur much more frequently in the target text than in professional Japanese technical translation. It inspects only content words of native origin and skips numerals and single katakana characters. Because domain terminology relies primarily on Sino-Japanese words and loanwords, restricting the check to native words keeps technical terms out of the results.
 
-The rule reports only verbs, adjectives, adjectival nouns (形状詞), and adverbs; nouns are not reported. The problem the rule addresses is an action or a state written with a native word where technical documents use a Sino-Japanese word. Most of the nouns reported before this restriction were subject-matter nouns such as `角`, `波`, `枠`, and `切り替え`. With the restriction, the fire rate fell from 21.6% to 11.8% on 798 human documents and from 68.0% to 50.7% on 150 AI documents. D-93 records this measurement.
+The rule reports only verbs, adjectives, adjectival nouns (形状詞), and adverbs; nouns are not reported. The problem the rule addresses is an action or a state written with a native word where technical documents use a Sino-Japanese word. Most of the nouns reported before this restriction were subject-matter nouns such as `角`, `波`, `枠`, and `切り替え`. The table below lists the fire rate before and after the restriction.
+
+| Documents | Count | Before | After |
+|---|---|---|---|
+| Human documents | 798 | 21.6% | 11.8% |
+| AI documents | 150 | 68.0% | 50.7% |
+
+D-93 records this measurement.
 
 A word must occur three or more times to trigger a finding, because a single occurrence cannot be distinguished from an isolated phrasing choice.
 
-Two statistical criteria determine whether a finding is reported. Dunning's (1993) log-likelihood ratio must reach 15.13 (p < 0.0001 at one degree of freedom), and Hardie's (2014) Log Ratio must reach 7.0 (128 times the reference rate). Statistical significance alone is insufficient, because using a common word slightly more often can still reach significance at this corpus size.
+Two statistical criteria determine whether a finding is reported, and a word must meet both.
+
+- Dunning's (1993) log-likelihood ratio must reach 15.13 (p < 0.0001 at one degree of freedom).
+- Hardie's (2014) Log Ratio must reach 7.0 (128 times the reference rate).
+
+Statistical significance alone is insufficient, because using a common word slightly more often can still reach significance at this corpus size.
 
 The reference frequency table is stored in `crates/suikou-core/data/register_ja.toml`. It is built from 652 Japanese documentation pages from Kubernetes, MDN, and Vue, totaling roughly 290,000 content words. Tutorials are excluded due to their different register, and a word must occur in at least two domains to be included. Running `research/lexshift/build_reference.py` rebuilds the table.
 
@@ -451,7 +541,11 @@ Words listed in `.suikou/terms.toml` and `.suikou/register-allow.toml` are skipp
 
 Some concepts can be written either as a Sino-Japanese word or as a katakana loanword. When professional Japanese translation prefers the loanword, the lookup table stores the pair and the rule reports the Sino-Japanese form. Because detection uses a lookup table rather than a statistical threshold, every occurrence is reported.
 
-The table is stored in `crates/suikou-core/data/kata_pairs_ja.toml`. Candidate pairs were compiled manually and filtered using cross-domain counts: the loanword must outnumber the Sino-Japanese word by at least two to one, the pair must reach twenty occurrences, and the Sino-Japanese form must stay at or below sixty occurrences.
+The table is stored in `crates/suikou-core/data/kata_pairs_ja.toml`. Candidate pairs were compiled manually and filtered using cross-domain counts: a pair is adopted only when it meets all of the following conditions.
+
+- The loanword outnumbers the Sino-Japanese word by at least two to one.
+- The pair reaches twenty occurrences.
+- The Sino-Japanese form occurs at most sixty times.
 
 The upper limit filters out words with multiple senses. Professional translators use 対象, 対応, and 状態 frequently, but not always in the sense expressed by the loanword. Limiting the table to Sino-Japanese words that professionals rarely use ensures that each pair remains reliable as a substitution.
 
@@ -581,7 +675,15 @@ Whether the rule runs depends on the document type. The rule does not run for a 
 
 The history of a change was not adopted as a pattern. In English, eight of its eleven occurrences pointed the reader somewhere, and in Japanese the expression cannot be told apart from an ordinary verb.
 
-In Japanese, `未実装` and `未対応` are also reported as the state of the work. They appear in 18 of 150 AI documents (12.0%), in 1 of 223 documents written in Japanese by people, and in none of 798 human translations. The English `not implemented` and `for now` are not included, because they appear at the same rate in documents written by people.
+In Japanese, `未実装` and `未対応` are also reported as the state of the work. The table below lists the documents in which they appear.
+
+| Documents | Count | Documents with `未実装` or `未対応` |
+|---|---|---|
+| AI documents | 150 | 18 (12.0%) |
+| Documents written in Japanese by people | 223 | 1 |
+| Human translations | 798 | 0 |
+
+The English `not implemented` and `for now` are not included, because they appear at the same rate in documents written by people.
 
 A span inside quotation marks is not searched. In Japanese these are corner brackets and double corner brackets, and in English double quotation marks. Words inside quotation marks explain a form or report what someone else said; they are not a work note of the author. This keeps the rule from firing on a document that explains the rule. On 2,390 documents written by people and by AI, the number of documents that match did not change. D-71 records the reasoning.
 
@@ -601,13 +703,65 @@ The patterns are defined for each language.
 | Opening with the history of the author | `筆者は`, `当初は` | `I built`, `We decided`, `Originally` |
 | Opening with the purpose of the document | `本文書の目的は` | `The goal of this`, `This aims to` |
 
-The patterns were adopted from measurement. Among 831 lead paragraphs (199 READMEs of well-known open-source projects, 20 Rust RFCs, 10 ADRs, and 602 English documents of the reference corpus), none of the three patterns occurred. In Japanese, none occurred among 653 lead paragraphs of the reference corpus.
+The patterns were adopted from measurement. Among 831 lead paragraphs, none of the three patterns occurred. The table below lists the lead paragraphs that were examined.
+
+| Corpus | Lead paragraphs |
+|---|---|
+| READMEs of well-known open-source projects | 199 |
+| Rust RFCs | 20 |
+| ADRs | 10 |
+| English documents of the reference corpus | 602 |
+
+In Japanese, none occurred among 653 lead paragraphs of the reference corpus.
 
 Self-reference (`本文書は`, `This document describes`) is not a pattern. It occurs in 37 of the 602 English reference documents (6%) and is a natural opening for the description of an API specification.
 
 On 2,080 real documents the rule fired on none. D-39 records the reasoning.
 
 The rule does not detect the notes of the author directly, and notes in the middle of a document are outside the rule. By making the lead paragraph start from the subject, the rule moves such notes toward the end of the document.
+
+### structure/numbers-in-sentence
+
+This rule reports a sentence that contains three or more values of one unit. The severity is info, and the rule applies to Japanese and English documents. The rule reads prose blocks and list items, and it does not read headings, tables, quotations, or code blocks.
+
+A value is a number directly followed by a unit from the table below. For the English units, the singular and the plural count as one unit.
+
+| Language | Units |
+|---|---|
+| Japanese | `%`, `件`, `回`, `個`, `秒`, `ミリ秒`, `分`, `時間`, `日間`, `か月`, `ヶ月`, `週間`, `倍`, `行`, `語`, `字`, `文字`, `人`, `台`, `本`, `点`, `ms`, `KB`, `MB`, `GB`, `TB`, `MiB`, `GiB`, `TPS`, `QPS`, `円`, `ドル`, `バイト`, `ビット`, `トークン` |
+| English | `%`, `percent`, `ms`, `second`, `minute`, `hour`, `day`, `week`, `month`, `KB`, `MB`, `GB`, `TB`, `KiB`, `MiB`, `GiB`, `byte`, `bit`, `times`, `requests`, `users`, `lines`, `words`, `files`, `documents`, `tokens`, `nodes`, `items`, `rows` |
+
+Values of different units are not counted together, and neither are values in different sentences. `%` and `％` are one unit. In contrast, a number that continues an identifier, such as `v1.2` or `abc3`, is not a value, and neither is a URL. The report is placed at the first value of that unit in the sentence.
+
+The message of the rule advises the writer to retain in the sentence only the values that the reader should remember, and to move the other values to a table.
+
+The threshold of three rests on the way of writing of the user and on a measurement. The user explains the important values in prose and leads the reader to a table for the other values. The measurement indicates that human documents rarely put three or more values of one unit in one sentence. The table below lists the share of documents in which the rule is reported.
+
+| Corpus | Written by | Documents | Share of documents with a report |
+|---|---|---|---|
+| `pro_ja` | People | 798 | 1.1% |
+| `native_ja` | People | 223 | 0.4% |
+| `adrs_ja` | People | 123 | 2.4% |
+| `qiita_ja` | People | 2,158 | 1.3% |
+| `zenn_ja` | People | 702 | 0.9% |
+| `ai_docs_ja` | AI | 150 | 8.7% |
+| `pro_en` | People | 652 | 0.0% |
+| `rfcs` | People | 200 | 1.0% |
+| `keps` | People | 265 | 1.5% |
+| `blog_en` | People | 240 | 2.5% |
+| `readmes` | People | 240 | 2.5% |
+| `ai_docs` | AI | 200 | 3.5% |
+| `ai_columns_en` | AI | 144 | 5.6% |
+
+A rule that reports a document with many values and no table was not adopted. Among the Japanese human documents with five or more values, the share that has a table ranges from 13.8% to 43.8% in the corpora other than `adrs_ja`. The table below lists the corpora at both ends of that range and `adrs_ja`.
+
+| Corpus | Documents with five or more values | Share that has a table |
+|---|---|---|
+| `pro_ja` | 29 | 13.8% |
+| `zenn_ja` | 32 | 43.8% |
+| `adrs_ja` | 12 | 83.3% |
+
+The textlint preset does not implement the rule. D-110 records the reasoning.
 
 ### Writing guidance
 
@@ -661,7 +815,14 @@ Allowing metrics to be defined per doctype would make it hard to track which cri
 
 ### Built-in doctype adjustments
 
-Built-in adjustments are defined for `readme`, `design`, and `decision`, derived from measuring notable open-source corpora: 240 English READMEs, 150 Japanese READMEs, 200 Rust RFCs, and 190 published ADRs.
+Built-in adjustments are defined for `readme`, `design`, and `decision`, derived from measuring the notable open-source corpora in the table below.
+
+| Corpus | Documents |
+|---|---|
+| English READMEs | 240 |
+| Japanese READMEs | 150 |
+| Rust RFCs | 200 |
+| Published ADRs | 190 |
 
 Under default thresholds, English READMEs trigger warnings at the rates shown below.
 
@@ -697,7 +858,9 @@ On 84 articles confirmed to be written by AI, `ja.mattr100` fires on 39.3% at 0.
 
 At the default threshold, `ja.mattr100` fires on 48.4% of the Qiita articles. The other metrics use the default values.
 
-The `column` type does not apply `structure/heading-form` or `register/rare-wago`. They fire on 30.6% and 73.9% of the Qiita articles. For English, the type sets `en.mattr100` to 0.76. On 240 English blog posts from before 2022-11-30, the default of 0.71 fires on 49.6%, and 0.76 fires on 8.8%, against 36.8% of 144 English articles written by AI. The type does not apply `en.prose_ratio`, which fires on 15.8% of the human articles and 12.5% of the AI articles and so does not separate them. D-73 to D-75 record these measurements.
+The `column` type does not apply `structure/heading-form` or `register/rare-wago`. They fire on 30.6% and 73.9% of the Qiita articles.
+
+For English, the type sets `en.mattr100` to 0.76. On 240 English blog posts from before 2022-11-30, the default of 0.71 fires on 49.6%, and 0.76 fires on 8.8%. Against 144 English articles written by AI, the fire rate is 36.8%. The type does not apply `en.prose_ratio`, which fires on 15.8% of the human articles and 12.5% of the AI articles and so does not separate them. D-73 to D-75 record these measurements.
 
 The `column` type does not apply `maint/time-dependent` either, and neither does the `readme` type.
 
@@ -714,6 +877,7 @@ Extracting a fixed prefix from the start of the line would omit matches occurrin
 
 The context window extends fourteen characters to each side in Japanese and twenty characters to each side in English, reflecting the greater information density of Japanese characters.
 
+```
 ## 書き直しの方針
 
 - 和語の動詞を、同じ意味の漢語の動詞へ置換する（選ぶ→選択する、使う→使用する、確かめる→確認する）。値が閾値を下回れば十分であり、それ以上は置換しない。漢語の動詞にすると意味が変わる動詞と、不自然になる動詞は置換しない
@@ -781,7 +945,14 @@ It checks the following.
 
 A noun that only generated documents use is included when at least 4 owners of AI documents and at most 2 owners of human documents use it. The count covers 2,454 owners of human documents and 80 owners of AI documents. For example, 9 owners of AI documents (11.2%) use `正本`, and no owner of human documents uses it. The selection is recorded in D-96 of the decision records.
 
-Among the nouns that do not meet this condition, `実測`, `文言`, `文面`, `入口`, `点検`, `見本`, and `実害` are included on the difference in the share of documents that contain them. At least one of them occurs in 94 of 4,031 human documents (2.3%) and in 64 of the 150 documents of `ai_docs_ja` (42.7%), a difference of 18 times. The human documents counted are the corpora `pro_ja`, `native_ja`, `zenn_ja`, `qiita_ja`, and `readmes_ja`. The nouns of D-96, `正本`, `撤去`, `改名`, and `新設`, remain in the glossary, and the eleven nouns together fire on 50.0% of `ai_docs_ja`. The following table lists the form that the rule offers for each added noun.
+Among the nouns that do not meet this condition, `実測`, `文言`, `文面`, `入口`, `点検`, `見本`, and `実害` are included on the difference in the share of documents that contain them. The share of documents in which at least one of them occurs is 18 times higher in `ai_docs_ja` than in human documents. The table below gives the counts. The human documents counted are the corpora `pro_ja`, `native_ja`, `zenn_ja`, `qiita_ja`, and `readmes_ja`.
+
+| Documents | Count | With one of the nouns | Share |
+|---|---|---|---|
+| Human documents | 4,031 | 94 | 2.3% |
+| `ai_docs_ja` | 150 | 64 | 42.7% |
+
+The nouns of D-96, `正本`, `撤去`, `改名`, and `新設`, remain in the glossary, and the eleven nouns together fire on 50.0% of `ai_docs_ja`. The following table lists the form that the rule offers for each added noun.
 
 | Reported noun | Offered form | Not reported inside |
 |---|---|---|

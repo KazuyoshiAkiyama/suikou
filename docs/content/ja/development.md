@@ -40,6 +40,40 @@ cargo build --release -p suikou-cli --features lindera-unidic
 
 辞書を含まないビルドは英語のみに対応する。このビルドに対して日本語の解析を要求した場合、空の結果を返すのではなく即座に異常終了する。実行環境に導入されているビルドがどちらの構成であるかは、`suikou selftest` で判別できる。
 
+## git stash の使用禁止
+
+このリポジトリでは、作業ツリーを退避する目的で `git stash` を使用してはならない。`git stash`、`git stash push`、`git stash save` に加えて、`git stash drop` と `git stash clear` も禁止する。
+
+並行して動作するエージェントは、1つの作業ツリーを共有している。`git stash` を実行すると、すべてのエージェントのコミットしていない変更が退避される。退避されている間にファイルを読んだエージェントは、古い内容を基にそのファイルを書き換えるため、コミットしていない変更が失われる。
+
+代わりに、次の方法を使用する。
+
+- コミット済みの内容を参照する場合は、`git show HEAD:<path>` または `git diff` を使用する。
+- 隔離した作業を行う場合は、`git worktree add` で別の作業ツリーを作成する。
+
+`git stash list` と `git stash show` は使用できる。退避済みの変更を復元する `git stash pop` と `git stash apply` も使用できる。
+
+この禁止は、`.claude/hooks/deny-git-stash.sh` が実行時に強制する。このスクリプトは、Claude Code の Bash ツールに対する PreToolUse フックであり、`jq` が必要である。禁止対象の `git stash` を含むコマンドを拒否して、上記の代替手段を提示する。フックはコマンドの全文を読むため、禁止対象の文字列を述べるだけのコマンド（例えば、その文字列を含むヒアドキュメント）も拒否される。そのような文章は、シェルを経由せず、ファイルを書き込むツールで記述する。
+
+`.claude/settings.json` はバージョン管理の対象外である。そのため、開発者は各自のリポジトリの `.claude/settings.json` に、次のエントリを追加してフックを登録する。
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/deny-git-stash.sh" }
+        ]
+      }
+    ]
+  }
+}
+```
+
+フックの判定は `.claude/hooks/deny-git-stash.test.sh` で確認でき、CI でも実行される。このフックは `git checkout`、`git restore`、`git reset --hard` を対象にしない。決定の記録は D-112 である。
+
 ## 依存バージョンの固定
 
 すべての依存クレートは `=` でバージョンを厳密に固定し、`Cargo.lock` もリポジトリにコミットする。指定するバージョン番号は、crates.io 上に実在することを確認したうえで記載する。dev-dependencies は1件も持たず、テストのためであっても依存を追加しない方針である。
@@ -141,7 +175,14 @@ python research/structure/fetch_adrs.py corpus/cache/adrs 200 12
 
 `crates/suikou-core/tests/golden_rules.rs` が規則の検出件数を、`golden_metrics.rs` が文書指標をそれぞれ `tests/golden/expected/` 配下の期待値と照合する。英語のテストケースは辞書なしで動作し、日本語のテストケースは `--features lindera-unidic` を指定して実行される。
 
-lindera と fugashi は異なるトークナイザであるため、照合には許容誤差を設けている。比率指標は絶対誤差 0.02、1000文字あたりの密度は 0.5 までを許容し、M 系の規則は完全一致を要求する。語数および文数はトークナイザの定義に依存するため、相対誤差 1% までを許容する。
+lindera と fugashi は異なるトークナイザであるため、照合には許容誤差を設けている。次の表は、照合の対象ごとの許容誤差を示す。語数および文数はトークナイザの定義に依存するため、相対誤差で許容する。
+
+| 照合の対象 | 許容誤差 |
+|---|---|
+| 比率指標 | 絶対誤差 0.02 まで |
+| 1000文字あたりの密度 | 0.5 まで |
+| M 系の規則 | 完全一致を要求する |
+| 語数および文数 | 相対誤差 1% まで |
 
 許容誤差を超える差異が生じた場合は、いずれの実装が妥当であるかを都度判断し、その根拠を決定記録に残す。Python 側の実装が常に正しいとは限らない。
 

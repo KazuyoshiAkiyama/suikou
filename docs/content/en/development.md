@@ -40,6 +40,40 @@ cargo build --release -p suikou-cli --features lindera-unidic
 
 A build without the dictionary handles English only. When that build is asked to analyze Japanese, the build exits with an error; it does not return an empty result. `suikou selftest` shows which build is installed.
 
+## Prohibition of git stash
+
+Do not use `git stash` to put the working tree away in this repository. The prohibition covers `git stash`, `git stash push`, and `git stash save`, and also `git stash drop` and `git stash clear`.
+
+Agents that run in parallel share one working tree. `git stash` puts away the uncommitted changes of all of them. An agent that reads a file while the changes are stashed rewrites the file from the old content, and the uncommitted changes are lost.
+
+Use one of the following alternatives.
+
+- To read the committed content, use `git show HEAD:<path>` or `git diff`.
+- To do isolated work, create a separate working tree with `git worktree add`.
+
+`git stash list` and `git stash show` are allowed. `git stash pop` and `git stash apply`, which restore stashed changes, are also allowed.
+
+The script `.claude/hooks/deny-git-stash.sh` enforces the prohibition. The script is a PreToolUse hook of Claude Code for the Bash tool, and it needs `jq`. The hook rejects a command that contains a forbidden `git stash` and names the alternatives. The hook reads the entire command text, so a command that only mentions the words, such as a here-document that contains them, is also rejected. Write such text with a file-writing tool and not through the shell.
+
+`.claude/settings.json` is not under version control. Each developer therefore registers the hook by adding the following entry to the `.claude/settings.json` of their own copy of the repository.
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/deny-git-stash.sh" }
+        ]
+      }
+    ]
+  }
+}
+```
+
+`.claude/hooks/deny-git-stash.test.sh` checks the decisions of the hook, and CI runs it. The hook does not cover `git checkout`, `git restore`, or `git reset --hard`. The decision is recorded as D-112.
+
 ## Version pinning
 
 Every dependency is pinned with `=`, and `Cargo.lock` is committed. Confirm on crates.io that a version exists before you write the version. The repository has no dev-dependencies: a dependency is not added even for a test.
@@ -135,7 +169,14 @@ The golden tests keep the values of the Rust implementation equal to the values 
 
 `crates/suikou-core/tests/golden_rules.rs` compares the number of findings of each rule, and `golden_metrics.rs` compares the document metrics, with the expected values under `tests/golden/expected/`. The English cases run without the dictionary. The Japanese cases run only with `--features lindera-unidic`.
 
-The comparison allows a tolerance, because lindera and fugashi are different tokenizers and the values do not match exactly. A ratio metric may differ by 0.02, and a density per thousand characters may differ by 0.5. The M rules must match exactly. The word count and the sentence count depend on the tokenizer, so they may differ by 1%.
+The comparison allows a tolerance, because lindera and fugashi are different tokenizers and the values do not match exactly. The following table shows the tolerance for each compared value. The word count and the sentence count depend on the tokenizer, so they are allowed a relative difference.
+
+| Compared value | Tolerance |
+|---|---|
+| Ratio metric | Differs by 0.02 at most |
+| Density per thousand characters | Differs by 0.5 at most |
+| M rules | Must match exactly |
+| Word count and sentence count | Differs by 1% at most |
 
 When a value differs by more than the tolerance, decide each time which implementation is right, and record the reason in the decision record. The Python implementation is not always the right one.
 
