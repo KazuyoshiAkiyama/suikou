@@ -143,6 +143,8 @@ cargo run --release --features lindera-unidic --example structure_rate -- corpus
 
 文書を書き直す前後で文体を比較するスクリプトは `research/neon/` に置いている。`python3 -I research/neon/measure_pair.py` はコミット 7d07fc5 とその親の文書を対にして比較し、引数にコーパスのディレクトリを指定すると、人間と AI のコーパスの四分位範囲も出力する。`python3 research/neon/revision_drift.py` は、7d07fc5 以降の文体の変化をコミットごとに計測する。どちらも git の履歴を読み込むため、コミット 7d07fc5 が必要である。実行する前に、Python の環境に `fugashi` と `unidic-lite` を導入する。計測の結果は決定の記録の D-113 と D-114 に記載している。
 
+同じ修正の列を条件を変えて適用し、結果を比較するスクリプトは `research/revision/` に置いており、条件は修正を依頼する文章と修正するセッションの組である。`python3 research/revision/run.py <最初のフォルダー> <出力先>` は、`docs/hibari.md` を含む最初のフォルダーを複製して修正を適用し、手順ごとの文書とトークン数を出力先に保存するため、出力先には存在しないディレクトリを指定する。このスクリプトは `claude` コマンドを呼び出すため、実行した Claude アカウントの利用量を消費する。実行する前に、`cargo build --release --features lindera-unidic` で `target/release` に suikou をビルドする。`python3 research/revision/grade.py <最初のフォルダー> <出力先>` はその出力を採点し、`python3 research/revision/test_grade.py` は採点に使用する数え方を検査する。実験の結果は決定の記録の D-114 に記載している。
+
 参照コーパスは、取得元ごとにライセンスが異なるためリポジトリに含めていない。計測前に `corpus/fetch.sh` を実行して取得する。取得元の一覧は `NOTICE.md` にある。
 
 必須セクションの規則を計測するには、ドキュメントタイプが宣言されたコーパスが必要になる。

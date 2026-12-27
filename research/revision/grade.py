@@ -34,16 +34,15 @@ def tokens(rows):
 
 
 def pairs(out, target, done):
-    """条件の組ごとに、左右を入れ替えた2回分の組を作る。"""
     rng, key = random.Random(75), {}
     cells = [(a, b, t) for a, b in (("main", "fresh"), ("talk", "brief"), ("brief", "fresh"))
              for t in done[a] if t in done[b]]
-    first = {c: rng.random() < 0.5 for c in cells}
-    for reading in (1, 2):
+    on_left_first = {c: rng.random() < 0.5 for c in cells}
+    for reading, swapped in ((1, False), (2, True)):
         rng.shuffle(cells)
         for i, c in enumerate(cells, 1):
             a, b, t = c
-            left, right = (a, b) if first[c] == (reading == 1) else (b, a)
+            left, right = (a, b) if on_left_first[c] != swapped else (b, a)
             folder = target / f"r{reading}" / f"p{i}"
             folder.mkdir(parents=True)
             for side, arm in (("left", left), ("right", right)):
