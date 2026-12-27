@@ -139,6 +139,8 @@ The output of the CLI cannot be used to count all findings, because `suikou chec
 
 The measurements of how sentences connect are under `research/coherence/`. The scripts there count relation words, comma usage, topic movement, and wordy forms. The Japanese scripts use fugashi, so install `fugashi` and `unidic-lite` in the Python environment first.
 
+The scripts that compare the writing style of documents before and after a rewrite are under `research/neon/`. `python3 -I research/neon/measure_pair.py` compares the documents at commit 7d07fc5 with the same documents at its parent commit, and if you pass corpus directories as arguments, it also prints the interquartile ranges of the human and AI corpora. `python3 research/neon/revision_drift.py` measures how the style changed in each commit from 7d07fc5 onward. Both scripts read the git history, so the repository must contain commit 7d07fc5. Install `fugashi` and `unidic-lite` in the Python environment first. The results are recorded in D-113 and D-114 of the decision log.
+
 The reference corpus is not in the repository, because the sources of the corpus have different licenses. Fetch the corpus with `corpus/fetch.sh` before a measurement. `NOTICE.md` lists the sources.
 
 To measure the rule for required sections, use a corpus in which each document declares its document type.
