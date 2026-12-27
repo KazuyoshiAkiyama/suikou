@@ -132,6 +132,7 @@ The Claude Code plugin adds the items below.
 | `en-style` skill | The style conventions for English technical documents |
 | `figures` skill | The conventions for figures in technical documents |
 | `damnatio-memoriae` skill | The steps for removing stale instructions and remnants, including mentions and the removal instruction itself |
+| `damnatio-memoriae-full` skill | The steps for removing a target by rewriting git history (explicit instruction only) |
 | `suikou-writer` agent | Writes a document from a clean context and checks it |
 | hook | A prompt to check paragraph intent right after a write |
 | MCP server | `check` and `brief` as tools |
