@@ -1,9 +1,12 @@
-"""同じ修正の列を3つの条件で適用し、手順ごとの文書とトークン数を保存する。
+"""同じ修正の列を4つの条件で適用し、手順ごとの文書とトークン数を保存する。
 
 条件は、修正を依頼する文章と、修正するセッションの組である。
-- talk: 1つのセッションを続けて、会話の口調の依頼を渡す。
-- brief: 1つのセッションを続けて、要点だけの依頼を渡す。
+- main: 通常のセッションを続けて、会話の口調の依頼を渡す。
+- talk: 1つの suikou-writer を続けて、会話の口調の依頼を渡す。
+- brief: 1つの suikou-writer を続けて、要点だけの依頼を渡す。
 - fresh: 修正ごとに新しい suikou-writer を起動して、要点だけの依頼を渡す。
+
+隣り合う条件は、書き手の指示、依頼の文章、セッションのうち1つだけが異なる。
 
 使い方: python3 research/revision/run.py <最初のフォルダ> <出力先> [--trials 3] [--steps 5]
 """
@@ -17,12 +20,15 @@ from concurrent.futures import ThreadPoolExecutor
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 STEPS = json.loads(pathlib.Path(__file__).with_name("steps.json").read_text())
+WRITER = "suikou:suikou-writer"
 ARMS = {
-    "talk": {"text": "talk", "resume": True, "agent": None},
-    "brief": {"text": "brief", "resume": True, "agent": None},
-    "fresh": {"text": "brief", "resume": False, "agent": "suikou:suikou-writer"},
+    "main": {"text": "talk", "resume": True, "agent": None},
+    "talk": {"text": "talk", "resume": True, "agent": WRITER},
+    "brief": {"text": "brief", "resume": True, "agent": WRITER},
+    "fresh": {"text": "brief", "resume": False, "agent": WRITER},
 }
-FOLDERS = ["suzume", "kamome", "tsugumi", "hiwa", "mejiro", "shijukara", "uguisu", "sekirei", "kawasemi"]
+FOLDERS = ["suzume", "kamome", "tsugumi", "hiwa", "mejiro", "shijukara", "uguisu", "sekirei", "kawasemi",
+           "hibari-docs", "enaga", "misosazai"]
 DOC = "docs/hibari.md"
 TOOLS = ["Read", "Edit", "Write", "Glob", "Grep", "Skill", "Bash(suikou *)", "Bash(~/.local/bin/suikou *)", "Bash(echo *)", "mcp__plugin_suikou_suikou__check"]
 
