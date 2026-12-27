@@ -4564,7 +4564,7 @@ No difference was found in similes, in polite and plain forms, or in the bias of
 
 A section that applies only to the revision of an existing document is added to `skills/ja-style/SKILL.md`. It asks the writer to merge related short sentences into one and to state omitted objects.
 
-The section missed one of the adoption criteria that were fixed in advance. The plan before the trial said that no section is added when a criterion is missed, so adding it departs from that plan. The user makes the final decision.
+The section missed one of the adoption criteria that were fixed in advance. The plan before the trial said that no section is added when a criterion is missed, so adding it departs from that plan. The user was told of this departure and decided on 2026-12-27 to keep the section.
 
 | Trial | Pairs | Blind comparison | Criterion missed |
 |---|---|---|---|
@@ -4637,7 +4637,7 @@ Start a new `suikou-writer` for each revision. Pass only the target file, the ra
 
 This is recommended because it needs only what already exists, and because it directly removes the conversation, one of the two causes that agree with the records. The comparison with the previous version is added if the problem remains and a metric that tells a change for the worse is found.
 
-The user has not approved this recommendation. T75 in `TASKS.md` describes the experiment.
+On 2026-12-27 the user approved the start of an experiment that checks the effect of this recommendation. The result decides whether the procedure changes. T75 in `TASKS.md` describes the experiment.
 
 ### Points of low confidence
 
