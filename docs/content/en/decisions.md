@@ -4589,7 +4589,7 @@ The adoption criteria were changed twice during the trials. The first change cam
 
 `research/neon/measure_pair.py` reproduces the measurements of the 12 pairs and of the human documents. The documents written in the trials, and the script that counted the firing rate of the short-sentence rule, are not in the repository.
 
-## D-114 A new writer for each revision is recommended against the change of style
+## D-114 A new writer for each revision was tested and is not adopted
 
 ### Context
 
@@ -4631,14 +4631,59 @@ Neither value affects the result of `suikou check`. For the share of native verb
 | Delete old findings and keep only good examples | Unknown | Small | Skill | Compare with and without bad examples |
 | Rewrite the whole document after several revisions | Unknown. The history does not settle it | The same as writing the document | Operation | Measure the style before and after the rewrite |
 
-### Recommendation
+### The candidate that was recommended
 
-Start a new `suikou-writer` for each revision. Pass only the target file, the range to change, and the main points of the change, for example "add the retry limit to section 4". Do not pass the conversation or earlier findings. Accept the result with the existing `suikou check --fail-on warning` and a review of the diff.
+The recommendation was to start a new `suikou-writer` for each revision and to pass only the target file, the range to change, and the main points of the change. It needs only what already exists, and it was expected to remove the conversation as a cause. On 2026-12-27 the user approved an experiment on it.
 
-This is recommended because it needs only what already exists, and because it directly removes the conversation, one of the two causes that agree with the records. The comparison with the previous version is added if the problem remains and a metric that tells a change for the worse is found.
+### Experiment
 
-On 2026-12-27 the user approved the start of an experiment that checks the effect of this recommendation. The result decides whether the procedure changes. T75 in `TASKS.md` describes the experiment.
+The same five revisions were applied in order to one design document. Neighboring arms differ in only one of the instructions of the writer, the wording of the request, and the session. Every arm used Sonnet and ran three times. No run failed.
+
+| Arm | Session | Wording of the request | Expressions that moved (3 runs) | Facts (of 8) | Tokens | Time (seconds) |
+|---|---|---|---|---|---|---|
+| `main` | One ordinary session continues | Conversational | 4, 6, 3 | 8, 8, 8 | 64,000 | 75 |
+| `talk` | One `suikou-writer` continues | Conversational | 2, 2, 2 | 8, 8, 7 | 54,000 | 80 |
+| `brief` | One `suikou-writer` continues | Main points only | 0, 0, 0 | 8, 8, 8 | 62,000 | 87 |
+| `fresh` | A new `suikou-writer` for each revision | Main points only | 0, 0, 0 | 7, 8, 8 | 151,000 | 99 |
+
+The tokens are the median total of the five revisions and exclude cache reads. With cache reads included, `fresh` used about 1.1 times the tokens of `brief`. `main` corresponds to the existing procedure, in which the main session applies a review.
+
+The blind comparison was done twice with the sides swapped. The two readings agreed on all nine pairs.
+
+| Pair | Result |
+|---|---|
+| `main` and `fresh` | `main` won 2 of 3 |
+| `talk` and `brief` | `talk` won 2 of 3 |
+| `brief` and `fresh` | `brief` won 2 of 3 |
+
+### Decision
+
+The recommendation is withdrawn, and the procedure in `skills/suikou/SKILL.md` does not change. The adoption criteria were fixed before the run as follows.
+
+| Adoption criterion | Result |
+|---|---|
+| In the blind comparison `fresh` wins more often than it loses to `main` | Not met |
+| The median number of expressions that moved is lower in `fresh` than in `main` | Met (0 against 4) |
+| The median number of facts in `fresh` is not below that in `main` | Met (8 in both) |
+
+Before the run it was also decided that, if `fresh` does not beat `brief`, no effect of a new session is claimed and the procedure changes to match the factor that showed a difference. `fresh` lost to `brief`, so no effect of a new session is claimed. The procedure does not change because no factor showed an advantage in the blind comparison. With only the main points in the request, the number of expressions that moved fell from 2 to 0, but that arm lost the comparison.
+
+Excluding cache reads, the arm with a new session used about 2.4 times the tokens of `brief`.
+
+Further work on this problem needs a real example of a document that became worse through revisions. No new task is added until there is one.
 
 ### Points of low confidence
 
-The measurement of the history cannot separate added content from a change of style. The expected effects of the candidates are inferred, except for the check that is already in place. The style may also change with a new writer, and T75 checks this point.
+The experiment may not have reproduced the problem that the user reported. The conversation was short, with only five requests, and there was one document. In real work the conversation is longer and includes other text, for example a discussion of the design. This experiment cannot rule out a loss of quality in a long conversation.
+
+Each comparison had three pairs, and 13 of the 18 verdicts were narrow. The reader was a model, Opus, and not a person.
+
+Most of the expressions that moved were `片方`, a word that technical documents can also use. Without it, `main` had 0, 2 and 1, and every other arm had 0. The difference made by the wording of the request therefore rests on `片方` alone. The remaining difference is between `main` and `talk`, which differ in the instructions of the writer, and that pair was not compared. `brief` already had 0, so this measure cannot detect an effect of a new session.
+
+One run of `fresh` and one run of `talk` have 7 facts. Both documents state the missing fact, but in a word order or in words that the pattern does not match. The patterns were not changed after the results were known.
+
+The adoption criteria were changed once before the full run. The first design had no `main` arm, and a difference in the instructions of the writer was mixed into the result.
+
+The measurement of the history cannot separate added content from a change of style. The expected effects in the comparison of candidates were inferred before the experiment.
+
+The procedure of the experiment is in `research/revision/`. The documents that it produced are not in the repository.
