@@ -637,7 +637,7 @@ The authoring sequence proceeds as follows.
 3. Read the output of `suikou brief`, then write the deliverable and its notes file.
 4. Run `suikou check` once and review the combined report.
 5. Apply all required edits in a single pass and verify with `suikou check --quiet --fail-on warning`.
-6. Have a person read it through `suikou review`, and apply the comments.
+6. When the user asks for it, have a person read it through `suikou review`, and apply the comments.
 
 The structure is settled before the prose because a structural problem cannot be repaired by editing sentences. A document that lacks a required section, or that packs several claims into one paragraph, does not improve when its words are replaced.
 
