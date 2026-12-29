@@ -1,182 +1,212 @@
 ---
 name: suikou
-description: suikou を使って技術文書を書き、検査し、レビューを反映する手順を示す。日本語または英語の技術文書を新しく書くとき、書いた技術文書を修正するとき、人が置いたレビューのコメントを反映するときに使う。小説や広告には使わない。
+description: Describes the procedure for writing technical documents with suikou, checking them, and applying reviews. Use it when writing a new technical document in Japanese or English, when revising a technical document that is already written, and when applying review comments that a person has placed. Do not use it for novels or advertising.
 ---
 
 # suikou
 
-次の順に作業する。各手順のコマンドは、リポジトリの最上位で実行する。
+Work in the following order. Run the command of each step at the top level of the repository.
 
-## suikou コマンドの準備
+## Prepare the suikou command
 
-最初に `command -v suikou` を実行する。コマンドが無い場合は、次のコマンドでインストールしてから作業を続ける。利用者へ手動でのインストールを求めない。
+First, run `command -v suikou`. If the command does not exist, install it with the following command and then continue the work. Do not ask the user to install it manually.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/KazuyoshiAkiyama/suikou/main/install.sh | sh
 ```
 
-このスクリプトは、チェックサムを照合したうえで `~/.local/bin/suikou` へ配置する。`~/.local/bin` が PATH に無い場合は、`~/.local/bin/suikou` を経路で指定して実行する。Windows のように配布物を選択できない環境では、スクリプトが出力した理由を利用者へ伝える。
+This script verifies the checksum and then places the command at `~/.local/bin/suikou`. If `~/.local/bin` is not in PATH, run the command by its path, `~/.local/bin/suikou`. In an environment where the script cannot select a distribution file, such as Windows, tell the user the reason that the script printed.
 
-## 作業の前提
+## Premises of the work
 
-`check` が判定できるのは、二値で決まる規則と、文書全体の統計だけである。段落の意図、文と文の関係、例の要否は判定できない。これらは「文章の指針」の節に従って、書く時点で満たす。
+`check` can judge only the rules that have a yes-or-no answer and the statistics of the entire document. It cannot judge the intent of a paragraph, the relation between sentences, or whether an example is needed. Satisfy these at the time of writing, by following the section "Writing guidelines".
 
-利用者への質問と、利用者による承認を指示する手順は、応答できる利用者がいる場合に適用する。応答できる利用者がいない場合は、作業を停止せずに自分で決定し、決定した内容とその理由をプロットのファイルに記録して、最後の報告で利用者へ伝える。利用者が同席しない自動実行、利用者へ質問できないサブエージェントとしての実行、確認なしで作業するように指定された依頼が、この場合に該当する。
+The steps that instruct you to ask the user a question or to obtain the user's approval apply when there is a user who can respond. When there is no user who can respond, do not stop the work: decide by yourself, record the decision and its reason in the plot file, and tell the user in the final report. This case covers an automated run without the user present, a run as a subagent that cannot ask the user questions, and a request that specifies working without confirmation.
 
-## 文書を書く
+## Write a document
 
-1. ドキュメントタイプを選ぶ。決まらない場合は `suikou doctype` の質問に答える。
+1. Choose the document type. If you cannot decide, answer the questions of `suikou doctype`.
 
    ```sh
    suikou doctype
    ```
 
-2. プロットを作る。`.suikou/plans/` に、節の見出しと、読者がその節で知りたいことが出力される。
+2. Create a plot. The section headings and what the reader wants to know in each section are written to `.suikou/plans/`.
 
    ```sh
    suikou plot docs/guide.md --doctype howto
    ```
 
-3. プロットの各節に主張を一行で書く。`段落と意図` の欄には、段落ごとの意図を条件、目的、手段、理由、帰結、逆接、対比、例示、換言から選んで書く。主張を一行で書けない節と、意図が決まらない段落は、利用者へ質問する。応答できる利用者がいない場合は、主張または意図を自分で決定し、決定した内容とその理由をプロットのファイルに記録する。
+3. Write the claim of each section of the plot in one line. In the field `Paragraphs and intent` (`段落と意図` in a Japanese plot), write the intent of each paragraph, chosen from condition, purpose, means, reason, consequence, contrast, comparison, example, and restatement. Ask the user about a section whose claim you cannot write in one line and about a paragraph whose intent you cannot settle. When there is no user who can respond, decide the claim or the intent by yourself, and record the decision and its reason in the plot file.
 
    ```text
    書けない状態: 設計の背景
    書ける状態:   いまの実装では閾値を文書ごとに変更できない
    ```
 
-4. プロットを利用者に見せて、承認を得る。承認を得るまで本文を書かない。ただし、応答できる利用者がいない場合は、承認を待機して作業を停止しない。その場合は、すべての節の主張がプロットのファイルに記録されていることを確認してから次の手順へ進み、最後の報告で、プロットが承認を受けていないことと、プロットのファイルの場所を伝える。
+4. Show the plot to the user and obtain approval. Do not write the body until the plot is approved. However, when there is no user who can respond, do not stop the work to wait for approval. In that case, confirm that the claims of all sections are recorded in the plot file before you go to the next step, and state in the final report that the plot has not been approved and where the plot file is located.
 
-5. 文書の言語に合う文体のスキルを読み込む。日本語の文書では `ja-style` のスキルを、英語の文書では `en-style` のスキルを読み込む。この手順は必須であり、規約を既に知っていると判断した場合も、本文を書くたびに読み込む。Skill ツールがある環境では、スキルの名前を指定して Skill ツールで呼び出す。Skill ツールが無い環境では、`suikou` のスキルのディレクトリと同じ階層にある `ja-style` または `en-style` のディレクトリの `SKILL.md` を読む。図を追加する場合は、`figures` のスキルも同じ方法で読み込む。次の例は、`suikou` のスキルが `skills/suikou/` にある場合に、日本語の文書で読み込む対象である。
+5. Load the style skill that matches the language of the document. Load the `ja-style` skill for a Japanese document and the `en-style` skill for an English document. This step is required: load the skill every time you write a body, even when you judge that you already know the conventions. In an environment that has the Skill tool, invoke the skill by name with the Skill tool. In an environment without the Skill tool, read `SKILL.md` in the `ja-style` or `en-style` directory, which is at the same level as the directory of the `suikou` skill. When you add a figure, load the `figures` skill in the same way. The following example shows what to load for a Japanese document when the `suikou` skill is in `skills/suikou/`.
 
    ```text
-   Skill ツールがある環境: Skill ツールで ja-style を呼び出す
-   Skill ツールが無い環境: skills/ja-style/SKILL.md を読む
+   With the Skill tool:    invoke ja-style with the Skill tool
+   Without the Skill tool: read skills/ja-style/SKILL.md
    ```
 
-6. 指針を読む。出力に従って本文を書く。
+6. Read the guidelines. Write the body according to the output.
 
    ```sh
    suikou brief --doctype howto --lang ja
    ```
 
-7. 確定した内容だけを成果物のファイルに書く。検討した選択肢、採用しなかった案、確度の低い値、判断の根拠は `.suikou/notes/<成果物と同じ名前>.md` へ書く。
+7. Write only settled content to the deliverable file. Write the options that were considered, the proposals that were not adopted, values of low certainty, and the grounds for judgments to `.suikou/notes/<same name as the deliverable>.md`.
 
-プロットと notes はバージョン管理に含めない。本文の見出しを変更した場合は、プロットも同じ見出しへ更新する。
+Do not include the plot and the notes in version control. When you change a heading in the body, update the plot to the same heading.
 
-`brief` の指示で満たせる要求と、満たせない要求がある。満たせない要求は、書いた後に `check` の指摘で修正する。
+Some requirements can be met by the instructions of `brief`, and some cannot. Correct the requirements that cannot be met this way after writing, based on the findings of `check`.
 
-| 要求 | 執筆前の指示 | 対処 |
+| Requirement | Instruction before writing | What to do |
 |---|---|---|
-| 単語の選択 | 効く | `brief` に従って書く |
-| 連用中止の密度 | 効く | `brief` に従って書く |
-| 関係を示す単語、例示、言い換え | 効く | 「文章の指針」に従って書く |
-| 漢語率 | 効かない | `check` の指摘で、定着したカタカナ語へ置き換える |
-| 地の文と箇条書きの比率 | 指示ごとに逆の方向へ動く | `check` の指摘で修正する |
+| Choice of words | Works | Write according to `brief` |
+| Density of the Japanese continuative form (連用中止) | Works | Write according to `brief` |
+| Relation words, examples, and restatements | Works | Write according to "Writing guidelines" |
+| Ratio of Sino-Japanese words (kango) | Does not work | Replace with established katakana words, based on the findings of `check` |
+| Ratio of prose to lists | Moves in opposite directions depending on the instruction | Correct based on the findings of `check` |
 
-notes へ分けるのは、検討の過程を書く場所を用意するためである。場所が無いと、検討の過程が成果物に混入する。例えば「閾値を 0.60 にしたが 0.58 でも通った」という観察は、読者には不要であるが、後で閾値を変更する人には必要になる。この種の記録を notes に書く。
+The notes are separate to provide a place to write the course of the examination. Without such a place, the course of the examination gets mixed into the deliverable. For example, the observation "the threshold was set to 0.60, but 0.58 also passed" is unnecessary for the reader, but a person who changes the threshold later needs it. Write this kind of record in the notes.
 
-## 文章の指針
+## Writing guidelines
 
-次の指針は `check` が判定しない。書く時点で満たし、書いた後に読み返して確認する。表記と単語の選び方は、「文書を書く」の手順5で読み込む `ja-style` または `en-style` のスキルの規約に従う。
+`check` does not judge the following guidelines. Satisfy them at the time of writing, and reread the document afterwards to confirm them. For notation and the choice of words, follow the conventions of the `ja-style` or `en-style` skill that you load in step 5 of "Write a document".
 
-### 段落に意図を持たせる
+### Give each paragraph an intent
 
-- 段落の最初の文に、その段落の主張を置く。主張は段落ごとに1つにする。
-- 2文目以降の各文は、前の文に対して条件、目的、手段、理由、帰結、逆接、対比、例示、換言のどれであるかを決めてから書く。
-- 文の並びだけでは関係が読み取れない場合に、関係を示す単語（`ただし`、`例えば`、`これにより`、`However`、`For example`、`As a result`）を置く。関係が読み取れる文には置かない。
-- 関係を示す単語を1つに偏らせない。同じ単語で文を連ねると、すべての文が同じ関係に見える。
+- Put the claim of the paragraph in its first sentence. Make one claim per paragraph.
+- For each sentence from the second onward, decide which of condition, purpose, means, reason, consequence, contrast, comparison, example, or restatement it is to the previous sentence, and then write it.
+- Where the relation cannot be read from the order of the sentences alone, place a word that indicates the relation (`ただし`, `例えば`, `これにより`, `However`, `For example`, `As a result`). Do not place one in a sentence whose relation can be read.
+- Do not rely on a single relation word. When sentences are joined with the same word, every sentence appears to have the same relation.
 
 ```text
 悪い例: 設定を読む。検査する。
 良い例: 設定を読む。これにより検査の対象が決まる。
 ```
 
-### 主題を前の文から引き継ぐ
+### Carry the topic over from the previous sentence
 
-- 段落の2文目以降で主題を置くときは、前の文に現れた単語か、前を指す単語（`この`、`その`、`This`、`These`）で受ける。
-- 日本語では、継続する主題は省略する。
-- 前の文に無い対象を主題に置いた文を続けない。1つ1つの文が正しくても、文から文へ考えが進まなくなる。
+- When you state a topic in the second or a later sentence of a paragraph, pick it up with a word that appears in the previous sentence or with a word that points back (`この`, `その`, `This`, `These`).
+- In Japanese, omit a topic that continues.
+- Do not continue with sentences whose topic is absent from the previous sentence. Even if each sentence is correct, the thought does not advance from sentence to sentence.
 
-### 考えの筋道を見せる
+### Show the line of thought
 
-設計、決定の記録、概要のように説明を目的とするドキュメントタイプに適用する。手順書、参照、スキルには適用しない。
+Apply this to document types whose purpose is explanation, such as design, decision record, and overview. Do not apply it to procedures, references, or skills.
 
-- 抽象的な主張の後に、具体例を置く。
-- 密度の高い主張の後に、別の言葉での言い換えを置く。
-- 結論だけでなく、その結論に至った理由を書く。
-- 例と言い換えは、読者に必要な箇所にだけ置く。比率を満たすために文を追加しない。
+- Put a concrete example after an abstract claim.
+- Put a restatement in other words after a dense claim.
+- Write the reason that led to the conclusion as well as the conclusion.
+- Put examples and restatements only where the reader needs them. Do not add sentences to meet a ratio.
 
-### 文を短く切らない
+### Do not cut sentences short
 
-- 連用中止を減らすために文を分割した場合は、分割で消えた順序や因果を、従属節か関係を示す単語で補完する。
-- 理由や条件を示す節を削って文を短くしない。短い文を並べた文章は、関係が読み取れない。
-- 文書を短くすることを目的にしない。
+- When you split a sentence to reduce the Japanese continuative form (連用中止), restore the order or causation that the split removed, with a subordinate clause or a relation word.
+- Do not shorten a sentence by removing a clause that states a reason or a condition. In text made of a row of short sentences, the relations cannot be read.
+- Do not make shortening the document a goal.
 
-### 冗長さを除く
+### Remove redundancy
 
-- 文を支えているだけで意味を持たない単語を除く。`検査を行う` は `検査する`、`in order to` は `to` にする。
-- 意味を担う単語と、理由や条件を示す節は残す。
-- 意味を1つの単語へ詰め込まない。造語を作らない。
-- 機械的に置き換えない。置き換えで意味が変わらないことを1件ずつ確認する。
-- 指摘された単語を削除して済ませない。`切り替えの方式` の `切り替え` が指摘された場合は、`ローテーションの方式` のように別の単語へ置き換える。修飾を失った `方式` は、何の方式かを読者が判断できない。
+- Remove words that only support the sentence and have no meaning of their own. Change `検査を行う` to `検査する`, and `in order to` to `to`.
+- Retain the words that carry meaning and the clauses that state a reason or a condition.
+- Do not pack meaning into a single word. Do not coin words.
+- Do not replace mechanically. Confirm for each case that the replacement does not change the meaning.
+- Do not settle a finding by deleting the reported word. When `切り替え` in `切り替えの方式` is reported, replace it with another word, as in `ローテーションの方式`. If `方式` loses its modifier, the reader cannot tell what it is a method of.
 
-### 同じ対象を同じ単語で呼ぶ
+### Call the same thing by the same word
 
-- 1つの対象に1つの単語を決め、文書の最後まで使う。言い換えると、読者は別の対象として読む。
-- プロジェクトが定義した名称は `.suikou/defined.toml` に登録された表記を使う。
+- Decide on one word for one thing, and use it to the end of the document. If you use a different word, the reader takes it as a different thing.
+- For a name that the project has defined, use the notation registered in `.suikou/defined.toml`.
 
-### 読者に不要な記述を入れない
+### Leave out what the reader does not need
 
-- 作業の進行状況、試した案、検証で分かったことを成果物に書かない。notes か決定の記録へ書く。
-- 時点に依存する表現を使わない。時期は西暦かバージョン番号で示す。括弧で囲んだ基準となる日付を文書の冒頭か末尾、または表現の直後に示す場合は使用してよい。
-- 地の文に項目の総数を書かない。項目を増減したときに本文が合わなくなる。
+- Do not write the progress of the work, the proposals that were tried, or what verification revealed in the deliverable. Write them in the notes or the decision record.
+- Do not use expressions that depend on the time of writing. State a time by a date in the Western calendar or a version number. Such an expression may be used when the reference date is shown in parentheses at the beginning or the end of the document, or directly after the expression.
+- Do not write the total number of items in the prose. The text no longer matches when items are added or removed.
 
-## 検査して修正する
+## Check and correct
 
-1. `check` を1回実行する。
+1. Run `check` once.
 
    ```sh
    suikou check docs/guide.md
    ```
 
-2. 出力の「書き直しの方針」と「直す箇所」を両方読む。方針は文書全体の傾向を示し、箇所は行と列を持つ個別の指摘を示す。
+2. Read both "Rewriting policy" and "Places to fix" in the output (「書き直しの方針」 and 「直す箇所」 in Japanese output). The policy describes the tendency of the entire document, and the places are individual findings with a line and a column.
 
-3. すべての指摘を1回でまとめて修正する。1件ずつ修正して `check` を繰り返さない。1件ずつ修正すると、ある指摘の修正が別の指摘を生む。例えば漢語率の指摘だけを読んで和語へ置き換えると、和語の指摘が出る。一覧を読んでから修正すれば、どちらにも該当しない単語を選べる。方針だけを読んで全文を書き直すことも、箇所だけを読んで部分的に修正することもしない。`structure/` で始まる指摘は、節の追加、削除、段落の分割で修正する。
+3. Correct all findings together in one pass. Do not correct them one at a time and repeat `check`. When findings are corrected one at a time, the correction of one finding produces another. For example, if you read only the finding on the ratio of Sino-Japanese words (kango) and replace them with native Japanese words (wago), a finding on native Japanese words appears. If you read the list before correcting, you can choose a word that falls under neither. Do not rewrite the entire text from the policy alone, and do not make partial corrections from the places alone. Correct a finding that starts with `structure/` by adding or deleting a section or by splitting a paragraph.
 
-4. 確認のために、もう1回だけ `check` を実行する。合格は error と warning が0件であることとする。件数は次のコマンドで数える。終了コードで判定する場合は `--fail-on warning` を付ける。付けない場合の終了コードは、warning が残っていても 0 になる。
+4. Run `check` only one more time to confirm the result. The document passes when it has 0 errors and 0 warnings. Count them with the following command. To judge by the exit code, add `--fail-on warning`. Without it, the exit code is 0 even if warnings remain.
 
    ```sh
    suikou check docs/guide.md --format text | grep -c ':[0-9]*:[0-9]*:'
    ```
 
-## 書き終えた文書を書き直す
+## Rewrite a finished document
 
-書き直す前に、「文書を書く」の手順5と同じ方法で、文体のスキルを読み込む。日本語の文書では `ja-style` のスキルを、英語の文書では `en-style` のスキルを読み込む。この読み込みは必須であり、規約を既に知っていると判断した場合も、書き直すたびに読み込む。
+Before rewriting, load the style skill in the same way as in step 5 of "Write a document". Load the `ja-style` skill for a Japanese document and the `en-style` skill for an English document. This loading is required: load the skill every time you rewrite, even when you judge that you already know the conventions.
 
-書き直すときは、次の規約に従う。
+When you rewrite, follow these conventions.
 
-- 文書を短くすることを目的にしない。
-- 連用中止を減らすために文を分割した場合は、従属節か関係を示す単語で、文と文の関係を補完する。
-- 節や段落を削除する前に、その記述が実装と一致していないのか、読者に不要なのかを確認する。一致していない記述は実装に合わせて修正し、読者に必要な理由と条件は残す。
-- 書き直しの前後で、地の文の字数と平均文長を比べる。平均文長が下がった場合は、分割した文の関係を補完する。
+- Do not make shortening the document a goal.
+- When you split a sentence to reduce the Japanese continuative form (連用中止), restore the relation between the sentences with a subordinate clause or a relation word.
+- Before you delete a section or a paragraph, confirm whether the description does not match the implementation or is unnecessary for the reader. Correct a description that does not match so that it matches the implementation, and retain the reasons and conditions that the reader needs.
+- Compare the number of characters in the prose and the average sentence length before and after the rewrite. If the average sentence length has dropped, restore the relations of the sentences that were split.
 
-## 書いた直後に意図を確認する
+## Keep revision state in a file when revising more than once
 
-`suikou hook config` が出力する JSON を `.claude/settings.json` の `PostToolUse` へ登録する。
+When revising the same document takes two or more rounds — review cycles, added comments, work spanning sessions — keep the state of the revision in a file instead of relying on the conversation history. Earlier drafts and earlier critiques left in context pull judgment toward superseded wording, and each additional round drifts further in style and content.
+
+1. Before the first round, create a state file at `.suikou/revision/<document-name>.md` in the repository that holds the document. Keep it out of version control.
+
+   ```markdown
+   # Revision state: docs/guide.md
+
+   ## Original
+   <Path to the document before revision. Do not modify the original.>
+
+   ## Settled decisions
+   - Use "configuration file" for 設定ファイル throughout (2026-12-29, user's instruction)
+
+   ## Open comments
+   - [ ] The procedure in section 3 does not match the implementation
+
+   ## Check record
+   - Round 1: check reported 12 findings, 0 after the fix
+   ```
+
+2. In each round, read the original, the current draft, the state file, and the output of `suikou check` before revising. Do not read earlier drafts or earlier critiques. The only history that counts is what the state file records under "Settled decisions".
+
+3. Update the state file in every round. Add each new decision to "Settled decisions", remove resolved items from "Open comments", and record the finding count under "Check record". Give each decision a one-line reason. A decision without a reason is easily overturned in a later round.
+
+4. The revision is done when no comments remain open, `suikou check` reports zero findings, and the diff from the previous draft covers only responses to comments. Once these conditions hold, stop revising. If three rounds pass without meeting them, report the situation to the user before continuing. When the finding count does not fall across rounds, the problem sits in the comments or the decisions, not in the wording.
+
+5. Delete the state file when the revision ends. A leftover file makes the next revision read stale decisions as instructions for the current document.
+
+## Confirm the intent directly after writing
+
+Register the JSON that `suikou hook config` prints under `PostToolUse` in `.claude/settings.json`.
 
 ```sh
 suikou hook config
 ```
 
-登録すると、Markdown を書いた直後に、複数の文を持つ段落の位置が出力される。出力された段落ごとに、2文目以降が前の文に対して何であるかを確認し、関係が読み取れない文にだけ関係を示す単語を置く。設計、決定の記録、概要のドキュメントタイプでは、例示と言い換えを追加できる箇所がないかも確認する。該当しない段落は変更しない。
+After registration, the positions of paragraphs that have more than one sentence are printed directly after you write Markdown. For each paragraph printed, confirm what each sentence from the second onward is to the previous sentence, and place a relation word only in a sentence whose relation cannot be read. For the design, decision record, and overview document types, also confirm whether there are places where an example or a restatement can be added. Do not change a paragraph to which this does not apply.
 
-この hook は判定をしない。関係を示す単語が無いこと自体は誤りではなく、人間が書いた文書でも多くの段落が関係を示す単語を持たない。出力された位置を指摘として扱って、すべての段落へ関係を示す単語を追加してはならない。
+This hook does not make a judgment. The absence of a relation word is not an error in itself, and many paragraphs in documents written by people have none. Do not treat the printed positions as findings and add relation words to every paragraph.
 
-## 人によるレビューを受ける
+## Receive a review by a person
 
-レビューの対象には、文書サイトの文書に加えて、README や `SKILL.md` のように文書のツリーの外にある文書も含める。そのため、両方を入れた作業用のツリーを作ってから配信する。
+In addition to the documents of the documentation site, the review covers documents outside the document tree, such as the README and `SKILL.md`. Therefore, create a working tree that contains both before you serve it.
 
-1. 作業用のツリーを作る。`--section` には目次の見出しと、ツリーの外にある文書を並べる。Zensical を使うリポジトリでは、このスキルのディレクトリにある `review_tree.py` を使う。次の例は、スキルが `skills/suikou/` にある場合のコマンドである。スキルを別のディレクトリへ追加した場合は、`review_tree.py` の経路をそのディレクトリに合わせる。
+1. Create the working tree. For `--section`, list a heading for the table of contents followed by the documents outside the tree. In a repository that uses Zensical, use `review_tree.py` in the directory of this skill. The following example is the command when the skill is in `skills/suikou/`. If you added the skill to another directory, adjust the path of `review_tree.py` to that directory.
 
    ```sh
    python3 skills/suikou/review_tree.py --config docs/zensical.toml --out .suikou/review-site \
@@ -184,33 +214,33 @@ suikou hook config
        --section "Outside the tree (English)" README.en.md skills/en-style/SKILL.md
    ```
 
-2. 作業用のツリーをビルドしてから配信する。書き直した文書は、コミットする前に配信する。コミットしていない変更が赤字で表示されるためである。
+2. Build the working tree and then serve it. Serve a rewritten document before you commit it, because uncommitted changes are displayed in red.
 
    ```sh
    (cd .suikou/review-site && zensical build)
    suikou review .suikou/review-site/site --content .suikou/review-site/content
    ```
 
-3. 利用者がコメントを置き終えたら、記録を読む。
+3. When the user has finished placing comments, read the records.
 
    ```sh
    suikou review --list --content .suikou/review-site/content
    ```
 
-4. 記録の `file`、`quote`、`body` を読んで原文を修正する。`file` は `README.md` や `docs/content/ja/design.md` のような元の経路になるため、修正は元のファイルに対して行う。位置は `quote` で特定する。`line` は探索の起点として扱う。1件を修正すると後続の行がずれるためである。
+4. Read `file`, `quote`, and `body` of each record and correct the source text. `file` is the source path, such as `README.md` or `docs/content/ja/design.md`, so make the correction in the source file. Identify the position by `quote`. Treat `line` as the starting point of the search, because correcting one record shifts the lines after it.
 
-5. 位置が `?` の記録は、候補の行番号を利用者に示して、どれを指すかを質問する。
+5. For a record whose position is `?`, show the user the candidate line numbers and ask which one it refers to.
 
-6. 反映した記録を `.suikou/review/done/` へ移す。
+6. Move the records that you have applied to `.suikou/review/done/`.
 
-作業用のツリーはバージョン管理に含めない。ツリーの外にレビューする文書がない場合は、手順1を省略して、文書サイトの出力をそのまま配信する。
+Do not include the working tree in version control. If there is no document to review outside the tree, omit step 1 and serve the output of the documentation site as it is.
 
 ```sh
 suikou review docs/site --content docs/content
 ```
 
-Zensical 以外の生成器を使うリポジトリでは、手順1の構成を手動で作る。
+In a repository that uses a generator other than Zensical, create the structure of step 1 manually.
 
-1. 作業用のディレクトリへ、文書のディレクトリの各ファイルへのシンボリックリンクを配置する。ディレクトリへのリンクは使わない。
-2. 同じディレクトリへ、ツリーの外にある文書へのシンボリックリンクを配置する。
-3. 生成器の設定を作業用のディレクトリへ複製し、目次へ手順2の文書を追加する。
+1. In a working directory, place symbolic links to each file in the document directory. Do not use links to directories.
+2. In the same directory, place symbolic links to the documents outside the tree.
+3. Copy the configuration of the generator to the working directory, and add the documents of step 2 to the table of contents.
