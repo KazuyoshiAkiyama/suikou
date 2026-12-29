@@ -186,7 +186,7 @@ When revising the same document takes two or more rounds — review cycles, adde
 
 3. Update the state file in every round. Add each new decision to "Settled decisions", remove resolved items from "Open comments", and record the finding count under "Check record". Give each decision a one-line reason. A decision without a reason is easily overturned in a later round.
 
-4. The revision is done when no comments remain open, `suikou check` reports 0 errors and 0 warnings, and the diff from the previous draft covers only responses to comments and to check findings. Once these conditions hold, stop revising. If three rounds pass without meeting them, report the situation to the user before continuing; if no user can respond, record the situation in the state file and continue. When the finding count does not fall across rounds, the problem sits in the comments or the decisions, not in the wording.
+4. The revision is done when no comments remain open, `suikou check` reports 0 errors and 0 warnings, and the diff from the previous draft covers only responses to comments and to check findings. Once these conditions hold, stop revising. If three rounds pass without meeting them, report the situation to the user before continuing; if no user can respond, record the situation in the state file, continue, and state it in the final report as well. When the finding count does not fall across rounds, the problem sits in the comments or the decisions, not in the wording.
 
 5. Delete the state file when the revision ends. A leftover file makes the next revision read stale decisions as instructions for the current document.
 

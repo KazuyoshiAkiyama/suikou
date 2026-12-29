@@ -10,6 +10,16 @@ The script supports a Zensical `zensical.toml` that contains `nav = [...]`. For 
 create the same structure manually: place links to the real files in the document directory, and add
 them to the navigation.
 
+Relative links between documents listed in the same `--section` resolve, except these:
+  - links to a `README.md`, because the script renames that file to `readme.md`
+  - links whose path contains a directory or file name that starts with `.`, because the script
+    removes the leading `.`
+  - links from or to a document outside the current directory, unless both documents are in the same
+    directory, because the script retains only the file name of a document outside the current directory
+Links to anything else break: a document in another `--section`, a document that is not listed, a
+document of the document tree, an image, or a source file. The build still succeeds. Zensical warns
+about a broken link to a Markdown file, but not about a broken link to another kind of file.
+
 Usage:
   python3 review_tree.py --config docs/zensical.toml --out .suikou/review-site \\
       --section "ドキュメントツリー外（日本語）" README.md CLAUDE.md skills/suikou/SKILL.md \\
@@ -64,8 +74,8 @@ def nav_end(text):
 
 
 def placed(src, here):
-    """Return the path in the working tree. The original hierarchy is preserved, therefore relative links
-    between the listed documents still resolve."""
+    """Return the path in the working tree. The hierarchy below the current directory is preserved. For a
+    document outside the current directory, only the file name is retained."""
     try:
         rel = src.relative_to(here)
     except ValueError:
