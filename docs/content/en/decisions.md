@@ -4687,3 +4687,19 @@ The adoption criteria were changed once before the full run. The first design ha
 The measurement of the history cannot separate added content from a change of style. The expected effects in the comparison of candidates were inferred before the experiment.
 
 The procedure of the experiment is in `research/revision/`. The documents that it produced are not in the repository.
+
+## D-115 Skill text is written in English, and the procedure for a review by a person leaves the skill
+
+### Context
+
+`skills/suikou/SKILL.md` and `CLAUDE.md` stated procedures for agents in Japanese. On 2026-12-29 the user decided the language of skill text and what happens to the procedure for a review by a person.
+
+### Decision
+
+Skill text is basically written in English. Text about operations and procedures is also in English. Passages that contain example sentences for Japanese writing are exempt. Under this decision, `skills/suikou/SKILL.md` and `CLAUDE.md` were translated into English.
+
+The section with the procedure for a review by a person is removed from `skills/suikou/SKILL.md`. The `suikou review` feature, `skills/suikou/review_tree.py` and the description in `design.md` remain.
+
+### Rationale
+
+Documents are now confirmed in the chat, where the agent presents judgment points and the user answers them. The steps for serving the review screen are therefore not part of the standard flow of the skill.

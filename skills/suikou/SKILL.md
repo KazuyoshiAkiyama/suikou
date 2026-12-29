@@ -1,6 +1,6 @@
 ---
 name: suikou
-description: Describes the procedure for writing technical documents with suikou, checking them, and applying reviews. Use it when writing a new technical document in Japanese or English, when revising a technical document that is already written, and when applying review comments that a person has placed. Do not use it for novels or advertising.
+description: Describes the procedure for writing technical documents with suikou and checking them. Use it when writing a new technical document in Japanese or English and when revising a technical document that is already written. Do not use it for novels or advertising.
 ---
 
 # suikou
@@ -201,46 +201,3 @@ suikou hook config
 After registration, the positions of paragraphs that have more than one sentence are printed directly after you write Markdown. For each paragraph printed, confirm what each sentence from the second onward is to the previous sentence, and place a relation word only in a sentence whose relation cannot be read. For the design, decision record, and overview document types, also confirm whether there are places where an example or a restatement can be added. Do not change a paragraph to which this does not apply.
 
 This hook does not make a judgment. The absence of a relation word is not an error in itself, and many paragraphs in documents written by people have none. Do not treat the printed positions as findings and add relation words to every paragraph.
-
-## Receive a review by a person
-
-In addition to the documents of the documentation site, the review covers documents outside the document tree, such as the README and `SKILL.md`. Therefore, create a working tree that contains both before you serve it.
-
-1. Create the working tree. For `--section`, list a heading for the table of contents followed by the documents outside the tree. In a repository that uses Zensical, use `review_tree.py` in the directory of this skill. The following example is the command when the skill is in `skills/suikou/`. If you added the skill to another directory, adjust the path of `review_tree.py` to that directory.
-
-   ```sh
-   python3 skills/suikou/review_tree.py --config docs/zensical.toml --out .suikou/review-site \
-       --section "ドキュメントツリー外（日本語）" README.md CLAUDE.md skills/suikou/SKILL.md skills/ja-style/SKILL.md \
-       --section "Outside the tree (English)" README.en.md skills/en-style/SKILL.md
-   ```
-
-2. Build the working tree and then serve it. Serve a rewritten document before you commit it, because uncommitted changes are displayed in red.
-
-   ```sh
-   (cd .suikou/review-site && zensical build)
-   suikou review .suikou/review-site/site --content .suikou/review-site/content
-   ```
-
-3. When the user has finished placing comments, read the records.
-
-   ```sh
-   suikou review --list --content .suikou/review-site/content
-   ```
-
-4. Read `file`, `quote`, and `body` of each record and correct the source text. `file` is the source path, such as `README.md` or `docs/content/ja/design.md`, so make the correction in the source file. Identify the position by `quote`. Treat `line` as the starting point of the search, because correcting one record shifts the lines after it.
-
-5. For a record whose position is `?`, show the user the candidate line numbers and ask which one it refers to.
-
-6. Move the records that you have applied to `.suikou/review/done/`.
-
-Do not include the working tree in version control. If there is no document to review outside the tree, omit step 1 and serve the output of the documentation site as it is.
-
-```sh
-suikou review docs/site --content docs/content
-```
-
-In a repository that uses a generator other than Zensical, create the structure of step 1 manually.
-
-1. In a working directory, place symbolic links to each file in the document directory. Do not use links to directories.
-2. In the same directory, place symbolic links to the documents outside the tree.
-3. Copy the configuration of the generator to the working directory, and add the documents of step 2 to the table of contents.

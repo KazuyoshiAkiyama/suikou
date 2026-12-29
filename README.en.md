@@ -1,6 +1,6 @@
 # suikou
 
-suikou is a linter and authoring harness for Japanese and English technical writing. It detects the habits that show up in technical documentation written by generative AI, and treats guidance before writing, checking afterwards, and human review as one flow.
+suikou is a linter and authoring harness for Japanese and English technical writing. It detects the habits that show up in technical documentation written by generative AI, and treats guidance before writing and checking afterwards as one flow.
 
 [日本語](README.md) · [Documentation](https://kazuyoshiakiyama.github.io/suikou/en/)
 
@@ -127,7 +127,7 @@ The Claude Code plugin adds the items below.
 | What it adds | What it gives |
 |---|---|
 | `suikou` command | Fetches the build that matches the machine on its first run |
-| `suikou` skill | The steps for writing a technical document, checking it and applying review comments |
+| `suikou` skill | The steps for writing a technical document and checking it |
 | `ja-style` skill | The style conventions for Japanese technical documents |
 | `en-style` skill | The style conventions for English technical documents |
 | `figures` skill | The conventions for figures in technical documents |

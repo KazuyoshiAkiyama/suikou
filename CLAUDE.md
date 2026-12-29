@@ -1,58 +1,56 @@
 # CLAUDE.md
 
-CLAUDE.md は、このリポジトリで作業するエージェントが、テストと検査では強制できない判断を参照するためのドキュメントである。テストと `suikou check` が強制する規則は、ここに記載していない。
+CLAUDE.md is the document that agents working in this repository consult for the judgments that tests and checks cannot enforce. The rules that the tests and `suikou check` enforce are not listed here.
 
-## プロジェクトの概要
+## Project overview
 
-suikou は、日本語と英語の技術文書を対象とするリンターとハーネスである。生成 AI が作成した技術文書に特有の傾向を検出して、ドキュメントのメンテナンス性を高める。未完了の作業は `TASKS.md` にある。
+suikou is a linter and harness for Japanese and English technical documents. It detects the tendencies that are characteristic of technical documents written by generative AI, and makes documents easier to maintain. Unfinished work is listed in `TASKS.md`.
 
-| ドキュメント | 内容 |
+| Document | Content |
 |---|---|
-| `docs/content/*/design.md` | 全体の設計、計測値と根拠 |
-| `docs/content/*/metrics.md` | 各指標と規則の厳密な定義 |
-| `docs/content/*/decisions.md` | 設計判断の経緯 |
-| `docs/content/*/writing.md` | 執筆の規約と、単語を選定する手順 |
-| `docs/content/*/development.md` | 開発の手順と、維持する不変条件 |
+| `docs/content/*/design.md` | The overall design, and the measured values with their grounds |
+| `docs/content/*/metrics.md` | The exact definition of each metric and rule |
+| `docs/content/*/decisions.md` | The background of the design decisions |
+| `docs/content/*/writing.md` | The writing conventions, and the procedure for selecting words |
+| `docs/content/*/development.md` | The development procedure, and the invariants to maintain |
 
-## ビルドとテスト
+## Build and test
 
 ```sh
-cargo test --all                           # 形態素解析を含まないため、速い。最初に実行する
-cargo test --all --features lindera-unidic # 辞書を含むため、遅い
+cargo test --all                           # Fast, because it does not include morphological analysis. Run this first
+cargo test --all --features lindera-unidic # Slow, because it includes the dictionary
 cargo fmt --all
 cargo clippy --all-targets -- -D warnings
 ```
 
-コードの不変条件は `crates/suikou-core/tests/invariants.rs` と各モジュールのテストが検査する。テストが失敗した場合は、テストではなくコードを修正する。
+`crates/suikou-core/tests/invariants.rs` and the tests of each module check the invariants of the code. When a test fails, correct the code, not the test.
 
-## 計測に基づく規則の追加
+## Adding rules based on measurement
 
-**これは、このリポジトリで最も重要な制約である。**
+**This is the most important constraint in this repository.**
 
-文体の特徴について直感から立てた仮説は、検証すると大半が成立しない。規則を追加するときは、計測値か、明文化されたスタイルガイドの規約を根拠として示す。計測では、人間の文書と AI の文書の両方で発火率を数える。単語を置き換えるときも、先に参照コーパスでの出現数を数える。手順は `docs/content/ja/writing.md` の「選定の手順」にある。
+Most hypotheses about the features of a writing style that are formed by intuition do not hold when they are verified. When you add a rule, present a measured value or a convention from a written style guide as its ground. In the measurement, count the firing rate in both human documents and AI documents. When you replace a word, also count its occurrences in the reference corpus first. The procedure is in the section 「選定の手順」 (selection procedure) of `docs/content/ja/writing.md`.
 
-指標の最小化を目的にしない。漢語率をゼロに近づけるために和語の動詞へ置き換えて、文体が劣化した経緯が D-27 にある。
+Do not make minimizing a metric the goal. D-27 records a case where the writing style deteriorated because words were replaced with native Japanese (wago, 和語) verbs to bring the ratio of Sino-Japanese words (漢語率) close to zero.
 
-## 依存バージョンの更新
+## Updating dependency versions
 
-バージョンを更新するときは、crates.io でそのバージョンが実在することを確認してから記述する。lindera を更新した場合は、`verify_schema` のテストを通過させる。
+When you update a version, confirm that the version exists on crates.io before you write it. If you updated lindera, make the `verify_schema` test pass.
 
-## ドキュメントの執筆
+## Writing documents
 
-ドキュメントと、suikou の動作に関わる文章は、`suikou-writer` サブエージェントに執筆させる。対象は、`docs/content/` のドキュメント、README、`skills/` のファイル、`agents/*.md`、`brief` と hook が出力する文章である。会話の文脈を持つセッションが直接執筆すると、会話で使用した単語と文体がドキュメントへ移るためである（D-93）。依頼には、出力先のパス、言語、ドキュメントタイプ、事実を記載したファイルのパスを含める。事実は、依頼の文章ではなくファイルで渡す。決定の記録と計測の結果は、計測を実施したセッションが直接記述してよい。
+Have the `suikou-writer` subagent write the documents and the text that affects how suikou behaves. This covers the documents in `docs/content/`, the READMEs, the files in `skills/`, `agents/*.md`, and the text that `brief` and the hooks output. The reason is that when a session that has the context of a conversation writes directly, the words and the style used in the conversation carry over into the document (D-93). Include in the request the output path, the language, the document type, and the path of the file that states the facts. Pass the facts in a file, not in the text of the request. The session that performed a measurement may write the decision records and the measurement results directly.
 
-ドキュメントを一から作成するときは、本文より先に `suikou plot <path> --doctype <タイプ>` を実行して、すべての節の主張を一行で記述し、利用者の承認を得る。意図が決まらない段落は利用者へ質問する。
+When you create a document from scratch, run `suikou plot <path> --doctype <type>` before writing the body, state the claim of every section in one line, and obtain the user's approval. Ask the user about any paragraph whose intent is not settled.
 
-書いた文書は、次のコマンドで検査する。合格の条件は、error と warning が 0 件であることである。CI も同じ検査を実行する。
+Check the written document with the following command. The condition for passing is 0 errors and 0 warnings. CI runs the same check.
 
 ```sh
 suikou check <path> --quiet --fail-on warning
 ```
 
-閾値と規則の緩和は、`.suikou/profile.toml` に `reason` を付けて記述する。これは利用者との合意を記録する設定であり、独断で緩和しない。
+To relax a threshold or a rule, write the change in `.suikou/profile.toml` with a `reason`. This setting records an agreement with the user; therefore, do not relax anything on your own judgment.
 
-## 判断と作業の記録
+## Recording decisions and work
 
-設計や実装で判断が分かれた事項は、`docs/content/*/decisions.md` に追記する。根拠に確信が持てない値と、採用しなかった案も、コードのコメントではなく決定の記録へ記述する。残る作業は `TASKS.md` へ記載して、完了したタスクは削除する。
-
-人によるレビューを受ける手順は、`skills/suikou/SKILL.md` の「人によるレビューを受ける」にある。
+Append any matter on which judgment was divided during design or implementation to `docs/content/*/decisions.md`. Write values whose grounds you are not certain of, and the options that were not adopted, in the decision record as well, not in code comments. Write remaining work in `TASKS.md`, and delete completed tasks.
