@@ -352,7 +352,8 @@ mod tests {
 
     #[test]
     fn 接頭辞をサイトマップから取る() {
-        let dir = std::env::temp_dir().join("suikou-review-base-sitemap");
+        let dir =
+            std::env::temp_dir().join(format!("suikou-review-base-sitemap-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(
@@ -366,7 +367,10 @@ mod tests {
 
     #[test]
     fn サイトマップが無ければ_canonical_を見る() {
-        let dir = std::env::temp_dir().join("suikou-review-base-canonical");
+        let dir = std::env::temp_dir().join(format!(
+            "suikou-review-base-canonical-{}",
+            std::process::id()
+        ));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(
@@ -380,7 +384,8 @@ mod tests {
 
     #[test]
     fn 表紙が載らない一覧では接頭辞を後退させる() {
-        let dir = std::env::temp_dir().join("suikou-review-base-nocover");
+        let dir =
+            std::env::temp_dir().join(format!("suikou-review-base-nocover-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("ja/design")).unwrap();
         std::fs::write(dir.join("ja/design/index.html"), "<html></html>").unwrap();
@@ -397,7 +402,8 @@ mod tests {
 
     #[test]
     fn 手掛かりが無ければ根とする() {
-        let dir = std::env::temp_dir().join("suikou-review-base-none");
+        let dir =
+            std::env::temp_dir().join(format!("suikou-review-base-none-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         assert_eq!(detect_base_path(&dir), "/");

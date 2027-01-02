@@ -192,6 +192,8 @@ mod tests {
 
     #[test]
     fn an_english_report_has_english_headings_messages_and_guidance() {
+        let (message, english_message) = ENGLISH_BY_JAPANESE[0];
+        let (guidance, english_guidance) = ENGLISH_BY_JAPANESE[1];
         let report = Report {
             document: vec![DocumentMetric {
                 metric: "ja.mattr100".into(),
@@ -199,12 +201,12 @@ mod tests {
                 threshold: 0.6,
                 direction: Direction::Below,
                 severity: Severity::Warning,
-                guidance: "同じ対象は同じ語で呼ぶ。言い換えを止める".into(),
+                guidance: guidance.into(),
             }],
             local: vec![LocalFinding {
                 rule_id: "maint/manual-number".into(),
                 severity: Severity::Warning,
-                message: "箇条書きの項目に手動で番号を書いている".into(),
+                message: message.into(),
                 positions: vec![Position {
                     line: 3,
                     column: 1,
@@ -218,7 +220,8 @@ mod tests {
         assert!(!has_japanese(&markdown), "{markdown}");
         assert!(markdown.contains("## Rewriting policy"));
         assert!(markdown.contains("## Places to fix"));
-        assert!(markdown.contains("List items are numbered by hand — maint/manual-number (3)"));
+        assert!(markdown.contains(english_guidance));
+        assert!(markdown.contains(&format!("{english_message} — maint/manual-number (3)")));
         assert!(markdown.contains("- 2 more"));
     }
 

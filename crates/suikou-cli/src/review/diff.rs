@@ -182,6 +182,7 @@ mod tests {
         assert_eq!(spans.len(), 1);
         assert_eq!(spans[0].from, 0);
         assert_eq!(spans[0].len, spans[0].text.chars().count());
+        assert_eq!(spans[0].was, "");
     }
 
     #[test]
@@ -217,14 +218,5 @@ mod tests {
             .collect();
         assert_eq!(part, "採用する");
         assert_eq!(spans[0].was, "採る");
-    }
-
-    #[test]
-    fn 新しい文は変更前を持たない() {
-        let spans = changed(
-            "# 題\n\n閾値を較正する。\n",
-            "# 題\n\n閾値を較正する。主題は省略して引き継ぐ。\n",
-        );
-        assert_eq!(spans[0].was, "");
     }
 }

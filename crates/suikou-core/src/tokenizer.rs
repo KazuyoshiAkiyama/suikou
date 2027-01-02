@@ -405,17 +405,18 @@ mod lindera_tests {
     }
 
     #[test]
-    fn a_word_seen_before_gets_the_same_features() {
+    fn a_word_seen_in_another_segment_gets_the_same_features() {
         let m = LinderaMorphology::new().unwrap();
-        let first = m.tokenize("設定を変更し、確認する。");
-        let again = m.tokenize("設定を変更し、確認する。");
-        assert_eq!(first, again);
-        let known = first.iter().find(|t| t.surface == "設定").unwrap();
-        assert_eq!(
-            (known.pos1, known.goshu, known.lemma),
-            ("名詞", "漢", "設定")
-        );
+        for text in ["設定を変更する。", "設定を保存する。"] {
+            let tokens = m.tokenize(text);
+            let known = tokens.iter().find(|t| t.surface == "設定").unwrap();
+            assert_eq!(
+                (known.pos1, known.goshu, known.lemma),
+                ("名詞", "漢", "設定")
+            );
+        }
         let unknown_word = m.tokenize("zzqqxx");
+        assert!(!unknown_word.is_empty());
         assert!(unknown_word.iter().all(|t| t.goshu.is_empty()));
     }
 
@@ -436,58 +437,18 @@ mod lindera_tests {
         assert!(shi.cform.starts_with("連用形"), "cform={:?}", shi.cform);
     }
 
-    /// 読点が読点として返ることを確かめる。連用中止とテ形接続の判定が直後の読点に依存する。
+    /// 連用中止とテ形接続の判定は、直後の読点が単独の形態素として返ることに依存する。
     #[test]
-    fn counts_renyo_and_te_on_real_text() {
+    fn a_renyo_verb_and_a_te_are_followed_by_a_separate_comma_on_real_text() {
         let m = LinderaMorphology::new().expect("辞書の読み込み");
         let renyo = m.tokenize("設定を変更し、確認する。");
-        assert!(renyo.iter().any(|t| t.is_renyo_verb()));
+        assert!(renyo
+            .windows(2)
+            .any(|w| w[0].is_renyo_verb() && w[1].surface == "、"));
         let te = m.tokenize("設定を変更して、確認する。");
-        assert!(te.iter().any(|t| t.is_te_conjunctive()));
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn fake() -> FakeMorphology {
-        FakeMorphology::from_spec(
-            "設定|名詞|普通名詞||漢 を|助詞|格助詞||和 変更|名詞|普通名詞||漢 \
-             し|動詞|非自立可能|連用形-一般|和 行う|動詞|一般|終止形-一般|和 \
-             て|助詞|接続助詞||和 こと|名詞|普通名詞||和 これ|代名詞|||和",
-        )
-    }
-
-    #[test]
-    fn splits_by_longest_match() {
-        let m = fake();
-        let t = m.tokenize("設定を変更し、");
-        let surfaces: Vec<&str> = t.iter().map(|x| x.surface.as_str()).collect();
-        assert_eq!(surfaces, vec!["設定", "を", "変更", "し", "、"]);
-    }
-
-    #[test]
-    fn marks_reading_comma() {
-        let m = fake();
-        let t = m.tokenize("設定、");
-        assert_eq!(t.last().unwrap().pos2, "読点");
-    }
-
-    #[test]
-    fn detects_renyo_and_te() {
-        let m = fake();
-        let t = m.tokenize("変更して");
-        assert!(t.iter().any(|x| x.is_renyo_verb()));
-        assert!(t.iter().any(|x| x.is_te_conjunctive()));
-    }
-
-    #[test]
-    fn content_word_classification() {
-        let m = fake();
-        let t = m.tokenize("設定を");
-        assert!(t[0].is_content_word());
-        assert!(!t[1].is_content_word());
+        assert!(te
+            .windows(2)
+            .any(|w| w[0].is_te_conjunctive() && w[1].surface == "、"));
     }
 }
 

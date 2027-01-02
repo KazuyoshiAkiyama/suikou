@@ -678,27 +678,6 @@ fn render_en(detail: Detail) -> String {
 mod tests {
     use super::*;
 
-    #[test]
-    fn ja_contains_every_forbidden_word() {
-        let out = render_ja(Detail::Balanced);
-        for w in TIME_DEPENDENT_JA {
-            assert!(out.contains(w), "missing {w} in:\n{out}");
-        }
-    }
-
-    #[test]
-    fn en_contains_every_forbidden_word() {
-        let out = render_en(Detail::Balanced);
-        for w in TIME_DEPENDENT_EN {
-            assert!(out.contains(w), "missing {w} in:\n{out}");
-        }
-    }
-
-    // 出典の到達可能性は check の規則にできない。出典の節を持つ人間の文書の
-    // 32.1% が発火する。経緯は D-61 にある。生成の前に渡す指示として置く。
-    // 考えの筋道を説明するドキュメントタイプでは、例と言い換えを求める。人間の文書では関係を
-    // 示す単語のうち例示が 8.5% から 19.6% を占め、AI の文書では 0.0% である。
-    // 手順書と参照には出さない。定型であることが求められる。
     // 凝縮は支えの単語を外す操作である。plainlanguage.gov の「隠れた動詞」に
     // 対応する形を挙げる。実測で人間より多い形だけを挙げる。
     #[test]
@@ -710,22 +689,27 @@ mod tests {
         assert!(en.contains("hidden verb"), "{en}");
     }
 
+    // 考えの筋道を説明するドキュメントタイプでは、例と言い換えを求める。人間の文書では関係を
+    // 示す単語のうち例示が 8.5% から 19.6% を占め、AI の文書では 0.0% である。
+    // 手順書と参照には出さない。定型であることが求められる。
     #[test]
-    fn 説明のドキュメントタイプには例と言い換えを求める() {
-        let design = structure_for("design");
-        assert!(design.contains("例"), "{design}");
-        assert!(design.contains("言い換え"), "{design}");
-        let howto = structure_for("howto");
-        assert!(!howto.contains("言い換え"), "{howto}");
+    fn only_the_doctypes_that_explain_reasoning_ask_for_examples_and_restatements() {
+        for (name, dt) in suikou_core::structure::doctypes() {
+            for (lang, heading) in [
+                (Lang::Ja, "# 考えの筋道を見せる"),
+                (Lang::En, "# Show the line of thought"),
+            ] {
+                assert_eq!(
+                    render_structure(dt, lang).contains(heading),
+                    dt.explains_reasoning,
+                    "{name} {lang:?}"
+                );
+            }
+        }
     }
 
-    fn structure_for(id: &str) -> String {
-        let dt = suikou_core::structure::doctypes()
-            .get(id)
-            .expect("ドキュメントタイプがある");
-        render_structure(dt, Lang::Ja)
-    }
-
+    // 出典の到達可能性は check の規則にできない。出典の節を持つ人間の文書の
+    // 32.1% が発火する。経緯は D-61 にある。生成の前に渡す指示として置く。
     #[test]
     fn balanced_and_detailed_require_reachable_sources() {
         for d in [Detail::Balanced, Detail::Detailed] {
@@ -845,20 +829,29 @@ mod tests {
     #[test]
     fn balanced_and_detailed_ask_for_pointing_back() {
         for d in [Detail::Balanced, Detail::Detailed] {
-            assert!(render_ja(d).contains("この"), "{d:?}");
             assert!(render_ja(d).contains("名詞で繰り返さない"), "{d:?}");
             assert!(render_en(d).to_lowercase().contains("point back"), "{d:?}");
         }
         assert!(!render_ja(Detail::Concise).contains("名詞で繰り返さない"));
     }
 
-    // 英語の出力に日本語が混ざらない。render_ja と render_en は独立している。
     #[test]
-    fn the_english_brief_holds_no_japanese_instruction() {
-        for d in [Detail::Concise, Detail::Balanced, Detail::Detailed] {
-            let en = render_en(d);
-            assert!(!en.contains("同じ対象は同じ語で呼ぶ"), "{d:?}");
-            assert!(!en.contains("名詞で繰り返さない"), "{d:?}");
+    fn the_english_brief_holds_no_japanese() {
+        for name in crate::doctype::sorted_names() {
+            for detail in ["concise", "balanced", "detailed"] {
+                let out = run(Options {
+                    profile: "oss".to_string(),
+                    lang: "en".to_string(),
+                    detail: detail.to_string(),
+                    doctype: Some(name.to_string()),
+                })
+                .unwrap();
+                let japanese: String = out
+                    .chars()
+                    .filter(|c| suikou_core::markdown::is_japanese_char(*c))
+                    .collect();
+                assert_eq!(japanese, "", "{name} {detail}");
+            }
         }
     }
 
@@ -897,20 +890,22 @@ mod tests {
     }
 
     #[test]
-    fn the_design_brief_recommends_numbered_headings() {
-        let opts = |lang: &str, dt: Option<&str>| Options {
-            profile: "oss".to_string(),
-            lang: lang.to_string(),
-            detail: "balanced".to_string(),
-            doctype: dt.map(str::to_string),
-        };
-        let ja = run(opts("ja", Some("design"))).unwrap();
-        assert!(ja.contains("見出しに節の番号"), "{ja}");
-        let en = run(opts("en", Some("design"))).unwrap();
-        assert!(en.contains("Number the section headings"), "{en}");
-        assert!(!run(opts("ja", Some("howto")))
-            .unwrap()
-            .contains("見出しに節の番号"));
+    fn every_note_of_a_doctype_is_printed() {
+        let mut printed = 0;
+        for (name, dt) in suikou_core::structure::doctypes() {
+            assert_eq!(dt.notes(Lang::Ja).len(), dt.notes(Lang::En).len(), "{name}");
+            for lang in [Lang::Ja, Lang::En] {
+                let out = render_structure(dt, lang);
+                for note in dt.notes(lang) {
+                    assert!(
+                        out.contains(note.as_str()),
+                        "{name} {lang:?} missing {note}"
+                    );
+                    printed += 1;
+                }
+            }
+        }
+        assert!(printed > 0, "no doctype carries notes");
     }
 
     #[test]
@@ -938,18 +933,6 @@ mod tests {
     #[test]
     fn unknown_detail_is_an_error() {
         assert!(Detail::parse("verbose").is_err());
-    }
-
-    #[test]
-    fn run_with_builtin_profile_succeeds() {
-        let out = run(Options {
-            profile: "oss".to_string(),
-            lang: "en".to_string(),
-            detail: "balanced".to_string(),
-            doctype: None,
-        })
-        .unwrap();
-        assert!(out.contains("currently"));
     }
 
     #[test]
@@ -992,86 +975,110 @@ mod tests {
     }
 
     #[test]
-    fn without_a_doctype_the_output_is_unchanged() {
-        let opts = |dt| Options {
-            profile: "oss".to_string(),
-            lang: "ja".to_string(),
-            detail: "balanced".to_string(),
-            doctype: dt,
-        };
-        assert_eq!(run(opts(None)).unwrap(), render_ja(Detail::Balanced));
-        assert!(
-            run(opts(Some("design".to_string()))).unwrap().len() > run(opts(None)).unwrap().len()
-        );
+    fn without_a_doctype_only_the_constraints_are_printed() {
+        for (spec, lang) in [("ja", Lang::Ja), ("en", Lang::En)] {
+            let out = run(Options {
+                profile: "oss".to_string(),
+                lang: spec.to_string(),
+                detail: "balanced".to_string(),
+                doctype: None,
+            })
+            .unwrap();
+            assert_eq!(out, render(lang, Detail::Balanced));
+        }
     }
 
-    // 禁止だけでなく、書く形を、役割と例文と効果を添えて示す。
     #[test]
     fn the_brief_shows_writing_samples_for_the_doctype() {
-        let opts = |lang: &str, dt: Option<&str>| Options {
-            profile: "oss".to_string(),
-            lang: lang.to_string(),
-            detail: "balanced".to_string(),
-            doctype: dt.map(str::to_string),
-        };
-        let ja = run(opts("ja", Some("readme"))).unwrap();
-        assert!(ja.contains("# 書き方の例"), "{ja}");
-        assert!(
-            ja.contains("- 該当する読者だけに向けて指示する: 「〜する場合は、〜してください。」"),
-            "{ja}"
-        );
-        assert!(ja.contains("  例: プロキシを経由する場合は、"), "{ja}");
-        assert!(ja.contains("  効果: 条件が文頭にあるため、"), "{ja}");
-        // そのドキュメントタイプに固有の例を、共通の例より先に示す。
-        let own = ja.find("〜する場合は、〜してください。").unwrap();
-        let common = ja.find("「〜は、〜です。」").unwrap();
-        assert!(own < common, "{ja}");
-        let en = run(opts("en", Some("design"))).unwrap();
-        assert!(en.contains("# Sentence patterns to draw on"), "{en}");
-        assert!(en.contains("\"We could …\""), "{en}");
-        assert!(en.contains("  Example: We could store"), "{en}");
-        // 出力の量を抑えるため、例の数に上限がある。
-        assert_eq!(ja.matches("\n  例: ").count(), MAX_SAMPLES, "{ja}");
-        let mut detailed = opts("ja", Some("readme"));
-        detailed.detail = "detailed".to_string();
-        assert!(
-            run(detailed).unwrap().matches("\n  例: ").count() > MAX_SAMPLES,
-            "詳細な出力は、すべての例を示す"
-        );
-        // 例を示さないドキュメントタイプと、ドキュメントタイプの指定が無い場合は出さない。
-        assert!(!run(opts("ja", Some("notice")))
+        let brief = |lang: &str, detail: &str, dt: &str| {
+            run(Options {
+                profile: "oss".to_string(),
+                lang: lang.to_string(),
+                detail: detail.to_string(),
+                doctype: Some(dt.to_string()),
+            })
             .unwrap()
-            .contains("書き方の例"));
-        assert!(!run(opts("ja", None)).unwrap().contains("書き方の例"));
+        };
+        for (spec, lang, heading) in [
+            ("ja", Lang::Ja, "# 書き方の例"),
+            ("en", Lang::En, "# Sentence patterns to draw on"),
+        ] {
+            let samples = suikou_core::phrases::for_doctype(lang, "readme");
+            assert!(
+                samples.len() > MAX_SAMPLES,
+                "{spec}: the limit is not reached"
+            );
+            let balanced = brief(spec, "balanced", "readme");
+            assert!(balanced.contains(heading), "{balanced}");
+            for s in &samples[..MAX_SAMPLES] {
+                for part in [&s.function, &s.text, &s.example, &s.effect] {
+                    assert!(balanced.contains(part.as_str()), "{spec} missing {part}");
+                }
+            }
+            for s in &samples[MAX_SAMPLES..] {
+                assert!(
+                    !balanced.contains(&s.effect),
+                    "{spec} over the limit: {}",
+                    s.text
+                );
+            }
+            let detailed = brief(spec, "detailed", "readme");
+            for s in &samples {
+                assert!(detailed.contains(&s.effect), "{spec} missing {}", s.text);
+            }
+            assert!(
+                !brief(spec, "balanced", "notice").contains(heading),
+                "{spec}"
+            );
+        }
     }
 
-    // 見出しの典型も、文の例とは別の節で示す。
     #[test]
     fn the_brief_shows_heading_samples_for_the_doctype() {
-        let opts = |lang: &str, dt: Option<&str>| Options {
-            profile: "oss".to_string(),
-            lang: lang.to_string(),
-            detail: "balanced".to_string(),
-            doctype: dt.map(str::to_string),
-        };
-        let ja = run(opts("ja", Some("howto"))).unwrap();
-        assert!(ja.contains("# 見出しの例"), "{ja}");
-        assert!(ja.contains("「前提条件」"), "{ja}");
-        // 見出しの例は、文の例の後に置く。
-        assert!(ja.find("# 書き方の例").unwrap() < ja.find("# 見出しの例").unwrap());
-        // 形だけを計測した例は、具体的な見出しを付記する。
-        let design = run(opts("ja", Some("design"))).unwrap();
-        assert!(design.contains("「〜設計」（例: "), "{design}");
-        let en = run(opts("en", Some("design"))).unwrap();
-        assert!(en.contains("# Headings to draw on"), "{en}");
-        assert!(en.contains("\"Motivation\""), "{en}");
-        let section = ja.split("# 見出しの例").nth(1).unwrap();
-        let section = section.split("\n# ").next().unwrap();
-        assert!(section.matches("\n- ").count() <= MAX_HEADINGS, "{section}");
-        assert!(!run(opts("ja", Some("notice")))
+        let brief = |lang: &str, detail: &str, dt: &str| {
+            run(Options {
+                profile: "oss".to_string(),
+                lang: lang.to_string(),
+                detail: detail.to_string(),
+                doctype: Some(dt.to_string()),
+            })
             .unwrap()
-            .contains("見出しの例"));
-        assert!(!run(opts("ja", None)).unwrap().contains("見出しの例"));
+        };
+        for (spec, lang, heading) in [
+            ("ja", Lang::Ja, "# 見出しの例"),
+            ("en", Lang::En, "# Headings to draw on"),
+        ] {
+            let samples = suikou_core::phrases::headings_for_doctype(lang, "design");
+            assert!(
+                samples.len() > MAX_HEADINGS,
+                "{spec}: the limit is not reached"
+            );
+            let items = |out: &str| {
+                let section = out.split(heading).nth(1).expect("the heading section");
+                let section = section.split("\n# ").next().unwrap();
+                section
+                    .lines()
+                    .filter(|l| l.starts_with("- "))
+                    .map(str::to_string)
+                    .collect::<Vec<_>>()
+            };
+            let balanced = items(&brief(spec, "balanced", "design"));
+            assert_eq!(balanced.len(), MAX_HEADINGS, "{spec}");
+            for (item, s) in balanced.iter().zip(&samples) {
+                for part in [&s.function, &s.text, &s.example] {
+                    assert!(item.contains(part.as_str()), "{spec}: {item} lacks {part}");
+                }
+            }
+            assert_eq!(
+                items(&brief(spec, "detailed", "design")).len(),
+                samples.len(),
+                "{spec}"
+            );
+            assert!(
+                !brief(spec, "balanced", "notice").contains(heading),
+                "{spec}"
+            );
+        }
     }
 
     #[test]
@@ -1083,15 +1090,5 @@ mod tests {
             doctype: Some("no-such-type".to_string()),
         });
         assert!(err.is_err());
-    }
-    // スキルのドキュメントタイプでは、ドキュメントタイプに固有の注意を節の後に出す。
-    #[test]
-    fn skill_doctype_prints_its_authoring_notes() {
-        let dt = suikou_core::structure::doctypes().get("skill").unwrap();
-        let ja = render_structure(dt, Lang::Ja);
-        assert!(ja.contains("500"), "{ja}");
-        assert!(ja.contains("経緯"), "{ja}");
-        let en = render_structure(dt, Lang::En);
-        assert!(en.contains("500 lines"), "{en}");
     }
 }

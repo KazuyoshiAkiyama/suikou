@@ -143,16 +143,27 @@ mod tests {
     #[test]
     fn an_unknown_doctype_lists_the_known_ones_in_order() {
         let err = lookup("nope").unwrap_err().to_string();
-        assert!(err.contains("column、decision、design"), "{err}");
+        let mut known: Vec<&str> = doctypes().keys().map(String::as_str).collect();
+        known.sort_unstable();
+        assert!(err.contains(&known.join("、")), "{err}");
     }
 
     #[test]
-    fn the_tree_and_the_list_both_appear() {
+    fn the_tree_and_the_list_both_name_every_doctype() {
         let out = render(Lang::Ja, false);
-        assert!(out.contains("ドキュメントタイプを選ぶ"));
-        assert!(out.contains("ドキュメントタイプの一覧"));
+        let (tree, list) = out
+            .split_once("# ドキュメントタイプの一覧")
+            .expect("the list follows the tree");
+        assert!(tree.contains("# ドキュメントタイプを選ぶ"));
         for name in doctypes().keys() {
-            assert!(out.contains(&format!("`{name}`")), "{name} が出ていない");
+            assert!(
+                tree.contains(&format!("`{name}`")),
+                "{name} is not in the tree"
+            );
+            assert!(
+                list.contains(&format!("`{name}`")),
+                "{name} is not in the list"
+            );
         }
     }
 

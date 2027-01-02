@@ -17,6 +17,7 @@ def main():
         assert not leaked(s["brief"]), (i, leaked(s["brief"]))
     assert leaked("通知を諦めて、エラーをログに吐く。") == ["諦め", "吐"]
     assert leaked("設定を組み立てる。1台当たり10MBである。") == []
+    assert leaked("```\n諦め\n```\n") == []
     print("ok")
 
 

@@ -164,11 +164,9 @@ mod tests {
     }
 
     #[test]
-    fn calibrate_above_does_not_apply_the_floor_check() {
-        // above 方向には NON_NEGATIVE_FLOOR の手当てがない。
-        // 境界がどれだけ大きくなっても above は発火しうる側なので、拒む理由がない。
-        let values = [100.0, 101.0, 101.0, 102.0, 102.0, 103.0, 103.0, 104.0];
-        assert!(calibrate(&values, Direction::Above).is_ok());
+    fn calibrate_above_accepts_a_fence_at_the_floor() {
+        // 境界が下限の0でも、above は0より大きい実測値で発火する。
+        assert_eq!(calibrate(&[0.0; MIN_SAMPLES], Direction::Above), Ok(0.0));
     }
 
     #[test]

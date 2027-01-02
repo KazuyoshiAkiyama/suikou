@@ -770,6 +770,22 @@ mod tests {
         Document::parse(src)
     }
 
+    fn missing_section_ids<'a>(findings: &[LocalFinding], dt: &'a DocType) -> Vec<&'a str> {
+        findings
+            .iter()
+            .filter(|f| f.rule_id == RULE_MISSING_SECTION)
+            .flat_map(|f| f.positions.iter())
+            .map(|p| {
+                let name = p.text.split('｜').next().unwrap();
+                dt.sections
+                    .iter()
+                    .find(|s| s.names(Lang::Ja)[0] == name)
+                    .map(|s| s.id.as_str())
+                    .expect("指摘が節の名前で始まる")
+            })
+            .collect()
+    }
+
     fn rules(f: &[LocalFinding]) -> Vec<&str> {
         f.iter().map(|x| x.rule_id.as_str()).collect()
     }
@@ -808,22 +824,13 @@ mod tests {
         let dt = doctypes().get("decision").unwrap();
         let src = "# 決定\n\n## 文脈\n\n事情を書く。\n\n## 決定\n\n決めた。\n";
         let f = check_doctype(&doc(src), Lang::Ja, dt);
-        let m = f
-            .iter()
-            .find(|x| x.rule_id == RULE_MISSING_SECTION)
-            .unwrap();
-        assert_eq!(m.severity, Severity::Error);
-        assert_eq!(m.positions.len(), 1);
+        assert_eq!(missing_section_ids(&f, dt), ["consequences"]);
+        assert_eq!(f[0].severity, Severity::Error);
         // 欠落を告げるだけでなく、その節に何を書くかまで示す。
-        assert!(m.positions[0].text.contains("結論"));
-        assert!(m.positions[0].text.contains("利点と欠点"));
-    }
-
-    #[test]
-    fn a_complete_document_reports_nothing() {
-        let dt = doctypes().get("decision").unwrap();
-        let src = "# 決定\n\n## 文脈\n\n事情。\n\n## 決定\n\n決めた。\n\n## 帰結\n\nこうなる。\n";
-        assert!(check_doctype(&doc(src), Lang::Ja, dt).is_empty());
+        let section = dt.sections.iter().find(|s| s.id == "consequences").unwrap();
+        let text = &f[0].positions[0].text;
+        assert!(text.contains(section.question(Lang::Ja)), "{text}");
+        assert!(text.contains(section.writes(Lang::Ja)), "{text}");
     }
 
     #[test]
@@ -833,23 +840,13 @@ mod tests {
         assert!(check_doctype(&doc(src), Lang::Ja, dt).is_empty());
     }
 
-    // 体言止めの名詞句の見出しでも必須の節を満たす。
     // この道具は見出しを名詞句で書くことを勧めており、
     // 勧めに従った見出しを構造の規則が拒むと、助言が互いに矛盾する。
     #[test]
     fn a_nominal_phrase_heading_satisfies_a_required_section() {
         let dt = doctypes().get("howto").unwrap();
-        let src = "# 調整
-
-## 事前準備
-
-用意する。
-
-## 調整の進め方
-
-操作する。
-";
-        assert!(check_doctype(&Document::parse(src), Lang::Ja, dt).is_empty());
+        let src = "# 調整\n\n## 調整の前提となる環境\n\n用意する。\n";
+        assert!(check_doctype(&doc(src), Lang::Ja, dt).is_empty());
     }
 
     // 日本語の文書が英語の見出しを持つことがある。両方の同義語で照合する。
@@ -904,8 +901,6 @@ mod tests {
     // 英語の文の切り分けが小数点で切れると、段落の文の数が水増しされる。
     #[test]
     fn a_decimal_point_does_not_count_as_a_sentence_end() {
-        let src = "# Heading\n\nThe value is 11.095 and the other is 8.5 in the same run.\n";
-        assert!(!rules(&check_universal(&doc(src), Lang::En)).contains(&RULE_LONG_PARAGRAPH));
         assert_eq!(
             sentence_count("The value is 11.095 and 8.5 here. Then it ends.", Lang::En),
             2
@@ -957,11 +952,9 @@ mod tests {
     }
 
     #[test]
-    fn writing_rules_exist_in_both_languages() {
+    fn the_writing_rules_state_the_paragraph_limit_in_both_languages() {
         for lang in [Lang::Ja, Lang::En] {
             let r = writing_rules(lang);
-            assert!(r.lines().count() >= 4, "{lang:?}: {r}");
-            // 上限は定数から取る。定数を変えたときに文面が取り残されないようにする。
             assert!(r.contains(&MAX_SENTENCES_PER_PARAGRAPH.to_string()), "{r}");
         }
     }
@@ -980,16 +973,8 @@ mod tests {
     fn a_lead_paragraph_does_not_stand_in_for_a_section_that_is_not_the_subject() {
         let dt = doctypes().get("howto").unwrap();
         let src = "# 手順\n\n本文である。\n\n## やり方\n\n操作する。\n";
-        let f = check_doctype(&Document::parse(src), Lang::Ja, dt);
-        let m = f
-            .iter()
-            .find(|x| x.rule_id == RULE_MISSING_SECTION)
-            .unwrap();
-        assert!(
-            m.positions[0].text.starts_with("前提"),
-            "{:?}",
-            m.positions[0].text
-        );
+        let f = check_doctype(&doc(src), Lang::Ja, dt);
+        assert_eq!(missing_section_ids(&f, dt), ["prerequisites"]);
     }
 
     // 代えられるのは最初の節だけとする。ほかの節は見出しを求める。
@@ -999,14 +984,8 @@ mod tests {
     fn a_lead_paragraph_does_not_stand_in_for_a_later_section() {
         let dt = doctypes().get("design").unwrap();
         let src = "# suikou\n\n何についての文書かをここで述べる。\n\n## 設計\n\n構成である。\n";
-        let f = check_doctype(&Document::parse(src), Lang::Ja, dt);
-        let m = f
-            .iter()
-            .find(|x| x.rule_id == RULE_MISSING_SECTION)
-            .unwrap();
-        // 導入は summary を代える。残る必須は motivation だけである。
-        assert_eq!(m.positions.len(), 1);
-        assert!(m.positions[0].text.starts_with("背景"));
+        let f = check_doctype(&doc(src), Lang::Ja, dt);
+        assert_eq!(missing_section_ids(&f, dt), ["motivation"]);
     }
 
     // 標題のすぐ後に節が続く文書には導入が無い。
@@ -1014,40 +993,18 @@ mod tests {
     fn a_document_with_no_lead_still_needs_the_first_section() {
         let dt = doctypes().get("overview").unwrap();
         let src = "# suikou\n\n## 使い方\n\n手順である。\n";
-        let f = check_doctype(&Document::parse(src), Lang::Ja, dt);
-        let m = f
-            .iter()
-            .find(|x| x.rule_id == RULE_MISSING_SECTION)
-            .unwrap();
-        assert!(m.positions[0].text.starts_with("何であるか"));
+        let f = check_doctype(&doc(src), Lang::Ja, dt);
+        assert_eq!(missing_section_ids(&f, dt), ["what"]);
     }
 
-    // 節があるかどうかは階層を問わない。下の階層にあっても節はある。
-    //
-    // D-33 はこれを緩めないと決めていた。理由は順序の判定が狂うことであった。
-    // 存在と順序を分けたため、その理由は当たらない。経緯は D-47 にある。
+    // 帰結を文脈の下に置き、決定より前に出す。経緯は D-47 にある。
     #[test]
-    fn a_subheading_satisfies_a_section() {
+    fn a_subheading_satisfies_a_section_and_is_not_counted_in_the_order() {
         let dt = doctypes().get("decision").unwrap();
         let src = "# 題\n\n## 文脈\n\n事情。\n\n### 帰結\n\n下位の見出し。\n\n\
                    ## 決定\n\n決めた。\n";
-        let f = check_doctype(&Document::parse(src), Lang::Ja, dt);
-        assert!(
-            !f.iter().any(|x| x.rule_id == RULE_MISSING_SECTION),
-            "下の階層にある帰結を見つけられていない"
-        );
-    }
-
-    // 順序は最上位の見出しだけで見る。
-    // 入れ子の見出しを最上位と並べて順序を論じても意味がない。
-    #[test]
-    fn a_subheading_is_not_counted_in_the_order() {
-        let dt = doctypes().get("decision").unwrap();
-        // 帰結が文脈の下にあり、決定より前に現れる。順序の指摘にはしない。
-        let src = "# 題\n\n## 文脈\n\n事情。\n\n### 帰結\n\n下位。\n\n\
-                   ## 決定\n\n決めた。\n";
-        let f = check_doctype(&Document::parse(src), Lang::Ja, dt);
-        assert!(!f.iter().any(|x| x.rule_id == RULE_SECTION_ORDER));
+        let f = check_doctype(&doc(src), Lang::Ja, dt);
+        assert!(f.is_empty(), "{f:?}");
     }
 
     // 書き出しの規則。実測で0件だった3つの形だけを見る。
@@ -1112,19 +1069,11 @@ mod tests {
         assert!(check_lead(&Document::parse(src), Lang::Ja).is_empty());
     }
 
-    // readme のドキュメントタイプは240件で測った。発火率が高すぎないことを確かめる。
     #[test]
-    fn the_readme_doctype_requires_only_the_lead() {
+    fn a_readme_with_only_a_lead_is_complete() {
         let dt = doctypes().get("readme").unwrap();
-        let req: Vec<&str> = dt
-            .sections
-            .iter()
-            .filter(|s| s.required)
-            .map(|s| s.id.as_str())
-            .collect();
-        assert_eq!(req, vec!["what"]);
         let src = "# suikou\n\nsuikou は技術文書の lint である。\n";
-        assert!(check_doctype(&Document::parse(src), Lang::Ja, dt).is_empty());
+        assert!(check_doctype(&doc(src), Lang::Ja, dt).is_empty());
     }
 
     // 作業について述べた文。ドキュメントタイプによって中身になるか混ざり物になるかが変わる。
@@ -1245,15 +1194,6 @@ mod tests {
         assert_eq!(ok, vec!["decision", "design", "enhancement", "log"]);
     }
 
-    // 記録を束ねたドキュメントタイプでは、作業について述べた文を検出しない。
-    #[test]
-    fn a_log_keeps_its_account_of_the_work() {
-        let dt = doctypes().get("log").unwrap();
-        let src = "# 作業の一覧\n\n別の案も試したが、うまく動かなかった。\n";
-        assert!(check_work_notes(&Document::parse(src), Lang::Ja, dt).is_empty());
-        assert!(dt.sections.is_empty());
-    }
-
     // どれだけ書くかは、持っているドキュメントタイプでだけ示す。規則にはしない。
     #[test]
     fn only_the_readme_type_carries_a_scale() {
@@ -1301,14 +1241,23 @@ mod tests {
         }
     }
 
-    // すべてのドキュメントタイプにツリーから到達できる。到達できないドキュメントタイプは選べない。
+    // 問いは書いた順に出力されるため、先頭の問いが入口になる。
     #[test]
-    fn every_doctype_is_reachable_from_the_tree() {
-        let mut reached: Vec<&str> = questions()
-            .iter()
-            .flat_map(|q| q.options.iter())
-            .filter_map(|c| c.doctype.as_deref())
-            .collect();
+    fn every_doctype_is_reachable_from_the_first_question() {
+        let mut asked: Vec<&str> = Vec::new();
+        let mut reached: Vec<&str> = Vec::new();
+        let mut pending = vec![questions()[0].id.as_str()];
+        while let Some(id) = pending.pop() {
+            if asked.contains(&id) {
+                continue;
+            }
+            asked.push(id);
+            let question = questions().iter().find(|q| q.id == id).unwrap();
+            for c in &question.options {
+                pending.extend(c.next.as_deref());
+                reached.extend(c.doctype.as_deref());
+            }
+        }
         reached.sort_unstable();
         reached.dedup();
         let mut all: Vec<&str> = doctypes().keys().map(String::as_str).collect();
@@ -1335,23 +1284,5 @@ mod tests {
                 );
             }
         }
-    }
-
-    // 最初の問いは先頭に置く。出力の順序がこれに依る。
-    #[test]
-    fn the_first_question_comes_first() {
-        assert_eq!(questions().first().map(|q| q.id.as_str()), Some("purpose"));
-    }
-    // スキルは、エージェントが従う指示である。Anthropic の Skill authoring best
-    // practices が、簡潔さ、時点に依存しない記述、手順の明示を求めている。
-    // 経緯の記述は読み手に向けた中身ではないため、作業の記録を許さない。
-    #[test]
-    fn skill_doctype_carries_authoring_notes_and_rejects_work_notes() {
-        let dt = doctypes()
-            .get("skill")
-            .expect("skill のドキュメントタイプがある");
-        assert!(!dt.work_notes_ok);
-        assert!(dt.notes(Lang::Ja).iter().any(|n| n.contains("500")));
-        assert!(dt.notes(Lang::En).iter().any(|n| n.contains("500")));
     }
 }

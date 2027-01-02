@@ -331,19 +331,10 @@ mod tests {
     }
 
     #[test]
-    fn merges_consecutive_nouns_into_one_compound() {
+    fn consecutive_nouns_and_suffixes_are_counted_only_as_one_compound() {
         let mut counts = BTreeMap::new();
         count_ja("形態素解析を使う。形態素解析を使う。", &fake(), &mut counts);
-        assert_eq!(counts.get("形態素解析"), Some(&2));
-    }
-
-    #[test]
-    fn a_suffix_extends_the_compound_rather_than_breaking_it() {
-        // 「形態」(名詞) + 「素」(接尾辞) + 「解析」(名詞) がひとつながりの語になる。
-        let mut counts = BTreeMap::new();
-        count_ja("形態素解析を使う。形態素解析を使う。", &fake(), &mut counts);
-        assert!(!counts.contains_key("形態"), "{counts:?}");
-        assert!(!counts.contains_key("解析"), "{counts:?}");
+        assert_eq!(counts, BTreeMap::from([("形態素解析".to_string(), 2)]));
     }
 
     #[test]
@@ -410,31 +401,21 @@ mod tests {
         assert!(!counts.contains_key("3つ"));
     }
 
+    // 実際の UniDic は助数詞「つ」も pos2 = 名詞的 で切り出し、助数詞専用の値を持たない。
+    // 数詞で連なりが断たれたあとの接尾辞は、後に続く名詞の先頭に付かない（D-24）。
     #[test]
-    fn a_counter_suffix_cut_off_by_a_numeral_is_not_a_lone_term() {
-        // 実際の UniDic は助数詞「つ」も pos2 = 名詞的 で切り出し、助数詞専用の
-        // 値を持たない。数詞で連なりが断たれたあとの接尾辞が単独で語にならない
-        // ことを確かめる。ここで防いでいるのは、実際にこの語がノイズとして
-        // 出た D-24 の事例そのものである。
+    fn a_counter_suffix_cut_off_by_a_numeral_does_not_start_a_term() {
         let mut counts = BTreeMap::new();
         count_ja("3つ指標がある。3つ指標がある。", &fake(), &mut counts);
-        assert!(!counts.contains_key("つ"), "{counts:?}");
+        assert_eq!(counts, BTreeMap::from([("指標".to_string(), 2)]));
     }
 
     #[test]
-    fn verbs_do_not_join_the_compound() {
-        let mut counts = BTreeMap::new();
-        count_ja("文書指標は大事だ。", &fake(), &mut counts);
-        assert_eq!(counts.get("文書指標"), Some(&1));
-        assert!(!counts.contains_key("文書指標は"));
-    }
-
-    #[test]
-    fn min_count_filters_single_occurrences() {
-        let mut counts = BTreeMap::new();
-        count_ja("形態素解析を使う。", &fake(), &mut counts);
-        let terms = build_terms(&counts, Lang::Ja, DEFAULT_MIN_COUNT);
-        assert!(terms.is_empty(), "{terms:?}");
+    fn terms_below_the_minimum_count_are_dropped() {
+        let counts = BTreeMap::from([("below".to_string(), 2), ("at".to_string(), 3)]);
+        let terms = build_terms(&counts, Lang::En, 3);
+        let words: Vec<&str> = terms.iter().map(|t| t.word.as_str()).collect();
+        assert_eq!(words, ["at"]);
     }
 
     #[test]

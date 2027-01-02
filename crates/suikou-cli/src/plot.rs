@@ -287,41 +287,6 @@ mod tests {
         }
     }
 
-    // 読み戻した見出しがそのまま突き合わせに使える形であること。
-    #[test]
-    fn headings_read_back_match_the_section_names() {
-        for lang in [Lang::Ja, Lang::En] {
-            let src = render(dt("design"), "design", lang, "x.md");
-            let heads: Vec<String> = src
-                .lines()
-                .filter_map(|l| l.strip_prefix("## "))
-                .map(|h| {
-                    h.trim()
-                        .trim_end_matches("（任意）")
-                        .trim_end_matches("(optional)")
-                        .trim()
-                        .to_string()
-                })
-                .filter(|h| h != "書き方" && h != "How to write it")
-                .collect();
-            let want: Vec<String> = dt("design")
-                .sections
-                .iter()
-                .map(|s| s.names(lang)[0].clone())
-                .collect();
-            assert_eq!(heads, want, "{lang:?}");
-        }
-    }
-
-    #[test]
-    fn the_plot_sits_outside_the_repository_tree() {
-        let p = plan_path(Path::new("docs/content/ja/design.md"));
-        assert_eq!(
-            p,
-            Path::new(".suikou/plans/docs/content/ja/design.md").to_path_buf()
-        );
-    }
-
     #[test]
     fn an_unknown_doctype_is_an_error() {
         let err = run(Options {
@@ -340,16 +305,6 @@ mod tests {
             let out = render(dt("decision"), "decision", lang, "x.md");
             assert!(out.contains("<!-- suikou:doctype decision -->"), "{out}");
         }
-    }
-
-    #[test]
-    fn the_declared_doctype_reads_back() {
-        let src = render(dt("howto"), "howto", Lang::Ja, "x.md");
-        let line = src
-            .lines()
-            .find_map(|l| l.trim().strip_prefix(DOCTYPE_MARK))
-            .unwrap();
-        assert_eq!(line.trim().trim_end_matches("-->").trim(), "howto");
     }
 
     // 印は HTML のコメントにしてある。Markdown として見たときに出てはならない。

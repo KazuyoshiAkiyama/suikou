@@ -22,6 +22,7 @@ impl Drop for Server {
     fn drop(&mut self) {
         let _ = self.child.kill();
         let _ = self.child.wait();
+        let _ = std::fs::remove_dir_all(&self.work);
     }
 }
 
@@ -186,60 +187,45 @@ fn 位置が決まらないコメントも残る() {
         .map(|e| e.unwrap().path())
         .collect();
     let toml = std::fs::read_to_string(&files[0]).unwrap();
-    assert!(toml.contains("resolved = false"), "{toml}");
-    // 配列の整形は toml の実装による。表記ではなく値で確かめる。
-    let flat: String = toml.split_whitespace().collect::<Vec<_>>().join(" ");
-    assert!(flat.contains("candidates = [ 10, 11, ]"), "{flat}");
+    let record: toml::Value = toml::from_str(&toml).unwrap();
+    let comment = &record["comment"][0];
+    assert_eq!(comment["resolved"].as_bool(), Some(false), "{toml}");
+    let candidates = comment["candidates"].as_array().unwrap();
+    let lines: Vec<_> = candidates.iter().filter_map(|c| c.as_integer()).collect();
+    assert_eq!(lines, [10, 11], "{toml}");
 }
 
 #[test]
 fn 外から名乗る書き込みを拒む() {
     let s = start("origin");
-    let body = r#"{"page":"/suikou/ja/design/","scope":"word","quote":"項目","block":"","before":"","after":"","body":"x"}"#;
-    let r = send(
-        s.port,
-        &format!(
-            "POST /__review/comment HTTP/1.1\r\nHost: 127.0.0.1\r\nOrigin: http://evil.example\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
-            body.len()
-        ),
-    );
-    assert_eq!(r.status, 403);
-}
-
-#[test]
-fn 完了で_status_が_ready_になる() {
-    let s = start("finish");
-    let body = r#"{"page":"/suikou/ja/design/","scope":"word","quote":"body()","block":"語彙の指標が箇条書きを含める理由は、body() を読むためである。","before":"","after":"","body":"x"}"#;
-    assert_eq!(post(s.port, "/__review/comment", body).status, 200);
-    assert_eq!(post(s.port, "/__review/finish", "{}").status, 200);
-    let files: Vec<PathBuf> = std::fs::read_dir(review_dir(&s))
-        .unwrap()
-        .map(|e| e.unwrap().path())
-        .collect();
-    let toml = std::fs::read_to_string(&files[0]).unwrap();
-    assert!(toml.contains("status = \"ready\""), "{toml}");
-}
-
-#[test]
-fn 置いたコメントを読み戻せる() {
-    let s = start("list");
-    let body = r#"{"page":"/suikou/ja/design/","scope":"word","quote":"body()","block":"語彙の指標が箇条書きを含める理由は、body() を読むためである。","before":"","after":"","body":"読み戻しの確認"}"#;
-    assert_eq!(post(s.port, "/__review/comment", body).status, 200);
-    let r = get(s.port, "/__review/comments");
-    assert_eq!(r.status, 200);
-    assert!(r.body.contains("読み戻しの確認"), "{}", r.body);
+    let comment = r#"{"page":"/suikou/ja/design/","scope":"word","quote":"項目","block":"","before":"","after":"","body":"x"}"#;
+    assert_eq!(post(s.port, "/__review/comment", comment).status, 200);
+    for (path, body) in [
+        ("comment", comment),
+        ("delete", r#"{"id":1}"#),
+        ("finish", "{}"),
+    ] {
+        let r = send(
+            s.port,
+            &format!(
+                "POST /__review/{path} HTTP/1.1\r\nHost: 127.0.0.1\r\nOrigin: http://evil.example\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                body.len()
+            ),
+        );
+        assert_eq!(r.status, 403, "{path}");
+    }
 }
 
 #[test]
 fn 原文がずれても_quote_から再度解決する() {
-    let work = std::env::temp_dir().join("suikou-review-it-relocate");
+    let work =
+        std::env::temp_dir().join(format!("suikou-review-it-relocate-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&work);
     let content = work.join("content/ja");
     std::fs::create_dir_all(&content).unwrap();
     let dir = work.join(".suikou/review");
     std::fs::create_dir_all(&dir).unwrap();
 
-    // 原文の該当の段落は6行目にある。
     std::fs::write(
         content.join("design.md"),
         "# 設計\n\n足した段落である。\n\n足した段落である。\n\n語彙の指標を読む。\n",
@@ -299,19 +285,36 @@ fn 完了の後に置いたコメントは先の記録を消さない() {
 }
 
 #[test]
-fn 置いたコメントを消せる() {
+fn 置いたコメントを読み戻して_1件だけを消せる() {
     let s = start("delete");
-    let body = r#"{"page":"/suikou/ja/design/","scope":"word","quote":"body()","block":"語彙の指標が箇条書きを含める理由は、body() を読むためである。","before":"","after":"","body":"消す対象"}"#;
-    assert_eq!(post(s.port, "/__review/comment", body).status, 200);
+    let comment = |body: &str| {
+        format!(
+            r#"{{"page":"/suikou/ja/design/","scope":"word","quote":"body()","block":"語彙の指標が箇条書きを含める理由は、body() を読むためである。","before":"","after":"","body":"{body}"}}"#
+        )
+    };
+    for body in ["消す対象", "残す対象"] {
+        assert_eq!(
+            post(s.port, "/__review/comment", &comment(body)).status,
+            200
+        );
+    }
+    let before = get(s.port, "/__review/comments").body;
+    assert!(before.contains("消す対象"), "{before}");
+    assert!(before.contains("残す対象"), "{before}");
+
     assert_eq!(post(s.port, "/__review/delete", r#"{"id":1}"#).status, 200);
-    let r = get(s.port, "/__review/comments");
-    assert!(!r.body.contains("消す対象"), "{}", r.body);
-    let files: Vec<PathBuf> = std::fs::read_dir(review_dir(&s))
+    let file = std::fs::read_dir(review_dir(&s))
         .unwrap()
         .map(|e| e.unwrap().path())
-        .collect();
-    let toml = std::fs::read_to_string(&files[0]).unwrap();
-    assert!(!toml.contains("消す対象"), "{toml}");
+        .next()
+        .unwrap();
+    for left in [
+        get(s.port, "/__review/comments").body,
+        std::fs::read_to_string(file).unwrap(),
+    ] {
+        assert!(!left.contains("消す対象"), "{left}");
+        assert!(left.contains("残す対象"), "{left}");
+    }
 }
 
 #[test]
@@ -404,6 +407,8 @@ fn repo_with_fixture(name: &str) -> PathBuf {
             .arg("-C")
             .arg(&dir)
             .args(["-c", "user.name=t", "-c", "user.email=t@example.com"])
+            // 利用者の設定（署名や hook）に依存しない。
+            .env("GIT_CONFIG_GLOBAL", "/dev/null")
             .args(args)
             .output()
             .expect("git を動かせない")
@@ -436,15 +441,5 @@ fn コミットしていない変更だけを返す() {
         "変えていない文を返している: {}",
         r.body
     );
-    let _ = std::fs::remove_dir_all(&repo);
-}
-
-#[test]
-fn 変更が無ければ空を返す() {
-    let repo = repo_with_fixture("nochange");
-    let s = start_with_content("nochange", &repo.join("content"));
-    let r = get(s.port, "/__review/changes?page=/suikou/ja/design/");
-    assert_eq!(r.status, 200);
-    assert_eq!(r.body.trim(), "[]");
     let _ = std::fs::remove_dir_all(&repo);
 }

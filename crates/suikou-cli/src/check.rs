@@ -594,9 +594,11 @@ mod tests {
     }
 
     #[test]
-    fn an_unknown_format_is_rejected_before_any_file_is_read() {
-        assert!(Format::parse("xml").is_err());
+    fn the_format_is_read_from_its_name() {
+        assert_eq!(Format::parse("md").unwrap(), Format::Md);
         assert_eq!(Format::parse("json").unwrap(), Format::Json);
+        assert_eq!(Format::parse("text").unwrap(), Format::Text);
+        assert!(Format::parse("xml").is_err());
     }
 
     // 既定では error があるときだけ失敗を返す。`--fail-on warning` は warning でも失敗を返す。

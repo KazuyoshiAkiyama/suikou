@@ -1,3 +1,4 @@
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 fn repository_root() -> PathBuf {
@@ -35,17 +36,20 @@ fn read_toml(path: &Path) -> toml::Value {
 #[test]
 fn only_the_tokenizer_calls_lindera() {
     let lindera_path = regex::Regex::new(r"\blindera(_[a-z_]+)?::").unwrap();
+    let mut the_tokenizer_calls_lindera = false;
     for file in files_under(&repository_root().join("crates"), "rs") {
+        let code = code_without_line_comments(&std::fs::read_to_string(&file).unwrap());
         if file.ends_with("suikou-core/src/tokenizer.rs") {
+            the_tokenizer_calls_lindera = lindera_path.is_match(&code);
             continue;
         }
-        let code = code_without_line_comments(&std::fs::read_to_string(&file).unwrap());
         assert!(
             !lindera_path.is_match(&code),
             "{} calls lindera directly. Go through the Morphology trait",
             file.display()
         );
     }
+    assert!(the_tokenizer_calls_lindera);
 }
 
 fn dependency_versions(manifest: &toml::Value) -> Vec<(String, String)> {
@@ -171,13 +175,14 @@ fn the_textlint_preset_lists_the_same_time_dependent_words() {
         .captures(&patterns)
         .expect("the English pattern is not defined")[1]
         .to_string();
-    let english = regex::Regex::new(&format!("^(?i:{english})$")).unwrap();
-    for word in suikou_core::rules::TIME_DEPENDENT_EN {
-        assert!(english.is_match(word), "the preset does not report {word}");
-    }
-    for word in ["latest", "newest", "newer", "new", "now"] {
-        assert!(!english.is_match(word), "the preset reports {word}");
-    }
+    let english = english.replace(
+        "in the (?:near )?future",
+        "in the future|in the near future",
+    );
+    assert_eq!(
+        english.split('|').collect::<BTreeSet<_>>(),
+        BTreeSet::from_iter(suikou_core::rules::TIME_DEPENDENT_EN.iter().copied())
+    );
 }
 
 #[test]
@@ -188,22 +193,17 @@ fn the_reference_implementation_reports_no_japanese_word_outside_the_list() {
         .captures(&reference)
         .expect("M6_JA is not defined")[1]
         .to_string();
-    let reference_words = regex::Regex::new(&pattern).unwrap();
-    let listed: Vec<&str> = suikou_core::rules::TIME_DEPENDENT_JA.to_vec();
-    for word in &listed {
-        if let Some(found) = reference_words.find(word) {
-            assert_eq!(
-                found.as_str(),
-                *word,
-                "the reference matches only a part of {word}"
-            );
-        }
-    }
-    for alternative in ["現在の値", "順次", "まもなく", "目下", "最新の"] {
+    // 現在(?:は|も) becomes 現在は|現在も.
+    let stem_with_endings = regex::Regex::new(r"([^|()]+)\(\?:([^()]+)\)").unwrap();
+    let words = stem_with_endings.replace_all(&pattern, |group: &regex::Captures| {
+        let endings = group[2].split('|');
+        let words: Vec<String> = endings.map(|e| format!("{}{e}", &group[1])).collect();
+        words.join("|")
+    });
+    for word in words.split('|') {
         assert!(
-            !reference_words.is_match(alternative)
-                || listed.iter().any(|w| alternative.contains(w)),
-            "the reference reports {alternative}, which the list does not"
+            suikou_core::rules::TIME_DEPENDENT_JA.contains(&word),
+            "the reference reports {word}, which the list does not"
         );
     }
 }

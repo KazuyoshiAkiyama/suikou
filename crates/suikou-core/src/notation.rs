@@ -193,7 +193,13 @@ mod tests {
     }
 
     #[test]
-    fn kanji_against_hiragana_is_not_reported() {
-        assert!(found("起動の時。起動のとき。\n").is_empty());
+    fn nouns_with_fewer_than_two_kanji_are_not_compared() {
+        let m = FakeMorphology::from_spec(
+            "時|名詞|普通名詞||和 とき|名詞|普通名詞||和 話|名詞|普通名詞||和 話し|名詞|普通名詞||和 \
+             こと|名詞|普通名詞||和 ことば|名詞|普通名詞||和 の|助詞|格助詞||和 。|補助記号|句点||",
+        );
+        for src in ["時のとき。\n", "話の話し。\n", "ことのことば。\n"] {
+            assert!(check(&Document::parse(src), &m).is_none(), "{src}");
+        }
     }
 }

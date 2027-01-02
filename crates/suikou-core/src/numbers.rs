@@ -201,7 +201,7 @@ mod tests {
     #[test]
     fn percent_encoded_urls_are_not_values() {
         assert!(reported(
-            "詳細は https://example.com/a%E3%81%82%E3%81%84%E3%81%86 にある 10% の例を参照する。\n",
+            "詳細は https://example.com/20%E3%81/30%E3%82/40%E3%83 を参照する。\n",
             Lang::Ja
         )
         .is_empty());

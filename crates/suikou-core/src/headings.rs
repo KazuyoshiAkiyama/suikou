@@ -277,7 +277,7 @@ mod form_tests {
              方法|名詞|普通名詞||漢 本文|名詞|普通名詞||漢 で|助動詞||連用形-一般|和 \
              ある|動詞|非自立可能|終止形-一般|和 ja|名詞|普通名詞||外 \
              renyo|名詞|普通名詞||外 per|名詞|普通名詞||外 k|名詞|普通名詞||外 \
-             任意|名詞|普通名詞||漢",
+             任意|名詞|普通名詞||漢 run|動詞|非自立可能|終止形-一般|外",
         )
     }
 
@@ -304,12 +304,6 @@ mod form_tests {
     }
 
     #[test]
-    fn a_document_without_sections_is_not_reported() {
-        let d = Document::parse("# 標題\n\n本文である。\n");
-        assert!(check_form(&d, &morph()).is_none());
-    }
-
-    #[test]
     fn the_shallowest_level_is_the_section_even_when_it_is_the_third() {
         let d = Document::parse("### 構成を設計する\n\n本文である。\n");
         let f = check_form(&d, &morph()).expect("第3階層が章タイトルになっていない");
@@ -324,25 +318,22 @@ mod form_tests {
 
     #[test]
     fn a_heading_without_japanese_is_not_reported() {
-        let d = Document::parse("# 標題\n\n## ja.renyo_per_1k\n\n本文である。\n");
+        let d = Document::parse("# 標題\n\n## run\n\n本文である。\n");
         assert!(check_form(&d, &morph()).is_none());
     }
 
     // 発火率の分母と、規則が実際に判定した件数を結び付ける。
     //
     // どちらかに条件が増えると、記録済みの発火率が黙って誤りになる。
-    // 判定を通った章タイトルは「用言で終わる」か「終わらない」のどちらかであり、
-    // その合計が分母に一致する。
+    // 判定の対象になる章タイトルをすべて用言で終わらせると、発火の件数が判定の件数に一致する。
     #[test]
     fn the_denominator_matches_what_the_rule_judges() {
-        let src = "# 標題\n\n## 構成を設計する\n\n本文である。\n\n## 検証の方法\n\n                   本文である。\n\n## ja.renyo_per_1k\n\n本文である。\n\n## （）\n\n本文である。\n";
-        let d = Document::parse(src);
-        // 章タイトルは4件。日本語を含まない1件と空になる1件は対象外。
-        assert_eq!(crate::structure::sections(&d).len(), 4);
-        assert_eq!(countable_sections(&d), 2);
+        let d =
+            Document::parse("# 標題\n\n## 構成を設計する\n\n## 検証する\n\n## run\n\n## （）\n");
         let hits = check_form(&d, &morph()).map_or(0, |f| f.positions.len() + f.truncated);
-        assert_eq!(hits, 1);
-        assert!(hits <= countable_sections(&d));
+        // 日本語を含まない1件と、末尾を整えると空になる1件は対象外である。
+        assert_eq!(hits, 2);
+        assert_eq!(countable_sections(&d), hits);
     }
 
     #[test]
@@ -449,11 +440,5 @@ mod entry_tests {
         let p = defined_positions(&d, &list);
         assert_eq!(p.len(), 1, "{p:?}");
         assert_eq!(p[0].line, 3);
-    }
-
-    #[test]
-    fn an_empty_defined_list_yields_no_position() {
-        let d = Document::parse("# 標題\n\n## 文書型の一覧\n\n本文である。\n");
-        assert!(defined_positions(&d, &[]).is_empty());
     }
 }

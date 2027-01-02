@@ -258,119 +258,53 @@ mod tests {
         assert!(f.positions[0].text.starts_with("サーバ→サーバー"));
     }
 
-    // 寄せる先そのものを指摘してはならない。
+    // 直した先がまた指摘されると、直し続けても終わらない。
     #[test]
-    fn the_preferred_spelling_is_not_flagged() {
-        for src in ["サーバーの設定を変更する。\n", "ユーザーに権限を与える。\n"]
-        {
-            assert!(check(&Document::parse(src), &none()).is_none(), "{src}");
-        }
-    }
-
-    // 向きは語ごとに違う。一律ではない。
-    // `クラスター` は長音あり、`コンテナ` は長音なしが実測で優勢である。
-    #[test]
-    fn the_direction_differs_by_word() {
-        for (bad, good) in [("コンテナー", "コンテナ"), ("クラスタ", "クラスター")]
-        {
-            let d = Document::parse(&format!("{bad}を起動する。\n"));
-            let f = check(&d, &none()).unwrap();
-            assert!(
-                f.positions[0].text.starts_with(&format!("{bad}→{good}")),
-                "{:?}",
-                f.positions[0].text
-            );
-            let ok = format!("{good}を起動する。\n");
-            assert!(check(&Document::parse(&ok), &none()).is_none(), "{good}");
-        }
-    }
-
-    #[test]
-    fn flags_a_multi_character_calque() {
-        let d = Document::parse("根因を記録する。\n");
-        let f = check(&d, &none()).unwrap();
-        assert!(f.positions[0].text.starts_with("根因→根本原因"));
-    }
-
-    // 単字は部分一致で誤る。`問題` の中の `題` を拾ってはならない。
-    #[test]
-    fn a_noun_that_only_generated_documents_use_is_flagged_with_a_descriptive_phrase() {
-        let d = Document::parse(
-            "設定ファイルを正本とする。古い設定は撤去した。関数を改名した。検査を新設した。\n",
-        );
-        let f = check(&d, &none()).unwrap();
-        let shown: Vec<&str> = f
-            .positions
-            .iter()
-            .filter_map(|p| p.text.split('｜').next())
-            .collect();
-        assert_eq!(
-            shown,
-            [
-                "正本→唯一の参照元",
-                "撤去→削除",
-                "改名→リネーム",
-                "新設→追加"
-            ]
-        );
-    }
-
-    #[test]
-    fn a_noun_that_generated_documents_use_far_more_often_is_flagged() {
-        let d = Document::parse(
-            "実測で決める。エラーの文言を直す。依頼の文面を読む。処理の入口を探す。実装を点検する。見本の文書を置く。実害は無い。\n",
-        );
-        let f = check(&d, &none()).unwrap();
-        let shown: Vec<&str> = f
-            .positions
-            .iter()
-            .filter_map(|p| p.text.split('｜').next())
-            .collect();
-        assert_eq!(
-            shown,
-            [
-                "実測→計測",
-                "文言→メッセージ",
-                "文面→文章",
-                "入口→エントリーポイント",
-                "点検→確認",
-                "見本→サンプル",
-                "実害→実際の問題"
-            ]
-        );
-    }
-
-    #[test]
-    fn a_trade_fair_and_a_doorway_are_not_flagged() {
-        let d = Document::parse("見本市の出入口に立つ。本文言語を判定する。\n");
-        assert!(check(&d, &none()).is_none());
-    }
-
-    #[test]
-    fn a_word_that_only_spans_two_other_words_is_not_flagged() {
-        let d = Document::parse("最新設定を読み込む。\n");
-        assert!(check(&d, &none()).is_none());
-    }
-
-    #[test]
-    fn a_single_character_kana_entry_is_left_to_the_morphological_rule() {
-        // 単字でも、漢字1文字なら前後を見て複合語を外せる。仮名1文字は助詞と
-        // 区別できないため、いまも項目にしない。
+    fn no_replacement_is_flagged_again() {
         for e in entries() {
-            if e.from.chars().count() >= 2 {
-                continue;
-            }
-            let c = e.from.chars().next().expect("1文字ある");
-            assert!(is_kanji(c), "仮名1文字の項目がある: {}", e.from);
-            assert!(e.guard_compound, "単字に複合語の番が無い: {}", e.from);
+            let d = Document::parse(&format!("{}を記録する。\n", e.to));
+            let f = check(&d, &none());
+            assert!(f.is_none(), "{}→{}: {f:?}", e.from, e.to);
         }
-        assert!(check(&Document::parse("問題を記録する。\n"), &none()).is_none());
     }
 
-    // 文字どおりの意味で使う形は置き換えない。
+    // 2つの語を両方の順序で置く。用語集に載る順序によらず、片方は並べ替えを要する。
     #[test]
-    fn a_literal_sense_is_kept() {
-        assert!(check(&Document::parse("基準値を上回る。\n"), &none()).is_none());
+    fn findings_follow_the_order_of_the_text() {
+        for src in [
+            "サーバとクラスタを止める。\n",
+            "クラスタとサーバを止める。\n",
+        ] {
+            let f = check(&Document::parse(src), &none()).unwrap();
+            assert_eq!(f.positions.len(), 2, "{src}");
+            assert!(f.positions[0].column < f.positions[1].column, "{src}");
+        }
+    }
+
+    #[test]
+    fn a_word_is_flagged_alone_but_not_inside_a_kept_form() {
+        for (alone, kept) in [
+            ("見本を置く。\n", "見本市に行く。\n"),
+            ("入口を探す。\n", "出入口に立つ。\n"),
+            ("文言を直す。\n", "本文言語を判定する。\n"),
+            ("検査を新設した。\n", "最新設定を読み込む。\n"),
+        ] {
+            assert!(check(&Document::parse(alone), &none()).is_some(), "{alone}");
+            assert!(check(&Document::parse(kept), &none()).is_none(), "{kept}");
+        }
+    }
+
+    #[test]
+    fn a_single_character_becomes_an_entry_only_for_a_kanji_that_opts_in() {
+        let raw: Raw = toml::from_str(
+            "[[term]]\nconcept = \"a\"\npreferred = \"単語\"\nrejected = [\"語\", \"の\"]\nsingle_kanji = true\n\
+             [[term]]\nconcept = \"b\"\npreferred = \"バージョン\"\nrejected = [\"版\"]\n",
+        )
+        .unwrap();
+        let out = build(&raw);
+        let from: Vec<&str> = out.iter().map(|e| e.from.as_str()).collect();
+        assert_eq!(from, ["語"]);
+        assert!(out[0].guard_compound);
     }
 
     #[test]
@@ -391,13 +325,6 @@ mod tests {
             assert!(!e.from.is_empty() && !e.to.is_empty());
             assert_ne!(e.from, e.to);
         }
-    }
-
-    #[test]
-    fn concepts_are_named() {
-        let c = concepts();
-        assert!(c.iter().all(|x| !x.is_empty()));
-        assert!(c.contains(&"version".to_string()));
     }
 }
 
@@ -623,25 +550,12 @@ mod target_tests {
         assert_eq!(f.positions[1].line, 5);
     }
 
-    // 寄せる先が見つける形を含む場合がある。`除外する` の中に `外す` がある。
-    // 直した先をまた指摘すると、直し続けても終わらない。
-    #[test]
-    fn a_match_inside_the_target_is_skipped() {
-        assert!(check(&Document::parse("対象から除外する。\n"), &HashSet::new()).is_none());
-    }
-
-    #[test]
-    fn the_form_itself_is_still_flagged() {
-        let d = Document::parse("対象から外す。\n");
-        let f = check(&d, &HashSet::new()).unwrap();
-        assert!(f.positions[0].text.starts_with("外す→除外する"));
-    }
-
-    // 同じ行に両方ある場合、直していない側だけを指摘する。
+    // 寄せる先の「除外する」は、見つける形の「外す」を含む。
     #[test]
     fn only_the_unfixed_one_is_flagged() {
         let d = Document::parse("片方は除外するが、もう片方は外す。\n");
         let f = check(&d, &HashSet::new()).unwrap();
         assert_eq!(f.positions.len(), 1, "{:?}", f.positions);
+        assert_eq!(f.positions[0].column, 15);
     }
 }

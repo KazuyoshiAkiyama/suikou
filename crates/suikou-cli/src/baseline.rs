@@ -132,29 +132,28 @@ mod tests {
     }
 
     #[test]
-    fn build_profile_round_trips_through_toml() {
-        let mut samples: Samples = BTreeMap::new();
-        // 8件。ja.mattr100 は "above" 方向。
-        samples.insert(
-            "ja.mattr100".into(),
-            vec![0.55, 0.56, 0.57, 0.58, 0.59, 0.60, 0.61, 0.62],
-        );
-        let profile = build_profile("custom".into(), &spec(), &samples);
+    fn a_calibrated_profile_round_trips_through_toml_and_replaces_only_the_value() {
+        let spec: Profile = toml::from_str(
+            "name = \"spec\"\n[thresholds.\"ja.mattr100\"]\nvalue = 99.0\n\
+             direction = \"above\"\nseverity = \"info\"\nguidance = \"語を揃える\"\n",
+        )
+        .unwrap();
+        let samples: Samples = [(
+            "ja.mattr100".to_string(),
+            vec![1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0],
+        )]
+        .into();
+        let profile = build_profile("custom".into(), &spec, &samples);
 
         let rendered = toml::to_string_pretty(&profile).unwrap();
         let back: Profile = toml::from_str(&rendered).expect("読み戻せる形になっていない");
 
         assert_eq!(back.name, "custom");
-        let t = back
-            .thresholds
-            .get("ja.mattr100")
-            .expect("較正できたはずの指標が出ていない");
+        let t = &back.thresholds["ja.mattr100"];
+        assert_eq!(t.value, 12.5);
         assert_eq!(t.direction, Direction::Above);
-        assert_eq!(t.severity, Severity::Warning);
-        assert!(!t.guidance.is_empty());
-        // 較正値そのものは suikou_core::baseline のテストで確かめてあるため、
-        // ここでは oss.toml の値と単純に一致しないことだけ確かめる。
-        assert_ne!(t.value, spec().thresholds["ja.mattr100"].value);
+        assert_eq!(t.severity, Severity::Info);
+        assert_eq!(t.guidance, "語を揃える");
     }
 
     #[test]

@@ -593,7 +593,8 @@ mod tests {
             resolved: false,
             candidates: vec![],
         };
-        let dir = std::env::temp_dir().join("suikou-review-sameline");
+        let dir =
+            std::env::temp_dir().join(format!("suikou-review-sameline-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let src = dir.join("a.md");

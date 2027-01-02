@@ -407,7 +407,8 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn シンボリックリンクは実ファイルへ解決する() {
-        let dir = std::env::temp_dir().join("suikou-review-symlink-test");
+        let dir =
+            std::env::temp_dir().join(format!("suikou-review-symlink-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("content/outside")).unwrap();
         std::fs::write(dir.join("README.md"), "# 題\n\n本文である。\n").unwrap();
@@ -448,16 +449,16 @@ mod tests {
     const LINKED: &str =
         "# 設計\n\n語彙の指標は[検査](../check/)を通る。\n\n語彙の指標は検査を通る。\n";
 
+    // 3行目と5行目の本文は画面では同じに見える。選択はリンクを持つ3行目から来ている。
     #[test]
-    fn リンクを含む段落でも元の行を指す() {
+    fn リンクの有無だけが違う段落を取り違えない() {
         let block = "語彙の指標は検査を通る。";
-        match locate(LINKED, "検査", block, "語彙の指標は", "を通る。") {
-            // 3行目と5行目の本文は画面では同じに見える。選択はリンクを持つ
-            // 3行目から来たため、そちらを指す必要がある。
-            Located::Ambiguous { candidates } => assert_eq!(candidates, vec![3, 5]),
-            Located::Exact { line, .. } => assert_eq!(line, 3, "別の段落を指している"),
-            other => panic!("見つからない: {other:?}"),
-        }
+        let found = locate(LINKED, "検査", block, "語彙の指標は", "を通る。");
+        assert!(
+            matches!(&found, Located::Ambiguous { candidates } if *candidates == [3, 5])
+                || matches!(found, Located::Exact { line: 3, .. }),
+            "{found:?}"
+        );
     }
 
     const FENCED: &str = "# 手順\n\n次を動かす。\n\n```sh\nsuikou check docs/design.md\n```\n";
@@ -486,7 +487,8 @@ mod tests {
 
     #[test]
     fn 言語のディレクトリを順に試す() {
-        let dir = std::env::temp_dir().join("suikou-review-resolve-test");
+        let dir =
+            std::env::temp_dir().join(format!("suikou-review-resolve-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("ja")).unwrap();
         std::fs::create_dir_all(dir.join("en/guide")).unwrap();
@@ -511,7 +513,8 @@ mod tests {
 
     #[test]
     fn 本文の照合で原文を探せる() {
-        let dir = std::env::temp_dir().join("suikou-review-find-test");
+        let dir =
+            std::env::temp_dir().join(format!("suikou-review-find-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("ja")).unwrap();
         std::fs::write(dir.join("ja/design.md"), SRC).unwrap();

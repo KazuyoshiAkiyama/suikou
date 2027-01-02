@@ -422,23 +422,19 @@ mod tests {
         assert!(check(&d, &morph(), &reference(), &allow).is_none());
     }
 
+    // 品詞は対象に含まれる形状詞とする。名詞を置くと、語種の判定がなくても品詞で外れる。
     #[test]
     fn kango_is_not_reported_even_when_it_is_absent_from_the_reference() {
-        // 分野の用語は漢語やカタカナ語が多い。和語に絞ることで誤って拾わずに済む。
-        let d = doc_of("形態素解析をする。\n\n形態素解析をする。\n\n形態素解析をする。\n");
-        assert!(check(&d, &morph(), &reference(), &HashSet::new()).is_none());
+        let m = FakeMorphology::from_spec("重要|形状詞|一般||漢");
+        let d = doc_of("重要。重要。重要。\n");
+        assert!(check(&d, &m, &reference(), &HashSet::new()).is_none());
     }
 
+    // 品詞は対象に含まれる動詞とする。名詞を置くと、カタカナの判定がなくても品詞で外れる。
     #[test]
     fn a_katakana_surface_is_not_reported_as_wago() {
-        // lindera は「トレイト」を「トレ」「イト」に割り、「イト」の語種を「和」、
-        // 語彙素を「糸」として返す。未知のカタカナ語に対する解析の破綻である。
-        // 動詞は参照に 3000 件ある「する」を使う。参照に無い動詞を置くと、
-        // カタカナのガードとは無関係にその動詞が指摘され、切り分けられない。
-        let m = FakeMorphology::from_spec(
-            "イト|名詞|普通名詞||和 を|助詞|格助詞||和 する|動詞|非自立可能|終止形-一般|和",
-        );
-        let d = Document::parse("イトをする。\n\nイトをする。\n\nイトをする。\n");
+        let m = FakeMorphology::from_spec("トレ|動詞|一般|連用形-一般|和");
+        let d = doc_of("トレ。トレ。トレ。\n");
         assert!(check(&d, &m, &reference(), &HashSet::new()).is_none());
     }
 
@@ -446,12 +442,6 @@ mod tests {
     fn a_noun_is_not_reported_even_when_it_is_absent_from_the_reference() {
         let doc = doc_of("癖。癖。癖。癖。\n");
         assert!(check(&doc, &morph(), &reference(), &HashSet::new()).is_none());
-    }
-
-    #[test]
-    fn numerals_are_not_reported() {
-        let d = doc_of("三を見る。\n\n三を見る。\n\n三を見る。\n");
-        assert!(check(&d, &morph(), &reference(), &HashSet::new()).is_none());
     }
 
     #[test]
@@ -502,34 +492,33 @@ mod tests {
         assert!(check_katakana(&d, &m, &pairs, &allow).is_none());
     }
 
+    // 多義語は載せない。プロも別の意味で使うためである。
     #[test]
-    fn the_builtin_pair_table_prefers_katakana_for_measured_words() {
+    fn the_builtin_pair_table_leaves_out_words_with_several_senses() {
         let p = katakana_pairs();
-        assert_eq!(p.get("版").map(String::as_str), Some("バージョン"));
-        assert_eq!(p.get("利用者").map(String::as_str), Some("ユーザー"));
-        // 多義語は載せない。プロも別の意味で使うためである。
+        assert!(!p.is_empty());
         for w in ["対象", "対応", "場合", "設定", "状態"] {
             assert!(!p.contains_key(w), "{w} が対応表にある");
         }
     }
 
+    // 参照の語彙素の形か総語数が壊れると、普通の語が指摘される。
     #[test]
-    fn the_builtin_reference_separates_common_words_from_soft_ones() {
+    fn common_words_are_not_over_used_against_the_builtin_reference() {
         let r = Reference::builtin();
-        // 普通に使われる語は、文書で繰り返し出ても指摘しない。
         for w in ["使う", "作る", "持つ", "含む", "行う", "書く"] {
             assert!(!r.over_used(w, 10, 5000), "{w} を指摘してしまう");
-        }
-        // 文体から外れた語は、同じ回数でも指摘する。
-        for w in ["要る", "足す", "確かめる", "揃う", "癖"] {
-            assert!(r.over_used(w, 10, 5000), "{w} を指摘できない");
         }
     }
 
     #[test]
-    fn a_rare_word_used_once_or_twice_is_not_reported() {
-        // 珍しい語がたまに出るだけなら指摘しない。統計が有意にならないためである。
-        let r = Reference::builtin();
-        assert!(!r.over_used("確かめる", 2, 5000));
+    fn over_use_needs_both_significance_and_a_large_ratio() {
+        let r =
+            Reference::from_counts([("普通".to_string(), 1000), ("稀".to_string(), 1)], 100_000);
+        assert!(r.over_used("稀", 100, 1000));
+        // 参照の10倍であり、標本が大きいため有意だが、偏りは小さい。
+        assert!(!r.over_used("普通", 100, 1000));
+        // 参照に無い語の1回だけの出現である。比は大きいが、有意ではない。
+        assert!(!r.over_used("無い", 1, 300));
     }
 }

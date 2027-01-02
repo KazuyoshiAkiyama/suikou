@@ -209,14 +209,14 @@ mod tests {
     #[test]
     fn trim_drops_info_before_error() {
         let mut r = Report {
-            document: vec![],
             local: vec![finding(Severity::Info, 10), finding(Severity::Error, 10)],
             ..Report::default()
         };
-        let before = r.estimated_tokens();
-        r.trim_to(before / 2);
-        assert!(r.local.iter().any(|f| f.severity == Severity::Error));
-        assert!(r.estimated_tokens() <= before);
+        let budget = r.estimated_tokens() * 2 / 3;
+        r.trim_to(budget);
+        assert!(r.estimated_tokens() <= budget);
+        assert!(r.local[0].truncated > 0, "{:?}", r.local[0]);
+        assert_eq!(r.local[1].positions.len(), 10);
     }
 
     #[test]
@@ -229,6 +229,7 @@ mod tests {
         r.trim_to(10);
         let kept: usize = r.local.iter().map(|f| f.positions.len()).sum();
         let dropped: usize = r.local.iter().map(|f| f.truncated).sum();
+        assert!(dropped > 0);
         assert_eq!(kept + dropped, 10, "{:?}", r.local);
     }
 }

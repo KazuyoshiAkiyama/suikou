@@ -181,26 +181,17 @@ mod tests {
 
     const JA_TWO: &str = "# 退避の手順\n\n退避は毎日午前3時に実行する。世代は7つ保持する。\n";
     const JA_ONE: &str = "# 退避の手順\n\n退避は毎日午前3時に実行する。\n\n世代は7つ保持する。\n";
-    const EN_TWO: &str =
-        "# Backup\n\nThe backup runs at three every morning. Seven generations are kept.\n";
+    const EN_WITH_JA_QUOTE: &str = "# Backup\n\nThe backup runs at three every morning. Seven generations are kept. The restore is rehearsed every quarter, and the steps live in a separate document that the operator keeps open during the rehearsal. The next paragraph quotes the original notice, which was written in another language for the on-site staff who run the backup by hand when the scheduler is down.\n\n退避は毎日実行する。世代は7つ保持する。\n";
 
     const JA_DESIGN: &str = "---\ntitle: \"設計\"\ndoctype: \"design\"\n---\n\n# 設計\n\n退避は毎日午前3時に実行する。世代は7つ保持する。\n";
     const JA_HOWTO: &str = "---\ntitle: \"手順\"\ndoctype: \"howto\"\n---\n\n# 手順\n\n退避は毎日午前3時に実行する。世代は7つ保持する。\n";
 
-    // 説明の文書では、例と言い換えを置けるかも問う。人間の文書では関係を示す
-    // 単語のうち例示が 8.5% から 19.6% を占めるのに対し、AI の文書では 0.0% である。
     #[test]
-    fn 説明の文書では例を置けるかも問う() {
-        let q = question("docs/design.md", JA_DESIGN, None).expect("問いが出る");
-        assert!(q.contains("例"), "{q}");
-        assert!(q.contains("言い換え"), "{q}");
-    }
-
-    // 手順書は定型であることが求められる。例の有無を問わない。
-    #[test]
-    fn 手順書では例を問わない() {
-        let q = question("docs/howto.md", JA_HOWTO, None).expect("問いが出る");
-        assert!(!q.contains("例を"), "{q}");
+    fn 説明の文書でだけ言い換えを置けるかも問う() {
+        let design = question("docs/design.md", JA_DESIGN, None).expect("問いが出る");
+        assert!(design.contains("言い換え"), "{design}");
+        let howto = question("docs/howto.md", JA_HOWTO, None).expect("問いが出る");
+        assert!(!howto.contains("言い換え"), "{howto}");
     }
 
     #[test]
@@ -278,10 +269,10 @@ mod tests {
         assert!(question("docs/a.md", JA_ONE, None).is_none());
     }
 
-    // 関係を示す語の表は日本語のものである。英語の文書では問わない。
+    // 関係を示す語の表は日本語のものである。英語の文書では、日本語の引用があっても問わない。
     #[test]
     fn an_english_document_raises_no_question() {
-        assert!(question("docs/a.md", EN_TWO, None).is_none());
+        assert!(question("docs/a.md", EN_WITH_JA_QUOTE, None).is_none());
     }
 
     #[test]

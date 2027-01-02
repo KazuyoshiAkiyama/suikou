@@ -781,13 +781,6 @@ mod tests {
     }
 
     #[test]
-    fn detects_mixed_item_endings() {
-        let d = Document::parse("導入である。\n\n- 構文を検証する。\n- サービスを再読み込み\n");
-        let f = check_all(&d, Lang::Ja, &morph());
-        assert!(f.iter().any(|x| x.rule_id == RULE_PARALLEL_ITEMS));
-    }
-
-    #[test]
     fn list_conventions_that_human_documents_break_as_often_are_reported_as_info() {
         let lead_in = Document::parse("以下の目的で使います:\n\n- 検証\n- 手順\n");
         let uneven =
@@ -864,13 +857,6 @@ mod tests {
         let f = check_all(&d, Lang::Ja, &morph());
         let t = f.iter().find(|x| x.rule_id == RULE_TIME_DEPENDENT).unwrap();
         assert_eq!(t.severity, Severity::Info);
-    }
-
-    #[test]
-    fn detects_time_dependent_words() {
-        let d = Document::parse("現時点の実装では反映されない。\n");
-        let f = check_all(&d, Lang::Ja, &morph());
-        assert!(f.iter().any(|x| x.rule_id == RULE_TIME_DEPENDENT));
     }
 
     // 語の一覧では拾えない相対の期間。数を伴うため列挙できない。
@@ -953,14 +939,17 @@ mod tests {
         assert!(fires_m6("# 題\n\n履歴から直近の3件を表示する。\n"));
     }
 
+    // 語を途中の節に置く。冒頭か末尾に置くと、文書の日付としても扱われて切り分けられない。
     #[test]
     fn a_date_in_parentheses_after_the_word_suppresses_the_finding() {
-        assert!(!fires_m6(
-            "# 題\n\n直近（2026-12-06 時点）の3件を表示する。\n"
-        ));
-        assert!(!fires_m6(
-            "# 題\n\n現在（2026年12月）は gzip で圧縮する。\n"
-        ));
+        for date in ["2026-12-06 時点", "2026年12月"] {
+            assert!(
+                !fires_m6(&format!(
+                    "# 題\n\n概要である。\n\n## 節\n\n直近（{date}）の3件を表示する。\n\n## 終わり\n\n以上である。\n"
+                )),
+                "{date}"
+            );
+        }
     }
 
     #[test]
@@ -993,12 +982,15 @@ mod tests {
     }
 
     // 文書の途中の節にある日付は、ほかの文の基準にならない。年だけの記載も日付として扱わない。
+    // どちらも括弧に入れる。入れないと、括弧の有無の判定だけで報告される。
     #[test]
     fn a_date_in_the_middle_or_a_bare_year_does_not_date_the_document() {
         assert!(fires_m6(
-            "# 題\n\n概要である。\n\n## 節\n\n2026-12-06 に計測した。\n\n## 別の節\n\n現在は gzip で圧縮する。\n\n## 終わり\n\n以上である。\n"
+            "# 題\n\n概要である。\n\n## 節\n\n計測した（2026-12-06）。\n\n## 別の節\n\n現在は gzip で圧縮する。\n\n## 終わり\n\n以上である。\n"
         ));
-        assert!(fires_m6("# 題\n\n2026 年版の資料である。\n\n## 節\n\n現在は gzip で圧縮する。\n\n## 終わり\n\n以上である。\n"));
+        assert!(fires_m6(
+            "# 題\n\n（2026 年版）\n\n## 節\n\n現在は gzip で圧縮する。\n\n## 終わり\n\n以上である。\n"
+        ));
     }
 
     #[test]
@@ -1066,17 +1058,11 @@ mod tests {
 
     #[test]
     fn truncates_positions_at_the_cap() {
-        let mut src = String::new();
-        for _ in 0..30 {
-            src.push_str("現時点の実装では反映されない。\n\n");
-        }
-        let d = Document::parse(&src);
+        let cap = crate::report::Report::MAX_POSITIONS_PER_RULE;
+        let d = Document::parse(&"現時点の実装では反映されない。\n\n".repeat(cap + 3));
         let f = check_all(&d, Lang::Ja, &morph());
         let t = f.iter().find(|x| x.rule_id == RULE_TIME_DEPENDENT).unwrap();
-        assert_eq!(
-            t.positions.len(),
-            crate::report::Report::MAX_POSITIONS_PER_RULE
-        );
-        assert_eq!(t.truncated, 10);
+        assert_eq!(t.positions.len(), cap);
+        assert_eq!(t.truncated, 3);
     }
 }

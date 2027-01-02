@@ -162,7 +162,10 @@ mod tests {
 
     #[test]
     fn 同じ分に2回目を開くと別の名前になる() {
-        let dir = std::env::temp_dir().join("suikou-review-store-collision");
+        let dir = std::env::temp_dir().join(format!(
+            "suikou-review-store-collision-{}",
+            std::process::id()
+        ));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let first = open_file(&dir, 0);
@@ -177,7 +180,8 @@ mod tests {
 
     #[test]
     fn 保存は作業用のファイルを残さない() {
-        let dir = std::env::temp_dir().join("suikou-review-store-atomic");
+        let dir =
+            std::env::temp_dir().join(format!("suikou-review-store-atomic-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("r.toml");
@@ -200,7 +204,8 @@ mod tests {
 
     #[test]
     fn 保存した内容を読み戻せる() {
-        let dir = std::env::temp_dir().join("suikou-review-store-test");
+        let dir =
+            std::env::temp_dir().join(format!("suikou-review-store-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let path = open_file(&dir, 0);

@@ -573,9 +573,10 @@ mod tests {
     }
 
     // 見出しや箇条書きをまたいで地の文が連結されると、文の数が水増しされる。
+    // 空行を置かない。空行があると、見出しが切れ目になるかどうかを確かめられない。
     #[test]
     fn a_heading_breaks_a_paragraph() {
-        let doc = Document::parse("前の段落である。\n\n## 見出し\n\n後の段落である。\n");
+        let doc = Document::parse("前の段落である。\n## 見出し\n後の段落である。\n");
         let p = doc.paragraphs();
         assert_eq!(p.len(), 2);
         assert_eq!(p[0].1, "前の段落である。");
@@ -666,8 +667,7 @@ mod tests {
     // 内側で閉じたことにすると、そこから先のコードが本文として読まれる。
     #[test]
     fn a_short_fence_inside_a_long_one_does_not_close_it() {
-        let src = "## 節\n\n````rust\n# ```cargo\n# [dependencies]\n# ```\n\
-                   fn main() {}\n````\n\n本文である。\n";
+        let src = "## 節\n\n````md\n```\n# not a heading\n```\n````\n\n本文である。\n";
         let doc = Document::parse(src);
         assert_eq!(doc.headings().len(), 1);
         assert!(doc.body().contains("本文である。"));
@@ -675,9 +675,11 @@ mod tests {
 
     #[test]
     fn a_fence_closes_on_an_equal_or_longer_marker() {
-        let doc = Document::parse("```\ncode\n```\n\n本文である。\n");
-        assert!(doc.body().contains("本文である。"));
-        assert_eq!(doc.code_lines, vec![1, 2, 3]);
+        for close in ["```", "`````"] {
+            let doc = Document::parse(&format!("```\ncode\n{close}\n\n本文である。\n"));
+            assert!(doc.body().contains("本文である。"), "{close}");
+            assert_eq!(doc.code_lines, vec![1, 2, 3], "{close}");
+        }
     }
 
     // 閉じの無い囲みは、そこから先をすべてコードとして扱う。

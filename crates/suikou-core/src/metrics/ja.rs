@@ -351,19 +351,13 @@ mod tests {
     }
 
     #[test]
-    fn counts_renyo_before_comma() {
-        let m = analyze(
-            "設定を変更し、設定を変更する。",
-            "設定を変更し、設定を変更する。",
-            &morph(),
-        );
-        assert!(m.renyo_per_1k > 0.0);
-    }
-
-    #[test]
-    fn counts_te_before_comma() {
-        let m = analyze("設定を変更して、", "設定を変更して、", &morph());
-        assert!(m.te_per_1k > 0.0);
+    fn renyo_and_te_are_counted_only_before_a_comma() {
+        // 25字である。読点の直前にあるのは、連用形が2つ、テが1つ、終止形が1つである。
+        let prose = "変更し、変更し、変更して、変更し変更して変更する、";
+        let m = analyze(prose, prose, &morph());
+        assert!((m.renyo_per_1k - 80.0).abs() < 1e-9, "{}", m.renyo_per_1k);
+        assert!((m.te_per_1k - 40.0).abs() < 1e-9, "{}", m.te_per_1k);
+        assert_eq!(m.renyo_te_ratio, Some(2.0));
     }
 
     #[test]

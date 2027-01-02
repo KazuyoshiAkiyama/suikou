@@ -340,15 +340,6 @@ mod tests {
     }
 
     #[test]
-    fn parse_error_is_reported_as_json_rpc_error() {
-        let resp = match serde_json::from_str::<Value>("not json") {
-            Ok(_) => panic!("これは JSON ではない"),
-            Err(_) => json!({ "jsonrpc": "2.0", "id": Value::Null, "error": { "code": -32700 } }),
-        };
-        assert_eq!(resp["error"]["code"], -32700);
-    }
-
-    #[test]
     fn tools_call_check_matches_direct_check_analyze_english() {
         // 辞書を要しない英語の文書で、MCP 経由の check と core の analyze が
         // 同じ Markdown を返すことを確かめる。判定ロジックを二重に書いていないことの確認。
@@ -392,22 +383,31 @@ mod tests {
 
     #[test]
     fn tools_call_check_rejects_both_text_and_path() {
-        let resp = call(
-            "tools/call",
-            7,
-            json!({
-                "name": "check",
-                "arguments": { "text": "a", "path": "b.md" }
-            }),
-        );
-        assert_eq!(resp["result"]["isError"], true);
+        // Each argument alone is valid, so only the combination can fail.
+        let readable = concat!(env!("CARGO_MANIFEST_DIR"), "/Cargo.toml");
+        let text = "The tool reads one file.\n";
+        for (arguments, is_error) in [
+            (json!({ "lang": "en", "text": text }), false),
+            (json!({ "lang": "en", "path": readable }), false),
+            (
+                json!({ "lang": "en", "text": text, "path": readable }),
+                true,
+            ),
+        ] {
+            let resp = call(
+                "tools/call",
+                7,
+                json!({ "name": "check", "arguments": arguments }),
+            );
+            assert_eq!(resp["result"]["isError"], is_error, "{arguments}");
+        }
     }
 
     #[test]
     fn tools_call_check_reads_from_path() {
         let dir = std::env::temp_dir();
         let path = dir.join(format!("suikou-mcp-test-{}.md", std::process::id()));
-        std::fs::write(&path, "Short prose that stays inside every threshold.\n").unwrap();
+        std::fs::write(&path, "The tool currently reads one file.\n").unwrap();
 
         let resp = call(
             "tools/call",
@@ -419,6 +419,8 @@ mod tests {
         );
         std::fs::remove_file(&path).ok();
         assert_eq!(resp["result"]["isError"], false);
+        let report = resp["result"]["content"][0]["text"].as_str().unwrap();
+        assert!(report.contains("maint/time-dependent"), "{report}");
     }
 
     #[test]

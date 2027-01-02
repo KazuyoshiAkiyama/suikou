@@ -161,22 +161,24 @@ mod tests {
 
     #[test]
     fn a_document_shorter_than_the_mattr_window_has_no_mattr() {
-        let short = measure(&Document::parse("Short note.\n"), Lang::En, &morph());
-        assert!(!short.contains_key("en.mattr100"), "{short:?}");
-        let long_src = "word ".repeat(120) + ".\n";
-        let long = measure(&Document::parse(&long_src), Lang::En, &morph());
-        assert!(long.contains_key("en.mattr100"), "{long:?}");
-        let ja = measure(&Document::parse("設定を変更する。\n"), Lang::Ja, &morph());
-        assert!(!ja.contains_key("ja.mattr100"), "{ja:?}");
+        for (lang, metric, word) in [
+            (Lang::En, "en.mattr100", "word "),
+            (Lang::Ja, "ja.mattr100", "設定"),
+        ] {
+            let has_mattr = |words: usize| {
+                let doc = Document::parse(&word.repeat(words));
+                measure(&doc, lang, &morph()).contains_key(metric)
+            };
+            assert!(!has_mattr(metrics::MATTR_WINDOW - 1), "{metric}");
+            assert!(has_mattr(metrics::MATTR_WINDOW), "{metric}");
+        }
     }
 
     #[test]
-    fn an_empty_document_has_no_ratios() {
-        for (lang, prefix) in [(Lang::En, "en"), (Lang::Ja, "ja")] {
+    fn an_empty_document_has_no_metrics() {
+        for lang in [Lang::En, Lang::Ja] {
             let m = measure(&Document::parse(""), lang, &morph());
-            assert!(!m.contains_key(&format!("{prefix}.prose_ratio")), "{m:?}");
-            assert!(!m.contains_key(&format!("{prefix}.list_ratio")), "{m:?}");
-            assert!(!m.contains_key("ja.kango_ratio"), "{m:?}");
+            assert!(m.is_empty(), "{m:?}");
         }
     }
 
@@ -229,32 +231,6 @@ mod tests {
         );
     }
 
-    // 定義した名前の規則が `evaluate` から呼ばれていることを固定する。
-    //
-    // 一覧はファイル由来（`.suikou/defined.toml`）であり、テストから注入できない。
-    // 一覧が空のときに発火しないことと、規則が `evaluate` の経路に乗っていることを
-    // 別々に確かめる。後者は `glossary::check_defined` 側のテストが受け持つ。
-    #[test]
-    fn the_defined_name_rule_is_wired_into_evaluate() {
-        let p = Profile::builtin("oss").unwrap();
-        let d = Document::parse("これを設定する。\n");
-        let r = evaluate(&d, Lang::Ja, &morph(), &p);
-        // 設定ファイルが無い環境では発火しない。配線の有無はここでは判定できない。
-        assert!(!r
-            .local
-            .iter()
-            .any(|f| f.rule_id == crate::glossary::RULE_DEFINED));
-        // 一覧を渡せば位置が出る。`evaluate` が渡す先が同じ関数であることを示す。
-        let list = vec![crate::glossary::Defined {
-            name: "doctype".to_string(),
-            instead_of: vec!["文書型".to_string()],
-            note: String::new(),
-        }];
-        let d2 = Document::parse("# 題\n\n## 文書型\n\n文書型を設定する。\n");
-        let f = crate::glossary::check_defined(&d2, &list).expect("発火していない");
-        assert_eq!(f.positions.len(), 2, "{f:?}");
-    }
-
     #[test]
     fn local_findings_are_collected() {
         let d = Document::parse("現時点の実装では反映されない。\n");
@@ -304,10 +280,13 @@ mod tests {
     }
 
     #[test]
-    fn ratio_is_skipped_when_the_denominator_is_too_small() {
-        // テ形接続がない文書では比を出さない。
-        let d = Document::parse("設定を変更し、設定を変更する。\n");
-        let v = measure(&d, Lang::Ja, &morph());
+    fn the_renyo_te_ratio_is_measured_only_when_te_appears() {
+        let without_te = Document::parse("設定を変更し、設定を変更する。\n");
+        let v = measure(&without_te, Lang::Ja, &morph());
         assert!(!v.contains_key("ja.renyo_te_ratio"));
+
+        let with_te = Document::parse("設定を変更し、設定を変更して、設定を変更する。\n");
+        let v = measure(&with_te, Lang::Ja, &morph());
+        assert_eq!(v.get("ja.renyo_te_ratio"), Some(&1.0));
     }
 }

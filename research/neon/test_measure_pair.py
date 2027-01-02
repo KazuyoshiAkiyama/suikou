@@ -14,7 +14,8 @@ def main():
     text = "# 見出し\n\n" + SHORT + "\n" + LONG + "\n\n- 箇条書きである。\n\n| 表 |\n\n```\nコードである。\n```\n"
     assert paragraphs(text) == [SHORT + LONG]
 
-    assert features("\n\n".join([SHORT] * 19)) is None
+    assert features("\n\n".join([LONG] * 19)) is None
+    assert features("\n\n".join([SHORT] * 20)) is None
 
     r = features("\n\n".join([SHORT] * 10 + [LONG] * 30))
     assert r["20字以下の文%"] == 25
