@@ -5,6 +5,7 @@ suikou is a linter and authoring harness for Japanese and English technical writ
 [日本語](README.md) · [Documentation](https://kazuyoshiakiyama.github.io/suikou/en/)
 
 [![CI](https://github.com/KazuyoshiAkiyama/suikou/actions/workflows/ci.yml/badge.svg)](https://github.com/KazuyoshiAkiyama/suikou/actions/workflows/ci.yml)
+[![Pages](https://github.com/KazuyoshiAkiyama/suikou/actions/workflows/pages.yml/badge.svg)](https://github.com/KazuyoshiAkiyama/suikou/actions/workflows/pages.yml)
 [![Release](https://img.shields.io/github/v/release/KazuyoshiAkiyama/suikou)](https://github.com/KazuyoshiAkiyama/suikou/releases)
 [![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://kazuyoshiakiyama.github.io/suikou/)
 [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](#license)
