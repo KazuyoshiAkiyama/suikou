@@ -4703,3 +4703,25 @@ The section with the procedure for a review by a person is removed from `skills/
 ### Rationale
 
 Documents are now confirmed in the chat, where the agent presents judgment points and the user answers them. The steps for serving the review screen are therefore not part of the standard flow of the skill.
+
+## D-116 Set the standard for tests in TESTS.md and review the existing tests
+
+### Context
+
+On 2027-01-02 the user gave the instruction to add `TESTS.md` to the repository and to review the existing tests against it. There were 508 Rust tests. Some of them copied configuration values, and some did not run the behavior that their name claims.
+
+### Decision
+
+Creating, changing and reviewing tests follows `TESTS.md`. `CLAUDE.md` requires reading it before the work.
+
+All golden tests stay. The reference implementation in `research/` generates the expected values in `tests/golden/expected/`, and the tests verify that two independent implementations agree. The expected values have changed twice. Both times the rule definition and the reference implementation changed in the same commit, so neither change followed the output of the Rust code.
+
+The test that only `readme` carries a guide for the amount of text also stays. It looks like a pinned configuration value, but it protects the decision not to give a guide to document types that were not measured.
+
+### Rejected alternatives
+
+- **Adding golden inputs.** The existing inputs contain no case of M4, of M2 in English, or of M6 and M7 in Japanese. Adding inputs is not part of reviewing the existing tests, so it was left out.
+
+### Concerns
+
+The Japanese part of the golden tests runs only when `lindera-unidic` is enabled. `cargo test` in CI does not enable this feature, so these tests depend on local runs.

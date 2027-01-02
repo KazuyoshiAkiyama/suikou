@@ -25,6 +25,8 @@ cargo clippy --all-targets -- -D warnings
 
 `crates/suikou-core/tests/invariants.rs` and the tests of each module check the invariants of the code. When a test fails, correct the code, not the test.
 
+Read `TESTS.md` before you create, change, or review a test. It is the standard for writing and reviewing tests in this repository.
+
 ## Adding rules based on measurement
 
 **This is the most important constraint in this repository.**
